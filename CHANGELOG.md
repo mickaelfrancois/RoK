@@ -1,5 +1,18 @@
 ﻿# ChangeLog
 
+## [2.0.6] Store – 29 novembre 2026
+
+### Ajouté
+
+- L'identifiant d'installation est transmis à l'API de données musicales lorsque la télémétrie est activée (#548)
+
+### Corrigé
+
+- Les genres les plus écoutés sont classés selon la durée écoutée, comme le pourcentage affiché (#546)
+- La section des albums les plus écoutés porte désormais le bon libellé (#547)
+
+--
+
 ## [2.0.5] Store – 1 novembre 2026
 
 ### Corrigé
