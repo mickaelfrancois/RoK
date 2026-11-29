@@ -15,6 +15,8 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
 
     private const int KMinApiDelayDays = 7;
 
+    private const string KInstallHeader = "X-Rok-Install";
+
     private readonly MusicDataApiOptions _musicDataApiOptions;
 
     private readonly IAppOptions _appOptions;
@@ -320,7 +322,8 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         {
             _logger.LogDebug("Sending request to RoK API {Url}", url);
 
-            HttpResponseMessage response = await _httpClient.GetAsync(url, cancellationToken);
+            using HttpRequestMessage request = CreateGetRequest(url);
+            using HttpResponseMessage response = await _httpClient.SendAsync(request, cancellationToken);
 
             if (response.IsSuccessStatusCode)
             {
@@ -360,6 +363,18 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
                 _logger.LogWarning(ex, "Semaphore release called when full for {Url}", url);
             }
         }
+    }
+
+    // The install id is read on every request so that it reflects the loaded settings
+    // and a telemetry opt-out made during the session.
+    private HttpRequestMessage CreateGetRequest(string url)
+    {
+        HttpRequestMessage request = new(HttpMethod.Get, url);
+
+        if (_appOptions.TelemetryEnabled)
+            request.Headers.Add(KInstallHeader, _appOptions.Id.ToString());
+
+        return request;
     }
 
     private void HandleErrorResponse(HttpResponseMessage response)
