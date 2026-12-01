@@ -2701,12 +2701,6 @@
   <data name="smartEditorTemplatesTitle" xml:space="preserve">
     <value>Nueva lista inteligente</value>
   </data>
-  <data name="smartEditorTemplatesIntro" xml:space="preserve">
-    <value>Se rellena sola a partir de reglas. Empieza con una plantilla; después podrás ajustarlo todo.</value>
-  </data>
-  <data name="smartEditorTemplatesNothingSaved" xml:space="preserve">
-    <value>No se guarda nada hasta que pulses «Crear» en el paso siguiente.</value>
-  </data>
   <data name="smartEditorKickerNew" xml:space="preserve">
     <value>NUEVA LISTA INTELIGENTE</value>
   </data>
@@ -2715,9 +2709,6 @@
   </data>
   <data name="smartEditorNameLabel" xml:space="preserve">
     <value>Nombre de la lista</value>
-  </data>
-  <data name="smartEditorMatchAll" xml:space="preserve">
-    <value>Tomar las canciones que cumplan todas las reglas</value>
   </data>
   <data name="smartEditorAddRule" xml:space="preserve">
     <value>Añadir una regla</value>
@@ -2740,9 +2731,6 @@
   <data name="smartEditorRefreshOnPlay" xml:space="preserve">
     <value>Nueva selección en cada reproducción</value>
   </data>
-  <data name="smartEditorRefreshOnPlayHint" xml:space="preserve">
-    <value>Las canciones se vuelven a sortear cada vez que inicias la lista.</value>
-  </data>
   <data name="smartEditorAddSelection" xml:space="preserve">
     <value>Mezclar varias selecciones (avanzado)</value>
   </data>
@@ -2758,9 +2746,6 @@
   <data name="smartEditorAnd" xml:space="preserve">
     <value>y</value>
   </data>
-  <data name="smartEditorStars" xml:space="preserve">
-    <value>estrella(s)</value>
-  </data>
   <data name="smartEditorPreviewTitle" xml:space="preserve">
     <value>VISTA PREVIA EN VIVO</value>
   </data>
@@ -2775,9 +2760,6 @@
   </data>
   <data name="smartEditorPreviewReroll" xml:space="preserve">
     <value>Otro sorteo</value>
-  </data>
-  <data name="smartEditorCreateHint" xml:space="preserve">
-    <value>La lista se creará con estas canciones. Las reglas siguen siendo editables.</value>
   </data>
   <data name="smartEditorCreate" xml:space="preserve">
     <value>Crear la lista</value>

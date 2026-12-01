@@ -6,17 +6,11 @@ public sealed class SmartPlaylistEditorTexts(IStringResourceProvider resources)
 {
     public string TemplatesTitle => resources.GetString(SmartPlaylistTextKeys.TemplatesTitle);
 
-    public string TemplatesIntro => resources.GetString(SmartPlaylistTextKeys.TemplatesIntro);
-
-    public string TemplatesNothingSaved => resources.GetString(SmartPlaylistTextKeys.TemplatesNothingSaved);
-
     public string KickerNew => resources.GetString(SmartPlaylistTextKeys.KickerNew);
 
     public string KickerEdit => resources.GetString(SmartPlaylistTextKeys.KickerEdit);
 
     public string NameLabel => resources.GetString(SmartPlaylistTextKeys.NameLabel);
-
-    public string MatchAll => resources.GetString(SmartPlaylistTextKeys.MatchAll);
 
     public string Keep => resources.GetString(SmartPlaylistTextKeys.Keep);
 
@@ -32,15 +26,11 @@ public sealed class SmartPlaylistEditorTexts(IStringResourceProvider resources)
 
     public string RefreshOnPlay => resources.GetString(SmartPlaylistTextKeys.RefreshOnPlay);
 
-    public string RefreshOnPlayHint => resources.GetString(SmartPlaylistTextKeys.RefreshOnPlayHint);
-
     public string AddSelection => resources.GetString(SmartPlaylistTextKeys.AddSelection);
 
     public string PreviewTitle => resources.GetString(SmartPlaylistTextKeys.PreviewTitle);
 
     public string PreviewReroll => resources.GetString(SmartPlaylistTextKeys.PreviewReroll);
-
-    public string CreateHint => resources.GetString(SmartPlaylistTextKeys.CreateHint);
 
     public string Create => resources.GetString(SmartPlaylistTextKeys.Create);
 

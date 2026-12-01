@@ -2868,12 +2868,6 @@
   <data name="smartEditorTemplatesTitle" xml:space="preserve">
     <value>Nouvelle playlist intelligente</value>
   </data>
-  <data name="smartEditorTemplatesIntro" xml:space="preserve">
-    <value>Elle se remplit toute seule à partir de règles. Partez d’un modèle, vous pourrez tout ajuster ensuite.</value>
-  </data>
-  <data name="smartEditorTemplatesNothingSaved" xml:space="preserve">
-    <value>Rien n’est enregistré tant que vous n’avez pas cliqué sur « Créer » à l’étape suivante.</value>
-  </data>
   <data name="smartEditorKickerNew" xml:space="preserve">
     <value>NOUVELLE PLAYLIST INTELLIGENTE</value>
   </data>
@@ -2882,9 +2876,6 @@
   </data>
   <data name="smartEditorNameLabel" xml:space="preserve">
     <value>Nom de la playlist</value>
-  </data>
-  <data name="smartEditorMatchAll" xml:space="preserve">
-    <value>Prendre les titres qui respectent toutes les règles</value>
   </data>
   <data name="smartEditorAddRule" xml:space="preserve">
     <value>Ajouter une règle</value>
@@ -2907,9 +2898,6 @@
   <data name="smartEditorRefreshOnPlay" xml:space="preserve">
     <value>Nouvelle sélection à chaque lecture</value>
   </data>
-  <data name="smartEditorRefreshOnPlayHint" xml:space="preserve">
-    <value>Les titres sont retirés au sort à chaque fois que vous lancez la playlist.</value>
-  </data>
   <data name="smartEditorAddSelection" xml:space="preserve">
     <value>Mélanger plusieurs sélections (avancé)</value>
   </data>
@@ -2925,9 +2913,6 @@
   <data name="smartEditorAnd" xml:space="preserve">
     <value>et</value>
   </data>
-  <data name="smartEditorStars" xml:space="preserve">
-    <value>étoile(s)</value>
-  </data>
   <data name="smartEditorPreviewTitle" xml:space="preserve">
     <value>APERÇU EN DIRECT</value>
   </data>
@@ -2942,9 +2927,6 @@
   </data>
   <data name="smartEditorPreviewReroll" xml:space="preserve">
     <value>Autre tirage</value>
-  </data>
-  <data name="smartEditorCreateHint" xml:space="preserve">
-    <value>La playlist sera créée avec ces titres. Les règles restent modifiables.</value>
   </data>
   <data name="smartEditorCreate" xml:space="preserve">
     <value>Créer la playlist</value>

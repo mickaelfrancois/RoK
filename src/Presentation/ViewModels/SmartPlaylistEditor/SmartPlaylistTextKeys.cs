@@ -4,12 +4,9 @@ namespace Rok.ViewModels.SmartPlaylistEditor;
 public static class SmartPlaylistTextKeys
 {
     public const string TemplatesTitle = "smartEditorTemplatesTitle";
-    public const string TemplatesIntro = "smartEditorTemplatesIntro";
-    public const string TemplatesNothingSaved = "smartEditorTemplatesNothingSaved";
     public const string KickerNew = "smartEditorKickerNew";
     public const string KickerEdit = "smartEditorKickerEdit";
     public const string NameLabel = "smartEditorNameLabel";
-    public const string MatchAll = "smartEditorMatchAll";
     public const string AddRule = "smartEditorAddRule";
     public const string RemoveRule = "smartEditorRemoveRule";
     public const string NoRules = "smartEditorNoRules";
@@ -17,19 +14,16 @@ public static class SmartPlaylistTextKeys
     public const string Keep = "smartEditorKeep";
     public const string TracksTaking = "smartEditorTracksTaking";
     public const string RefreshOnPlay = "smartEditorRefreshOnPlay";
-    public const string RefreshOnPlayHint = "smartEditorRefreshOnPlayHint";
     public const string AddSelection = "smartEditorAddSelection";
     public const string SelectionName = "smartEditorSelectionName";
     public const string SelectionQuota = "smartEditorSelectionQuota";
     public const string RemoveSelection = "smartEditorRemoveSelection";
     public const string And = "smartEditorAnd";
-    public const string Stars = "smartEditorStars";
     public const string PreviewTitle = "smartEditorPreviewTitle";
     public const string PreviewMatching = "smartEditorPreviewMatching";
     public const string PreviewRetained = "smartEditorPreviewRetained";
     public const string PreviewMore = "smartEditorPreviewMore";
     public const string PreviewReroll = "smartEditorPreviewReroll";
-    public const string CreateHint = "smartEditorCreateHint";
     public const string Create = "smartEditorCreate";
     public const string Save = "smartEditorSave";
     public const string Cancel = "smartEditorCancel";
@@ -158,10 +152,10 @@ public static class SmartPlaylistTextKeys
 
         List<string> keys =
         [
-            TemplatesTitle, TemplatesIntro, TemplatesNothingSaved, KickerNew, KickerEdit, NameLabel, MatchAll, AddRule,
-            RemoveRule, NoRules, NameRulesOr, Keep, TracksTaking, RefreshOnPlay, RefreshOnPlayHint, AddSelection,
-            SelectionName, SelectionQuota, RemoveSelection, And, Stars, PreviewTitle, PreviewMatching,
-            PreviewRetained, PreviewMore, PreviewReroll, CreateHint, Create, Save, Cancel, Unsaved,
+            TemplatesTitle, KickerNew, KickerEdit, NameLabel, AddRule,
+            RemoveRule, NoRules, NameRulesOr, Keep, TracksTaking, RefreshOnPlay, AddSelection,
+            SelectionName, SelectionQuota, RemoveSelection, And, PreviewTitle, PreviewMatching,
+            PreviewRetained, PreviewMore, PreviewReroll, Create, Save, Cancel, Unsaved,
             KeepTotalSuffix, DurationMinutes, DurationHours, BackToSimple, BackToSimpleHint, AddSelectionButton, TracksUnit, Collapse, Expand,
             MixTotal, MixSpread, SortLead, GenericOperator, BoolValue(true), BoolValue(false)
         ];
