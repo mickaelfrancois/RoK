@@ -3264,4 +3264,40 @@
   <data name="smartTokenChip.AutomationProperties.HelpText" xml:space="preserve">
     <value>Retirer</value>
   </data>
+  <data name="smartEditorKeepTotalSuffix" xml:space="preserve">
+    <value>titres au total</value>
+  </data>
+  <data name="smartEditorDurationMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="smartEditorDurationHours" xml:space="preserve">
+    <value>{0} h {1:00}</value>
+  </data>
+  <data name="smartEditorBackToSimple" xml:space="preserve">
+    <value>Revenir à une sélection simple</value>
+  </data>
+  <data name="smartEditorBackToSimpleHint" xml:space="preserve">
+    <value>Seule la première sélection est conservée, les autres sont supprimées.</value>
+  </data>
+  <data name="smartEditorAddSelectionButton" xml:space="preserve">
+    <value>Ajouter une sélection</value>
+  </data>
+  <data name="smartEditorTracksUnit" xml:space="preserve">
+    <value>titres</value>
+  </data>
+  <data name="smartEditorCollapse" xml:space="preserve">
+    <value>Replier {0}</value>
+  </data>
+  <data name="smartEditorExpand" xml:space="preserve">
+    <value>Déplier {0}</value>
+  </data>
+  <data name="smartEditorMixTotal" xml:space="preserve">
+    <value>{0} titres</value>
+  </data>
+  <data name="smartEditorMixSpread" xml:space="preserve">
+    <value>répartis entre {0} sélections</value>
+  </data>
+  <data name="smartEditorSortLead" xml:space="preserve">
+    <value>en prenant</value>
+  </data>
 </root>

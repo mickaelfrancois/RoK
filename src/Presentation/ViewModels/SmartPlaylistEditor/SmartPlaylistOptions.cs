@@ -27,7 +27,23 @@ public sealed record SmartPlaylistFieldOption(SmartPlaylistFieldDefinition Defin
 /// <param name="Template">The template.</param>
 /// <param name="Name">Localized name.</param>
 /// <param name="Description">Localized description of its rule.</param>
-public sealed record SmartPlaylistTemplateOption(SmartPlaylistTemplate Template, string Name, string Description);
+public sealed record SmartPlaylistTemplateOption(SmartPlaylistTemplate Template, string Name, string Description)
+{
+    /// <summary>True for the template that starts without any rule.</summary>
+    public bool IsBlank => Template.Id == SmartPlaylistTemplateId.Blank;
+
+    /// <summary>Segoe Fluent glyph drawn in the card.</summary>
+    public string Glyph => Template.Id switch
+    {
+        SmartPlaylistTemplateId.TopRated => "",
+        SmartPlaylistTemplateId.Recent => "",
+        SmartPlaylistTemplateId.Rediscover => "",
+        SmartPlaylistTemplateId.NeverPlayed => "",
+        SmartPlaylistTemplateId.MostPlayed => "",
+        SmartPlaylistTemplateId.GenreEra => "",
+        _ => ""
+    };
+}
 
 /// <summary>A unit offered for a relative date, with its localized label.</summary>
 /// <param name="Unit">The unit.</param>

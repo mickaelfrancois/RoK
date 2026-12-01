@@ -95,7 +95,7 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
     public ObservableCollection<SmartPlaylistSelectionViewModel> Selections { get; } = [];
 
     /// <summary>First rows of the preview. The whole draw is kept for the creation.</summary>
-    public ObservableCollection<TrackDto> PreviewTracks { get; } = [];
+    public ObservableCollection<SmartPlaylistPreviewRow> PreviewTracks { get; } = [];
 
     public IReadOnlyList<SmartPlaylistTemplateOption> TemplateOptions { get; }
 
@@ -192,6 +192,13 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         get => _isPreviewLoading;
         private set => SetProperty(ref _isPreviewLoading, value);
     }
+
+    /// <summary>Tracks taken at each turn by all the selections together.</summary>
+    public int TotalSelectionTracks => Selections.Sum(selection => selection.TrackCount);
+
+    public string MixTotalText => string.Format(CultureInfo.CurrentCulture, _resources.GetString(SmartPlaylistTextKeys.MixTotal), TotalSelectionTracks);
+
+    public string MixSpreadText => string.Format(CultureInfo.CurrentCulture, _resources.GetString(SmartPlaylistTextKeys.MixSpread), Selections.Count);
 
     public bool IsSingleSelection => Selections.Count == 1;
 
@@ -421,6 +428,19 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
             OnDraftChanged(true);
     }
 
+    [RelayCommand]
+    private void UseSingleSelection()
+    {
+        if (Selections.Count <= 1)
+            return;
+
+        while (Selections.Count > 1)
+            Selections.RemoveAt(Selections.Count - 1);
+
+        Selections[0].TrackCount = _trackMaximum;
+        OnDraftChanged(true);
+    }
+
     private bool CanCreate() => IsNew && CanSubmit();
 
     private bool CanSave() => !IsNew && CanSubmit();
@@ -481,7 +501,18 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         OnPropertyChanged(nameof(IsMultiSelection));
         OnPropertyChanged(nameof(PrimarySelection));
         OnPropertyChanged(nameof(HasIncompleteRule));
+        NotifyMixChanged();
         NotifyCommandStates();
+    }
+
+    private void NotifyMixChanged()
+    {
+        for (int index = 0; index < Selections.Count; index++)
+            Selections[index].Index = index;
+
+        OnPropertyChanged(nameof(TotalSelectionTracks));
+        OnPropertyChanged(nameof(MixTotalText));
+        OnPropertyChanged(nameof(MixSpreadText));
     }
 
     private void OnDraftChanged(bool affectsPreview)
@@ -491,6 +522,7 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
 
         IsDirty = CaptureState() != _snapshot;
         OnPropertyChanged(nameof(HasIncompleteRule));
+        NotifyMixChanged();
         NotifyCommandStates();
 
         if (!affectsPreview)
@@ -578,8 +610,8 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
 
         PreviewTracks.Clear();
 
-        foreach (TrackDto track in tracks.Take(PreviewDisplayCount))
-            PreviewTracks.Add(track);
+        foreach ((TrackDto track, int index) in tracks.Take(PreviewDisplayCount).Select((track, index) => (track, index)))
+            PreviewTracks.Add(new SmartPlaylistPreviewRow(index + 1, track.Title, track.ArtistName, SmartPlaylistPreviewRow.FormatTrackDuration(track.Duration)));
 
         OnPropertyChanged(nameof(MatchingCount));
         OnPropertyChanged(nameof(RetainedCount));
@@ -646,11 +678,14 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         SaveCommand.NotifyCanExecuteChanged();
     }
 
-    private static string FormatDuration(long seconds)
+    private string FormatDuration(long seconds)
     {
         TimeSpan time = TimeSpan.FromSeconds(seconds);
 
-        return (int)time.TotalHours + time.ToString(@"\:mm", CultureInfo.InvariantCulture);
+        if (time.TotalHours < 1)
+            return string.Format(CultureInfo.CurrentCulture, _resources.GetString(SmartPlaylistTextKeys.DurationMinutes), (int)time.TotalMinutes);
+
+        return string.Format(CultureInfo.CurrentCulture, _resources.GetString(SmartPlaylistTextKeys.DurationHours), (int)time.TotalHours, time.Minutes);
     }
 
     private sealed record DraftState(string Name, int TrackMaximum, bool RefreshOnPlay, List<PlaylistGroupDto> Groups);

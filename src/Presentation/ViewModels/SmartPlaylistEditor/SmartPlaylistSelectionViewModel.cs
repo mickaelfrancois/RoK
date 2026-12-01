@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -11,7 +12,18 @@ public partial class SmartPlaylistSelectionViewModel : ObservableObject
     private readonly Action<bool> _changed;
     private readonly Action<SmartPlaylistSelectionViewModel> _remove;
 
+    private static readonly Windows.UI.Color[] AccentPalette =
+    [
+        Windows.UI.Color.FromArgb(255, 0x6F, 0xA6, 0xEE),
+        Windows.UI.Color.FromArgb(255, 0xF6, 0xB3, 0x5C),
+        Windows.UI.Color.FromArgb(255, 0xE0, 0xE0, 0xE0),
+        Windows.UI.Color.FromArgb(255, 0x9A, 0xD1, 0x8B),
+        Windows.UI.Color.FromArgb(255, 0xC7, 0x9B, 0xF2)
+    ];
+
     private string _name;
+    private int _index;
+    private bool _isExpanded = true;
     private int _trackCount;
     private SmartPlaylistSelectBy _sortBy;
 
@@ -55,10 +67,46 @@ public partial class SmartPlaylistSelectionViewModel : ObservableObject
         get => _name;
         set
         {
-            if (SetProperty(ref _name, value))
-                _changed(false);
+            if (!SetProperty(ref _name, value))
+                return;
+
+            OnPropertyChanged(nameof(ToggleLabel));
+            _changed(false);
         }
     }
+
+    /// <summary>Place of the selection among the selections of the draft. Picks its color.</summary>
+    public int Index
+    {
+        get => _index;
+        internal set
+        {
+            if (SetProperty(ref _index, value))
+                OnPropertyChanged(nameof(AccentColor));
+        }
+    }
+
+    /// <summary>Color tying the selection to its share of the distribution bar.</summary>
+    public Windows.UI.Color AccentColor => AccentPalette[_index % AccentPalette.Length];
+
+    /// <summary>True when the rules of the card are shown. A collapsed card keeps its name and quota.</summary>
+    public bool IsExpanded
+    {
+        get => _isExpanded;
+        set
+        {
+            if (!SetProperty(ref _isExpanded, value))
+                return;
+
+            OnPropertyChanged(nameof(ExpandGlyph));
+            OnPropertyChanged(nameof(ToggleLabel));
+        }
+    }
+
+    public string ExpandGlyph => _isExpanded ? "\uE70E" : "\uE70D";
+
+    /// <summary>Accessible name of the button folding or unfolding the card.</summary>
+    public string ToggleLabel => string.Format(CultureInfo.CurrentCulture, _resources.GetString(_isExpanded ? SmartPlaylistTextKeys.Collapse : SmartPlaylistTextKeys.Expand), _name);
 
     /// <summary>Tracks taken from this selection at each turn when several selections are mixed.</summary>
     public int TrackCount
@@ -113,6 +161,10 @@ public partial class SmartPlaylistSelectionViewModel : ObservableObject
     /// <summary>Accessible name of the sort box.</summary>
     public string SortName => _resources.GetString(SmartPlaylistTextKeys.TracksTaking);
 
+    public string TracksUnitText => _resources.GetString(SmartPlaylistTextKeys.TracksUnit);
+
+    public string SortLeadText => _resources.GetString(SmartPlaylistTextKeys.SortLead);
+
     public string NameLabel => _resources.GetString(SmartPlaylistTextKeys.SelectionName);
 
     public string RemoveLabel => _resources.GetString(SmartPlaylistTextKeys.RemoveSelection);
@@ -158,6 +210,12 @@ public partial class SmartPlaylistSelectionViewModel : ObservableObject
 
         Rules.Add(CreateRuleViewModel(_catalog.CreateRule(definition)));
         _changed(true);
+    }
+
+    [RelayCommand]
+    private void ToggleExpanded()
+    {
+        IsExpanded = !IsExpanded;
     }
 
     [RelayCommand]

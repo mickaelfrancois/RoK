@@ -20,6 +20,14 @@ public sealed class SmartPlaylistEditorTexts(IStringResourceProvider resources)
 
     public string Keep => resources.GetString(SmartPlaylistTextKeys.Keep);
 
+    public string KeepTotalSuffix => resources.GetString(SmartPlaylistTextKeys.KeepTotalSuffix);
+
+    public string BackToSimple => resources.GetString(SmartPlaylistTextKeys.BackToSimple);
+
+    public string BackToSimpleHint => resources.GetString(SmartPlaylistTextKeys.BackToSimpleHint);
+
+    public string AddSelectionButton => resources.GetString(SmartPlaylistTextKeys.AddSelectionButton);
+
     public string TracksTaking => resources.GetString(SmartPlaylistTextKeys.TracksTaking);
 
     public string RefreshOnPlay => resources.GetString(SmartPlaylistTextKeys.RefreshOnPlay);
