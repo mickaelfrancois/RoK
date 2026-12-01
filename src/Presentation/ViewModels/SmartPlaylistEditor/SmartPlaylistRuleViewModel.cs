@@ -105,8 +105,6 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
     /// <summary>Accessible name of the unit box.</summary>
     public string UnitName => $"{FieldLabel} {_resources.GetString(SmartPlaylistTextKeys.Unit(DurationUnit))}";
 
-    public string StarsText => _resources.GetString(SmartPlaylistTextKeys.Stars);
-
     public string AndText => _resources.GetString(SmartPlaylistTextKeys.And);
 
     public string YesText => _resources.GetString(SmartPlaylistTextKeys.BoolValue(true));
@@ -256,6 +254,12 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         {
             if (!IsDuration)
                 return;
+
+            if (value == DurationUnit)
+            {
+                _chosenUnit = value;
+                return;
+            }
 
             int amount = DurationAmount;
 

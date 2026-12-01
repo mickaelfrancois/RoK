@@ -3155,4 +3155,40 @@
   <data name="smartTokenChip.AutomationProperties.HelpText" xml:space="preserve">
     <value>Прибрати</value>
   </data>
+  <data name="smartEditorKeepTotalSuffix" xml:space="preserve">
+    <value>треків загалом</value>
+  </data>
+  <data name="smartEditorDurationMinutes" xml:space="preserve">
+    <value>{0} хв</value>
+  </data>
+  <data name="smartEditorDurationHours" xml:space="preserve">
+    <value>{0} год {1:00}</value>
+  </data>
+  <data name="smartEditorBackToSimple" xml:space="preserve">
+    <value>Повернутися до одного добору</value>
+  </data>
+  <data name="smartEditorBackToSimpleHint" xml:space="preserve">
+    <value>Залишається лише перший добір, решту буде видалено.</value>
+  </data>
+  <data name="smartEditorAddSelectionButton" xml:space="preserve">
+    <value>Додати добір</value>
+  </data>
+  <data name="smartEditorTracksUnit" xml:space="preserve">
+    <value>треків</value>
+  </data>
+  <data name="smartEditorCollapse" xml:space="preserve">
+    <value>Згорнути {0}</value>
+  </data>
+  <data name="smartEditorExpand" xml:space="preserve">
+    <value>Розгорнути {0}</value>
+  </data>
+  <data name="smartEditorMixTotal" xml:space="preserve">
+    <value>{0} треків</value>
+  </data>
+  <data name="smartEditorMixSpread" xml:space="preserve">
+    <value>розподілено між добірками: {0}</value>
+  </data>
+  <data name="smartEditorSortLead" xml:space="preserve">
+    <value>беручи</value>
+  </data>
 </root>

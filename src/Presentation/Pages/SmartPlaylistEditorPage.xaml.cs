@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Navigation;
@@ -10,6 +12,8 @@ public sealed partial class SmartPlaylistEditorPage : Page
     private const double NarrowThreshold = 900;
 
     private readonly ILogger<SmartPlaylistEditorPage> _logger;
+
+    private bool _isNarrow;
 
     public SmartPlaylistEditorViewModel ViewModel { get; }
 
@@ -45,7 +49,20 @@ public sealed partial class SmartPlaylistEditorPage : Page
 
     private void Page_Loaded(object sender, RoutedEventArgs e)
     {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+        ViewModel.PropertyChanged += OnViewModelPropertyChanged;
         ApplyLayout(ActualWidth);
+        RebuildDistributionBar();
+    }
+
+    private void Page_Unloaded(object sender, RoutedEventArgs e)
+    {
+        ViewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+
+    private void RulesScroll_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateRulesMinHeight();
     }
 
     private void Page_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -55,9 +72,45 @@ public sealed partial class SmartPlaylistEditorPage : Page
 
     private void ApplyLayout(double width)
     {
-        string state = width < NarrowThreshold ? "NarrowLayout" : "WideLayout";
+        _isNarrow = width < NarrowThreshold;
 
-        VisualStateManager.GoToState(this, state, true);
+        VisualStateManager.GoToState(this, _isNarrow ? "NarrowLayout" : "WideLayout", true);
+        UpdateRulesMinHeight();
+    }
+
+    private void UpdateRulesMinHeight()
+    {
+        rulesLayout.MinHeight = _isNarrow ? 0 : rulesScroll.ActualHeight;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is nameof(SmartPlaylistEditorViewModel.TotalSelectionTracks) or nameof(SmartPlaylistEditorViewModel.MixSpreadText) or nameof(SmartPlaylistEditorViewModel.MixTotalText))
+            RebuildDistributionBar();
+    }
+
+    private void RebuildDistributionBar()
+    {
+        distributionBar.ColumnDefinitions.Clear();
+        distributionBar.Children.Clear();
+
+        for (int index = 0; index < ViewModel.Selections.Count; index++)
+        {
+            SmartPlaylistSelectionViewModel selection = ViewModel.Selections[index];
+
+            distributionBar.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(Math.Max(1, selection.TrackCount), GridUnitType.Star) });
+
+            Border segment = new()
+            {
+                Background = new SolidColorBrush(selection.AccentColor),
+                CornerRadius = new CornerRadius(7)
+            };
+
+            Grid.SetColumn(segment, index);
+            distributionBar.Children.Add(segment);
+        }
+
+        AutomationProperties.SetName(distributionBar, $"{ViewModel.MixTotalText} {ViewModel.MixSpreadText}");
     }
 
     private void OnTemplateClick(object sender, RoutedEventArgs e)
@@ -66,13 +119,21 @@ public sealed partial class SmartPlaylistEditorPage : Page
             ViewModel.SelectTemplateCommand.Execute(option);
     }
 
-    private void OnAddRulePicked(object sender, SelectionChangedEventArgs e)
+    private void OnAddRuleFlyoutOpening(object? sender, object e)
     {
-        if (sender is not ComboBox { Tag: SmartPlaylistSelectionViewModel selection } picker || picker.SelectedItem is not SmartPlaylistFieldOption option)
+        if (sender is not MenuFlyout { Target: FrameworkElement { Tag: SmartPlaylistSelectionViewModel selection } } flyout)
             return;
 
-        picker.SelectedItem = null;
-        selection.AddRuleCommand.Execute(option.Definition);
+        flyout.Items.Clear();
+
+        foreach (SmartPlaylistFieldOption option in selection.AvailableFields)
+        {
+            MenuFlyoutItem item = new() { Text = option.Label };
+            SmartPlaylistFieldDefinition definition = option.Definition;
+
+            item.Click += (_, _) => selection.AddRuleCommand.Execute(definition);
+            flyout.Items.Add(item);
+        }
     }
 
     private void OnRemoveTokenClick(object sender, RoutedEventArgs e)

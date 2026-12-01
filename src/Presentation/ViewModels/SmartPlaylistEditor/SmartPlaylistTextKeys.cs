@@ -34,6 +34,20 @@ public static class SmartPlaylistTextKeys
     public const string Save = "smartEditorSave";
     public const string Cancel = "smartEditorCancel";
     public const string Unsaved = "smartEditorUnsaved";
+    public const string KeepTotalSuffix = "smartEditorKeepTotalSuffix";
+
+    public const string DurationMinutes = "smartEditorDurationMinutes";
+
+    public const string DurationHours = "smartEditorDurationHours";
+    public const string BackToSimple = "smartEditorBackToSimple";
+    public const string BackToSimpleHint = "smartEditorBackToSimpleHint";
+    public const string AddSelectionButton = "smartEditorAddSelectionButton";
+    public const string TracksUnit = "smartEditorTracksUnit";
+    public const string Collapse = "smartEditorCollapse";
+    public const string Expand = "smartEditorExpand";
+    public const string MixTotal = "smartEditorMixTotal";
+    public const string MixSpread = "smartEditorMixSpread";
+    public const string SortLead = "smartEditorSortLead";
     public const string GenericOperator = "smartEditorOpGeneric";
 
     private const string OperatorPrefix = "smartEditorOp";
@@ -148,7 +162,8 @@ public static class SmartPlaylistTextKeys
             RemoveRule, NoRules, NameRulesOr, Keep, TracksTaking, RefreshOnPlay, RefreshOnPlayHint, AddSelection,
             SelectionName, SelectionQuota, RemoveSelection, And, Stars, PreviewTitle, PreviewMatching,
             PreviewRetained, PreviewMore, PreviewReroll, CreateHint, Create, Save, Cancel, Unsaved,
-            GenericOperator, BoolValue(true), BoolValue(false)
+            KeepTotalSuffix, DurationMinutes, DurationHours, BackToSimple, BackToSimpleHint, AddSelectionButton, TracksUnit, Collapse, Expand,
+            MixTotal, MixSpread, SortLead, GenericOperator, BoolValue(true), BoolValue(false)
         ];
 
         keys.AddRange(catalog.Fields.Select(definition => definition.LabelKey));
