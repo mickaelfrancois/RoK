@@ -39,7 +39,9 @@ public static class PlaylistHeadeDtoMapping
             TrackMaximum = command.TrackMaximum,
             DurationMaximum = command.DurationMaximum,
             GroupsJson = command.Groups is { Count: > 0 } ? JsonSerializer.Serialize(command.Groups) : string.Empty,
-            Type = command.Type
+            Type = command.Type,
+            RefreshOnPlay = command.RefreshOnPlay,
+            ShuffleOnPlay = command.ShuffleOnPlay
         };
     }
 
@@ -70,6 +72,8 @@ public static class PlaylistHeadeDtoMapping
             TrackMaximum = dto.TrackMaximum,
             DurationMaximum = dto.DurationMaximum,
             Type = dto.Type,
+            RefreshOnPlay = dto.RefreshOnPlay,
+            ShuffleOnPlay = dto.ShuffleOnPlay,
             Groups = dto.Groups ?? new List<PlaylistGroupDto>()
         };
     }

@@ -7,6 +7,7 @@
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
     xmlns:common="using:Rok.Commons" 
+    xmlns:controls="using:CommunityToolkit.WinUI.Controls"
     xmlns:track="using:Rok.ViewModels.Track"
     x:Name="smartPlaylistPage"    
     Loaded="SmartPlaylistPage_Loaded"
@@ -59,7 +60,7 @@
                 <TextBlock x:Name="summaryText" Text="{x:Bind ViewModel.HeaderSummary, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <!-- Actions -->
-                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" Margin="0,6,0,0">
+                <controls:WrapPanel Orientation="Horizontal" HorizontalSpacing="{StaticResource SpacingSmall}" VerticalSpacing="{StaticResource SpacingSmall}" Margin="0,6,0,0">
                     <AppBarButton x:Uid="playlistListen" Style="{StaticResource ListenAppBarButtonStyle}" Width="Auto" MinWidth="0" Command="{x:Bind ViewModel.ListenCommand}" />
 
                     <Button Command="{x:Bind ViewModel.GenerateCommand}">
@@ -69,6 +70,12 @@
                         </StackPanel>
                     </Button>
 
+                    <Button x:Uid="smartPlaylistEditRules" Command="{x:Bind ViewModel.EditRulesCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <SymbolIcon Symbol="Edit" />
+                            <TextBlock x:Uid="smartPlaylistEditRulesText" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
 
                     <Button x:Uid="albumMoreButton">
                         <FontIcon Glyph="&#xE712;" />
@@ -80,158 +87,130 @@
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>
-                </StackPanel>
+                </controls:WrapPanel>
 
                 <!-- Playback setting, kept apart from the action buttons -->
                 <ToggleSwitch x:Uid="playlistRefreshOnPlaySwitch" IsOn="{x:Bind ViewModel.RefreshOnPlay, Mode=TwoWay}" MinWidth="0" MinHeight="0" Margin="0,2,0,0" FontSize="{StaticResource FontSizeSmall}" />
             </StackPanel>
         </Grid>
 
-        <Pivot x:Name="playlistPivot" Grid.Row="1" ScrollViewer.VerticalScrollBarVisibility="Auto">
-            <PivotItem x:Uid="playlistViewTabConfiguration">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="40"></RowDefinition>
-                        <RowDefinition Height="40"></RowDefinition>
-                        <RowDefinition Height="*"></RowDefinition>
-                    </Grid.RowDefinitions>
+        <Grid Grid.Row="1" Style="{StaticResource FileGridStyle}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="{StaticResource GridHeaderTracksHeight}" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
 
+            <!-- Grid headers -->
+            <Grid Style="{StaticResource TracksGridStyle}" Padding="8,0,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="{StaticResource GridHeaderTracksTitleColumnWidth}" />
+                    <ColumnDefinition Width="{StaticResource GridHeaderTracksArtistColumnWidth}" />
+                    <ColumnDefinition Width="{StaticResource GridHeaderTracksAlbumColumnWidth}" />
+                    <ColumnDefinition Width="{StaticResource GridHeaderTracksDurationColumnWidth}" />
+                    <ColumnDefinition Width="{StaticResource GridHeaderTracksScoreColumnWidth}" />
+                </Grid.ColumnDefinitions>
+
+                <HyperlinkButton Grid.Column="0" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Title" Style="{StaticResource HeaderHyperlinkStyle}" Margin="20,0,0,0">
                     <StackPanel Orientation="Horizontal">
-                        <TextBlock x:Uid="PlaylistTrackCount" VerticalAlignment="Center" Margin="0,0,8,0" />
-                        <NumberBox VerticalAlignment="Center" Value="{x:Bind ViewModel.TrackMaximumValue, Mode=TwoWay}" Width="50" HorizontalAlignment="Left" />
+                        <TextBlock x:Uid="gridHeaderTitle" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
+                        <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsTitleSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
                     </StackPanel>
+                </HyperlinkButton>
 
-                    <StackPanel Grid.Row="1" Orientation="Horizontal" VerticalAlignment="Top">
-                        <Button Click="PlaylistSave_Click" Margin="0,0,8,0">
-                            <StackPanel Orientation="Horizontal">
-                                <SymbolIcon Symbol="Save"></SymbolIcon>
-                                <TextBlock x:Uid="playlistSave" Margin="2,0,0,0" VerticalAlignment="Center"></TextBlock>
-                            </StackPanel>
-                        </Button>
-                        <Button Click="GroupNew_Click">
-                            <StackPanel Orientation="Horizontal">
-                                <SymbolIcon Symbol="Add"></SymbolIcon>
-                                <TextBlock x:Uid="playlistGroupNew" Margin="2,0,0,0" VerticalAlignment="Center"></TextBlock>
-                            </StackPanel>
-                        </Button>
+                <HyperlinkButton Grid.Column="1" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Artist" Style="{StaticResource HeaderHyperlinkStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Uid="gridHeaderArtist" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
+                        <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsArtistSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
                     </StackPanel>
+                </HyperlinkButton>
 
-                    <ListBox x:Name="lvGroup" Grid.Row="2" Background="Transparent" BorderThickness="0,1,0,0" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" />
-                </Grid>
-            </PivotItem>
+                <HyperlinkButton Grid.Column="2" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Album" Style="{StaticResource HeaderHyperlinkStyle}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Uid="gridHeaderAlbum" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
+                        <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsAlbumSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                    </StackPanel>
+                </HyperlinkButton>
 
-            <PivotItem x:Uid="playlistViewTabTracks" x:Name="playlistViewTabTracks">
-                <Grid Style="{StaticResource FileGridStyle}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="{StaticResource GridHeaderTracksHeight}" />
-                        <RowDefinition />
-                    </Grid.RowDefinitions>
+                <HyperlinkButton Grid.Column="3" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Duration" Style="{StaticResource HeaderHyperlinkStyle}" HorizontalAlignment="Right" Margin="0,0,14,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Uid="gridHeaderDuration" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
+                        <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsDurationSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                    </StackPanel>
+                </HyperlinkButton>
 
-                    <!-- Grid headers -->
-                    <Grid Style="{StaticResource TracksGridStyle}" Padding="8,0,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="{StaticResource GridHeaderTracksTitleColumnWidth}" />
-                            <ColumnDefinition Width="{StaticResource GridHeaderTracksArtistColumnWidth}" />
-                            <ColumnDefinition Width="{StaticResource GridHeaderTracksAlbumColumnWidth}" />
-                            <ColumnDefinition Width="{StaticResource GridHeaderTracksDurationColumnWidth}" />
-                            <ColumnDefinition Width="{StaticResource GridHeaderTracksScoreColumnWidth}" />
-                        </Grid.ColumnDefinitions>
+                <HyperlinkButton Grid.Column="4" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Score" Style="{StaticResource HeaderHyperlinkStyle}" Margin="20,0,0,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock x:Uid="gridHeaderScore" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
+                        <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsScoreSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+                    </StackPanel>
+                </HyperlinkButton>
+            </Grid>
 
-                        <HyperlinkButton Grid.Column="0" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Title" Style="{StaticResource HeaderHyperlinkStyle}" Margin="20,0,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Uid="gridHeaderTitle" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
-                                <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsTitleSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
+            <common:ListViewExtended x:Name="tracksList" ItemsSource="{x:Bind ViewModel.Tracks}" ContainerContentChanging="TracksListContainerContentChanging" Grid.Row="1" BorderThickness="0" ItemContainerStyle="{StaticResource TracksListViewItemStyle}" Margin="0" IsItemClickEnabled="True" Visibility="{x:Bind ViewModel.IsTracksEmpty, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}">
+                <ListView.ItemTemplate>
+                    <DataTemplate x:DataType="track:TrackViewModel">
+                        <Grid Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="{StaticResource GridHeaderTracksTitleColumnWidth}" />
+                                <ColumnDefinition Width="{StaticResource GridHeaderTracksArtistColumnWidth}" />
+                                <ColumnDefinition Width="{StaticResource GridHeaderTracksAlbumColumnWidth}" />
+                                <ColumnDefinition Width="{StaticResource GridHeaderTracksDurationColumnWidth}" />
+                                <ColumnDefinition Width="{StaticResource GridHeaderTracksScoreColumnWidth}" />
+                            </Grid.ColumnDefinitions>
+
+                            <Grid.ContextFlyout>
+                                <MenuFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
+                                    <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Command="{Binding ViewModel.RemoveFromPlaylistCommand, ElementName=smartPlaylistPage}" CommandParameter="{x:Bind Track.Id}">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xECC9;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem x:Uid="trackFlyoutListen" Icon="Play" Command="{x:Bind ListenCommand}" CommandParameter="{x:Bind}" />
+                                    <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
+                                    <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}" Visibility="Collapsed" >
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xe93c;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                    <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}"/>
+                                    <MenuFlyoutSeparator />
+                                    <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
+                                        <MenuFlyoutItem.Icon>
+                                            <FontIcon Glyph="&#xE90B;" />
+                                        </MenuFlyoutItem.Icon>
+                                    </MenuFlyoutItem>
+                                </MenuFlyout>
+                            </Grid.ContextFlyout>
+
+                            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                                <TextBlock x:Name="RowIndexText" Style="{StaticResource GridTracksRowIndexTextBlockStyle}" />
+                                <HyperlinkButton Style="{StaticResource GridTracksTitleHyperlinkButtonStyle}" Click="OnTrackTitleClick" Tag="{x:Bind}" />
+                                <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Synchronized, Mode=OneWay}" Style="{StaticResource GridTracksSyncLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
+                                <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Plain, Mode=OneWay}" Style="{StaticResource GridTracksPlainLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
                             </StackPanel>
-                        </HyperlinkButton>
 
-                        <HyperlinkButton Grid.Column="1" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Artist" Style="{StaticResource HeaderHyperlinkStyle}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Uid="gridHeaderArtist" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
-                                <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsArtistSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
-                            </StackPanel>
-                        </HyperlinkButton>
+                            <HyperlinkButton Grid.Column="1" Style="{StaticResource GridTracksArtistHyperlinkButtonStyle}" Command="{x:Bind ArtistOpenCommand}" />
+                            <HyperlinkButton Grid.Column="2" Style="{StaticResource GridTracksAlbumHyperlinkButtonStyle}" Command="{x:Bind AlbumOpenCommand}" />
 
-                        <HyperlinkButton Grid.Column="2" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Album" Style="{StaticResource HeaderHyperlinkStyle}">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Uid="gridHeaderAlbum" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
-                                <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsAlbumSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
-                            </StackPanel>
-                        </HyperlinkButton>
-
-                        <HyperlinkButton Grid.Column="3" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Duration" Style="{StaticResource HeaderHyperlinkStyle}" HorizontalAlignment="Right" Margin="0,0,14,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Uid="gridHeaderDuration" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
-                                <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsDurationSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
-                            </StackPanel>
-                        </HyperlinkButton>
-
-                        <HyperlinkButton Grid.Column="4" Command="{x:Bind ViewModel.SortCommand}" CommandParameter="Score" Style="{StaticResource HeaderHyperlinkStyle}" Margin="20,0,0,0">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock x:Uid="gridHeaderScore" Style="{StaticResource GridHeaderTracksTextBlockStyle}" Margin="0" />
-                                <FontIcon Glyph="{x:Bind ViewModel.GetSortGlyph(ViewModel.SortDescending), Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" Margin="5,0,0,0" Visibility="{x:Bind ViewModel.IsScoreSorted, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}" />
-                            </StackPanel>
-                        </HyperlinkButton>
-                    </Grid>
-
-                    <common:ListViewExtended x:Name="tracksList" ItemsSource="{x:Bind ViewModel.Tracks}" ContainerContentChanging="TracksListContainerContentChanging" Grid.Row="1" BorderThickness="0" ItemContainerStyle="{StaticResource TracksListViewItemStyle}" Margin="0" IsItemClickEnabled="True" Visibility="{x:Bind ViewModel.IsTracksEmpty, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}">
-                        <ListView.ItemTemplate>
-                            <DataTemplate x:DataType="track:TrackViewModel">
-                                <Grid Background="Transparent">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="{StaticResource GridHeaderTracksTitleColumnWidth}" />
-                                        <ColumnDefinition Width="{StaticResource GridHeaderTracksArtistColumnWidth}" />
-                                        <ColumnDefinition Width="{StaticResource GridHeaderTracksAlbumColumnWidth}" />
-                                        <ColumnDefinition Width="{StaticResource GridHeaderTracksDurationColumnWidth}" />
-                                        <ColumnDefinition Width="{StaticResource GridHeaderTracksScoreColumnWidth}" />
-                                    </Grid.ColumnDefinitions>
-
-                                    <Grid.ContextFlyout>
-                                        <MenuFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
-                                            <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Command="{Binding ViewModel.RemoveFromPlaylistCommand, ElementName=smartPlaylistPage}" CommandParameter="{x:Bind Track.Id}">
-                                                <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xECC9;" />
-                                                </MenuFlyoutItem.Icon>
-                                            </MenuFlyoutItem>
-                                            <MenuFlyoutSeparator />
-                                            <MenuFlyoutItem x:Uid="trackFlyoutListen" Icon="Play" Command="{x:Bind ListenCommand}" CommandParameter="{x:Bind}" />
-                                            <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
-                                            <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}" Visibility="Collapsed" >
-                                                <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xe93c;" />
-                                                </MenuFlyoutItem.Icon>
-                                            </MenuFlyoutItem>
-                                            <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}"/>
-                                            <MenuFlyoutSeparator />
-                                            <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
-                                                <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xE90B;" />
-                                                </MenuFlyoutItem.Icon>
-                                            </MenuFlyoutItem>
-                                        </MenuFlyout>
-                                    </Grid.ContextFlyout>
-
-                                    <StackPanel Grid.Column="0" Orientation="Horizontal">
-                                        <TextBlock x:Name="RowIndexText" Style="{StaticResource GridTracksRowIndexTextBlockStyle}" />
-                                        <HyperlinkButton Style="{StaticResource GridTracksTitleHyperlinkButtonStyle}" Click="OnTrackTitleClick" Tag="{x:Bind}" />
-                                        <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Synchronized, Mode=OneWay}" Style="{StaticResource GridTracksSyncLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
-                                        <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Plain, Mode=OneWay}" Style="{StaticResource GridTracksPlainLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
-                                    </StackPanel>
-
-                                    <HyperlinkButton Grid.Column="1" Style="{StaticResource GridTracksArtistHyperlinkButtonStyle}" Command="{x:Bind ArtistOpenCommand}" />
-                                    <HyperlinkButton Grid.Column="2" Style="{StaticResource GridTracksAlbumHyperlinkButtonStyle}" Command="{x:Bind AlbumOpenCommand}" />
-
-                                    <TextBlock Grid.Column="3" Text="{x:Bind DurationStr}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            <TextBlock Grid.Column="3" Text="{x:Bind DurationStr}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <common:RatingControlLightControl Grid.Column="4" Style="{StaticResource GridTracksScoreStyle}" RatingValue="{x:Bind Score, Mode=TwoWay}" />
-                                </Grid>
-                            </DataTemplate>
-                        </ListView.ItemTemplate>
-                    </common:ListViewExtended>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </common:ListViewExtended>
 
-                    <!-- Empty state -->
-                    <common:EmptyStateControl x:Uid="smartPlaylistNoTracks" Glyph="&#xE8D6;" Grid.Row="1"
-                                              Visibility="{x:Bind ViewModel.IsTracksEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                </Grid>
-            </PivotItem>
-        </Pivot>
+            <!-- Empty state -->
+            <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource SpacingMedium}"
+                        Visibility="{x:Bind ViewModel.IsTracksEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <common:EmptyStateControl x:Uid="smartPlaylistNoTracks" Glyph="&#xE8D6;" />
+                <Button x:Uid="smartPlaylistEditRules" HorizontalAlignment="Center" Command="{x:Bind ViewModel.EditRulesCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <SymbolIcon Symbol="Edit" />
+                        <TextBlock x:Uid="smartPlaylistEditRulesText" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
     </Grid>
 </Page>

@@ -450,9 +450,6 @@
   <data name="menuRadios.Content" xml:space="preserve">
     <value>Radios</value>
   </data>
-  <data name="groupDefaultName" xml:space="preserve">
-    <value>New group</value>
-  </data>
   <data name="artists" xml:space="preserve">
     <value>artists</value>
   </data>
@@ -494,138 +491,6 @@
   </data>
   <data name="searchBox.PlaceholderText" xml:space="preserve">
     <value>Search for songs, artists, albums</value>
-  </data>
-  <data name="playlistGroupEntityArtists" xml:space="preserve">
-    <value>Artists</value>
-  </data>
-  <data name="playlistGroupEntityGenres" xml:space="preserve">
-    <value>Genres</value>
-  </data>
-  <data name="playlistGroupEntityTracks" xml:space="preserve">
-    <value>Tracks</value>
-  </data>
-  <data name="playlistGroupEntityAlbums" xml:space="preserve">
-    <value>Albums</value>
-  </data>
-  <data name="playlistGroupEntityCountries" xml:space="preserve">
-    <value>Countries</value>
-  </data>
-  <data name="playlistGroupFieldScore" xml:space="preserve">
-    <value>Score</value>
-  </data>
-  <data name="playlistGroupFieldListenCount" xml:space="preserve">
-    <value>Listen count</value>
-  </data>
-  <data name="playlistGroupFieldLive" xml:space="preserve">
-    <value>Is live</value>
-  </data>
-  <data name="playlistGroupFieldAddDate" xml:space="preserve">
-    <value>Date add</value>
-  </data>
-  <data name="playlistGroupFieldBitrate" xml:space="preserve">
-    <value>Bitrate</value>
-  </data>
-  <data name="playlistGroupFieldLastListen" xml:space="preserve">
-    <value>LastListen</value>
-  </data>
-  <data name="playlistGroupFieldSkipCount" xml:space="preserve">
-    <value>Skip count</value>
-  </data>
-  <data name="playlistGroupFieldName" xml:space="preserve">
-    <value>Name</value>
-  </data>
-  <data name="playlistGroupFieldFavorite" xml:space="preserve">
-    <value>Favorite</value>
-  </data>
-  <data name="playlistGroupFieldAlbumCount" xml:space="preserve">
-    <value>Studio album</value>
-  </data>
-  <data name="playlistGroupFieldBestofCount" xml:space="preserve">
-    <value>Best of</value>
-  </data>
-  <data name="playlistGroupFieldCompilationCount" xml:space="preserve">
-    <value>Compilation</value>
-  </data>
-  <data name="playlistGroupFieldTrackCount" xml:space="preserve">
-    <value>Track count</value>
-  </data>
-  <data name="playlistGroupFieldYear" xml:space="preserve">
-    <value>Year</value>
-  </data>
-  <data name="playlistGroupFieldReleaseDate" xml:space="preserve">
-    <value>Release date</value>
-  </data>
-  <data name="playlistGroupFieldArtistCount" xml:space="preserve">
-    <value>Artist count</value>
-  </data>
-  <data name="playlistGroupOperatorEquals" xml:space="preserve">
-    <value>Equals</value>
-  </data>
-  <data name="playlistGroupOperatorNotEquals" xml:space="preserve">
-    <value>Not equals</value>
-  </data>
-  <data name="playlistGroupOperatorGreaterThan" xml:space="preserve">
-    <value>Greater than</value>
-  </data>
-  <data name="playlistGroupOperatorLessThan" xml:space="preserve">
-    <value>Less than</value>
-  </data>
-  <data name="playlistGroupOperatorContains" xml:space="preserve">
-    <value>Contains</value>
-  </data>
-  <data name="playlistGroupOperatorNotContains" xml:space="preserve">
-    <value>Not contains</value>
-  </data>
-  <data name="playlistGroupOperatorStartWith" xml:space="preserve">
-    <value>Start with</value>
-  </data>
-  <data name="playlistGroupOperatorEndsWith" xml:space="preserve">
-    <value>Ends with</value>
-  </data>
-  <data name="playlistGroupOperatorBetween" xml:space="preserve">
-    <value>Between</value>
-  </data>
-  <data name="playlistGroupValueTrue" xml:space="preserve">
-    <value>True</value>
-  </data>
-  <data name="playlistGroupValueFalse" xml:space="preserve">
-    <value>False</value>
-  </data>
-  <data name="playlistGroupSortRandom" xml:space="preserve">
-    <value>Random</value>
-  </data>
-  <data name="playlistGroupSortMostPlayed" xml:space="preserve">
-    <value>Most played</value>
-  </data>
-  <data name="playlistGroupSortLeastPlayed" xml:space="preserve">
-    <value>Least played</value>
-  </data>
-  <data name="playlistGroupSortMostRecent" xml:space="preserve">
-    <value>Most recent</value>
-  </data>
-  <data name="playlistGroupSortLeastRecent" xml:space="preserve">
-    <value>Least recent</value>
-  </data>
-  <data name="playlistGroupSortHighestRated" xml:space="preserve">
-    <value>Highest rated</value>
-  </data>
-  <data name="playlistGroupSortLowestRated" xml:space="preserve">
-    <value>Lowest rated</value>
-  </data>
-  <data name="playlistGroupSortOldest" xml:space="preserve">
-    <value>Oldest</value>
-  </data>
-  <data name="playlistGroupSortNewest" xml:space="preserve">
-    <value>Newest</value>
-  </data>
-  <data name="playlistGroupGroupName.Text" xml:space="preserve">
-    <value>Group name</value>
-  </data>
-  <data name="playlistGroupMaximumSongs.Text" xml:space="preserve">
-    <value>Maximum songs</value>
-  </data>
-  <data name="playlistGroupSortBy.Text" xml:space="preserve">
-    <value>Sort by</value>
   </data>
   <data name="genSearchNoResult" xml:space="preserve">
     <value>No result</value>
@@ -922,18 +787,6 @@
   <data name="playlistRefresh.Label" xml:space="preserve">
     <value>Refresh</value>
   </data>
-  <data name="playlistSave.Text" xml:space="preserve">
-    <value>Save</value>
-  </data>
-  <data name="playlistGroupNew.Text" xml:space="preserve">
-    <value>New group</value>
-  </data>
-  <data name="playlistViewTabConfiguration.Header" xml:space="preserve">
-    <value>Configuration</value>
-  </data>
-  <data name="playlistViewTabTracks.Header" xml:space="preserve">
-    <value>Songs</value>
-  </data>
   <data name="filterByGenreMenu.Text" xml:space="preserve">
     <value>genres</value>
   </data>
@@ -1215,9 +1068,6 @@
   </data>
   <data name="Original" xml:space="preserve">
     <value>Original</value>
-  </data>
-  <data name="playlistGroupFieldUnitDays" xml:space="preserve">
-    <value>days</value>
   </data>
   <data name="gridHeaderGenre.Text" xml:space="preserve">
     <value>Style</value>
@@ -2155,9 +2005,6 @@
   <data name="artistFavoriteButton.AutomationProperties.Name" xml:space="preserve">
     <value>Add or remove from favorites</value>
   </data>
-  <data name="PlaylistTrackCount.Text" xml:space="preserve">
-    <value>Track count:</value>
-  </data>
   <data name="optionsLanguageLabel.Text" xml:space="preserve">
     <value>Language</value>
   </data>
@@ -3018,5 +2865,404 @@
   </data>
   <data name="albumMergeError_NotFound" xml:space="preserve">
     <value>An album no longer exists.</value>
+  </data>
+  <data name="smartEditorTemplatesTitle" xml:space="preserve">
+    <value>New smart playlist</value>
+  </data>
+  <data name="smartEditorTemplatesIntro" xml:space="preserve">
+    <value>It fills itself from rules. Start from a template; you can adjust everything afterwards.</value>
+  </data>
+  <data name="smartEditorTemplatesNothingSaved" xml:space="preserve">
+    <value>Nothing is saved until you click “Create” in the next step.</value>
+  </data>
+  <data name="smartEditorKickerNew" xml:space="preserve">
+    <value>NEW SMART PLAYLIST</value>
+  </data>
+  <data name="smartEditorKickerEdit" xml:space="preserve">
+    <value>EDIT SMART PLAYLIST</value>
+  </data>
+  <data name="smartEditorNameLabel" xml:space="preserve">
+    <value>Playlist name</value>
+  </data>
+  <data name="smartEditorMatchAll" xml:space="preserve">
+    <value>Take the tracks that match all the rules</value>
+  </data>
+  <data name="smartEditorAddRule" xml:space="preserve">
+    <value>Add a rule</value>
+  </data>
+  <data name="smartEditorRemoveRule" xml:space="preserve">
+    <value>Remove the rule {0}</value>
+  </data>
+  <data name="smartEditorNoRules" xml:space="preserve">
+    <value>All the tracks in the library</value>
+  </data>
+  <data name="smartEditorNameRulesOr" xml:space="preserve">
+    <value>Rules on the name of the same kind of item are combined with “or”</value>
+  </data>
+  <data name="smartEditorKeep" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="smartEditorTracksTaking" xml:space="preserve">
+    <value>tracks, taking</value>
+  </data>
+  <data name="smartEditorRefreshOnPlay" xml:space="preserve">
+    <value>New selection each time it plays</value>
+  </data>
+  <data name="smartEditorRefreshOnPlayHint" xml:space="preserve">
+    <value>The tracks are drawn again every time you start the playlist.</value>
+  </data>
+  <data name="smartEditorAddSelection" xml:space="preserve">
+    <value>Mix several selections (advanced)</value>
+  </data>
+  <data name="smartEditorSelectionName" xml:space="preserve">
+    <value>Selection name</value>
+  </data>
+  <data name="smartEditorSelectionQuota" xml:space="preserve">
+    <value>{0} tracks per round</value>
+  </data>
+  <data name="smartEditorRemoveSelection" xml:space="preserve">
+    <value>Remove the selection</value>
+  </data>
+  <data name="smartEditorAnd" xml:space="preserve">
+    <value>and</value>
+  </data>
+  <data name="smartEditorStars" xml:space="preserve">
+    <value>star(s)</value>
+  </data>
+  <data name="smartEditorPreviewTitle" xml:space="preserve">
+    <value>LIVE PREVIEW</value>
+  </data>
+  <data name="smartEditorPreviewMatching" xml:space="preserve">
+    <value>{0} tracks match</value>
+  </data>
+  <data name="smartEditorPreviewRetained" xml:space="preserve">
+    <value>{0} kept · about {1}</value>
+  </data>
+  <data name="smartEditorPreviewMore" xml:space="preserve">
+    <value>… and {0} more</value>
+  </data>
+  <data name="smartEditorPreviewReroll" xml:space="preserve">
+    <value>Draw again</value>
+  </data>
+  <data name="smartEditorCreateHint" xml:space="preserve">
+    <value>The playlist will be created with these tracks. The rules stay editable.</value>
+  </data>
+  <data name="smartEditorCreate" xml:space="preserve">
+    <value>Create the playlist</value>
+  </data>
+  <data name="smartEditorSave" xml:space="preserve">
+    <value>Save</value>
+  </data>
+  <data name="smartEditorCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="smartEditorUnsaved" xml:space="preserve">
+    <value>Unsaved changes</value>
+  </data>
+  <data name="smartEditorOpGeneric" xml:space="preserve">
+    <value>matches</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderArtists" xml:space="preserve">
+    <value>Add an artist…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderAlbums" xml:space="preserve">
+    <value>Add an album…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderTracks" xml:space="preserve">
+    <value>Add a track…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderGenres" xml:space="preserve">
+    <value>Add a genre…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderCountries" xml:space="preserve">
+    <value>Add a country…</value>
+  </data>
+  <data name="smartEditorUnitDays" xml:space="preserve">
+    <value>day(s)</value>
+  </data>
+  <data name="smartEditorUnitWeeks" xml:space="preserve">
+    <value>week(s)</value>
+  </data>
+  <data name="smartEditorUnitMonths" xml:space="preserve">
+    <value>month(s)</value>
+  </data>
+  <data name="smartEditorUnitYears" xml:space="preserve">
+    <value>year(s)</value>
+  </data>
+  <data name="smartEditorSortRandom" xml:space="preserve">
+    <value>at random</value>
+  </data>
+  <data name="smartEditorSortMostPlayed" xml:space="preserve">
+    <value>most played</value>
+  </data>
+  <data name="smartEditorSortLeastPlayed" xml:space="preserve">
+    <value>least played</value>
+  </data>
+  <data name="smartEditorSortMostRecent" xml:space="preserve">
+    <value>most recently played</value>
+  </data>
+  <data name="smartEditorSortLeastRecent" xml:space="preserve">
+    <value>least recently played</value>
+  </data>
+  <data name="smartEditorSortHighestRated" xml:space="preserve">
+    <value>highest rated</value>
+  </data>
+  <data name="smartEditorSortLowestRated" xml:space="preserve">
+    <value>lowest rated</value>
+  </data>
+  <data name="smartEditorSortOldest" xml:space="preserve">
+    <value>added longest ago</value>
+  </data>
+  <data name="smartEditorSortNewest" xml:space="preserve">
+    <value>most recently added</value>
+  </data>
+  <data name="smartEditorTemplateTopRatedName" xml:space="preserve">
+    <value>Top rated</value>
+  </data>
+  <data name="smartEditorTemplateTopRatedRule" xml:space="preserve">
+    <value>Tracks rated 4 stars or more.</value>
+  </data>
+  <data name="smartEditorTemplateRecentName" xml:space="preserve">
+    <value>Recently added</value>
+  </data>
+  <data name="smartEditorTemplateRecentRule" xml:space="preserve">
+    <value>Tracks added in the last 30 days.</value>
+  </data>
+  <data name="smartEditorTemplateRediscoverName" xml:space="preserve">
+    <value>Rediscoveries</value>
+  </data>
+  <data name="smartEditorTemplateRediscoverRule" xml:space="preserve">
+    <value>Loved tracks not played for over a year.</value>
+  </data>
+  <data name="smartEditorTemplateNeverPlayedName" xml:space="preserve">
+    <value>Never played</value>
+  </data>
+  <data name="smartEditorTemplateNeverPlayedRule" xml:space="preserve">
+    <value>Tracks that have never been played.</value>
+  </data>
+  <data name="smartEditorTemplateMostPlayedName" xml:space="preserve">
+    <value>Most played</value>
+  </data>
+  <data name="smartEditorTemplateMostPlayedRule" xml:space="preserve">
+    <value>Your 50 most played tracks.</value>
+  </data>
+  <data name="smartEditorTemplateGenreEraName" xml:space="preserve">
+    <value>A genre, an era</value>
+  </data>
+  <data name="smartEditorTemplateGenreEraRule" xml:space="preserve">
+    <value>A genre and a period of your choice.</value>
+  </data>
+  <data name="smartEditorTemplateBlankName" xml:space="preserve">
+    <value>Start from scratch</value>
+  </data>
+  <data name="smartEditorTemplateBlankRule" xml:space="preserve">
+    <value>No rules: you build everything.</value>
+  </data>
+  <data name="smartEditorFieldTracksScore" xml:space="preserve">
+    <value>Rating</value>
+  </data>
+  <data name="smartEditorFieldTracksListenCount" xml:space="preserve">
+    <value>Play count</value>
+  </data>
+  <data name="smartEditorFieldTracksLastListen" xml:space="preserve">
+    <value>Last played</value>
+  </data>
+  <data name="smartEditorFieldTracksCreatDate" xml:space="preserve">
+    <value>Date added</value>
+  </data>
+  <data name="smartEditorFieldTracksIsLive" xml:space="preserve">
+    <value>Live track</value>
+  </data>
+  <data name="smartEditorFieldTracksSkipCount" xml:space="preserve">
+    <value>Skip count</value>
+  </data>
+  <data name="smartEditorFieldTracksBitrate" xml:space="preserve">
+    <value>Bitrate</value>
+  </data>
+  <data name="smartEditorFieldTracksName" xml:space="preserve">
+    <value>Title</value>
+  </data>
+  <data name="smartEditorFieldAlbumsName" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="smartEditorFieldAlbumsYear" xml:space="preserve">
+    <value>Album year</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsFavorite" xml:space="preserve">
+    <value>Favorite album</value>
+  </data>
+  <data name="smartEditorFieldAlbumsListenCount" xml:space="preserve">
+    <value>Album play count</value>
+  </data>
+  <data name="smartEditorFieldAlbumsLastListen" xml:space="preserve">
+    <value>Album last played</value>
+  </data>
+  <data name="smartEditorFieldAlbumsCreatDate" xml:space="preserve">
+    <value>Album date added</value>
+  </data>
+  <data name="smartEditorFieldAlbumsReleaseDate" xml:space="preserve">
+    <value>Release date</value>
+  </data>
+  <data name="smartEditorFieldAlbumsTrackCount" xml:space="preserve">
+    <value>Album track count</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsBestof" xml:space="preserve">
+    <value>Best-of album</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsCompilation" xml:space="preserve">
+    <value>Compilation album</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsLive" xml:space="preserve">
+    <value>Live album</value>
+  </data>
+  <data name="smartEditorFieldAlbumsSkipCount" xml:space="preserve">
+    <value>Album skip count</value>
+  </data>
+  <data name="smartEditorFieldArtistsName" xml:space="preserve">
+    <value>Artist</value>
+  </data>
+  <data name="smartEditorFieldArtistsIsFavorite" xml:space="preserve">
+    <value>Favorite artist</value>
+  </data>
+  <data name="smartEditorFieldArtistsListenCount" xml:space="preserve">
+    <value>Artist play count</value>
+  </data>
+  <data name="smartEditorFieldArtistsLastListen" xml:space="preserve">
+    <value>Artist last played</value>
+  </data>
+  <data name="smartEditorFieldArtistsCreatDate" xml:space="preserve">
+    <value>Artist date added</value>
+  </data>
+  <data name="smartEditorFieldArtistsTrackCount" xml:space="preserve">
+    <value>Artist track count</value>
+  </data>
+  <data name="smartEditorFieldArtistsAlbumCount" xml:space="preserve">
+    <value>Artist studio albums</value>
+  </data>
+  <data name="smartEditorFieldArtistsBestofCount" xml:space="preserve">
+    <value>Artist best-of albums</value>
+  </data>
+  <data name="smartEditorFieldArtistsCompilationCount" xml:space="preserve">
+    <value>Artist compilations</value>
+  </data>
+  <data name="smartEditorFieldArtistsSkipCount" xml:space="preserve">
+    <value>Artist skip count</value>
+  </data>
+  <data name="smartEditorFieldGenresName" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="smartEditorFieldGenresIsFavorite" xml:space="preserve">
+    <value>Favorite genre</value>
+  </data>
+  <data name="smartEditorFieldGenresListenCount" xml:space="preserve">
+    <value>Genre play count</value>
+  </data>
+  <data name="smartEditorFieldGenresTrackCount" xml:space="preserve">
+    <value>Genre track count</value>
+  </data>
+  <data name="smartEditorFieldGenresAlbumCount" xml:space="preserve">
+    <value>Genre studio albums</value>
+  </data>
+  <data name="smartEditorFieldGenresArtistCount" xml:space="preserve">
+    <value>Genre artist count</value>
+  </data>
+  <data name="smartEditorFieldGenresBestofCount" xml:space="preserve">
+    <value>Genre best-of albums</value>
+  </data>
+  <data name="smartEditorFieldGenresCompilationCount" xml:space="preserve">
+    <value>Genre compilations</value>
+  </data>
+  <data name="smartEditorFieldCountriesName" xml:space="preserve">
+    <value>Country</value>
+  </data>
+  <data name="smartEditorOpScoreAtLeast" xml:space="preserve">
+    <value>is at least</value>
+  </data>
+  <data name="smartEditorOpScoreEquals" xml:space="preserve">
+    <value>is</value>
+  </data>
+  <data name="smartEditorOpScoreNotEquals" xml:space="preserve">
+    <value>is not</value>
+  </data>
+  <data name="smartEditorOpScoreLessThan" xml:space="preserve">
+    <value>is below</value>
+  </data>
+  <data name="smartEditorOpScoreBetween" xml:space="preserve">
+    <value>is between</value>
+  </data>
+  <data name="smartEditorOpIntEquals" xml:space="preserve">
+    <value>is equal to</value>
+  </data>
+  <data name="smartEditorOpIntNotEquals" xml:space="preserve">
+    <value>is different from</value>
+  </data>
+  <data name="smartEditorOpIntGreaterThan" xml:space="preserve">
+    <value>is greater than</value>
+  </data>
+  <data name="smartEditorOpIntLessThan" xml:space="preserve">
+    <value>is less than</value>
+  </data>
+  <data name="smartEditorOpIntBetween" xml:space="preserve">
+    <value>is between</value>
+  </data>
+  <data name="smartEditorOpDayLessThan" xml:space="preserve">
+    <value>in the last</value>
+  </data>
+  <data name="smartEditorOpDayGreaterThan" xml:space="preserve">
+    <value>longer ago than</value>
+  </data>
+  <data name="smartEditorOpDayEquals" xml:space="preserve">
+    <value>exactly</value>
+  </data>
+  <data name="smartEditorOpDayNotEquals" xml:space="preserve">
+    <value>not exactly</value>
+  </data>
+  <data name="smartEditorOpDayBetween" xml:space="preserve">
+    <value>between</value>
+  </data>
+  <data name="smartEditorOpBoolEquals" xml:space="preserve">
+    <value>is</value>
+  </data>
+  <data name="smartEditorOpBoolNotEquals" xml:space="preserve">
+    <value>is not</value>
+  </data>
+  <data name="smartEditorOpBoolIsTrue" xml:space="preserve">
+    <value>yes</value>
+  </data>
+  <data name="smartEditorOpBoolIsFalse" xml:space="preserve">
+    <value>no</value>
+  </data>
+  <data name="smartEditorOpStringOneOf" xml:space="preserve">
+    <value>is one of</value>
+  </data>
+  <data name="smartEditorOpStringNotEquals" xml:space="preserve">
+    <value>is not</value>
+  </data>
+  <data name="smartEditorOpStringContains" xml:space="preserve">
+    <value>contains</value>
+  </data>
+  <data name="smartEditorOpStringNotContains" xml:space="preserve">
+    <value>does not contain</value>
+  </data>
+  <data name="smartEditorOpStringStartsWith" xml:space="preserve">
+    <value>starts with</value>
+  </data>
+  <data name="smartEditorOpStringEndsWith" xml:space="preserve">
+    <value>ends with</value>
+  </data>
+  <data name="smartPlaylistEditRules.AutomationProperties.Name" xml:space="preserve">
+    <value>Edit the rules</value>
+  </data>
+  <data name="smartPlaylistEditRules.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Edit the rules</value>
+  </data>
+  <data name="smartPlaylistEditRulesText.Text" xml:space="preserve">
+    <value>Edit the rules</value>
+  </data>
+  <data name="smartTokenChip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="smartTokenChip.AutomationProperties.HelpText" xml:space="preserve">
+    <value>Remove</value>
   </data>
 </root>

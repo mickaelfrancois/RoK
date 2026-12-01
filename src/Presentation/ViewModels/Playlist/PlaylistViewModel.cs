@@ -268,15 +268,12 @@ public partial class PlaylistViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SavePlaylistAsync(List<PlaylistGroupDto>? groups)
+    private void EditRules()
     {
-        bool updated = await _updateService.SavePlaylistAsync(Playlist, Tracks, forceUpdate: true, groups);
-
-        if (!updated)
+        if (Playlist.Id <= 0)
             return;
 
-        LoadPicture();
-        OnPropertyChanged();
+        _navigationService.NavigateToSmartPlaylistEditor(Playlist.Id);
     }
 
     [RelayCommand]

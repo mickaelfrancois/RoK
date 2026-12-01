@@ -161,4 +161,22 @@ public class PlaylistHeaderRepositoryTests
         Assert.NotNull(fetched);
         Assert.True(fetched!.RefreshOnPlay);
     }
+
+    [Fact(DisplayName = "created_playlist_round_trips_refresh_on_play")]
+    public async Task CreatedPlaylist_RoundTripsRefreshOnPlay()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistHeaderRepository repo = CreateRepository(fixture);
+        PlaylistHeaderEntity entity = new() { Name = "Smart", Type = 0, CreatDate = DateTime.UtcNow, RefreshOnPlay = true, ShuffleOnPlay = true };
+
+        // Act
+        long id = await repo.AddAsync(entity);
+
+        // Assert
+        PlaylistHeaderEntity? fetched = await repo.GetByIdAsync(id);
+        Assert.NotNull(fetched);
+        Assert.True(fetched!.RefreshOnPlay);
+        Assert.True(fetched.ShuffleOnPlay);
+    }
 }

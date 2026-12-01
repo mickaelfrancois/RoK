@@ -6,29 +6,13 @@ public class PlaylistCreationService(
     IMediator mediator,
     IMessenger messenger,
     NavigationService navigationService,
-    ResourceLoader resourceLoader,
+    IStringResourceProvider resourceLoader,
     ILogger<PlaylistCreationService> logger)
 {
-    public async Task<long?> CreateSmartPlaylistAsync()
+    /// <summary>Opens the smart playlist editor on a new draft. Nothing is stored until the editor creates the playlist.</summary>
+    public void StartSmartPlaylistCreation()
     {
-        CreatePlaylistRequest command = new()
-        {
-            Type = (int)PlaylistType.Smart,
-            Name = resourceLoader.GetString("newPlaylist")
-        };
-
-        Result<long> result = await mediator.Send(command);
-        if (result.IsFailure)
-        {
-            logger.LogError("Failed to create new smart playlist: {ErrorMessage}", result.Errors[0]);
-            return null;
-        }
-
-        long playlistId = result.Value;
-        messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Add));
-        navigationService.NavigateToSmartPlaylist(playlistId);
-
-        return playlistId;
+        navigationService.NavigateToSmartPlaylistEditor(null);
     }
 
     public async Task<long?> CreateClassicPlaylistAsync()

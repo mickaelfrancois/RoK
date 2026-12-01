@@ -1,0 +1,39 @@
+namespace Rok.ViewModels.SmartPlaylistEditor;
+
+/// <summary>A comparison offered for a rule, with its localized label.</summary>
+/// <param name="Operator">The comparison.</param>
+/// <param name="Label">Localized label.</param>
+public sealed record SmartPlaylistOperatorOption(SmartPlaylistOperator Operator, string Label)
+{
+    /// <summary>Numeric identity of the comparison, safe to bind to a selected value.</summary>
+    public int Id => (int)Operator;
+}
+
+/// <summary>A sort offered for a selection, with its localized label.</summary>
+/// <param name="Sort">The sort.</param>
+/// <param name="Label">Localized label.</param>
+public sealed record SmartPlaylistSortOption(SmartPlaylistSelectBy Sort, string Label)
+{
+    /// <summary>Numeric identity of the sort, safe to bind to a selected value.</summary>
+    public int Id => (int)Sort;
+}
+
+/// <summary>A field offered when adding a rule, with its localized label.</summary>
+/// <param name="Definition">Catalog definition of the field.</param>
+/// <param name="Label">Localized label.</param>
+public sealed record SmartPlaylistFieldOption(SmartPlaylistFieldDefinition Definition, string Label);
+
+/// <summary>A template card shown on the first step, with its localized texts.</summary>
+/// <param name="Template">The template.</param>
+/// <param name="Name">Localized name.</param>
+/// <param name="Description">Localized description of its rule.</param>
+public sealed record SmartPlaylistTemplateOption(SmartPlaylistTemplate Template, string Name, string Description);
+
+/// <summary>A unit offered for a relative date, with its localized label.</summary>
+/// <param name="Unit">The unit.</param>
+/// <param name="Label">Localized label.</param>
+public sealed record SmartPlaylistUnitOption(SmartPlaylistDurationUnit Unit, string Label)
+{
+    /// <summary>Numeric identity of the unit, safe to bind to a selected value.</summary>
+    public int Id => (int)Unit;
+}
