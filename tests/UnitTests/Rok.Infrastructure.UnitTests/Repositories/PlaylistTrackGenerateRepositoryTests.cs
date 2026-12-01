@@ -1,5 +1,7 @@
 using Dapper;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Time.Testing;
 using Rok.Application.Dto;
 using Rok.Application.Features.Playlists.Requests;
 using Rok.Domain.Entities;
@@ -23,6 +25,227 @@ public class PlaylistTrackGenerateRepositoryTests
                 Filters = filters.ToList()
             }
         };
+
+    private static PlaylistGroupDto BuildGroup(params PlaylistFilterDto[] filters) =>
+        new()
+        {
+            SortBy = SmartPlaylistSelectBy.Random,
+            Filters = filters.ToList()
+        };
+
+    private static async Task PrepareCountDataAsync(SqliteDatabaseFixture fixture)
+    {
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 1 WHERE id IN (1, 2)");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 2 WHERE id = 3");
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET countryId = 1 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 10 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 50 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 90 WHERE id = 3");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @recent WHERE id = 1", new { recent = DateTime.UtcNow.AddDays(-1) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @old WHERE id = 2", new { old = DateTime.UtcNow.AddDays(-30) });
+    }
+
+    [Fact(DisplayName = "generate_emits_the_expected_sql_for_filters_sort_and_limit")]
+    public async Task Generate_ShouldEmitExpectedSql_ForFiltersSortAndLimit()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        CapturingLogger logger = new();
+        PlaylistTrackGenerateRepository repo = new(fixture.Connection, fixture.Connection, logger, TimeProvider.System);
+        PlaylistFilterDto name = new()
+        {
+            Entity = SmartPlaylistEntity.Albums,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = SmartPlaylistOperator.Equals,
+            Value = "The First Album"
+        };
+        PlaylistFilterDto count = new()
+        {
+            Entity = SmartPlaylistEntity.Albums,
+            Field = SmartPlaylistField.ListenCount,
+            FieldType = SmartPlaylistFieldType.Int,
+            Operator = SmartPlaylistOperator.GreaterThan,
+            Value = "3"
+        };
+        PlaylistFilterDto between = new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.Score,
+            FieldType = SmartPlaylistFieldType.Int,
+            Operator = SmartPlaylistOperator.Between,
+            Value = "1",
+            Value2 = "5"
+        };
+        string expected = repo.GetSelectQuery()
+            + " WHERE 1=1 "
+            + " AND ( " + " (Albums.Name = @param0) " + " ) "
+            + " AND Albums.ListenCount > @param1 "
+            + " AND Tracks.Score BETWEEN @param2 AND @param3 "
+            + " ORDER BY tracks.listencount DESC, RANDOM() "
+            + " LIMIT 7 ";
+
+        // Act
+        await repo.GenerateAsync(BuildQuery(7, SmartPlaylistSelectBy.MostPlayed, name, count, between));
+
+        // Assert
+        Assert.Equal(expected, logger.Queries.Single());
+    }
+
+    [Theory(DisplayName = "count_matches_generate_without_limit")]
+    [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.ListenCount, SmartPlaylistFieldType.Int, SmartPlaylistOperator.GreaterThan, "3", null)]
+    [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.ListenCount, SmartPlaylistFieldType.Int, SmartPlaylistOperator.LessThan, "5", null)]
+    [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.IsFavorite, SmartPlaylistFieldType.Bool, SmartPlaylistOperator.Equals, "True", null)]
+    [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.IsFavorite, SmartPlaylistFieldType.Bool, SmartPlaylistOperator.NotEquals, "True", null)]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate, SmartPlaylistFieldType.Date, SmartPlaylistOperator.GreaterThan, "2000/01/01", null)]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate, SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan, "2000/01/01", null)]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.LessThan, "7", null)]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.GreaterThan, "7", null)]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.Score, SmartPlaylistFieldType.Int, SmartPlaylistOperator.Between, "20", "60")]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate, SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between, "2000/01/01", "2100/01/01")]
+    [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.Name, SmartPlaylistFieldType.String, SmartPlaylistOperator.Equals, "The First Album", null)]
+    [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.Name, SmartPlaylistFieldType.String, SmartPlaylistOperator.Contains, "First", null)]
+    [InlineData(SmartPlaylistEntity.Artists, SmartPlaylistField.Name, SmartPlaylistFieldType.String, SmartPlaylistOperator.Equals, "Artist B", null)]
+    [InlineData(SmartPlaylistEntity.Genres, SmartPlaylistField.Name, SmartPlaylistFieldType.String, SmartPlaylistOperator.Equals, "Jazz", null)]
+    [InlineData(SmartPlaylistEntity.Countries, SmartPlaylistField.Code, SmartPlaylistFieldType.String, SmartPlaylistOperator.Equals, "FR", null)]
+    public async Task CountMatching_ShouldEqualGenerateWithoutLimit(SmartPlaylistEntity entity, SmartPlaylistField field, SmartPlaylistFieldType fieldType, SmartPlaylistOperator op, string value, string? value2)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await PrepareCountDataAsync(fixture);
+        PlaylistFilterDto filter = new()
+        {
+            Entity = entity,
+            Field = field,
+            FieldType = fieldType,
+            Operator = op,
+            Value = value,
+            Value2 = value2
+        };
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10000, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(generated.Count, count);
+    }
+
+    [Fact(DisplayName = "count_matches_generate_with_several_name_filters_combined_with_or")]
+    public async Task CountMatching_MultipleNameFilters_ShouldEqualGenerate()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        PlaylistFilterDto first = new()
+        {
+            Entity = SmartPlaylistEntity.Artists,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = SmartPlaylistOperator.Equals,
+            Value = "Artist B"
+        };
+        PlaylistFilterDto second = new()
+        {
+            Entity = SmartPlaylistEntity.Artists,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = SmartPlaylistOperator.Equals,
+            Value = "Artist A"
+        };
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(first, second));
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10000, SmartPlaylistSelectBy.Random, first, second));
+
+        // Assert
+        Assert.Equal(generated.Count, count);
+        Assert.True(count > 1);
+    }
+
+    [Fact(DisplayName = "count_without_filters_returns_all_tracks")]
+    public async Task CountMatching_WithoutFilters_ShouldReturnAllTracks()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup());
+
+        // Assert
+        Assert.Equal(3, count);
+    }
+
+    [Fact(DisplayName = "count_ignores_empty_name_filter_like_generate")]
+    public async Task CountMatching_EmptyNameFilter_ShouldBeIgnoredLikeGenerate()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        PlaylistFilterDto filter = new()
+        {
+            Entity = SmartPlaylistEntity.Albums,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = SmartPlaylistOperator.Equals,
+            Value = string.Empty
+        };
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10000, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(3, count);
+        Assert.Equal(generated.Count, count);
+    }
+
+    [Fact(DisplayName = "count_uses_time_provider_for_day_filters")]
+    public async Task CountMatching_DayFilter_ShouldUseTimeProvider()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        FakeTimeProvider timeProvider = new(new DateTimeOffset(2026, 4, 15, 12, 0, 0, TimeSpan.Zero));
+        PlaylistTrackGenerateRepository repo = new(fixture.Connection, fixture.Connection, NullLogger<PlaylistTrackGenerateRepository>.Instance, timeProvider);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @recent WHERE id = 1", new { recent = timeProvider.GetUtcNow().UtcDateTime.AddDays(-1) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @old WHERE id = 2", new { old = timeProvider.GetUtcNow().UtcDateTime.AddDays(-30) });
+        PlaylistFilterDto filter = new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.LastListen,
+            FieldType = SmartPlaylistFieldType.Day,
+            Operator = SmartPlaylistOperator.LessThan,
+            Value = "7"
+        };
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10000, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(1, count);
+        Assert.Equal(generated.Count, count);
+    }
+
+    private sealed class CapturingLogger : ILogger<PlaylistTrackGenerateRepository>
+    {
+        public List<string> Queries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            string message = formatter(state, exception);
+
+            if (message.StartsWith("Query: ", StringComparison.Ordinal))
+                Queries.Add(message["Query: ".Length..]);
+        }
+    }
 
     [Fact(DisplayName = "Generate should respect the requested track count limit")]
     public async Task Generate_ShouldRespectRequestedTrackCountLimit()

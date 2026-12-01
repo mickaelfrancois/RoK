@@ -18,6 +18,10 @@ public class CreatePlaylistRequest : IRequest<Result<long>>
     public List<PlaylistGroupDto> Groups { get; set; } = [];
 
     public SmartPlaylistSelectBy Sorts { get; set; }
+
+    public bool RefreshOnPlay { get; set; }
+
+    public bool ShuffleOnPlay { get; set; }
 }
 
 public class CreatePlaylistRequestHandler(IPlaylistHeaderRepository _repository) : IRequestHandler<CreatePlaylistRequest, Result<long>>

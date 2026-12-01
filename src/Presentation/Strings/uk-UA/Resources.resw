@@ -391,9 +391,6 @@
   <data name="menuRadios.Content" xml:space="preserve">
     <value>Radios</value>
   </data>
-  <data name="groupDefaultName" xml:space="preserve">
-    <value>Нова група</value>
-  </data>
   <data name="artists" xml:space="preserve">
     <value>виконавці</value>
   </data>
@@ -435,138 +432,6 @@
   </data>
   <data name="searchBox.PlaceholderText" xml:space="preserve">
     <value>Пошук пісень, виконавців, альбомів</value>
-  </data>
-  <data name="playlistGroupEntityArtists" xml:space="preserve">
-    <value>Виконавці</value>
-  </data>
-  <data name="playlistGroupEntityGenres" xml:space="preserve">
-    <value>Жанри</value>
-  </data>
-  <data name="playlistGroupEntityTracks" xml:space="preserve">
-    <value>Треки</value>
-  </data>
-  <data name="playlistGroupEntityAlbums" xml:space="preserve">
-    <value>Альбоми</value>
-  </data>
-  <data name="playlistGroupEntityCountries" xml:space="preserve">
-    <value>Країни</value>
-  </data>
-  <data name="playlistGroupFieldScore" xml:space="preserve">
-    <value>Рахунок</value>
-  </data>
-  <data name="playlistGroupFieldListenCount" xml:space="preserve">
-    <value>Кількість прослуховувань</value>
-  </data>
-  <data name="playlistGroupFieldLive" xml:space="preserve">
-    <value>Є в прямому ефірі</value>
-  </data>
-  <data name="playlistGroupFieldAddDate" xml:space="preserve">
-    <value>Дата додавання</value>
-  </data>
-  <data name="playlistGroupFieldBitrate" xml:space="preserve">
-    <value>Швидкість передачі</value>
-  </data>
-  <data name="playlistGroupFieldLastListen" xml:space="preserve">
-    <value>LastListen</value>
-  </data>
-  <data name="playlistGroupFieldSkipCount" xml:space="preserve">
-    <value>Кількість пропущених замовлень</value>
-  </data>
-  <data name="playlistGroupFieldName" xml:space="preserve">
-    <value>НАЗВА</value>
-  </data>
-  <data name="playlistGroupFieldFavorite" xml:space="preserve">
-    <value>Обране</value>
-  </data>
-  <data name="playlistGroupFieldAlbumCount" xml:space="preserve">
-    <value>Студійний альбом</value>
-  </data>
-  <data name="playlistGroupFieldBestofCount" xml:space="preserve">
-    <value>Найкраще</value>
-  </data>
-  <data name="playlistGroupFieldCompilationCount" xml:space="preserve">
-    <value>Компільовані</value>
-  </data>
-  <data name="playlistGroupFieldTrackCount" xml:space="preserve">
-    <value>Лічильник треків</value>
-  </data>
-  <data name="playlistGroupFieldYear" xml:space="preserve">
-    <value>Роки</value>
-  </data>
-  <data name="playlistGroupFieldReleaseDate" xml:space="preserve">
-    <value>Дата випуску</value>
-  </data>
-  <data name="playlistGroupFieldArtistCount" xml:space="preserve">
-    <value>Кількість виконавців</value>
-  </data>
-  <data name="playlistGroupOperatorEquals" xml:space="preserve">
-    <value>Дорівнює</value>
-  </data>
-  <data name="playlistGroupOperatorNotEquals" xml:space="preserve">
-    <value>не дорівнює</value>
-  </data>
-  <data name="playlistGroupOperatorGreaterThan" xml:space="preserve">
-    <value>Більше ніж</value>
-  </data>
-  <data name="playlistGroupOperatorLessThan" xml:space="preserve">
-    <value>Менше за</value>
-  </data>
-  <data name="playlistGroupOperatorContains" xml:space="preserve">
-    <value>Містить</value>
-  </data>
-  <data name="playlistGroupOperatorNotContains" xml:space="preserve">
-    <value>Не містить</value>
-  </data>
-  <data name="playlistGroupOperatorStartWith" xml:space="preserve">
-    <value>Почати з</value>
-  </data>
-  <data name="playlistGroupOperatorEndsWith" xml:space="preserve">
-    <value>Закінчується на</value>
-  </data>
-  <data name="playlistGroupOperatorBetween" xml:space="preserve">
-    <value>між</value>
-  </data>
-  <data name="playlistGroupValueTrue" xml:space="preserve">
-    <value>Так</value>
-  </data>
-  <data name="playlistGroupValueFalse" xml:space="preserve">
-    <value>Ні</value>
-  </data>
-  <data name="playlistGroupSortRandom" xml:space="preserve">
-    <value>Випадково</value>
-  </data>
-  <data name="playlistGroupSortMostPlayed" xml:space="preserve">
-    <value>Найпопулярніші</value>
-  </data>
-  <data name="playlistGroupSortLeastPlayed" xml:space="preserve">
-    <value>Найменше зіграно</value>
-  </data>
-  <data name="playlistGroupSortMostRecent" xml:space="preserve">
-    <value>Останні</value>
-  </data>
-  <data name="playlistGroupSortLeastRecent" xml:space="preserve">
-    <value>Найменш недавні</value>
-  </data>
-  <data name="playlistGroupSortHighestRated" xml:space="preserve">
-    <value>З найвищою оцінкою</value>
-  </data>
-  <data name="playlistGroupSortLowestRated" xml:space="preserve">
-    <value>Найнижчі оцінки</value>
-  </data>
-  <data name="playlistGroupSortOldest" xml:space="preserve">
-    <value>Найдавніший</value>
-  </data>
-  <data name="playlistGroupSortNewest" xml:space="preserve">
-    <value>Найновіші</value>
-  </data>
-  <data name="playlistGroupGroupName.Text" xml:space="preserve">
-    <value>Назва групи</value>
-  </data>
-  <data name="playlistGroupMaximumSongs.Text" xml:space="preserve">
-    <value>Максимум пісень</value>
-  </data>
-  <data name="playlistGroupSortBy.Text" xml:space="preserve">
-    <value>Впорядкувати за</value>
   </data>
   <data name="genSearchNoResult" xml:space="preserve">
     <value>Немає результату</value>
@@ -863,18 +728,6 @@
   <data name="playlistRefresh.Label" xml:space="preserve">
     <value>Оновити</value>
   </data>
-  <data name="playlistSave.Text" xml:space="preserve">
-    <value>Зберегти</value>
-  </data>
-  <data name="playlistGroupNew.Text" xml:space="preserve">
-    <value>Нова група</value>
-  </data>
-  <data name="playlistViewTabConfiguration.Header" xml:space="preserve">
-    <value>Конфігурація</value>
-  </data>
-  <data name="playlistViewTabTracks.Header" xml:space="preserve">
-    <value>Пісня</value>
-  </data>
   <data name="filterByGenreMenu.Text" xml:space="preserve">
     <value>Напрям</value>
   </data>
@@ -1156,9 +1009,6 @@
   </data>
   <data name="Original" xml:space="preserve">
     <value>Оригінал </value>
-  </data>
-  <data name="playlistGroupFieldUnitDays" xml:space="preserve">
-    <value>днів</value>
   </data>
   <data name="gridHeaderGenre.Text" xml:space="preserve">
     <value>Стиль</value>
@@ -2045,9 +1895,6 @@
   <data name="artistFavoriteButton.AutomationProperties.Name" xml:space="preserve">
     <value>Додати або вилучити з улюблених</value>
   </data>
-  <data name="PlaylistTrackCount.Text" xml:space="preserve">
-    <value>Кількість треків:</value>
-  </data>
   <data name="optionsLanguageLabel.Text" xml:space="preserve">
     <value>Мова</value>
   </data>
@@ -2908,5 +2755,404 @@
   </data>
   <data name="albumMergeError_NotFound" xml:space="preserve">
     <value>Альбому більше не існує.</value>
+  </data>
+  <data name="smartEditorTemplatesTitle" xml:space="preserve">
+    <value>Новий розумний плейлист</value>
+  </data>
+  <data name="smartEditorTemplatesIntro" xml:space="preserve">
+    <value>Він наповнюється сам за правилами. Почніть із шаблону, потім усе можна буде налаштувати.</value>
+  </data>
+  <data name="smartEditorTemplatesNothingSaved" xml:space="preserve">
+    <value>Нічого не зберігається, доки ви не натиснете «Створити» на наступному кроці.</value>
+  </data>
+  <data name="smartEditorKickerNew" xml:space="preserve">
+    <value>НОВИЙ РОЗУМНИЙ ПЛЕЙЛИСТ</value>
+  </data>
+  <data name="smartEditorKickerEdit" xml:space="preserve">
+    <value>РЕДАГУВАННЯ РОЗУМНОГО ПЛЕЙЛИСТА</value>
+  </data>
+  <data name="smartEditorNameLabel" xml:space="preserve">
+    <value>Назва плейлиста</value>
+  </data>
+  <data name="smartEditorMatchAll" xml:space="preserve">
+    <value>Брати треки, що відповідають усім правилам</value>
+  </data>
+  <data name="smartEditorAddRule" xml:space="preserve">
+    <value>Додати правило</value>
+  </data>
+  <data name="smartEditorRemoveRule" xml:space="preserve">
+    <value>Видалити правило {0}</value>
+  </data>
+  <data name="smartEditorNoRules" xml:space="preserve">
+    <value>Усі треки бібліотеки</value>
+  </data>
+  <data name="smartEditorNameRulesOr" xml:space="preserve">
+    <value>Правила щодо назви одного й того самого елемента поєднуються через «або»</value>
+  </data>
+  <data name="smartEditorKeep" xml:space="preserve">
+    <value>Залишити</value>
+  </data>
+  <data name="smartEditorTracksTaking" xml:space="preserve">
+    <value>треків, беручи</value>
+  </data>
+  <data name="smartEditorRefreshOnPlay" xml:space="preserve">
+    <value>Нова добірка під час кожного відтворення</value>
+  </data>
+  <data name="smartEditorRefreshOnPlayHint" xml:space="preserve">
+    <value>Треки обираються знову щоразу, коли ви запускаєте плейлист.</value>
+  </data>
+  <data name="smartEditorAddSelection" xml:space="preserve">
+    <value>Змішати кілька добірок (додатково)</value>
+  </data>
+  <data name="smartEditorSelectionName" xml:space="preserve">
+    <value>Назва добірки</value>
+  </data>
+  <data name="smartEditorSelectionQuota" xml:space="preserve">
+    <value>{0} треків за раунд</value>
+  </data>
+  <data name="smartEditorRemoveSelection" xml:space="preserve">
+    <value>Видалити добірку</value>
+  </data>
+  <data name="smartEditorAnd" xml:space="preserve">
+    <value>і</value>
+  </data>
+  <data name="smartEditorStars" xml:space="preserve">
+    <value>зірок</value>
+  </data>
+  <data name="smartEditorPreviewTitle" xml:space="preserve">
+    <value>ПОПЕРЕДНІЙ ПЕРЕГЛЯД</value>
+  </data>
+  <data name="smartEditorPreviewMatching" xml:space="preserve">
+    <value>Збігів: {0} треків</value>
+  </data>
+  <data name="smartEditorPreviewRetained" xml:space="preserve">
+    <value>Відібрано {0} · близько {1}</value>
+  </data>
+  <data name="smartEditorPreviewMore" xml:space="preserve">
+    <value>… і ще {0}</value>
+  </data>
+  <data name="smartEditorPreviewReroll" xml:space="preserve">
+    <value>Інший добір</value>
+  </data>
+  <data name="smartEditorCreateHint" xml:space="preserve">
+    <value>Плейлист буде створено з цими треками. Правила можна змінювати й надалі.</value>
+  </data>
+  <data name="smartEditorCreate" xml:space="preserve">
+    <value>Створити плейлист</value>
+  </data>
+  <data name="smartEditorSave" xml:space="preserve">
+    <value>Зберегти</value>
+  </data>
+  <data name="smartEditorCancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="smartEditorUnsaved" xml:space="preserve">
+    <value>Незбережені зміни</value>
+  </data>
+  <data name="smartEditorOpGeneric" xml:space="preserve">
+    <value>відповідає</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderArtists" xml:space="preserve">
+    <value>Додати виконавця…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderAlbums" xml:space="preserve">
+    <value>Додати альбом…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderTracks" xml:space="preserve">
+    <value>Додати трек…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderGenres" xml:space="preserve">
+    <value>Додати жанр…</value>
+  </data>
+  <data name="smartEditorTokenPlaceholderCountries" xml:space="preserve">
+    <value>Додати країну…</value>
+  </data>
+  <data name="smartEditorUnitDays" xml:space="preserve">
+    <value>дн.</value>
+  </data>
+  <data name="smartEditorUnitWeeks" xml:space="preserve">
+    <value>тиж.</value>
+  </data>
+  <data name="smartEditorUnitMonths" xml:space="preserve">
+    <value>міс.</value>
+  </data>
+  <data name="smartEditorUnitYears" xml:space="preserve">
+    <value>р.</value>
+  </data>
+  <data name="smartEditorSortRandom" xml:space="preserve">
+    <value>випадково</value>
+  </data>
+  <data name="smartEditorSortMostPlayed" xml:space="preserve">
+    <value>найбільш прослуховувані</value>
+  </data>
+  <data name="smartEditorSortLeastPlayed" xml:space="preserve">
+    <value>найменш прослуховувані</value>
+  </data>
+  <data name="smartEditorSortMostRecent" xml:space="preserve">
+    <value>прослухані найнещодавніше</value>
+  </data>
+  <data name="smartEditorSortLeastRecent" xml:space="preserve">
+    <value>прослухані найдавніше</value>
+  </data>
+  <data name="smartEditorSortHighestRated" xml:space="preserve">
+    <value>найвище оцінені</value>
+  </data>
+  <data name="smartEditorSortLowestRated" xml:space="preserve">
+    <value>найнижче оцінені</value>
+  </data>
+  <data name="smartEditorSortOldest" xml:space="preserve">
+    <value>додані найдавніше</value>
+  </data>
+  <data name="smartEditorSortNewest" xml:space="preserve">
+    <value>додані найнещодавніше</value>
+  </data>
+  <data name="smartEditorTemplateTopRatedName" xml:space="preserve">
+    <value>Мої найвище оцінені</value>
+  </data>
+  <data name="smartEditorTemplateTopRatedRule" xml:space="preserve">
+    <value>Треки з оцінкою 4 зірки або вище.</value>
+  </data>
+  <data name="smartEditorTemplateRecentName" xml:space="preserve">
+    <value>Нещодавно додані</value>
+  </data>
+  <data name="smartEditorTemplateRecentRule" xml:space="preserve">
+    <value>Треки, додані протягом останніх 30 днів.</value>
+  </data>
+  <data name="smartEditorTemplateRediscoverName" xml:space="preserve">
+    <value>Повернення до забутого</value>
+  </data>
+  <data name="smartEditorTemplateRediscoverRule" xml:space="preserve">
+    <value>Улюблені треки, які не звучали понад рік.</value>
+  </data>
+  <data name="smartEditorTemplateNeverPlayedName" xml:space="preserve">
+    <value>Ніколи не слухані</value>
+  </data>
+  <data name="smartEditorTemplateNeverPlayedRule" xml:space="preserve">
+    <value>Треки, які ще жодного разу не слухали.</value>
+  </data>
+  <data name="smartEditorTemplateMostPlayedName" xml:space="preserve">
+    <value>Найпопулярніші</value>
+  </data>
+  <data name="smartEditorTemplateMostPlayedRule" xml:space="preserve">
+    <value>Ваші 50 найпрослуховуваніших треків.</value>
+  </data>
+  <data name="smartEditorTemplateGenreEraName" xml:space="preserve">
+    <value>Жанр і епоха</value>
+  </data>
+  <data name="smartEditorTemplateGenreEraRule" xml:space="preserve">
+    <value>Жанр і період на ваш вибір.</value>
+  </data>
+  <data name="smartEditorTemplateBlankName" xml:space="preserve">
+    <value>З нуля</value>
+  </data>
+  <data name="smartEditorTemplateBlankRule" xml:space="preserve">
+    <value>Жодних правил: ви складаєте все самі.</value>
+  </data>
+  <data name="smartEditorFieldTracksScore" xml:space="preserve">
+    <value>Оцінка</value>
+  </data>
+  <data name="smartEditorFieldTracksListenCount" xml:space="preserve">
+    <value>Кількість прослуховувань</value>
+  </data>
+  <data name="smartEditorFieldTracksLastListen" xml:space="preserve">
+    <value>Останнє прослуховування</value>
+  </data>
+  <data name="smartEditorFieldTracksCreatDate" xml:space="preserve">
+    <value>Дата додавання</value>
+  </data>
+  <data name="smartEditorFieldTracksIsLive" xml:space="preserve">
+    <value>Концертний трек</value>
+  </data>
+  <data name="smartEditorFieldTracksSkipCount" xml:space="preserve">
+    <value>Кількість пропусків</value>
+  </data>
+  <data name="smartEditorFieldTracksBitrate" xml:space="preserve">
+    <value>Бітрейт</value>
+  </data>
+  <data name="smartEditorFieldTracksName" xml:space="preserve">
+    <value>Назва треку</value>
+  </data>
+  <data name="smartEditorFieldAlbumsName" xml:space="preserve">
+    <value>Альбом</value>
+  </data>
+  <data name="smartEditorFieldAlbumsYear" xml:space="preserve">
+    <value>Рік альбому</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsFavorite" xml:space="preserve">
+    <value>Улюблений альбом</value>
+  </data>
+  <data name="smartEditorFieldAlbumsListenCount" xml:space="preserve">
+    <value>Прослуховування альбому</value>
+  </data>
+  <data name="smartEditorFieldAlbumsLastListen" xml:space="preserve">
+    <value>Останнє прослуховування альбому</value>
+  </data>
+  <data name="smartEditorFieldAlbumsCreatDate" xml:space="preserve">
+    <value>Дата додавання альбому</value>
+  </data>
+  <data name="smartEditorFieldAlbumsReleaseDate" xml:space="preserve">
+    <value>Дата виходу</value>
+  </data>
+  <data name="smartEditorFieldAlbumsTrackCount" xml:space="preserve">
+    <value>Треків в альбомі</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsBestof" xml:space="preserve">
+    <value>Альбом best of</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsCompilation" xml:space="preserve">
+    <value>Альбом-збірка</value>
+  </data>
+  <data name="smartEditorFieldAlbumsIsLive" xml:space="preserve">
+    <value>Концертний альбом</value>
+  </data>
+  <data name="smartEditorFieldAlbumsSkipCount" xml:space="preserve">
+    <value>Пропуски альбому</value>
+  </data>
+  <data name="smartEditorFieldArtistsName" xml:space="preserve">
+    <value>Виконавець</value>
+  </data>
+  <data name="smartEditorFieldArtistsIsFavorite" xml:space="preserve">
+    <value>Улюблений виконавець</value>
+  </data>
+  <data name="smartEditorFieldArtistsListenCount" xml:space="preserve">
+    <value>Прослуховування виконавця</value>
+  </data>
+  <data name="smartEditorFieldArtistsLastListen" xml:space="preserve">
+    <value>Останнє прослуховування виконавця</value>
+  </data>
+  <data name="smartEditorFieldArtistsCreatDate" xml:space="preserve">
+    <value>Дата додавання виконавця</value>
+  </data>
+  <data name="smartEditorFieldArtistsTrackCount" xml:space="preserve">
+    <value>Треків виконавця</value>
+  </data>
+  <data name="smartEditorFieldArtistsAlbumCount" xml:space="preserve">
+    <value>Студійні альбоми виконавця</value>
+  </data>
+  <data name="smartEditorFieldArtistsBestofCount" xml:space="preserve">
+    <value>Альбоми best of виконавця</value>
+  </data>
+  <data name="smartEditorFieldArtistsCompilationCount" xml:space="preserve">
+    <value>Збірки виконавця</value>
+  </data>
+  <data name="smartEditorFieldArtistsSkipCount" xml:space="preserve">
+    <value>Пропуски виконавця</value>
+  </data>
+  <data name="smartEditorFieldGenresName" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="smartEditorFieldGenresIsFavorite" xml:space="preserve">
+    <value>Улюблений жанр</value>
+  </data>
+  <data name="smartEditorFieldGenresListenCount" xml:space="preserve">
+    <value>Прослуховування жанру</value>
+  </data>
+  <data name="smartEditorFieldGenresTrackCount" xml:space="preserve">
+    <value>Треків жанру</value>
+  </data>
+  <data name="smartEditorFieldGenresAlbumCount" xml:space="preserve">
+    <value>Студійні альбоми жанру</value>
+  </data>
+  <data name="smartEditorFieldGenresArtistCount" xml:space="preserve">
+    <value>Виконавців жанру</value>
+  </data>
+  <data name="smartEditorFieldGenresBestofCount" xml:space="preserve">
+    <value>Альбоми best of жанру</value>
+  </data>
+  <data name="smartEditorFieldGenresCompilationCount" xml:space="preserve">
+    <value>Збірки жанру</value>
+  </data>
+  <data name="smartEditorFieldCountriesName" xml:space="preserve">
+    <value>Країна</value>
+  </data>
+  <data name="smartEditorOpScoreAtLeast" xml:space="preserve">
+    <value>щонайменше</value>
+  </data>
+  <data name="smartEditorOpScoreEquals" xml:space="preserve">
+    <value>дорівнює</value>
+  </data>
+  <data name="smartEditorOpScoreNotEquals" xml:space="preserve">
+    <value>не дорівнює</value>
+  </data>
+  <data name="smartEditorOpScoreLessThan" xml:space="preserve">
+    <value>менше ніж</value>
+  </data>
+  <data name="smartEditorOpScoreBetween" xml:space="preserve">
+    <value>між</value>
+  </data>
+  <data name="smartEditorOpIntEquals" xml:space="preserve">
+    <value>дорівнює</value>
+  </data>
+  <data name="smartEditorOpIntNotEquals" xml:space="preserve">
+    <value>відмінне від</value>
+  </data>
+  <data name="smartEditorOpIntGreaterThan" xml:space="preserve">
+    <value>більше ніж</value>
+  </data>
+  <data name="smartEditorOpIntLessThan" xml:space="preserve">
+    <value>менше ніж</value>
+  </data>
+  <data name="smartEditorOpIntBetween" xml:space="preserve">
+    <value>між</value>
+  </data>
+  <data name="smartEditorOpDayLessThan" xml:space="preserve">
+    <value>протягом останніх</value>
+  </data>
+  <data name="smartEditorOpDayGreaterThan" xml:space="preserve">
+    <value>давніше ніж</value>
+  </data>
+  <data name="smartEditorOpDayEquals" xml:space="preserve">
+    <value>рівно</value>
+  </data>
+  <data name="smartEditorOpDayNotEquals" xml:space="preserve">
+    <value>не рівно</value>
+  </data>
+  <data name="smartEditorOpDayBetween" xml:space="preserve">
+    <value>між</value>
+  </data>
+  <data name="smartEditorOpBoolEquals" xml:space="preserve">
+    <value>є</value>
+  </data>
+  <data name="smartEditorOpBoolNotEquals" xml:space="preserve">
+    <value>не є</value>
+  </data>
+  <data name="smartEditorOpBoolIsTrue" xml:space="preserve">
+    <value>так</value>
+  </data>
+  <data name="smartEditorOpBoolIsFalse" xml:space="preserve">
+    <value>ні</value>
+  </data>
+  <data name="smartEditorOpStringOneOf" xml:space="preserve">
+    <value>є одним із</value>
+  </data>
+  <data name="smartEditorOpStringNotEquals" xml:space="preserve">
+    <value>не є</value>
+  </data>
+  <data name="smartEditorOpStringContains" xml:space="preserve">
+    <value>містить</value>
+  </data>
+  <data name="smartEditorOpStringNotContains" xml:space="preserve">
+    <value>не містить</value>
+  </data>
+  <data name="smartEditorOpStringStartsWith" xml:space="preserve">
+    <value>починається з</value>
+  </data>
+  <data name="smartEditorOpStringEndsWith" xml:space="preserve">
+    <value>закінчується на</value>
+  </data>
+  <data name="smartPlaylistEditRules.AutomationProperties.Name" xml:space="preserve">
+    <value>Змінити правила</value>
+  </data>
+  <data name="smartPlaylistEditRules.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Змінити правила</value>
+  </data>
+  <data name="smartPlaylistEditRulesText.Text" xml:space="preserve">
+    <value>Змінити правила</value>
+  </data>
+  <data name="smartTokenChip.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Прибрати</value>
+  </data>
+  <data name="smartTokenChip.AutomationProperties.HelpText" xml:space="preserve">
+    <value>Прибрати</value>
   </data>
 </root>

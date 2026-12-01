@@ -40,6 +40,8 @@ using Rok.ViewModels.Playlists.Services;
 using Rok.ViewModels.Radio;
 using Rok.ViewModels.Radio.Services;
 using Rok.ViewModels.Search;
+using Rok.ViewModels.SmartPlaylistEditor;
+using Rok.ViewModels.SmartPlaylistEditor.Services;
 using Rok.ViewModels.Start;
 using Rok.ViewModels.Statistics;
 using Rok.ViewModels.Track;
@@ -245,6 +247,13 @@ public static class DependencyInjection
         services.AddTransient<PlaylistGenerationService>();
         services.AddTransient<IPlaylistExportPrompts, PlaylistExportPrompts>();
         services.AddTransient<PlaylistExportService>();
+
+        // Smart playlist editor (stateless catalog, mapper and templates; transient draft and service)
+        services.AddSingleton<SmartPlaylistRuleCatalog>();
+        services.AddSingleton<SmartPlaylistRuleMapper>();
+        services.AddSingleton<SmartPlaylistTemplates>();
+        services.AddTransient<SmartPlaylistEditorService>();
+        services.AddTransient<SmartPlaylistEditorViewModel>();
 
         // Player ViewModel and services
         services.AddSingleton<IEqualizerWindowService, EqualizerWindowService>();

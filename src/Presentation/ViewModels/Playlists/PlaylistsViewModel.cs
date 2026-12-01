@@ -114,9 +114,9 @@ public partial class PlaylistsViewModel : ObservableObject, IDisposable
     }
 
     [RelayCommand]
-    private Task NewSmartPlaylistAsync()
+    private void NewSmartPlaylist()
     {
-        return _creationService.CreateSmartPlaylistAsync();
+        _creationService.StartSmartPlaylistCreation();
     }
 
     [RelayCommand]

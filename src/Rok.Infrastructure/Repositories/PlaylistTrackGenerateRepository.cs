@@ -11,6 +11,14 @@ namespace Rok.Infrastructure.Repositories;
 
 public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedServices("BackgroundConnection")] IDbConnection backgroundDb, ILogger<PlaylistTrackGenerateRepository> logger, TimeProvider timeProvider) : GenericRepository<TrackEntity>(db, backgroundDb, null, logger, timeProvider), IPlaylistTrackGenerateRepository
 {
+    private const string FromClause = """
+                FROM tracks 
+                     LEFT JOIN artists ON artists.Id = tracks.artistId 
+                     LEFT JOIN albums ON albums.Id = tracks.albumId 
+                     LEFT JOIN genres ON genres.Id = tracks.genreId 
+                     LEFT JOIN countries ON countries.Id = artists.countryId 
+                """;
+
     public async Task<List<TrackEntity>> GenerateAsync(GeneratePlaylistTracksRequest request, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
         StringBuilder query = new();
@@ -20,6 +28,37 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
         PlaylistGroupDto group = request.Group;
 
+        AppendFilterClauses(group, query, parameters);
+
+        HandleSort(group.SortBy, query);
+
+        query.Append($" LIMIT {request.PlaylistTrackCount} ");
+
+        _logger.LogTrace("Query: {Query}", query.ToString());
+
+        List<TrackEntity> rows = (await ExecuteQueryAsync(query.ToString(), kind, parameters)).ToList();
+
+        return rows;
+    }
+
+    public Task<int> CountMatchingAsync(PlaylistGroupDto group, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
+    {
+        StringBuilder query = new();
+        Dictionary<string, object> parameters = [];
+
+        query.Append("SELECT COUNT(*) " + FromClause + " WHERE 1=1 ");
+
+        AppendFilterClauses(group, query, parameters);
+
+        _logger.LogTrace("Query: {Query}", query.ToString());
+
+        IDbConnection localConnection = ResolveConnection(kind);
+
+        return localConnection.ExecuteScalarAsync<int>(new CommandDefinition(query.ToString(), parameters));
+    }
+
+    private void AppendFilterClauses(PlaylistGroupDto group, StringBuilder query, Dictionary<string, object> parameters)
+    {
         HandleNameFilter(group.Filters.Where(c => c.Entity == SmartPlaylistEntity.Genres && c.Field == SmartPlaylistField.Name && !string.IsNullOrEmpty(c.Value)), query, parameters);
         HandleNameFilter(group.Filters.Where(c => c.Entity == SmartPlaylistEntity.Artists && c.Field == SmartPlaylistField.Name && !string.IsNullOrEmpty(c.Value)), query, parameters);
         HandleNameFilter(group.Filters.Where(c => c.Entity == SmartPlaylistEntity.Albums && c.Field == SmartPlaylistField.Name && !string.IsNullOrEmpty(c.Value)), query, parameters);
@@ -33,16 +72,6 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
         HandleBetweenIntFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Int && c.Operator == SmartPlaylistOperator.Between), query, parameters);
         HandleBetweenDateFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Date && c.Operator == SmartPlaylistOperator.Between), query, parameters);
-
-        HandleSort(group.SortBy, query);
-
-        query.Append($" LIMIT {request.PlaylistTrackCount} ");
-
-        _logger.LogTrace("Query: {Query}", query.ToString());
-
-        List<TrackEntity> rows = (await ExecuteQueryAsync(query.ToString(), kind, parameters)).ToList();
-
-        return rows;
     }
 
     private static void HandleNameFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
@@ -310,18 +339,14 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
     public override string GetSelectQuery(string? whereParam = null)
     {
-        string query = """
+        string query = $"""
                 SELECT tracks.*,
                      albums.name AS albumName, albums.isFavorite AS isAlbumFavorite, albums.isCompilation AS isAlbumCompilation, albums.isLive AS isAlbumLive,
                      albums.replayGainAlbumGain AS replayGainAlbumGain, albums.replayGainAlbumPeak AS replayGainAlbumPeak,
                      artists.name AS artistName, artists.isFavorite AS isArtistFavorite, 
                      genres.name AS genreName, genres.isFavorite AS isGenreFavorite, 
                      countries.code AS countryCode, countries.english AS countryName
-                     FROM tracks 
-                     LEFT JOIN artists ON artists.Id = tracks.artistId 
-                     LEFT JOIN albums ON albums.Id = tracks.albumId 
-                     LEFT JOIN genres ON genres.Id = tracks.genreId 
-                     LEFT JOIN countries ON countries.Id = artists.countryId 
+                     {FromClause}
                 """;
 
         if (!string.IsNullOrEmpty(whereParam))

@@ -8,6 +8,7 @@ using Rok.ViewModels.Artist;
 using Rok.ViewModels.Genre;
 using Rok.ViewModels.Playlist;
 using Rok.ViewModels.Search;
+using Rok.ViewModels.SmartPlaylistEditor;
 using Rok.ViewModels.Track;
 
 namespace Rok.Services;
@@ -153,10 +154,22 @@ public class NavigationService(ITelemetryClient telemetryClient, NavigationTrail
         MainFrame.Navigate(typeof(TrackPage), new TrackOpenArgs(trackId));
     }
 
-    public void NavigateToSmartPlaylist(long playlistId)
+    public virtual void NavigateToSmartPlaylist(long playlistId)
     {
         _ = telemetryClient.CaptureScreenAsync("SmartPlaylistPage");
         MainFrame.Navigate(typeof(SmartPlaylistPage), new PlaylistOpenArgs(playlistId));
+    }
+
+    public virtual void NavigateToSmartPlaylistEditor(long? playlistId)
+    {
+        _ = telemetryClient.CaptureScreenAsync("SmartPlaylistEditorPage");
+        MainFrame.Navigate(typeof(SmartPlaylistEditorPage), new SmartPlaylistEditorOpenArgs(playlistId));
+    }
+
+    public virtual void GoBack()
+    {
+        if (MainFrame.CanGoBack)
+            MainFrame.GoBack();
     }
 
     public void NavigateToPlaylist(long playlistId)
@@ -165,7 +178,7 @@ public class NavigationService(ITelemetryClient telemetryClient, NavigationTrail
         MainFrame.Navigate(typeof(PlaylistPage), new PlaylistOpenArgs(playlistId));
     }
 
-    public void NavigateToPlaylists()
+    public virtual void NavigateToPlaylists()
     {
         _ = telemetryClient.CaptureScreenAsync("PlaylistsPage");
         MainFrame.Navigate(typeof(PlaylistsPage));
@@ -187,7 +200,7 @@ public class NavigationService(ITelemetryClient telemetryClient, NavigationTrail
         MainFrame.Navigate(typeof(SearchPage), args);
     }
 
-    public void RemoveLastEntry()
+    public virtual void RemoveLastEntry()
     {
         if (MainFrame.CanGoBack)
             MainFrame.BackStack.RemoveAt(MainFrame.BackStack.Count - 1);

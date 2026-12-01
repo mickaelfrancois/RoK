@@ -259,4 +259,44 @@ public class PlaylistHeaderDtoMappingTests
         // Assert
         Assert.Equal(refreshOnPlay, command.RefreshOnPlay);
     }
+
+    [Fact(DisplayName = "create_request_maps_refresh_and_shuffle_flags")]
+    public void CreateRequest_MapsRefreshAndShuffleFlags()
+    {
+        // Arrange
+        CreatePlaylistRequest command = new()
+        {
+            Name = "Smart",
+            Type = (int)PlaylistType.Smart,
+            RefreshOnPlay = true,
+            ShuffleOnPlay = true
+        };
+
+        // Act
+        PlaylistHeaderEntity entity = PlaylistHeadeDtoMapping.Map(command);
+
+        // Assert
+        Assert.True(entity.RefreshOnPlay);
+        Assert.True(entity.ShuffleOnPlay);
+    }
+
+    [Fact(DisplayName = "dto_maps_refresh_and_shuffle_flags_to_create_request")]
+    public void Dto_MapsRefreshAndShuffleFlags_ToCreateRequest()
+    {
+        // Arrange
+        PlaylistHeaderDto dto = new()
+        {
+            Name = "Smart",
+            Type = (int)PlaylistType.Smart,
+            RefreshOnPlay = true,
+            ShuffleOnPlay = true
+        };
+
+        // Act
+        CreatePlaylistRequest command = PlaylistHeadeDtoMapping.Map(dto);
+
+        // Assert
+        Assert.True(command.RefreshOnPlay);
+        Assert.True(command.ShuffleOnPlay);
+    }
 }

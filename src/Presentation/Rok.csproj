@@ -69,8 +69,6 @@
 		<None Remove="Commons\NotificationControl.xaml" />
 		<None Remove="Commons\NotificationItemControl.xaml" />
 		<None Remove="Commons\PieChart.xaml" />
-		<None Remove="Commons\PlaylistGroup.xaml" />
-		<None Remove="Commons\PlaylistGroupFilter.xaml" />
 		<None Remove="Commons\RatingControlLightControl.xaml" />
 		<None Remove="Commons\SplashScreenControl.xaml" />
 		<None Remove="Dialogs\EditAlbumDialog.xaml" />
@@ -205,14 +203,6 @@
 	  </Page>
 	</ItemGroup>
 	<ItemGroup>
-	  <Page Update="Commons\PlaylistGroupFilter.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </Page>
-	</ItemGroup>
-	<ItemGroup>
-	  <Page Update="Commons\PlaylistGroup.xaml">
-	    <Generator>MSBuild:Compile</Generator>
-	  </Page>
 	  <Page Update="Pages\PlaylistPage.xaml">
 	    <SubType>Designer</SubType>
 	  </Page>

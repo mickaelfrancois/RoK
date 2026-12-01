@@ -13,8 +13,7 @@ public class PlaylistUpdateService(
     public async Task<bool> SavePlaylistAsync(
         PlaylistHeaderDto playlist,
         IEnumerable<TrackViewModel> tracks,
-        bool forceUpdate = false,
-        List<PlaylistGroupDto>? groups = null)
+        bool forceUpdate = false)
     {
         TrackViewModel? track = tracks.FirstOrDefault(c =>
             !string.IsNullOrEmpty(c.ArtistName) && pictureService.PictureExists(c.ArtistName));
@@ -29,7 +28,7 @@ public class PlaylistUpdateService(
             TrackMaximum = playlist.TrackMaximum,
             DurationMaximum = playlist.DurationMaximum,
             Picture = track?.ArtistName!,
-            Groups = groups ?? playlist.Groups,
+            Groups = playlist.Groups,
             ShuffleOnPlay = playlist.ShuffleOnPlay,
             RefreshOnPlay = playlist.RefreshOnPlay
         };
