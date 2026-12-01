@@ -2869,12 +2869,6 @@
   <data name="smartEditorTemplatesTitle" xml:space="preserve">
     <value>New smart playlist</value>
   </data>
-  <data name="smartEditorTemplatesIntro" xml:space="preserve">
-    <value>It fills itself from rules. Start from a template; you can adjust everything afterwards.</value>
-  </data>
-  <data name="smartEditorTemplatesNothingSaved" xml:space="preserve">
-    <value>Nothing is saved until you click “Create” in the next step.</value>
-  </data>
   <data name="smartEditorKickerNew" xml:space="preserve">
     <value>NEW SMART PLAYLIST</value>
   </data>
@@ -2883,9 +2877,6 @@
   </data>
   <data name="smartEditorNameLabel" xml:space="preserve">
     <value>Playlist name</value>
-  </data>
-  <data name="smartEditorMatchAll" xml:space="preserve">
-    <value>Take the tracks that match all the rules</value>
   </data>
   <data name="smartEditorAddRule" xml:space="preserve">
     <value>Add a rule</value>
@@ -2908,9 +2899,6 @@
   <data name="smartEditorRefreshOnPlay" xml:space="preserve">
     <value>New selection each time it plays</value>
   </data>
-  <data name="smartEditorRefreshOnPlayHint" xml:space="preserve">
-    <value>The tracks are drawn again every time you start the playlist.</value>
-  </data>
   <data name="smartEditorAddSelection" xml:space="preserve">
     <value>Mix several selections (advanced)</value>
   </data>
@@ -2926,9 +2914,6 @@
   <data name="smartEditorAnd" xml:space="preserve">
     <value>and</value>
   </data>
-  <data name="smartEditorStars" xml:space="preserve">
-    <value>star(s)</value>
-  </data>
   <data name="smartEditorPreviewTitle" xml:space="preserve">
     <value>LIVE PREVIEW</value>
   </data>
@@ -2943,9 +2928,6 @@
   </data>
   <data name="smartEditorPreviewReroll" xml:space="preserve">
     <value>Draw again</value>
-  </data>
-  <data name="smartEditorCreateHint" xml:space="preserve">
-    <value>The playlist will be created with these tracks. The rules stay editable.</value>
   </data>
   <data name="smartEditorCreate" xml:space="preserve">
     <value>Create the playlist</value>

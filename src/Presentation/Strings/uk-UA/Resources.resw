@@ -2759,12 +2759,6 @@
   <data name="smartEditorTemplatesTitle" xml:space="preserve">
     <value>Новий розумний плейлист</value>
   </data>
-  <data name="smartEditorTemplatesIntro" xml:space="preserve">
-    <value>Він наповнюється сам за правилами. Почніть із шаблону, потім усе можна буде налаштувати.</value>
-  </data>
-  <data name="smartEditorTemplatesNothingSaved" xml:space="preserve">
-    <value>Нічого не зберігається, доки ви не натиснете «Створити» на наступному кроці.</value>
-  </data>
   <data name="smartEditorKickerNew" xml:space="preserve">
     <value>НОВИЙ РОЗУМНИЙ ПЛЕЙЛИСТ</value>
   </data>
@@ -2773,9 +2767,6 @@
   </data>
   <data name="smartEditorNameLabel" xml:space="preserve">
     <value>Назва плейлиста</value>
-  </data>
-  <data name="smartEditorMatchAll" xml:space="preserve">
-    <value>Брати треки, що відповідають усім правилам</value>
   </data>
   <data name="smartEditorAddRule" xml:space="preserve">
     <value>Додати правило</value>
@@ -2798,9 +2789,6 @@
   <data name="smartEditorRefreshOnPlay" xml:space="preserve">
     <value>Нова добірка під час кожного відтворення</value>
   </data>
-  <data name="smartEditorRefreshOnPlayHint" xml:space="preserve">
-    <value>Треки обираються знову щоразу, коли ви запускаєте плейлист.</value>
-  </data>
   <data name="smartEditorAddSelection" xml:space="preserve">
     <value>Змішати кілька добірок (додатково)</value>
   </data>
@@ -2816,9 +2804,6 @@
   <data name="smartEditorAnd" xml:space="preserve">
     <value>і</value>
   </data>
-  <data name="smartEditorStars" xml:space="preserve">
-    <value>зірок</value>
-  </data>
   <data name="smartEditorPreviewTitle" xml:space="preserve">
     <value>ПОПЕРЕДНІЙ ПЕРЕГЛЯД</value>
   </data>
@@ -2833,9 +2818,6 @@
   </data>
   <data name="smartEditorPreviewReroll" xml:space="preserve">
     <value>Інший добір</value>
-  </data>
-  <data name="smartEditorCreateHint" xml:space="preserve">
-    <value>Плейлист буде створено з цими треками. Правила можна змінювати й надалі.</value>
   </data>
   <data name="smartEditorCreate" xml:space="preserve">
     <value>Створити плейлист</value>
