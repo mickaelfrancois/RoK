@@ -59,6 +59,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
     private void AppendFilterClauses(PlaylistGroupDto group, StringBuilder query, Dictionary<string, object> parameters)
     {
+        HandleNameFilter(group.Filters.Where(c => c.Entity == SmartPlaylistEntity.Tracks && c.Field == SmartPlaylistField.Name && !string.IsNullOrEmpty(c.Value)), query, parameters);
         HandleNameFilter(group.Filters.Where(c => c.Entity == SmartPlaylistEntity.Genres && c.Field == SmartPlaylistField.Name && !string.IsNullOrEmpty(c.Value)), query, parameters);
         HandleNameFilter(group.Filters.Where(c => c.Entity == SmartPlaylistEntity.Artists && c.Field == SmartPlaylistField.Name && !string.IsNullOrEmpty(c.Value)), query, parameters);
         HandleNameFilter(group.Filters.Where(c => c.Entity == SmartPlaylistEntity.Albums && c.Field == SmartPlaylistField.Name && !string.IsNullOrEmpty(c.Value)), query, parameters);
@@ -115,12 +116,20 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             }
 
             string parameter = $"param{parameters.Count}";
-            query.Append($" {groupOp} ({filter.Entity}.{filter.Field} {op} @{parameter}) ");
+            query.Append($" {groupOp} ({NameColumn(filter)} {op} @{parameter}) ");
             parameters.Add($"{parameter}", value);
             groupOp = " OR ";
         }
 
         query.Append(" ) ");
+    }
+
+    private static string NameColumn(PlaylistFilterDto filter)
+    {
+        if (filter.Entity == SmartPlaylistEntity.Tracks && filter.Field == SmartPlaylistField.Name)
+            return "tracks.title";
+
+        return $"{filter.Entity}.{filter.Field}";
     }
 
     private static void HandleIntFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
