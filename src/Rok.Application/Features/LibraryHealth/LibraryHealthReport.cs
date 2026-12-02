@@ -1,0 +1,95 @@
+namespace Rok.Application.Features.LibraryHealth;
+
+/// <summary>Why the tracks of a duplicate group coexist.</summary>
+public enum EDuplicateCategory
+{
+    SameAlbum,
+    OtherAlbums,
+    BestOfLiveCompilation
+}
+
+/// <summary>Kind of missing tag reported by <see cref="IncompleteTagItem"/>.</summary>
+public enum EIncompleteTagKind
+{
+    MissingTrackNumber,
+    MissingAlbumYear,
+    MissingGenre
+}
+
+/// <summary>Confidence of an artist name match.</summary>
+public enum EArtistNameMatch
+{
+    Probable,
+    ToCheck
+}
+
+/// <summary>One file of a duplicate group.</summary>
+public sealed record DuplicateFile(
+    long TrackId,
+    string Path,
+    long? AlbumId,
+    string? AlbumName,
+    string Format,
+    bool IsLossless,
+    int Bitrate,
+    long Size,
+    int SampleRate,
+    int BitsPerSample,
+    bool IsBest);
+
+/// <summary>Tracks sharing an artist, a title and a duration within two seconds.</summary>
+public sealed record DuplicateGroup(
+    string Title,
+    long ArtistId,
+    string? ArtistName,
+    EDuplicateCategory Category,
+    IReadOnlyList<DuplicateFile> Files);
+
+/// <summary>Album whose folder has no cover file.</summary>
+public sealed record MissingCoverAlbum(
+    long AlbumId,
+    string Name,
+    string AlbumPath,
+    long? ArtistId,
+    string? ArtistName);
+
+/// <summary>Track or album row with a missing tag. Track fields are null for an album row.</summary>
+public sealed record IncompleteTagItem(
+    EIncompleteTagKind Kind,
+    bool IsAlbum,
+    long? TrackId,
+    string? Title,
+    long? AlbumId,
+    string? AlbumName,
+    string? ArtistName,
+    string? Path);
+
+/// <summary>Artist with at least one album but no photo.</summary>
+public sealed record ArtistWithoutPhoto(
+    long ArtistId,
+    string Name,
+    int AlbumCount);
+
+/// <summary>Artist member of an <see cref="ArtistNameGroup"/>.</summary>
+public sealed record ArtistNameEntry(
+    long ArtistId,
+    string Name,
+    int TrackCount,
+    string? RenamePendingFrom);
+
+/// <summary>Artists whose names are the same once normalized, or one edit apart.</summary>
+public sealed record ArtistNameGroup(
+    EArtistNameMatch Match,
+    IReadOnlyList<ArtistNameEntry> Artists);
+
+/// <summary>Result of the library health analysis.</summary>
+public sealed record LibraryHealthReport(
+    DateTimeOffset AnalyzedAt,
+    TimeSpan Duration,
+    int TotalTracks,
+    int TotalAlbums,
+    IReadOnlyList<DuplicateGroup> Duplicates,
+    IReadOnlyList<MissingCoverAlbum> MissingCovers,
+    IReadOnlyList<IncompleteTagItem> IncompleteTags,
+    IReadOnlyList<ArtistWithoutPhoto> ArtistsWithoutPhoto,
+    IReadOnlyList<ArtistNameGroup> ArtistNameGroups);

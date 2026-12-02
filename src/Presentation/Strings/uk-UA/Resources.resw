@@ -3281,4 +3281,220 @@
   <data name="searchRadioNoResults.Message" xml:space="preserve">
     <value>Нічого не знайдено. Спробуйте іншу назву.</value>
   </data>
+  <data name="libraryHealthCardDuplicates" xml:space="preserve">
+    <value>Дублікати</value>
+  </data>
+  <data name="libraryHealthCardCovers" xml:space="preserve">
+    <value>Відсутні обкладинки</value>
+  </data>
+  <data name="libraryHealthCardTags" xml:space="preserve">
+    <value>Неповні теги</value>
+  </data>
+  <data name="libraryHealthCardArtists" xml:space="preserve">
+    <value>Виконавці</value>
+  </data>
+  <data name="libraryHealthCardDuplicatesHint" xml:space="preserve">
+    <value>груп в одному альбомі · {0} інших версій</value>
+  </data>
+  <data name="libraryHealthCardCoversHint" xml:space="preserve">
+    <value>альбомів без cover.jpg / .png / .webp</value>
+  </data>
+  <data name="libraryHealthCardTagsHint" xml:space="preserve">
+    <value>{0} без номера · {1} без року · {2} без жанру</value>
+  </data>
+  <data name="libraryHealthCardArtistsHint" xml:space="preserve">
+    <value>{0} без фото · {1} схожих імен</value>
+  </data>
+  <data name="libraryHealthPillSameAlbum" xml:space="preserve">
+    <value>Той самий альбом ({0})</value>
+  </data>
+  <data name="libraryHealthPillOtherAlbums" xml:space="preserve">
+    <value>Різні альбоми ({0})</value>
+  </data>
+  <data name="libraryHealthPillBestOf" xml:space="preserve">
+    <value>Збірки, концертні записи ({0})</value>
+  </data>
+  <data name="libraryHealthPillNumber" xml:space="preserve">
+    <value>Без номера ({0})</value>
+  </data>
+  <data name="libraryHealthPillYear" xml:space="preserve">
+    <value>Альбоми без року ({0})</value>
+  </data>
+  <data name="libraryHealthPillGenre" xml:space="preserve">
+    <value>Без жанру ({0})</value>
+  </data>
+  <data name="libraryHealthPillNames" xml:space="preserve">
+    <value>Схожі імена ({0} імовірних · {1} для перевірки)</value>
+  </data>
+  <data name="libraryHealthPillPhoto" xml:space="preserve">
+    <value>Без фото ({0})</value>
+  </data>
+  <data name="libraryHealthHelpSameAlbum" xml:space="preserve">
+    <value>Ймовірні справжні дублікати: два файли з однаковою назвою в одному альбомі. Це вигляд за замовчуванням.</value>
+  </data>
+  <data name="libraryHealthHelpOtherAlbums" xml:space="preserve">
+    <value>Та сама назва в двох звичайних альбомах: часто перевидання або сингл. Перевіряйте окремо.</value>
+  </data>
+  <data name="libraryHealthHelpBestOf" xml:space="preserve">
+    <value>Один з альбомів — збірка або концертний запис: зазвичай це навмисно. Типово приховано.</value>
+  </data>
+  <data name="libraryHealthHelpCovers" xml:space="preserve">
+    <value>У теці альбому немає cover.jpg, cover.png чи cover.webp. «Додати зображення…» відкриває вибір файлу; після цього альбом зникає зі списку.</value>
+  </data>
+  <data name="libraryHealthHelpNumber" xml:space="preserve">
+    <value>{0} доріжок без номера.</value>
+  </data>
+  <data name="libraryHealthHelpYear" xml:space="preserve">
+    <value>{0} альбомів без року (рік зберігається в альбомі).</value>
+  </data>
+  <data name="libraryHealthHelpGenre" xml:space="preserve">
+    <value>{0} доріжок або альбомів без жанру.</value>
+  </data>
+  <data name="libraryHealthHelpNames" xml:space="preserve">
+    <value>Імовірно: однакові імена без урахування регістру, акцентів, розділових знаків і «The». Для перевірки: різниця в одну літеру.</value>
+  </data>
+  <data name="libraryHealthHelpPhoto" xml:space="preserve">
+    <value>Виконавці, що мають принаймні один альбом, але без фото в кеші.</value>
+  </data>
+  <data name="libraryHealthEmptyTitle" xml:space="preserve">
+    <value>Нічого повідомляти</value>
+  </data>
+  <data name="libraryHealthEmptyDuplicates" xml:space="preserve">
+    <value>Дублікатів цього типу немає.</value>
+  </data>
+  <data name="libraryHealthEmptyCovers" xml:space="preserve">
+    <value>Усі альбоми мають обкладинку.</value>
+  </data>
+  <data name="libraryHealthEmptyNumber" xml:space="preserve">
+    <value>Усі доріжки мають номер.</value>
+  </data>
+  <data name="libraryHealthEmptyYear" xml:space="preserve">
+    <value>Усі альбоми мають рік.</value>
+  </data>
+  <data name="libraryHealthEmptyGenre" xml:space="preserve">
+    <value>Усі доріжки та альбоми мають жанр.</value>
+  </data>
+  <data name="libraryHealthEmptyNames" xml:space="preserve">
+    <value>Схожих імен виконавців немає.</value>
+  </data>
+  <data name="libraryHealthEmptyPhoto" xml:space="preserve">
+    <value>Усі виконавці мають фото.</value>
+  </data>
+  <data name="libraryHealthWhySameAlbum" xml:space="preserve">
+    <value>той самий альбом</value>
+  </data>
+  <data name="libraryHealthWhyOtherAlbums" xml:space="preserve">
+    <value>різні альбоми</value>
+  </data>
+  <data name="libraryHealthWhyBestOf" xml:space="preserve">
+    <value>збірка або концертний запис</value>
+  </data>
+  <data name="libraryHealthGroupSubtitle" xml:space="preserve">
+    <value>{0} · файлів: {1} · {2}</value>
+  </data>
+  <data name="libraryHealthSizeMb" xml:space="preserve">
+    <value>{0} МБ</value>
+  </data>
+  <data name="libraryHealthQualityLossy" xml:space="preserve">
+    <value>{0} кбіт/с</value>
+  </data>
+  <data name="libraryHealthQualityLossless" xml:space="preserve">
+    <value>{0} біт / {1} кГц</value>
+  </data>
+  <data name="libraryHealthLastRun" xml:space="preserve">
+    <value>Останній аналіз: {0} · доріжок: {1} · альбомів: {2} · тривалість {3} с</value>
+  </data>
+  <data name="libraryHealthAgoNow" xml:space="preserve">
+    <value>щойно</value>
+  </data>
+  <data name="libraryHealthAgoMinutes" xml:space="preserve">
+    <value>{0} хв тому</value>
+  </data>
+  <data name="libraryHealthAgoHours" xml:space="preserve">
+    <value>{0} год тому</value>
+  </data>
+  <data name="libraryHealthAgoDays" xml:space="preserve">
+    <value>{0} дн. тому</value>
+  </data>
+  <data name="libraryHealthAlbumCountOne" xml:space="preserve">
+    <value>1 альбом</value>
+  </data>
+  <data name="libraryHealthAlbumCountMany" xml:space="preserve">
+    <value>альбомів: {0}</value>
+  </data>
+  <data name="libraryHealthTrackCountOne" xml:space="preserve">
+    <value>1 доріжка</value>
+  </data>
+  <data name="libraryHealthTrackCountMany" xml:space="preserve">
+    <value>доріжок: {0}</value>
+  </data>
+  <data name="libraryHealthBadgeProbable" xml:space="preserve">
+    <value>Імовірно</value>
+  </data>
+  <data name="libraryHealthBadgeToCheck" xml:space="preserve">
+    <value>Перевірити</value>
+  </data>
+  <data name="libraryHealthFixTrack" xml:space="preserve">
+    <value>Відкрити доріжку</value>
+  </data>
+  <data name="libraryHealthFixAlbum" xml:space="preserve">
+    <value>Відкрити альбом</value>
+  </data>
+  <data name="libraryHealthMergeDisabled" xml:space="preserve">
+    <value>Для об'єднання потрібно ввімкнути запис тегів.</value>
+  </data>
+  <data name="libraryHealthMergePending" xml:space="preserve">
+    <value>Для одного з цих виконавців очікує перейменування. Спершу завершіть його.</value>
+  </data>
+  <data name="libraryHealthError" xml:space="preserve">
+    <value>Не вдалося виконати аналіз. Спробуйте ще раз.</value>
+  </data>
+  <data name="OptionTabHealth.Header" xml:space="preserve">
+    <value>Стан</value>
+  </data>
+  <data name="LibraryHealthTitle.Text" xml:space="preserve">
+    <value>Стан бібліотеки</value>
+  </data>
+  <data name="LibraryHealthRerun.Text" xml:space="preserve">
+    <value>Запустити аналіз ще раз</value>
+  </data>
+  <data name="LibraryHealthDuplicatesRule.Text" xml:space="preserve">
+    <value>Правило: той самий виконавець + та сама назва + тривалість ±2 с</value>
+  </data>
+  <data name="LibraryHealthBestQuality.Text" xml:space="preserve">
+    <value>Найкраща якість — залишити</value>
+  </data>
+  <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Відтворити</value>
+  </data>
+  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
+    <value>Альбом</value>
+  </data>
+  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
+    <value>Тека</value>
+  </data>
+  <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
+    <value>Показати виконавця</value>
+  </data>
+  <data name="LibraryHealthFooter.Text" xml:space="preserve">
+    <value>Ці дії не змінюють бібліотеку. «Тека» відкриває Провідник на файлі.</value>
+  </data>
+  <data name="libraryHealthPlayAction" xml:space="preserve">
+    <value>Відтворити</value>
+  </data>
+  <data name="libraryHealthCoverMissing" xml:space="preserve">
+    <value>Обкладинки немає</value>
+  </data>
+  <data name="libraryHealthPhotoMissing" xml:space="preserve">
+    <value>Фото немає</value>
+  </data>
+  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
+    <value>Додати зображення…</value>
+  </data>
+  <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
+    <value>Об'єднати…</value>
+  </data>
+  <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
+    <value>«Об'єднати…» відкриває наявне об'єднання виконавців: попередній перегляд, вибір імені, підтвердження. Нічого не об'єднується без вашого підтвердження.</value>
+  </data>
 </root>

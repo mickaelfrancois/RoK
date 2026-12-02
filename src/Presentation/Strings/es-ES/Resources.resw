@@ -3223,4 +3223,220 @@
   <data name="searchRadioNoResults.Message" xml:space="preserve">
     <value>Sin resultados. Prueba con otro nombre.</value>
   </data>
+  <data name="libraryHealthCardDuplicates" xml:space="preserve">
+    <value>Duplicados</value>
+  </data>
+  <data name="libraryHealthCardCovers" xml:space="preserve">
+    <value>Carátulas que faltan</value>
+  </data>
+  <data name="libraryHealthCardTags" xml:space="preserve">
+    <value>Etiquetas incompletas</value>
+  </data>
+  <data name="libraryHealthCardArtists" xml:space="preserve">
+    <value>Artistas</value>
+  </data>
+  <data name="libraryHealthCardDuplicatesHint" xml:space="preserve">
+    <value>grupos en un mismo álbum · {0} otras versiones</value>
+  </data>
+  <data name="libraryHealthCardCoversHint" xml:space="preserve">
+    <value>álbumes sin cover.jpg / .png / .webp</value>
+  </data>
+  <data name="libraryHealthCardTagsHint" xml:space="preserve">
+    <value>{0} sin número · {1} sin año · {2} sin género</value>
+  </data>
+  <data name="libraryHealthCardArtistsHint" xml:space="preserve">
+    <value>{0} sin foto · {1} nombres parecidos</value>
+  </data>
+  <data name="libraryHealthPillSameAlbum" xml:space="preserve">
+    <value>Mismo álbum ({0})</value>
+  </data>
+  <data name="libraryHealthPillOtherAlbums" xml:space="preserve">
+    <value>Álbumes distintos ({0})</value>
+  </data>
+  <data name="libraryHealthPillBestOf" xml:space="preserve">
+    <value>Grandes éxitos, directos, recopilatorios ({0})</value>
+  </data>
+  <data name="libraryHealthPillNumber" xml:space="preserve">
+    <value>Sin número ({0})</value>
+  </data>
+  <data name="libraryHealthPillYear" xml:space="preserve">
+    <value>Álbumes sin año ({0})</value>
+  </data>
+  <data name="libraryHealthPillGenre" xml:space="preserve">
+    <value>Sin género ({0})</value>
+  </data>
+  <data name="libraryHealthPillNames" xml:space="preserve">
+    <value>Nombres parecidos ({0} probables · {1} por revisar)</value>
+  </data>
+  <data name="libraryHealthPillPhoto" xml:space="preserve">
+    <value>Sin foto ({0})</value>
+  </data>
+  <data name="libraryHealthHelpSameAlbum" xml:space="preserve">
+    <value>Probables duplicados reales: dos archivos con el mismo título en el mismo álbum. Es la vista por defecto.</value>
+  </data>
+  <data name="libraryHealthHelpOtherAlbums" xml:space="preserve">
+    <value>Mismo título en dos álbumes «normales»: a menudo una reedición o un sencillo. Revisar caso por caso.</value>
+  </data>
+  <data name="libraryHealthHelpBestOf" xml:space="preserve">
+    <value>Uno de los álbumes es un recopilatorio o un directo: normalmente es intencionado. Oculto por defecto.</value>
+  </data>
+  <data name="libraryHealthHelpCovers" xml:space="preserve">
+    <value>Ningún archivo cover.jpg, cover.png o cover.webp en la carpeta del álbum. «Añadir una imagen…» abre el selector de archivos; después el álbum sale de la lista.</value>
+  </data>
+  <data name="libraryHealthHelpNumber" xml:space="preserve">
+    <value>{0} pistas sin número de pista.</value>
+  </data>
+  <data name="libraryHealthHelpYear" xml:space="preserve">
+    <value>{0} álbumes sin año (el año lo lleva el álbum).</value>
+  </data>
+  <data name="libraryHealthHelpGenre" xml:space="preserve">
+    <value>{0} pistas o álbumes sin género.</value>
+  </data>
+  <data name="libraryHealthHelpNames" xml:space="preserve">
+    <value>Probable: nombres idénticos sin mayúsculas, acentos, puntuación ni «The». Por revisar: una sola letra de diferencia.</value>
+  </data>
+  <data name="libraryHealthHelpPhoto" xml:space="preserve">
+    <value>Artistas con al menos un álbum a su nombre y sin foto en la caché.</value>
+  </data>
+  <data name="libraryHealthEmptyTitle" xml:space="preserve">
+    <value>Nada que señalar</value>
+  </data>
+  <data name="libraryHealthEmptyDuplicates" xml:space="preserve">
+    <value>Ningún duplicado de este tipo.</value>
+  </data>
+  <data name="libraryHealthEmptyCovers" xml:space="preserve">
+    <value>Todos los álbumes tienen carátula.</value>
+  </data>
+  <data name="libraryHealthEmptyNumber" xml:space="preserve">
+    <value>Todas las pistas tienen número.</value>
+  </data>
+  <data name="libraryHealthEmptyYear" xml:space="preserve">
+    <value>Todos los álbumes tienen año.</value>
+  </data>
+  <data name="libraryHealthEmptyGenre" xml:space="preserve">
+    <value>Todas las pistas y todos los álbumes tienen género.</value>
+  </data>
+  <data name="libraryHealthEmptyNames" xml:space="preserve">
+    <value>Ningún nombre de artista parecido.</value>
+  </data>
+  <data name="libraryHealthEmptyPhoto" xml:space="preserve">
+    <value>Todos los artistas tienen foto.</value>
+  </data>
+  <data name="libraryHealthWhySameAlbum" xml:space="preserve">
+    <value>mismo álbum</value>
+  </data>
+  <data name="libraryHealthWhyOtherAlbums" xml:space="preserve">
+    <value>álbumes distintos</value>
+  </data>
+  <data name="libraryHealthWhyBestOf" xml:space="preserve">
+    <value>recopilatorio o directo</value>
+  </data>
+  <data name="libraryHealthGroupSubtitle" xml:space="preserve">
+    <value>{0} · {1} archivos · {2}</value>
+  </data>
+  <data name="libraryHealthSizeMb" xml:space="preserve">
+    <value>{0} MB</value>
+  </data>
+  <data name="libraryHealthQualityLossy" xml:space="preserve">
+    <value>{0} kb/s</value>
+  </data>
+  <data name="libraryHealthQualityLossless" xml:space="preserve">
+    <value>{0} bit / {1} kHz</value>
+  </data>
+  <data name="libraryHealthLastRun" xml:space="preserve">
+    <value>Último análisis: {0} · {1} pistas · {2} álbumes · duración {3} s</value>
+  </data>
+  <data name="libraryHealthAgoNow" xml:space="preserve">
+    <value>ahora mismo</value>
+  </data>
+  <data name="libraryHealthAgoMinutes" xml:space="preserve">
+    <value>hace {0} min</value>
+  </data>
+  <data name="libraryHealthAgoHours" xml:space="preserve">
+    <value>hace {0} h</value>
+  </data>
+  <data name="libraryHealthAgoDays" xml:space="preserve">
+    <value>hace {0} d</value>
+  </data>
+  <data name="libraryHealthAlbumCountOne" xml:space="preserve">
+    <value>1 álbum</value>
+  </data>
+  <data name="libraryHealthAlbumCountMany" xml:space="preserve">
+    <value>{0} álbumes</value>
+  </data>
+  <data name="libraryHealthTrackCountOne" xml:space="preserve">
+    <value>1 pista</value>
+  </data>
+  <data name="libraryHealthTrackCountMany" xml:space="preserve">
+    <value>{0} pistas</value>
+  </data>
+  <data name="libraryHealthBadgeProbable" xml:space="preserve">
+    <value>Probable</value>
+  </data>
+  <data name="libraryHealthBadgeToCheck" xml:space="preserve">
+    <value>Por revisar</value>
+  </data>
+  <data name="libraryHealthFixTrack" xml:space="preserve">
+    <value>Abrir la pista</value>
+  </data>
+  <data name="libraryHealthFixAlbum" xml:space="preserve">
+    <value>Abrir el álbum</value>
+  </data>
+  <data name="libraryHealthMergeDisabled" xml:space="preserve">
+    <value>Fusionar requiere activar la escritura de etiquetas.</value>
+  </data>
+  <data name="libraryHealthMergePending" xml:space="preserve">
+    <value>Hay un cambio de nombre pendiente para uno de estos artistas. Termínalo primero.</value>
+  </data>
+  <data name="libraryHealthError" xml:space="preserve">
+    <value>El análisis ha fallado. Inténtalo de nuevo.</value>
+  </data>
+  <data name="OptionTabHealth.Header" xml:space="preserve">
+    <value>Salud</value>
+  </data>
+  <data name="LibraryHealthTitle.Text" xml:space="preserve">
+    <value>Salud de la biblioteca</value>
+  </data>
+  <data name="LibraryHealthRerun.Text" xml:space="preserve">
+    <value>Repetir el análisis</value>
+  </data>
+  <data name="LibraryHealthDuplicatesRule.Text" xml:space="preserve">
+    <value>Regla: mismo artista + mismo título + duración ±2 s</value>
+  </data>
+  <data name="LibraryHealthBestQuality.Text" xml:space="preserve">
+    <value>Mejor calidad — conservar</value>
+  </data>
+  <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Reproducir</value>
+  </data>
+  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
+    <value>Álbum</value>
+  </data>
+  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
+    <value>Carpeta</value>
+  </data>
+  <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
+    <value>Ver artista</value>
+  </data>
+  <data name="LibraryHealthFooter.Text" xml:space="preserve">
+    <value>Estas acciones no modifican la biblioteca. «Carpeta» abre el Explorador en el archivo.</value>
+  </data>
+  <data name="libraryHealthPlayAction" xml:space="preserve">
+    <value>Reproducir</value>
+  </data>
+  <data name="libraryHealthCoverMissing" xml:space="preserve">
+    <value>Carátula ausente</value>
+  </data>
+  <data name="libraryHealthPhotoMissing" xml:space="preserve">
+    <value>Foto ausente</value>
+  </data>
+  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
+    <value>Añadir una imagen…</value>
+  </data>
+  <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
+    <value>Fusionar…</value>
+  </data>
+  <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
+    <value>«Fusionar…» abre la fusión de artistas existente: vista previa, elección del nombre que se conserva, confirmación. No se fusiona nada sin tu confirmación.</value>
+  </data>
 </root>

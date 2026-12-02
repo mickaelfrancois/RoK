@@ -1,0 +1,246 @@
+namespace Rok.ViewModels.LibraryHealth;
+
+/// <summary>Resource keys of the texts the library health view model builds.</summary>
+public static class LibraryHealthTextKeys
+{
+    /// <summary>Label of the duplicates card.</summary>
+    public const string CardDuplicates = "libraryHealthCardDuplicates";
+
+    /// <summary>Label of the missing covers card.</summary>
+    public const string CardCovers = "libraryHealthCardCovers";
+
+    /// <summary>Label of the incomplete tags card.</summary>
+    public const string CardTags = "libraryHealthCardTags";
+
+    /// <summary>Label of the artists card.</summary>
+    public const string CardArtists = "libraryHealthCardArtists";
+
+    /// <summary>Sub-title of the duplicates card. Takes the number of other duplicate groups.</summary>
+    public const string CardDuplicatesHint = "libraryHealthCardDuplicatesHint";
+
+    /// <summary>Sub-title of the missing covers card.</summary>
+    public const string CardCoversHint = "libraryHealthCardCoversHint";
+
+    /// <summary>Sub-title of the incomplete tags card. Takes the missing numbers, years and genres.</summary>
+    public const string CardTagsHint = "libraryHealthCardTagsHint";
+
+    /// <summary>Sub-title of the artists card. Takes the artists without photo and the close names.</summary>
+    public const string CardArtistsHint = "libraryHealthCardArtistsHint";
+
+    /// <summary>Pill of the duplicates inside one album. Takes the count.</summary>
+    public const string PillSameAlbum = "libraryHealthPillSameAlbum";
+
+    /// <summary>Pill of the duplicates across albums. Takes the count.</summary>
+    public const string PillOtherAlbums = "libraryHealthPillOtherAlbums";
+
+    /// <summary>Pill of the duplicates involving a best-of, a live or a compilation. Takes the count.</summary>
+    public const string PillBestOf = "libraryHealthPillBestOf";
+
+    /// <summary>Pill of the tracks without number. Takes the count.</summary>
+    public const string PillNumber = "libraryHealthPillNumber";
+
+    /// <summary>Pill of the albums without year. Takes the count.</summary>
+    public const string PillYear = "libraryHealthPillYear";
+
+    /// <summary>Pill of the tracks and albums without genre. Takes the count.</summary>
+    public const string PillGenre = "libraryHealthPillGenre";
+
+    /// <summary>Pill of the close artist names. Takes the probable and the to-check counts.</summary>
+    public const string PillNames = "libraryHealthPillNames";
+
+    /// <summary>Pill of the artists without photo. Takes the count.</summary>
+    public const string PillPhoto = "libraryHealthPillPhoto";
+
+    /// <summary>Help text of the duplicates inside one album.</summary>
+    public const string HelpSameAlbum = "libraryHealthHelpSameAlbum";
+
+    /// <summary>Help text of the duplicates across albums.</summary>
+    public const string HelpOtherAlbums = "libraryHealthHelpOtherAlbums";
+
+    /// <summary>Help text of the duplicates involving a best-of, a live or a compilation.</summary>
+    public const string HelpBestOf = "libraryHealthHelpBestOf";
+
+    /// <summary>Help text of the missing covers.</summary>
+    public const string HelpCovers = "libraryHealthHelpCovers";
+
+    /// <summary>Help text of the tracks without number. Takes the count.</summary>
+    public const string HelpNumber = "libraryHealthHelpNumber";
+
+    /// <summary>Help text of the albums without year. Takes the count.</summary>
+    public const string HelpYear = "libraryHealthHelpYear";
+
+    /// <summary>Help text of the tracks and albums without genre. Takes the count.</summary>
+    public const string HelpGenre = "libraryHealthHelpGenre";
+
+    /// <summary>Help text of the close artist names.</summary>
+    public const string HelpNames = "libraryHealthHelpNames";
+
+    /// <summary>Help text of the artists without photo.</summary>
+    public const string HelpPhoto = "libraryHealthHelpPhoto";
+
+    /// <summary>Title of the empty state.</summary>
+    public const string EmptyTitle = "libraryHealthEmptyTitle";
+
+    /// <summary>Sentence of the empty duplicates list.</summary>
+    public const string EmptyDuplicates = "libraryHealthEmptyDuplicates";
+
+    /// <summary>Sentence of the empty missing covers list.</summary>
+    public const string EmptyCovers = "libraryHealthEmptyCovers";
+
+    /// <summary>Sentence of the empty list of tracks without number.</summary>
+    public const string EmptyNumber = "libraryHealthEmptyNumber";
+
+    /// <summary>Sentence of the empty list of albums without year.</summary>
+    public const string EmptyYear = "libraryHealthEmptyYear";
+
+    /// <summary>Sentence of the empty list of items without genre.</summary>
+    public const string EmptyGenre = "libraryHealthEmptyGenre";
+
+    /// <summary>Sentence of the empty list of close artist names.</summary>
+    public const string EmptyNames = "libraryHealthEmptyNames";
+
+    /// <summary>Sentence of the empty list of artists without photo.</summary>
+    public const string EmptyPhoto = "libraryHealthEmptyPhoto";
+
+    /// <summary>Reason of a duplicate group inside one album.</summary>
+    public const string WhySameAlbum = "libraryHealthWhySameAlbum";
+
+    /// <summary>Reason of a duplicate group across albums.</summary>
+    public const string WhyOtherAlbums = "libraryHealthWhyOtherAlbums";
+
+    /// <summary>Reason of a duplicate group involving a best-of, a live or a compilation.</summary>
+    public const string WhyBestOf = "libraryHealthWhyBestOf";
+
+    /// <summary>Sub-title of a duplicate group. Takes the artist, the file count and the reason.</summary>
+    public const string GroupSubtitle = "libraryHealthGroupSubtitle";
+
+    /// <summary>File size in megabytes. Takes the size.</summary>
+    public const string SizeMb = "libraryHealthSizeMb";
+
+    /// <summary>Quality of a lossy file. Takes the bitrate in kb/s.</summary>
+    public const string QualityLossy = "libraryHealthQualityLossy";
+
+    /// <summary>Quality of a lossless file. Takes the bit depth and the sample rate in kHz.</summary>
+    public const string QualityLossless = "libraryHealthQualityLossless";
+
+    /// <summary>Line of the last analysis. Takes the age, the track count, the album count and the duration in seconds.</summary>
+    public const string LastRun = "libraryHealthLastRun";
+
+    /// <summary>Age of an analysis made less than a minute ago.</summary>
+    public const string AgoNow = "libraryHealthAgoNow";
+
+    /// <summary>Age in minutes. Takes the count.</summary>
+    public const string AgoMinutes = "libraryHealthAgoMinutes";
+
+    /// <summary>Age in hours. Takes the count.</summary>
+    public const string AgoHours = "libraryHealthAgoHours";
+
+    /// <summary>Age in days. Takes the count.</summary>
+    public const string AgoDays = "libraryHealthAgoDays";
+
+    /// <summary>One album.</summary>
+    public const string AlbumCountOne = "libraryHealthAlbumCountOne";
+
+    /// <summary>Several albums. Takes the count.</summary>
+    public const string AlbumCountMany = "libraryHealthAlbumCountMany";
+
+    /// <summary>One track.</summary>
+    public const string TrackCountOne = "libraryHealthTrackCountOne";
+
+    /// <summary>Several tracks. Takes the count.</summary>
+    public const string TrackCountMany = "libraryHealthTrackCountMany";
+
+    /// <summary>Badge of a probable name match.</summary>
+    public const string BadgeProbable = "libraryHealthBadgeProbable";
+
+    /// <summary>Badge of a name match to check.</summary>
+    public const string BadgeToCheck = "libraryHealthBadgeToCheck";
+
+    /// <summary>Text of the button that opens a track.</summary>
+    public const string FixTrack = "libraryHealthFixTrack";
+
+    /// <summary>Text of the button that opens an album.</summary>
+    public const string FixAlbum = "libraryHealthFixAlbum";
+
+    /// <summary>Tool tip of the merge button when writing tags is off.</summary>
+    public const string MergeDisabled = "libraryHealthMergeDisabled";
+
+    /// <summary>Tool tip of the merge button when a rename is pending.</summary>
+    public const string MergePending = "libraryHealthMergePending";
+
+    /// <summary>Message shown when the analysis fails.</summary>
+    public const string Error = "libraryHealthError";
+
+    /// <summary>Accessible name of the icon-only play button.</summary>
+    public const string PlayAction = "libraryHealthPlayAction";
+
+    /// <summary>Accessible name of the placeholder shown for a missing cover.</summary>
+    public const string CoverMissing = "libraryHealthCoverMissing";
+
+    /// <summary>Accessible name of the placeholder shown for a missing artist photo.</summary>
+    public const string PhotoMissing = "libraryHealthPhotoMissing";
+
+    /// <summary>Gets every key the resource files must hold.</summary>
+    public static IReadOnlyCollection<string> AllKeys { get; } =
+    [
+        CardDuplicates,
+        CardCovers,
+        CardTags,
+        CardArtists,
+        CardDuplicatesHint,
+        CardCoversHint,
+        CardTagsHint,
+        CardArtistsHint,
+        PillSameAlbum,
+        PillOtherAlbums,
+        PillBestOf,
+        PillNumber,
+        PillYear,
+        PillGenre,
+        PillNames,
+        PillPhoto,
+        HelpSameAlbum,
+        HelpOtherAlbums,
+        HelpBestOf,
+        HelpCovers,
+        HelpNumber,
+        HelpYear,
+        HelpGenre,
+        HelpNames,
+        HelpPhoto,
+        EmptyTitle,
+        EmptyDuplicates,
+        EmptyCovers,
+        EmptyNumber,
+        EmptyYear,
+        EmptyGenre,
+        EmptyNames,
+        EmptyPhoto,
+        WhySameAlbum,
+        WhyOtherAlbums,
+        WhyBestOf,
+        GroupSubtitle,
+        SizeMb,
+        QualityLossy,
+        QualityLossless,
+        LastRun,
+        AgoNow,
+        AgoMinutes,
+        AgoHours,
+        AgoDays,
+        AlbumCountOne,
+        AlbumCountMany,
+        TrackCountOne,
+        TrackCountMany,
+        BadgeProbable,
+        BadgeToCheck,
+        FixTrack,
+        FixAlbum,
+        MergeDisabled,
+        MergePending,
+        Error,
+        PlayAction,
+        CoverMissing,
+        PhotoMissing
+    ];
+}

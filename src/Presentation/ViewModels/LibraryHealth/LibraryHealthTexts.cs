@@ -1,0 +1,120 @@
+using System.Globalization;
+using Rok.Application.Features.LibraryHealth;
+
+namespace Rok.ViewModels.LibraryHealth;
+
+/// <summary>Builds the texts of the library health screen from the resource strings and the current culture.</summary>
+/// <param name="resources">Gives a resource string from its key.</param>
+public sealed class LibraryHealthTexts(IStringResourceProvider resources)
+{
+    private const double BytesPerMegabyte = 1024d * 1024d;
+
+    /// <summary>Gives the text shown when a value does not apply.</summary>
+    public const string Dash = "—";
+
+    /// <summary>Gets a resource string.</summary>
+    /// <param name="key">The resource key.</param>
+    /// <returns>The string.</returns>
+    public string Get(string key) => resources.GetString(key);
+
+    /// <summary>Formats a file size in megabytes.</summary>
+    /// <param name="bytes">The size in bytes.</param>
+    /// <returns>For example "8,1 Mo".</returns>
+    public string Size(long bytes)
+    {
+        return Format(LibraryHealthTextKeys.SizeMb, (bytes / BytesPerMegabyte).ToString("N1", CultureInfo.CurrentCulture));
+    }
+
+    /// <summary>Formats the quality of a file: the bitrate of a lossy file, the depth and sample rate of a lossless one.</summary>
+    /// <param name="file">The file.</param>
+    /// <returns>For example "320 kb/s" or "16 bit / 44,1 kHz"; empty when nothing is known.</returns>
+    public string Quality(DuplicateFile file)
+    {
+        if (file.IsLossless && file.BitsPerSample > 0 && file.SampleRate > 0)
+        {
+            var kilohertz = (file.SampleRate / 1000d).ToString("0.#", CultureInfo.CurrentCulture);
+
+            return Format(LibraryHealthTextKeys.QualityLossless, file.BitsPerSample, kilohertz);
+        }
+
+        return file.Bitrate > 0 ? Format(LibraryHealthTextKeys.QualityLossy, file.Bitrate) : string.Empty;
+    }
+
+    /// <summary>Formats the line that tells when and on what the last analysis ran.</summary>
+    /// <param name="report">The report.</param>
+    /// <param name="now">The current time.</param>
+    /// <returns>For example "Dernière analyse : il y a 2 min · 42 751 pistes · 3 310 albums · durée 0,6 s".</returns>
+    public string LastRun(LibraryHealthReport report, DateTimeOffset now)
+    {
+        return Format(
+            LibraryHealthTextKeys.LastRun,
+            Age(now - report.AnalyzedAt),
+            report.TotalTracks.ToString("N0", CultureInfo.CurrentCulture),
+            report.TotalAlbums.ToString("N0", CultureInfo.CurrentCulture),
+            report.Duration.TotalSeconds.ToString("N1", CultureInfo.CurrentCulture));
+    }
+
+    /// <summary>Formats how long ago something happened.</summary>
+    /// <param name="age">The elapsed time.</param>
+    /// <returns>For example "il y a 2 min".</returns>
+    public string Age(TimeSpan age)
+    {
+        if (age < TimeSpan.FromMinutes(1))
+            return resources.GetString(LibraryHealthTextKeys.AgoNow);
+
+        if (age < TimeSpan.FromHours(1))
+            return Format(LibraryHealthTextKeys.AgoMinutes, (int)age.TotalMinutes);
+
+        if (age < TimeSpan.FromDays(1))
+            return Format(LibraryHealthTextKeys.AgoHours, (int)age.TotalHours);
+
+        return Format(LibraryHealthTextKeys.AgoDays, (int)age.TotalDays);
+    }
+
+    /// <summary>Formats the sub-title of a duplicate group.</summary>
+    /// <param name="artist">The artist name.</param>
+    /// <param name="fileCount">The number of files in the group.</param>
+    /// <param name="category">Why the files coexist.</param>
+    /// <returns>For example "Miossec · 2 fichiers · même album".</returns>
+    public string GroupSubtitle(string? artist, int fileCount, EDuplicateCategory category)
+    {
+        var why = category switch
+        {
+            EDuplicateCategory.SameAlbum => LibraryHealthTextKeys.WhySameAlbum,
+            EDuplicateCategory.BestOfLiveCompilation => LibraryHealthTextKeys.WhyBestOf,
+            _ => LibraryHealthTextKeys.WhyOtherAlbums
+        };
+
+        return Format(LibraryHealthTextKeys.GroupSubtitle, string.IsNullOrWhiteSpace(artist) ? Dash : artist, fileCount, resources.GetString(why));
+    }
+
+    /// <summary>Formats a number of albums.</summary>
+    /// <param name="count">The count.</param>
+    /// <returns>For example "6 albums".</returns>
+    public string AlbumCount(int count)
+    {
+        return count == 1 ? resources.GetString(LibraryHealthTextKeys.AlbumCountOne) : Format(LibraryHealthTextKeys.AlbumCountMany, count);
+    }
+
+    /// <summary>Formats a number of tracks.</summary>
+    /// <param name="count">The count.</param>
+    /// <returns>For example "45 pistes".</returns>
+    public string TrackCount(int count)
+    {
+        return count == 1 ? resources.GetString(LibraryHealthTextKeys.TrackCountOne) : Format(LibraryHealthTextKeys.TrackCountMany, count);
+    }
+
+    /// <summary>Formats a resource string with the current culture.</summary>
+    /// <param name="key">The resource key.</param>
+    /// <param name="arguments">The values to insert.</param>
+    /// <returns>The text.</returns>
+    public string Format(string key, params object[] arguments)
+    {
+        return string.Format(CultureInfo.CurrentCulture, resources.GetString(key), arguments);
+    }
+
+    /// <summary>Formats a count for display.</summary>
+    /// <param name="count">The count.</param>
+    /// <returns>The count with the thousands separator of the current culture.</returns>
+    public static string Number(int count) => count.ToString("N0", CultureInfo.CurrentCulture);
+}
