@@ -1,7 +1,21 @@
 ﻿namespace Rok.ViewModels.Albums.Handlers;
 
-public class LibraryRefreshMessageHandler(ILogger<LibraryRefreshMessageHandler> logger)
+/// <summary>
+/// Turns the library refresh messages into a single <see cref="LibraryChanged"/> event. It owns its messenger
+/// subscription (one for the whole app), so any number of monitors can listen to the event without
+/// multiplying the notifications.
+/// </summary>
+public sealed class LibraryRefreshMessageHandler : IDisposable
 {
+    private readonly ILogger<LibraryRefreshMessageHandler> logger;
+    private readonly IDisposable _subscription;
+
+    public LibraryRefreshMessageHandler(IMessenger messenger, ILogger<LibraryRefreshMessageHandler> logger)
+    {
+        this.logger = logger;
+        _subscription = messenger.Subscribe<LibraryRefreshMessage>(Handle);
+    }
+
     public bool LibraryUpdated { get; private set; }
 
     public event EventHandler? LibraryChanged;
@@ -20,4 +34,6 @@ public class LibraryRefreshMessageHandler(ILogger<LibraryRefreshMessageHandler> 
     {
         LibraryUpdated = false;
     }
+
+    public void Dispose() => _subscription.Dispose();
 }

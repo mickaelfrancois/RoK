@@ -132,7 +132,7 @@ public class PlayerServiceRepeatModeTests
         Assert.Equal(2, sut.CurrentTrack?.Id);
     }
 
-    [Fact(DisplayName = "when_next_is_pressed_in_repeat_one_on_the_last_track_playback_stops")]
+    [Fact(DisplayName = "when_next_is_pressed_in_repeat_one_on_the_last_track_playback_is_left_untouched")]
     public void Next_in_repeat_one_on_the_last_track_stops_like_repeat_off()
     {
         // Arrange
@@ -143,12 +143,12 @@ public class PlayerServiceRepeatModeTests
         sut.Next();
 
         // Assert
-        Assert.Equal(EPlaybackState.Stopped, sut.PlaybackState);
+        Assert.Equal(EPlaybackState.Playing, sut.PlaybackState);
         Assert.Equal(2, sut.CurrentTrack?.Id);
         Assert.False(sut.CanNext);
     }
 
-    [Fact(DisplayName = "when_previous_is_pressed_in_repeat_one_on_the_first_track_the_queue_does_not_wrap")]
+    [Fact(DisplayName = "when_previous_is_pressed_in_repeat_one_on_the_first_track_the_queue_does_not_wrap_and_playback_is_left_untouched")]
     public void Previous_in_repeat_one_on_the_first_track_does_not_wrap()
     {
         // Arrange
@@ -160,7 +160,7 @@ public class PlayerServiceRepeatModeTests
         // Assert
         Assert.False(sut.CanPrevious);
         Assert.Equal(1, sut.CurrentTrack?.Id);
-        Assert.Equal(EPlaybackState.Stopped, sut.PlaybackState);
+        Assert.Equal(EPlaybackState.Playing, sut.PlaybackState);
     }
 
     [Fact(DisplayName = "when_repeat_all_is_active_next_wraps_to_the_first_track")]

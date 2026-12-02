@@ -94,10 +94,18 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
         if (Keyword.Length > 2)
         {
-            SearchDto result = await _mediator.Send(new SearchRequest() { Name = keyword });
+            Result<SearchDto> searchResult = await _mediator.Send(new SearchRequest() { Name = keyword });
+
+            if (searchResult.IsFailure)
+            {
+                _messenger.Send(new SearchNoResultMessage());
+                return;
+            }
+
+            SearchDto result = searchResult.Value;
 
             bool onlyOneArtist = result.Albums.Count == 0 && result.Artists.Count == 1 && result.Tracks.Count == 0;
-            bool onlyOneAlbum = result.Albums.Count > 0 && result.Artists.Count == 0 && result.Tracks.Count == 0;
+            bool onlyOneAlbum = result.Albums.Count == 1 && result.Artists.Count == 0 && result.Tracks.Count == 0;
 
             if (onlyOneArtist)
                 _navigationService.NavigateToArtist(result.Artists[0].Id);

@@ -31,19 +31,19 @@ public class GenreRepository(IDbConnection connection, [FromKeyedServices("Backg
 
     public Task<bool> ResetListenCountAsync(RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
-        return ExecuteUpdateAsync(ResetListenCountSql, kind);
+        return ExecuteUpdateAsync(ResetListenCountSql, new { }, kind);
     }
 
     public Task<int> DeleteOrphansAsync(RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
-        return ExecuteNonQueryAsync(DeleteOrphansSql);
+        return ExecuteNonQueryAsync(DeleteOrphansSql, null, kind);
     }
 
     public Task<bool> UpdateStatisticsAsync(long id, int trackCount, int artistCount, int albumCount, int bestOfCount, int liveCount, int compilationCount, long totalDurationSeconds, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
 
-        return ExecuteUpdateAsync(UpdateStatisticsSql, new { trackCount, artistCount, albumCount, bestOfCount, liveCount, compilationCount, totalDurationSeconds, id });
+        return ExecuteUpdateAsync(UpdateStatisticsSql, new { trackCount, artistCount, albumCount, bestOfCount, liveCount, compilationCount, totalDurationSeconds, id }, kind);
     }
 
 

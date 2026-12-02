@@ -17,10 +17,11 @@ public class GetArtistListeningStatsRequestHandlerTests
         GetArtistListeningStatsRequestHandler handler = new(repository.Object);
 
         // Act
-        ListeningStatsDto result = await handler.Handle(new GetArtistListeningStatsRequest(9), CancellationToken.None);
+        Result<ListeningStatsDto> result = await handler.Handle(new GetArtistListeningStatsRequest(9), CancellationToken.None);
 
         // Assert
-        Assert.Same(stats, result);
+        result.Should().BeSuccess();
+        Assert.Same(stats, result.Value);
         repository.Verify(r => r.GetArtistListeningStatsAsync(9), Times.Once);
     }
 }

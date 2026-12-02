@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.IO;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml.Controls;
@@ -14,14 +15,19 @@ internal sealed class EqualizerWindow : Window
     private const int WindowWidth = 640;
     private const int WindowHeight = 580;
     private readonly ResourceLoader _resourceLoader;
+    private readonly EqualizerViewModel _viewModel;
+    private PropertyChangedEventHandler? _chipsPropertyChanged;
+    private PropertyChangedEventHandler? _savePanelPropertyChanged;
 
     internal EqualizerWindow(EqualizerViewModel viewModel, ResourceLoader resourceLoader)
     {
         _resourceLoader = resourceLoader;
+        _viewModel = viewModel;
+        Closed += OnClosed;
 
         Title = resourceLoader.GetString("EqualizeWindowsTitle");
         BuildContent(viewModel);
-        AppWindow.Resize(new SizeInt32(WindowWidth, WindowHeight));
+        AppWindow.Resize(WindowDpi.ToPhysical(WindowWidth, WindowHeight, WindowDpi.GetScale(this)));
         CenterOnMainWindow();
 
         if (AppWindow.Presenter is OverlappedPresenter presenter)
@@ -103,11 +109,12 @@ internal sealed class EqualizerWindow : Window
 
         UpdateChipStyles(chipByKey, viewModel.ActiveBuiltinPreset?.Key);
 
-        viewModel.PropertyChanged += (_, args) =>
+        _chipsPropertyChanged = (_, args) =>
         {
             if (args.PropertyName == nameof(EqualizerViewModel.ActiveBuiltinPreset))
                 UpdateChipStyles(chipByKey, viewModel.ActiveBuiltinPreset?.Key);
         };
+        viewModel.PropertyChanged += _chipsPropertyChanged;
 
         ScrollViewer sv = new()
         {
@@ -223,7 +230,7 @@ internal sealed class EqualizerWindow : Window
         buttons.Children.Add(genreBtn);
         buttons.Children.Add(removeBtn);
 
-        viewModel.PropertyChanged += (_, args) =>
+        _savePanelPropertyChanged = (_, args) =>
         {
             switch (args.PropertyName)
             {
@@ -238,6 +245,7 @@ internal sealed class EqualizerWindow : Window
                 case nameof(EqualizerViewModel.CanRemoveActivePreset): removeBtn.IsEnabled = viewModel.CanRemoveActivePreset; break;
             }
         };
+        viewModel.PropertyChanged += _savePanelPropertyChanged;
 
         StackPanel panel = new() { Spacing = 4 };
         panel.Children.Add(title);
@@ -265,13 +273,29 @@ internal sealed class EqualizerWindow : Window
         _ => _resourceLoader.GetString("EqualizerActivePresetDefault"),
     };
 
+    private void OnClosed(object sender, WindowEventArgs args)
+    {
+        Closed -= OnClosed;
+
+        if (_chipsPropertyChanged != null)
+            _viewModel.PropertyChanged -= _chipsPropertyChanged;
+
+        if (_savePanelPropertyChanged != null)
+            _viewModel.PropertyChanged -= _savePanelPropertyChanged;
+
+        _chipsPropertyChanged = null;
+        _savePanelPropertyChanged = null;
+    }
+
     private void CenterOnMainWindow()
     {
         PointInt32 mainPos = App.MainWindow.AppWindow.Position;
         SizeInt32 mainSize = App.MainWindow.AppWindow.Size;
 
+        SizeInt32 size = AppWindow.Size;
+
         AppWindow.Move(new PointInt32(
-            mainPos.X + ((mainSize.Width - WindowWidth) / 2),
-            mainPos.Y + ((mainSize.Height - WindowHeight) / 2)));
+            mainPos.X + ((mainSize.Width - size.Width) / 2),
+            mainPos.Y + ((mainSize.Height - size.Height) / 2)));
     }
 }

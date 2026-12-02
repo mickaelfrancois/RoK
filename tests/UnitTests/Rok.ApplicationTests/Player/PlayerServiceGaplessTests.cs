@@ -321,6 +321,23 @@ public class PlayerServiceGaplessTests
         Assert.Equal(3, sut.CurrentTrack?.Id);
     }
 
+    [Fact(DisplayName = "when_the_upcoming_track_is_removed_before_a_stale_gapless_switch_playback_stops")]
+    public void WhenUpcomingTrackRemovedBeforeStaleGaplessSwitch_PlaybackStops()
+    {
+        // Arrange
+        TrackDto second = BuildTrack(2);
+        PlayerService sut = BuildService();
+        sut.LoadPlaylist([BuildTrack(1), second]);
+        RaiseMediaAboutToEnd();
+        sut.RemoveUpcomingByTrack(2);
+
+        // Act
+        RaiseGaplessTransition(second);
+
+        // Assert
+        Assert.Equal(EPlaybackState.Stopped, sut.PlaybackState);
+    }
+
     [Fact(DisplayName = "when_at_last_track_without_looping_about_to_end_does_nothing")]
     public void WhenAtLastTrackWithoutLooping_AboutToEndDoesNothing()
     {

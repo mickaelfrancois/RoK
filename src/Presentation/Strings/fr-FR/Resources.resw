@@ -3282,4 +3282,46 @@
   <data name="smartEditorSortLead" xml:space="preserve">
     <value>en prenant</value>
   </data>
+  <data name="menuInsight.Content" xml:space="preserve">
+    <value>Insights</value>
+  </data>
+  <data name="InsightsPage_ListeningProfileHeader.Text" xml:space="preserve">
+    <value>Profil d'écoute</value>
+  </data>
+  <data name="CommandTabApiDocBaseUrl.Text" xml:space="preserve">
+    <value>URL de base : http://localhost:{port}/api</value>
+  </data>
+  <data name="ApiEndpointToggleDesc.Text" xml:space="preserve">
+    <value>Basculer entre lecture et pause</value>
+  </data>
+  <data name="musicBrainzId.Text" xml:space="preserve">
+    <value>Identifiant MusicBrainz</value>
+  </data>
+  <data name="releaseGroupMusicBrainzId.Text" xml:space="preserve">
+    <value>Identifiant MusicBrainz du groupe de sorties</value>
+  </data>
+  <data name="lastFm.Text" xml:space="preserve">
+    <value>URL Last.fm</value>
+  </data>
+  <data name="biography.Text" xml:space="preserve">
+    <value>Informations</value>
+  </data>
+  <data name="artistMusicBrainzId.Text" xml:space="preserve">
+    <value>Identifiant MusicBrainz</value>
+  </data>
+  <data name="artistFormedYear.Text" xml:space="preserve">
+    <value>Année de formation</value>
+  </data>
+  <data name="artistBornYear.Text" xml:space="preserve">
+    <value>Année de naissance</value>
+  </data>
+  <data name="artistDiedYear.Text" xml:space="preserve">
+    <value>Année de décès</value>
+  </data>
+  <data name="artistMembers.Text" xml:space="preserve">
+    <value>Membres</value>
+  </data>
+  <data name="artistBiography.Text" xml:space="preserve">
+    <value>Informations</value>
+  </data>
 </root>

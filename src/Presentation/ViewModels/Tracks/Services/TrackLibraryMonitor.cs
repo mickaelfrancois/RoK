@@ -18,7 +18,6 @@ public partial class TrackLibraryMonitor : ITrackLibraryMonitor
         _libraryRefreshHandler = libraryRefreshHandler;
         _trackImportedHandler = trackImportedHandler;
 
-        _subscriptions.Add(messenger.Subscribe<LibraryRefreshMessage>(_libraryRefreshHandler.Handle));
         _subscriptions.Add(messenger.Subscribe<AlbumImportedMessage>(_trackImportedHandler.Handle));
 
         _libraryRefreshHandler.LibraryChanged += OnLibraryRefreshed;

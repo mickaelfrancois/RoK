@@ -19,6 +19,8 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
     private RadioStationDto? _currentStation;
 
+    private int _radioSession;
+
     private string? _currentStreamTitle;
 
     private readonly IDiscordRichPresenceService? _discordService;
@@ -196,7 +198,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
             InvalidateIfImminentChanged(imminentBefore);
 
-            _messenger.Send(new PlaylistChanged(Playlist));
+            _messenger.Send(CreatePlaylistChanged());
         }
     }
 
@@ -225,6 +227,8 @@ public sealed class PlayerService : IPlayerService, IDisposable
     public List<TrackDto> Playlist { get; private set; } = [];
 
     private int _currentIndex = 0;
+
+    private bool _isEngineStopped;
 
     public bool CanSeek { get; set; } = true;
 
@@ -441,6 +445,13 @@ public sealed class PlayerService : IPlayerService, IDisposable
             }
         }
 
+        if (_mode == EPlaybackMode.Radio)
+        {
+            EndRadioAfterStreamEnded();
+
+            return;
+        }
+
         if (CurrentTrack != null)
             _messenger.Send(new MediaEvent(EPlaybackState.Stopped, CurrentTrack));
 
@@ -451,7 +462,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
             return;
         }
 
-        Next();
+        AdvanceToNext();
     }
 
     private void ReplayCurrentTrack()
@@ -750,7 +761,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
             if (pending?.Id == e.Track.Id || invalidated?.Id == e.Track.Id)
             {
                 _logger.LogInformation("Gapless switch to {Track} no longer matches the queue, reloading the next track", e.Track.Title);
-                Next();
+                AdvanceToNext();
                 return;
             }
 
@@ -865,12 +876,32 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         Start(startTrack);
 
-        _messenger.Send(new PlaylistChanged(Playlist));
+        _messenger.Send(CreatePlaylistChanged());
     }
 
     public List<TrackDto> GetQueue()
     {
-        return Playlist.Skip(_currentIndex + 1).ToList();
+        lock (_transitionLock)
+        {
+            return Playlist.Skip(_currentIndex + 1).ToList();
+        }
+    }
+
+    private PlaylistChanged CreatePlaylistChanged()
+    {
+        lock (_transitionLock)
+        {
+            return new PlaylistChanged([.. Playlist]);
+        }
+    }
+
+    private void StartOnEmptyQueue()
+    {
+        StopForModeSwitch();
+        Start();
+
+        if (_mode != EPlaybackMode.Music && PlaybackState != EPlaybackState.Stopped)
+            StopAfterUnreadable();
     }
 
     public int CountUpcomingByTrack(long trackId) => CountUpcoming(track => track.Id == trackId);
@@ -896,10 +927,13 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         int count = 0;
 
-        for (int index = _currentIndex + 1; index < Playlist.Count; index++)
+        lock (_transitionLock)
         {
-            if (predicate(Playlist[index]))
-                count++;
+            for (int index = _currentIndex + 1; index < Playlist.Count; index++)
+            {
+                if (predicate(Playlist[index]))
+                    count++;
+            }
         }
 
         return count;
@@ -937,7 +971,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
             RequestMixPreparation();
         }
 
-        _messenger.Send(new PlaylistChanged(Playlist));
+        _messenger.Send(CreatePlaylistChanged());
 
         return removed;
     }
@@ -968,7 +1002,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         InvalidateIfImminentChanged(imminentBefore);
 
-        _messenger.Send(new PlaylistChanged(Playlist));
+        _messenger.Send(CreatePlaylistChanged());
 
         return true;
     }
@@ -1008,7 +1042,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         InvalidateIfImminentChanged(imminentBefore);
 
-        _messenger.Send(new PlaylistChanged(Playlist));
+        _messenger.Send(CreatePlaylistChanged());
 
         return removed;
     }
@@ -1053,11 +1087,11 @@ public sealed class PlayerService : IPlayerService, IDisposable
         }
 
         if (!hasTracks)
-            Start();
+            StartOnEmptyQueue();
         else
             InvalidateIfImminentChanged(imminentBefore);
 
-        _messenger.Send(new PlaylistChanged(Playlist));
+        _messenger.Send(CreatePlaylistChanged());
     }
 
     public void InsertTracksToPlaylist(List<TrackDto> tracks, int? index = null)
@@ -1101,11 +1135,11 @@ public sealed class PlayerService : IPlayerService, IDisposable
         }
 
         if (!hasTracks)
-            Start();
+            StartOnEmptyQueue();
         else
             InvalidateIfImminentChanged(imminentBefore);
 
-        _messenger.Send(new PlaylistChanged(Playlist));
+        _messenger.Send(CreatePlaylistChanged());
     }
 
     public void Start(TrackDto? startTrack = null)
@@ -1160,6 +1194,9 @@ public sealed class PlayerService : IPlayerService, IDisposable
     {
         try
         {
+            if (_isEngineStopped && _mode != EPlaybackMode.Radio && !ReloadCurrentTrack())
+                return;
+
             Volume = _volume;
 
             _player.Play();
@@ -1167,7 +1204,12 @@ public sealed class PlayerService : IPlayerService, IDisposable
             PlaybackState = EPlaybackState.Playing;
             _pauseReason = PauseReason.None;
 
-            if (CurrentTrack != null)
+            if (_mode == EPlaybackMode.Radio && _currentStation != null)
+            {
+                _smtcService?.UpdatePlaybackState(PlaybackStatus.Playing);
+                _discordService?.UpdateRadioStation(_currentStation);
+            }
+            else if (CurrentTrack != null)
             {
                 UpdateDiscordPresence(CurrentTrack, isPlaying: true);
                 _ = _smtcService?.UpdateTrackInfoAsync(CurrentTrack, ResolveCoverPath(CurrentTrack));
@@ -1182,8 +1224,30 @@ public sealed class PlayerService : IPlayerService, IDisposable
         }
     }
 
+    private bool ReloadCurrentTrack()
+    {
+        int index;
+
+        lock (_transitionLock)
+        {
+            if (_currentIndex < 0 || _currentIndex >= Playlist.Count)
+                return false;
+
+            index = _currentIndex;
+        }
+
+        if (TryLoadFirstReadable(index, 1))
+            return true;
+
+        StopAfterUnreadable();
+
+        return false;
+    }
+
     public void Stop(bool firePlaybackStateChange)
     {
+        _isEngineStopped = true;
+
         StopSmtcTimelineTimer();
 
         CancelCrossfade();
@@ -1214,18 +1278,35 @@ public sealed class PlayerService : IPlayerService, IDisposable
         if (_mode == EPlaybackMode.Radio)
             return;
 
-        // Cancel any ongoing crossfade
-        CancelCrossfade();
+        if (FindNextCandidate() < 0)
+            return;
 
-        var candidate = -1;
+        AdvanceToNext();
+    }
 
+    private int FindNextCandidate()
+    {
         lock (_transitionLock)
         {
             if (_currentIndex + 1 < Playlist.Count)
-                candidate = _currentIndex + 1;
-            else if (_repeatMode == ERepeatMode.All && Playlist.Count > 0)
-                candidate = 0;
+                return _currentIndex + 1;
+
+            if (_repeatMode == ERepeatMode.All && Playlist.Count > 0)
+                return 0;
+
+            return -1;
         }
+    }
+
+    private void AdvanceToNext()
+    {
+        if (_mode == EPlaybackMode.Radio)
+            return;
+
+        // Cancel any ongoing crossfade
+        CancelCrossfade();
+
+        var candidate = FindNextCandidate();
 
         if (candidate < 0)
         {
@@ -1264,10 +1345,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
         }
 
         if (candidate < 0)
-        {
-            PlaybackState = EPlaybackState.Stopped;
             return;
-        }
 
         if (TryLoadFirstReadable(candidate, -1))
             Play();
@@ -1288,7 +1366,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         InvalidateIfImminentChanged(imminentBefore);
 
-        _messenger.Send(new PlaylistChanged(Playlist));
+        _messenger.Send(CreatePlaylistChanged());
     }
 
     public void PlayRadioStation(RadioStationDto station)
@@ -1301,17 +1379,22 @@ public sealed class PlayerService : IPlayerService, IDisposable
         {
             Playlist.Clear();
             _originalOrder.Clear();
+            _currentStation = station;
+            _radioSession++;
+            _mode = EPlaybackMode.Radio;
         }
 
         _currentTrack = null;
-        _currentStation = station;
         _currentStreamTitle = null;
-        _mode = EPlaybackMode.Radio;
 
         if (!_player.SetStream(station))
         {
-            _currentStation = null;
-            _mode = EPlaybackMode.None;
+            lock (_transitionLock)
+            {
+                _currentStation = null;
+                _mode = EPlaybackMode.None;
+            }
+
             PlaybackState = EPlaybackState.Stopped;
             return;
         }
@@ -1329,9 +1412,52 @@ public sealed class PlayerService : IPlayerService, IDisposable
         {
             CancelMixPreparation(out _);
             _player.Stop();
-            _currentStation = null;
+
+            lock (_transitionLock)
+            {
+                _currentStation = null;
+                _mode = EPlaybackMode.None;
+            }
+
+            _isEngineStopped = true;
             _currentStreamTitle = null;
             _lastIsBuffering = false;
+        }
+    }
+
+    private void EndRadioAfterStreamEnded()
+    {
+        int session;
+
+        lock (_transitionLock)
+        {
+            if (_mode != EPlaybackMode.Radio || _currentStation == null)
+                return;
+
+            session = _radioSession;
+        }
+
+        // The radio pump raises PlaybackEnded on its own thread and Stop waits on that pump: hand off.
+        ThreadPool.UnsafeQueueUserWorkItem(static state => state.Service.StopEndedRadio(state.Session), (Service: this, Session: session), preferLocal: false);
+    }
+
+    private void StopEndedRadio(int session)
+    {
+        lock (_transitionLock)
+        {
+            if (_mode != EPlaybackMode.Radio || _radioSession != session)
+                return;
+        }
+
+        _logger.LogWarning("Radio stream ended unexpectedly, stopping playback");
+
+        try
+        {
+            Stop(true);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to stop an ended radio stream");
         }
     }
 
@@ -1344,6 +1470,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         ResetPendingTransition();
         _player.Stop();
+        _isEngineStopped = true;
 
         int budget;
 
@@ -1396,6 +1523,9 @@ public sealed class PlayerService : IPlayerService, IDisposable
     {
         lock (_transitionLock)
         {
+            if (_mode == EPlaybackMode.Radio)
+                return;
+
             if (index >= Playlist.Count || !ReferenceEquals(Playlist[index], track))
             {
                 var movedIndex = Playlist.IndexOf(track);
@@ -1404,6 +1534,8 @@ public sealed class PlayerService : IPlayerService, IDisposable
             }
 
             _currentIndex = index;
+            _isEngineStopped = false;
+            _mode = EPlaybackMode.Music;
         }
 
         CurrentTrack = track;
@@ -1522,7 +1654,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
             if (fallback)
             {
                 _logger.LogDebug("Outgoing track ended during a failed crossfade, advancing");
-                Next();
+                AdvanceToNext();
             }
         }
     }
@@ -1556,7 +1688,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
             if (remainingTime > 0)
                 await Task.Delay(TimeSpan.FromSeconds(remainingTime), cancellationToken);
 
-            Next();
+            AdvanceToNext();
 
             return true;
         }

@@ -26,11 +26,17 @@ public sealed class CallDetectionService : ICallDetectionService, IAudioSessionE
 
     private readonly object _gate = new();
 
+    private static readonly TimeSpan RescanDelay = TimeSpan.FromMilliseconds(500);
+
+    private readonly object _scanGate = new();
+
     private MMDeviceEnumerator? _enumerator;
-    private readonly List<MMDevice> _trackedDevices = new();
-    private readonly List<AudioSessionManager> _trackedManagers = new();
+    private MMDeviceNotificationClient? _notifications;
+    private readonly Dictionary<string, TrackedEndpoint> _trackedEndpoints = new(StringComparer.OrdinalIgnoreCase);
     private readonly List<TrackedSession> _trackedSessions = new();
     private bool _callActive;
+    private int _rescanPending;
+    private volatile bool _stopped;
 
     public event EventHandler<bool>? CallStateChanged;
 
@@ -41,55 +47,187 @@ public sealed class CallDetectionService : ICallDetectionService, IAudioSessionE
 
     public void Start()
     {
+        _stopped = false;
         _enumerator = new MMDeviceEnumerator();
-        ScanAllEndpoints();
-    }
 
+        RescanEndpoints();
+
+        _notifications = _enumerator.CreateNotificationClient(useSynchronizationContext: false);
+        _notifications.DeviceAdded += Notifications_DeviceChanged;
+        _notifications.DeviceRemoved += Notifications_DeviceChanged;
+        _notifications.DeviceStateChanged += Notifications_DeviceStateChanged;
+    }
 
     public void Stop()
     {
-        lock (_gate)
+        _stopped = true;
+
+        MMDeviceNotificationClient? notifications = _notifications;
+        _notifications = null;
+
+        if (notifications is not null)
         {
-            foreach (TrackedSession tracked in _trackedSessions)
-                UnregisterSafely(tracked.Session);
+            notifications.DeviceAdded -= Notifications_DeviceChanged;
+            notifications.DeviceRemoved -= Notifications_DeviceChanged;
+            notifications.DeviceStateChanged -= Notifications_DeviceStateChanged;
+            notifications.Dispose();
+        }
 
-            foreach (AudioSessionManager manager in _trackedManagers)
-                manager.OnSessionCreated -= OnSessionCreated;
+        lock (_scanGate)
+        {
+            lock (_gate)
+            {
+                foreach (TrackedSession tracked in _trackedSessions)
+                    UnregisterSafely(tracked.Session);
 
-            _trackedSessions.Clear();
-            _trackedManagers.Clear();
-            _trackedDevices.Clear();
+                foreach (TrackedEndpoint endpoint in _trackedEndpoints.Values)
+                    DetachEndpoint(endpoint);
+
+                _trackedSessions.Clear();
+                _trackedEndpoints.Clear();
+            }
+
             _enumerator?.Dispose();
+            _enumerator = null;
         }
     }
 
-
-    private void ScanAllEndpoints()
+    /// <summary>
+    /// Splits the endpoint ids into those that must be attached and those that must be detached.
+    /// </summary>
+    internal static (List<string> Added, List<string> Removed) DiffEndpoints(IEnumerable<string> known, IEnumerable<string> current)
     {
-        ReadOnlySpan<DataFlow> dataFlows = stackalloc DataFlow[] { DataFlow.Render, DataFlow.Capture };
+        HashSet<string> knownIds = new(known, StringComparer.OrdinalIgnoreCase);
+        HashSet<string> currentIds = new(current, StringComparer.OrdinalIgnoreCase);
 
-        foreach (DataFlow dataFlow in dataFlows)
+        List<string> added = currentIds.Where(id => !knownIds.Contains(id)).ToList();
+        List<string> removed = knownIds.Where(id => !currentIds.Contains(id)).ToList();
+
+        return (added, removed);
+    }
+
+    // Windows raises these on its audio worker thread, where no audio API may be called:
+    // the rescan is handed to the thread pool and coalesced.
+    private void Notifications_DeviceChanged(object? sender, DeviceNotificationEventArgs e) => ScheduleRescan();
+
+    private void Notifications_DeviceStateChanged(object? sender, DeviceStateChangedEventArgs e) => ScheduleRescan();
+
+    private void ScheduleRescan()
+    {
+        if (_stopped || Interlocked.Exchange(ref _rescanPending, 1) == 1)
+            return;
+
+        _ = Task.Run(async () =>
         {
-            MMDeviceCollection devices = _enumerator!.EnumerateAudioEndPoints(dataFlow, DeviceState.Active);
+            try
+            {
+                await Task.Delay(RescanDelay);
+                Interlocked.Exchange(ref _rescanPending, 0);
 
-            foreach (MMDevice device in devices)
+                RescanEndpoints();
+            }
+            catch (Exception ex)
+            {
+                Interlocked.Exchange(ref _rescanPending, 0);
+                _logger.LogWarning(ex, "Call detection: endpoint rescan failed");
+            }
+        });
+    }
+
+    private void RescanEndpoints()
+    {
+        bool removedAny = false;
+
+        lock (_scanGate)
+        {
+            if (_stopped || _enumerator is null)
+                return;
+
+            Dictionary<string, MMDevice> current = new(StringComparer.OrdinalIgnoreCase);
+
+            foreach (DataFlow dataFlow in new[] { DataFlow.Render, DataFlow.Capture })
             {
                 try
                 {
-                    _trackedDevices.Add(device);
-
-                    AudioSessionManager sessionManager = device.AudioSessionManager;
-                    sessionManager.OnSessionCreated += OnSessionCreated;
-
-                    _trackedManagers.Add(sessionManager);
-
-                    ScanExistingSessions(sessionManager);
+                    foreach (MMDevice device in _enumerator.EnumerateAudioEndPoints(dataFlow, DeviceState.Active))
+                    {
+                        if (!current.TryAdd(device.ID, device))
+                            device.Dispose();
+                    }
                 }
-                catch
+                catch (COMException ex)
                 {
-                    /* Ignore devices we can't access */
+                    _logger.LogWarning(ex, "Call detection: unable to list the {Flow} endpoints", dataFlow);
                 }
             }
+
+            List<string> knownIds;
+
+            lock (_gate)
+            {
+                knownIds = _trackedEndpoints.Keys.ToList();
+            }
+
+            (List<string> added, List<string> removed) = DiffEndpoints(knownIds, current.Keys);
+
+            foreach (string id in removed)
+            {
+                lock (_gate)
+                {
+                    if (_trackedEndpoints.Remove(id, out TrackedEndpoint? endpoint))
+                        DetachEndpoint(endpoint);
+                }
+
+                removedAny = true;
+            }
+
+            foreach ((string id, MMDevice device) in current)
+            {
+                if (!added.Contains(id, StringComparer.OrdinalIgnoreCase))
+                {
+                    device.Dispose();
+                    continue;
+                }
+
+                AttachEndpoint(id, device);
+            }
+        }
+
+        if (removedAny)
+            EvaluateCallState();
+    }
+
+    private void AttachEndpoint(string id, MMDevice device)
+    {
+        try
+        {
+            AudioSessionManager sessionManager = device.AudioSessionManager;
+            sessionManager.OnSessionCreated += OnSessionCreated;
+
+            lock (_gate)
+            {
+                _trackedEndpoints[id] = new TrackedEndpoint(device, sessionManager);
+            }
+
+            ScanExistingSessions(sessionManager);
+        }
+        catch
+        {
+            /* Ignore devices we can't access */
+            device.Dispose();
+        }
+    }
+
+    private void DetachEndpoint(TrackedEndpoint endpoint)
+    {
+        try
+        {
+            endpoint.Manager.OnSessionCreated -= OnSessionCreated;
+            endpoint.Device.Dispose();
+        }
+        catch
+        {
+            /* Device may already be gone */
         }
     }
 
@@ -275,6 +413,8 @@ public sealed class CallDetectionService : ICallDetectionService, IAudioSessionE
     void IAudioSessionEventsHandler.OnGroupingParamChanged(ref Guid groupingId) { }
 
     public void Dispose() => Stop();
+
+    private sealed record TrackedEndpoint(MMDevice Device, AudioSessionManager Manager);
 
     private readonly record struct TrackedSession(AudioSessionControl Session, string ProcessName);
 

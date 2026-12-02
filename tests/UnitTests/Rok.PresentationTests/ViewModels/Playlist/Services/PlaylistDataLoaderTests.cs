@@ -52,7 +52,7 @@ public class PlaylistDataLoaderTests
     public async Task LoadTracksAsync_ShouldReturnEmpty_WhenNoTracks()
     {
         // Arrange
-        _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>().Returns(new List<TrackDto>());
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>().Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
         PlaylistDataLoader sut = BuildService();
 
         // Act
@@ -61,5 +61,19 @@ public class PlaylistDataLoaderTests
         // Assert
         Assert.Empty(result);
         _vmFactory.Verify(f => f.Create(), Times.Never);
+    }
+
+    [Fact(DisplayName = "when_the_playlist_tracks_request_fails_then_an_empty_list_is_returned")]
+    public async Task LoadTracksAsync_ShouldReturnEmpty_WhenResultIsFailure()
+    {
+        // Arrange
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>().Returns(Result<IEnumerable<TrackDto>>.Fail(new OperationError("track.failed", "Validation failed")));
+        PlaylistDataLoader sut = BuildService();
+
+        // Act
+        List<TrackViewModel> result = await sut.LoadTracksAsync(0);
+
+        // Assert
+        Assert.Empty(result);
     }
 }

@@ -29,12 +29,13 @@ public class SearchQueryHandlerTests
         SearchRequestHandler handler = new(albumRepository.Object, artistRepository.Object, trackRepository.Object);
 
         // Act
-        SearchDto result = await handler.Handle(new SearchRequest { Name = "queen" }, CancellationToken.None);
+        Result<SearchDto> result = await handler.Handle(new SearchRequest { Name = "queen" }, CancellationToken.None);
 
         // Assert
-        Assert.Single(result.Albums);
-        Assert.Equal(2, result.Artists.Count);
-        Assert.Single(result.Tracks);
-        Assert.Equal(4, result.ResultCount);
+        result.Should().BeSuccess();
+        Assert.Single(result.Value.Albums);
+        Assert.Equal(2, result.Value.Artists.Count);
+        Assert.Single(result.Value.Tracks);
+        Assert.Equal(4, result.Value.ResultCount);
     }
 }

@@ -2,7 +2,7 @@ using Rok.Application.Interfaces.Repositories;
 
 namespace Rok.Application.Features.Tracks.Requests;
 
-public class GetTracksByPlaylistIdRequest(long playlistId) : IRequest<IEnumerable<TrackDto>>
+public class GetTracksByPlaylistIdRequest(long playlistId) : IRequest<Result<IEnumerable<TrackDto>>>
 {
     public long PlaylistId { get; } = playlistId;
 }
@@ -17,12 +17,12 @@ public sealed class GetTracksByPlaylistIdRequestValidator : Validator<GetTracksB
 }
 
 
-public class GetTracksByPlaylistIdRequestHandler(ITrackRepository _trackRepository) : IRequestHandler<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>
+public class GetTracksByPlaylistIdRequestHandler(ITrackRepository _trackRepository) : IRequestHandler<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>
 {
-    public async Task<IEnumerable<TrackDto>> Handle(GetTracksByPlaylistIdRequest query, CancellationToken cancellationToken)
+    public async Task<Result<IEnumerable<TrackDto>>> Handle(GetTracksByPlaylistIdRequest query, CancellationToken cancellationToken)
     {
         IEnumerable<TrackEntity> tracks = await _trackRepository.GetByPlaylistIdAsync(query.PlaylistId);
 
-        return tracks.Select(a => TrackDtoMapping.Map(a));
+        return Result<IEnumerable<TrackDto>>.Ok(tracks.Select(a => TrackDtoMapping.Map(a)));
     }
 }

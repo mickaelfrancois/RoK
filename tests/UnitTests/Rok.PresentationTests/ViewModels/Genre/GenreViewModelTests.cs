@@ -44,8 +44,8 @@ public class GenreViewModelTests
     {
         _mediator.Setup<GetGenreByIdRequest, Result<GenreDto>>()
                  .Returns(Result<GenreDto>.Ok(new GenreDto { Id = id, Name = "Jazz" }));
-        _mediator.Setup<GetAlbumsByGenreIdRequest, IEnumerable<AlbumDto>>()
-                 .Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByGenreIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
     }
 
     [Fact(DisplayName = "when_the_genre_view_model_is_new_then_it_is_loading_and_commands_are_disabled")]
@@ -176,8 +176,8 @@ public class GenreViewModelTests
         // Arrange
         _mediator.Setup<GetGenreByIdRequest, Result<GenreDto>>()
                  .Returns(Result<GenreDto>.Ok(new GenreDto { Id = 7, Name = "Jazz", ArtistCount = 14, AlbumCount = 1, TrackCount = 120 }));
-        _mediator.Setup<GetAlbumsByGenreIdRequest, IEnumerable<AlbumDto>>()
-                 .Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByGenreIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         GenreViewModel sut = BuildViewModel();
         _resources.Setup(r => r.GetString("genreSummaryArtists")).Returns("{0} artists");
         _resources.Setup(r => r.GetString("artistSummaryAlbum")).Returns("{0} album");
@@ -209,8 +209,8 @@ public class GenreViewModelTests
         // Arrange
         _mediator.Setup<GetGenreByIdRequest, Result<GenreDto>>()
                  .Returns(Result<GenreDto>.Ok(new GenreDto { Id = 7, Name = "Jazz", IsFavorite = true }));
-        _mediator.Setup<GetAlbumsByGenreIdRequest, IEnumerable<AlbumDto>>()
-                 .Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByGenreIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         GenreViewModel sut = BuildViewModel();
         _resources.Setup(r => r.GetString("listeningFavoriteAdd")).Returns("Add {0}");
         _resources.Setup(r => r.GetString("listeningFavoriteRemove")).Returns("Remove {0}");

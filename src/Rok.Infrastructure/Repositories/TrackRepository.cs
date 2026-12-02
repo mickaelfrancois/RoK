@@ -17,6 +17,12 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
     private const string UpdateFileInfoSql = "UPDATE tracks SET fileDate = @fileDate, size = @size WHERE id = @id";
     private const string UpdateTagFieldsAndFileInfoSql = "UPDATE tracks SET title = @title, trackNumber = @trackNumber, disc = @disc, composers = @composers, bpm = @bpm, fileDate = @fileDate, size = @size, editDate = @editDate WHERE id = @id";
     private const string UpdateGetLyricsLastAttemptSql = "UPDATE tracks SET getLyricsLastAttempt = @lastAttemptDate WHERE id = @id";
+    private const string UpdateImportedFieldsSql = "UPDATE tracks SET artistId = @ArtistId, albumId = @AlbumId, genreId = @GenreId, title = @Title, trackNumber = @TrackNumber, duration = @Duration, size = @Size, bitrate = @Bitrate, fileDate = @FileDate, disc = @Disc, bpm = @Bpm, composers = @Composers, sampleRate = @SampleRate, bitsPerSample = @BitsPerSample, channels = @Channels, replayGainTrackGain = @ReplayGainTrackGain, replayGainTrackPeak = @ReplayGainTrackPeak, hasCompilationFlag = @HasCompilationFlag, editDate = @EditDate WHERE id = @Id";
+    private const string SelectPlaylistsOfTracksSql = "SELECT DISTINCT playlistId FROM playlistTracks WHERE trackId IN @ids";
+    private const string DeletePlaylistTracksOfTracksSql = "DELETE FROM playlistTracks WHERE trackId IN @ids";
+    private const string DeleteTracksSql = "DELETE FROM tracks WHERE id IN @ids";
+    private const string RefreshPlaylistCountersSql = "UPDATE playlists SET trackCount = (SELECT COUNT(*) FROM playlistTracks pt WHERE pt.playlistId = playlists.id), duration = COALESCE((SELECT SUM(t.duration) FROM playlistTracks pt INNER JOIN tracks t ON t.id = pt.trackId WHERE pt.playlistId = playlists.id), 0) WHERE id IN @ids";
+    private const int DeleteChunkSize = 500;
     private const string DefaultGroupBy = " GROUP BY tracks.id ";
     private const string SelectPendingTagWritesSql = "SELECT p.trackId AS TrackId, p.fields AS Fields FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId";
 
@@ -140,7 +146,7 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
 
     public Task<bool> ResetListenCountAsync(RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
-        return ExecuteUpdateAsync(ResetListenCountSql, kind);
+        return ExecuteUpdateAsync(ResetListenCountSql, new { }, kind);
     }
 
     public Task<bool> UpdateSkipCountAsync(long id, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
@@ -173,6 +179,66 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
 
         return ExecuteUpdateAsync(UpdateFileInfoSql, new { fileDate, size, id }, kind);
+    }
+
+    public Task<bool> UpdateImportedFieldsAsync(TrackEntity track, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
+    {
+        ArgumentNullException.ThrowIfNull(track);
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(track.Id);
+
+        return ExecuteUpdateAsync(UpdateImportedFieldsSql, track, kind);
+    }
+
+    public async Task<int> DeleteTracksAsync(IReadOnlyCollection<long> trackIds, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(trackIds);
+
+        if (trackIds.Count == 0)
+            return 0;
+
+        IDbConnection localConnection = ResolveConnection(kind);
+
+        if (localConnection.State == ConnectionState.Closed)
+            localConnection.Open();
+
+        using IDbTransaction transaction = localConnection.BeginTransaction();
+
+        try
+        {
+            int deleted = 0;
+            HashSet<long> playlistIds = [];
+
+            foreach (long[] chunk in trackIds.Chunk(DeleteChunkSize))
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+
+                playlistIds.UnionWith(await localConnection.QueryAsync<long>(SelectPlaylistsOfTracksSql, new { ids = chunk }, transaction));
+                await localConnection.ExecuteAsync(DeletePlaylistTracksOfTracksSql, new { ids = chunk }, transaction);
+                deleted += await localConnection.ExecuteAsync(DeleteTracksSql, new { ids = chunk }, transaction);
+            }
+
+            foreach (long[] chunk in playlistIds.Chunk(DeleteChunkSize))
+            {
+                await localConnection.ExecuteAsync(RefreshPlaylistCountersSql, new { ids = chunk }, transaction);
+            }
+
+            transaction.Commit();
+
+            return deleted;
+        }
+        catch
+        {
+            try
+            {
+                transaction.Rollback();
+            }
+            catch (Exception rollbackException)
+            {
+                _logger.LogError(rollbackException, "Rollback of the track deletion failed");
+            }
+
+            throw;
+        }
     }
 
     public Task<bool> UpdateGetLyricsLastAttemptAsync(long id, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)

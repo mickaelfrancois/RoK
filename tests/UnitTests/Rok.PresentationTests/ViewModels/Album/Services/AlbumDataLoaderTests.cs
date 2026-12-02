@@ -98,7 +98,7 @@ public class AlbumDataLoaderTests
     {
         // Arrange
         ListeningStatsDto stats = new() { CompletedListenCount = 12 };
-        _mediator.Setup<GetAlbumListeningStatsRequest, ListeningStatsDto>().Returns(stats);
+        _mediator.Setup<GetAlbumListeningStatsRequest, Result<ListeningStatsDto>>().Returns(Result<ListeningStatsDto>.Ok(stats));
         AlbumDataLoader sut = BuildService();
 
         // Act
@@ -123,5 +123,19 @@ public class AlbumDataLoaderTests
         // Assert
         Assert.Empty(result);
         _vmFactory.Verify(f => f.Create(), Times.Never);
+    }
+
+    [Fact(DisplayName = "when_the_album_stats_request_fails_then_empty_stats_are_returned")]
+    public async Task LoadListeningStatsAsync_ShouldReturnEmptyStats_WhenResultIsFailure()
+    {
+        // Arrange
+        _mediator.Setup<GetAlbumListeningStatsRequest, Result<ListeningStatsDto>>().Returns(Result<ListeningStatsDto>.Fail(new OperationError("stats.failed", "Validation failed")));
+        AlbumDataLoader sut = BuildService();
+
+        // Act
+        ListeningStatsDto result = await sut.LoadListeningStatsAsync(0);
+
+        // Assert
+        Assert.Equal(0, result.CompletedListenCount);
     }
 }

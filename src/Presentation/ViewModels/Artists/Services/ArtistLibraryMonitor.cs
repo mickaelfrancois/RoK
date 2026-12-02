@@ -25,7 +25,6 @@ public partial class ArtistLibraryMonitor : IArtistLibraryMonitor
         _tagUpdatedHandler = tagUpdatedMessageHandler;
 
         _subscriptions.Add(messenger.Subscribe<ArtistUpdateMessage>(OnArtistUpdateMessage));
-        _subscriptions.Add(messenger.Subscribe<LibraryRefreshMessage>(_libraryRefreshHandler.Handle));
         _subscriptions.Add(messenger.Subscribe<ArtistImportedMessage>(_artistImportedHandler.Handle));
         _subscriptions.Add(messenger.Subscribe<TagUpdatedMessage>(_tagUpdatedHandler.Handle));
 

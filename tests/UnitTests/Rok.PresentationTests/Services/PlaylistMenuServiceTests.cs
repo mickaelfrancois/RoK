@@ -1,4 +1,5 @@
 using CleanArch.DevKit.Mediator.Results;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Rok.Application.Dto;
@@ -183,6 +184,71 @@ public class PlaylistMenuServiceTests
         Assert.Equal(42, sent.PlaylistId);
         Assert.Equal(7, sent.ArtistId);
         Assert.Empty(_mediator.Sent<AddAlbumToPlaylistRequest>());
+    }
+
+    // --- CreateNewPlaylistWith*Async when the creation is rejected ---
+
+    private sealed class RecordingLogger : ILogger<PlaylistMenuService>
+    {
+        public List<(LogLevel Level, Exception? Exception)> Entries { get; } = [];
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+            => Entries.Add((logLevel, exception));
+    }
+
+    private async Task<(List<PlaylistUpdatedMessage> Updates, ShowNotificationMessage? Notification, RecordingLogger Logger)> RunRejectedCreationAsync(
+        Func<PlaylistMenuService, Task> create)
+    {
+        _mediator.Setup<CreatePlaylistRequest, Result<long>>()
+                 .Returns(Result<long>.Fail(new OperationError("playlist.name_invalid", "Invalid name")));
+        List<PlaylistUpdatedMessage> updates = [];
+        ShowNotificationMessage? notification = null;
+        _messenger.Subscribe<PlaylistUpdatedMessage>(updates.Add);
+        _messenger.Subscribe<ShowNotificationMessage>(m => notification = m);
+        RecordingLogger logger = new();
+        PlaylistMenuService sut = new(_mediator, _messenger, _playerService.Object, _resources.Object, logger);
+
+        await create(sut);
+
+        return (updates, notification, logger);
+    }
+
+    [Fact(DisplayName = "when_the_playlist_name_is_rejected_then_no_track_is_added_and_an_error_is_notified")]
+    public async Task CreateNewPlaylistWithTrackAsync_NotifiesError_WhenCreationRejected()
+    {
+        var (updates, notification, logger) = await RunRejectedCreationAsync(s => s.CreateNewPlaylistWithTrackAsync("", trackId: 3));
+
+        Assert.Empty(updates);
+        Assert.Empty(_mediator.Sent<AddTrackToPlaylistRequest>());
+        Assert.Equal(NotificationType.Error, notification!.Type);
+        Assert.DoesNotContain(logger.Entries, e => e.Exception is not null);
+    }
+
+    [Fact(DisplayName = "when_the_playlist_name_is_rejected_then_no_album_is_added_and_an_error_is_notified")]
+    public async Task CreateNewPlaylistWithAlbumAsync_NotifiesError_WhenCreationRejected()
+    {
+        var (updates, notification, logger) = await RunRejectedCreationAsync(s => s.CreateNewPlaylistWithAlbumAsync("", albumId: 3));
+
+        Assert.Empty(updates);
+        Assert.Empty(_mediator.Sent<AddAlbumToPlaylistRequest>());
+        Assert.Equal(NotificationType.Error, notification!.Type);
+        Assert.DoesNotContain(logger.Entries, e => e.Exception is not null);
+    }
+
+    [Fact(DisplayName = "when_the_playlist_name_is_rejected_then_no_artist_is_added_and_an_error_is_notified")]
+    public async Task CreateNewPlaylistWithArtistAsync_NotifiesError_WhenCreationRejected()
+    {
+        var (updates, notification, logger) = await RunRejectedCreationAsync(s => s.CreateNewPlaylistWithArtistAsync("", artistId: 3));
+
+        Assert.Empty(updates);
+        Assert.Empty(_mediator.Sent<AddArtistToPlaylistRequest>());
+        Assert.Equal(NotificationType.Error, notification!.Type);
+        Assert.DoesNotContain(logger.Entries, e => e.Exception is not null);
     }
 
     // --- AddArtistToCurrentListeningAsync ---

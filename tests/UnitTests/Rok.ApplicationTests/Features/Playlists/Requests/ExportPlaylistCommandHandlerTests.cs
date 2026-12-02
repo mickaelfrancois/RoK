@@ -36,12 +36,12 @@ public class ExportPlaylistRequestHandlerTests
         {
             _mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>()
                      .Returns(Result<PlaylistHeaderDto>.Ok(new PlaylistHeaderDto { Id = 1, Name = "Mix", Type = 1 }));
-            _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>()
-                     .Returns(new[]
+            _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                     .Returns(Result<IEnumerable<TrackDto>>.Ok(new[]
                      {
                          new TrackDto { Title = "T1", ArtistName = "A1", MusicFile = "D:\\1.mp3", Duration = 100 },
                          new TrackDto { Title = "T2", ArtistName = "A2", MusicFile = "D:\\2.mp3", Duration = 200 }
-                     });
+                     }));
 
             PlaylistFileModel? captured = null;
             _writer.Setup(w => w.WriteAsync(It.IsAny<Stream>(), It.IsAny<PlaylistFileModel>(), It.IsAny<CancellationToken>()))
@@ -76,8 +76,8 @@ public class ExportPlaylistRequestHandlerTests
         {
             _mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>()
                      .Returns(Result<PlaylistHeaderDto>.Ok(new PlaylistHeaderDto { Id = 1, Name = "Smart", Type = 0 }));
-            _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>()
-                     .Returns(new[] { new TrackDto { Title = "T", ArtistName = "A", MusicFile = "D:\\s.mp3", Duration = 10 } });
+            _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                     .Returns(Result<IEnumerable<TrackDto>>.Ok(new[] { new TrackDto { Title = "T", ArtistName = "A", MusicFile = "D:\\s.mp3", Duration = 10 } }));
             _writer.Setup(w => w.WriteAsync(It.IsAny<Stream>(), It.IsAny<PlaylistFileModel>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
             ExportPlaylistRequestHandler sut = BuildHandler();
@@ -104,8 +104,8 @@ public class ExportPlaylistRequestHandlerTests
         {
             _mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>()
                      .Returns(Result<PlaylistHeaderDto>.Ok(new PlaylistHeaderDto { Id = 1, Name = "Empty", Type = 1 }));
-            _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>()
-                     .Returns(Array.Empty<TrackDto>());
+            _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                     .Returns(Result<IEnumerable<TrackDto>>.Ok(Array.Empty<TrackDto>()));
 
             PlaylistFileModel? captured = null;
             _writer.Setup(w => w.WriteAsync(It.IsAny<Stream>(), It.IsAny<PlaylistFileModel>(), It.IsAny<CancellationToken>()))
@@ -163,8 +163,8 @@ public class ExportPlaylistRequestHandlerTests
         {
             _mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>()
                      .Returns(Result<PlaylistHeaderDto>.Ok(new PlaylistHeaderDto { Id = 1, Name = "X", Type = 1 }));
-            _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>()
-                     .Returns(Array.Empty<TrackDto>());
+            _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                     .Returns(Result<IEnumerable<TrackDto>>.Ok(Array.Empty<TrackDto>()));
             IPlaylistFormatWriter? noWriter = null;
             _resolver.Setup(r => r.TryGetWriter(It.IsAny<string>(), out noWriter)).Returns(false);
 
@@ -191,8 +191,8 @@ public class ExportPlaylistRequestHandlerTests
         {
             _mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>()
                      .Returns(Result<PlaylistHeaderDto>.Ok(new PlaylistHeaderDto { Id = 1, Name = "X", Type = 1 }));
-            _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>()
-                     .Returns(Array.Empty<TrackDto>());
+            _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                     .Returns(Result<IEnumerable<TrackDto>>.Ok(Array.Empty<TrackDto>()));
 
             string? tmpSeen = null;
             _writer.Setup(w => w.WriteAsync(It.IsAny<Stream>(), It.IsAny<PlaylistFileModel>(), It.IsAny<CancellationToken>()))
@@ -218,5 +218,23 @@ public class ExportPlaylistRequestHandlerTests
         {
             Directory.Delete(dir, recursive: true);
         }
+    }
+
+    [Fact(DisplayName = "when_the_playlist_tracks_request_fails_then_the_export_fails_and_nothing_is_written")]
+    public async Task Fails_when_the_tracks_request_fails()
+    {
+        // Arrange
+        _mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>()
+                 .Returns(Result<PlaylistHeaderDto>.Ok(new PlaylistHeaderDto { Id = 1, Name = "Mix", Type = 1 }));
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Fail(new OperationError("track.failed", "Validation failed")));
+        ExportPlaylistRequestHandler sut = BuildHandler();
+
+        // Act
+        Result result = await sut.Handle(new ExportPlaylistRequest(1, "out.m3u8"), CancellationToken.None);
+
+        // Assert
+        result.Should().BeFailure();
+        _writer.Verify(w => w.WriteAsync(It.IsAny<Stream>(), It.IsAny<PlaylistFileModel>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Dispatching;
+using Rok.ViewModels.Albums;
 using Rok.ViewModels.Artist;
 using Rok.ViewModels.Artists.Interfaces;
 using Rok.ViewModels.Artists.Services;
@@ -21,9 +22,10 @@ public partial class ArtistsViewModel : ObservableObject, IDisposable
     private readonly ArtistsStateManager _stateManager;
     private readonly ArtistsPlaybackService _playbackService;
     private readonly ITelemetryClient _telemetryClient;
-    private readonly DispatcherQueue _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+    private readonly ListDispatcher _dispatcher = ListDispatcher.ForCurrentThread();
     private bool _stateLoaded = false;
     private bool _libraryUpdated = false;
+    private bool _isSnapshot = false;
     private List<ArtistViewModel> _filteredArtists = [];
 
     public RangeObservableCollection<ArtistsGroupCategoryViewModel> GroupedItems { get; private set; } = [];
@@ -97,13 +99,16 @@ public partial class ArtistsViewModel : ObservableObject, IDisposable
     private void OnLibraryChanged(object? sender, EventArgs e)
     {
         _libraryUpdated = true;
-        _dispatcherQueue.TryEnqueue(() => FilterAndSort());
+        _dispatcher.Enqueue(() => FilterAndSort());
     }
 
     private void OnLibraryRefreshed(object? sender, EventArgs e)
     {
+        if (_isSnapshot)
+            return;
+
         _libraryUpdated = true;
-        _dispatcherQueue.TryEnqueue(async () => await ReloadAfterScanAsync());
+        _dispatcher.Enqueue(async () => await ReloadAfterScanAsync());
     }
 
     private async Task ReloadAfterScanAsync()
@@ -152,6 +157,7 @@ public partial class ArtistsViewModel : ObservableObject, IDisposable
 
     public void SetData(List<ArtistDto> artists)
     {
+        _isSnapshot = true;
         _artistProvider.SetArtists(artists);
         FilterAndSort();
     }

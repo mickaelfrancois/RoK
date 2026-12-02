@@ -34,7 +34,7 @@ public sealed class PlaylistsRouteHandler(IMediator mediator, IPlayerCommandServ
             if (path.EndsWith(TracksSuffix, StringComparison.Ordinal))
             {
                 return TryReadId(path, TracksSuffix, out long id)
-                    ? WebApiResult.Ok(await ListTracksAsync(id))
+                    ? await ListTracksAsync(id)
                     : WebApiResult.BadRequest();
             }
 
@@ -66,14 +66,17 @@ public sealed class PlaylistsRouteHandler(IMediator mediator, IPlayerCommandServ
     }
 
 
-    private async Task<string> ListTracksAsync(long playlistId)
+    private async Task<WebApiResult> ListTracksAsync(long playlistId)
     {
-        IEnumerable<TrackDto> tracks =
+        Result<IEnumerable<TrackDto>> result =
             await UiDispatch.RunTaskAsync(dispatch, () => mediator.Send(new GetTracksByPlaylistIdRequest(playlistId)));
 
-        List<LibraryTrack> items = [.. tracks.Select(WebApiMapper.ToLibraryTrack)];
+        if (result.IsFailure)
+            return WebApiResult.BadRequest();
 
-        return JsonSerializer.Serialize(items, RokJsonContext.Default.ListLibraryTrack);
+        List<LibraryTrack> items = [.. result.Value.Select(WebApiMapper.ToLibraryTrack)];
+
+        return WebApiResult.Ok(JsonSerializer.Serialize(items, RokJsonContext.Default.ListLibraryTrack));
     }
 
 

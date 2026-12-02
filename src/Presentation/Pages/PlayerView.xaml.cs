@@ -86,19 +86,23 @@ public sealed partial class PlayerView : UserControl
         KeyboardAccelerators.Add(installer.Build(ShortcutId.SeekBackward, OnSeekBackwardAccelerator));
     }
 
-    private bool IsTextInputFocused()
-    {
-        return FocusManager.GetFocusedElement(XamlRoot) is TextBox or AutoSuggestBox or PasswordBox;
-    }
-
     private bool IsSliderFocused()
     {
         return FocusManager.GetFocusedElement(XamlRoot) is Slider;
     }
 
+    /// <summary>
+    /// Space belongs to the focused control when it is a text input or an interactive control that Space activates.
+    /// </summary>
+    public static bool ShouldHandleSpaceForPlayback(object? focusedElement)
+    {
+        return focusedElement is not (TextBox or AutoSuggestBox or PasswordBox or RichEditBox
+            or Microsoft.UI.Xaml.Controls.Primitives.ToggleButton or ToggleSwitch or ComboBox or ComboBoxItem);
+    }
+
     private void OnPlayPauseAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
-        if (IsTextInputFocused())
+        if (!ShouldHandleSpaceForPlayback(FocusManager.GetFocusedElement(XamlRoot)))
         {
             args.Handled = false;
             return;

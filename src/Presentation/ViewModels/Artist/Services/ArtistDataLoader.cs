@@ -23,8 +23,15 @@ public class ArtistDataLoader(IMediator mediator, IAlbumViewModelFactory albumVi
 
     public async Task<List<AlbumViewModel>> LoadAlbumsAsync(long artistId)
     {
-        IEnumerable<AlbumDto> albums = await mediator.Send(new GetAlbumsByArtistIdRequest(artistId));
-        return AlbumViewModelMap.CreateViewModels(albums.ToList(), albumViewModelFactory);
+        Result<IEnumerable<AlbumDto>> result = await mediator.Send(new GetAlbumsByArtistIdRequest(artistId));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to load albums for artist {ArtistId}", artistId);
+            return [];
+        }
+
+        return AlbumViewModelMap.CreateViewModels(result.Value.ToList(), albumViewModelFactory);
     }
 
     public async Task<List<TrackViewModel>> LoadTracksAsync(long artistId)
@@ -46,8 +53,16 @@ public class ArtistDataLoader(IMediator mediator, IAlbumViewModelFactory albumVi
         return artistResult.IsSuccess ? artistResult.Value : null;
     }
 
-    public Task<ListeningStatsDto> LoadListeningStatsAsync(long artistId)
+    public async Task<ListeningStatsDto> LoadListeningStatsAsync(long artistId)
     {
-        return mediator.Send(new GetArtistListeningStatsRequest(artistId));
+        Result<ListeningStatsDto> result = await mediator.Send(new GetArtistListeningStatsRequest(artistId));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to load listening stats for artist {ArtistId}", artistId);
+            return new ListeningStatsDto();
+        }
+
+        return result.Value;
     }
 }

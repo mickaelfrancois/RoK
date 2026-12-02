@@ -131,7 +131,7 @@ public class PlayerServiceSmtcTests
         smtc.Invocations.Clear();
 
         // Act
-        sut.Next();
+        engine.Raise(e => e.OnMediaEnded += null, EventArgs.Empty);
 
         // Assert
         smtc.Verify(s => s.UpdatePlaybackState(PlaybackStatus.Stopped), Times.AtLeastOnce);

@@ -24,7 +24,6 @@ public partial class AlbumLibraryMonitor : IAlbumLibraryMonitor
         _tagUpdatedHandler = tagUpdatedMessageHandler;
 
         _subscriptions.Add(messenger.Subscribe<AlbumUpdateMessage>(OnAlbumUpdateMessage));
-        _subscriptions.Add(messenger.Subscribe<LibraryRefreshMessage>(_libraryRefreshHandler.Handle));
         _subscriptions.Add(messenger.Subscribe<AlbumImportedMessage>(_albumImportedHandler.Handle));
         _subscriptions.Add(messenger.Subscribe<TagUpdatedMessage>(_tagUpdatedHandler.Handle));
 

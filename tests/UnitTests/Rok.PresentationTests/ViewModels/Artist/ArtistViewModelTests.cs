@@ -233,7 +233,7 @@ public class ArtistViewModelTests
             .Setup(d => d.ShowMergeArtistsAsync(It.IsAny<ArtistMergeDialogRequest>(), It.IsAny<ArtistMergeDialogActions>()))
             .ReturnsAsync(outcome);
         _mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>().Returns(Result<ArtistDto>.Ok(new ArtistDto { Id = 7, Name = "Kept", RenamePendingFrom = "Other" }));
-        _mediator.Setup<GetAlbumsByArtistIdRequest, IEnumerable<AlbumDto>>().Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>().Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         _mediator.Setup<GetTracksByArtistIdRequest, Result<IEnumerable<TrackDto>>>().Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
         RecordingNavigationService navigation = new();
         ArtistViewModel sut = BuildViewModel(navigation);
@@ -288,8 +288,8 @@ public class ArtistViewModelTests
                  .Returns(Result<ArtistRenamePreview>.Ok(new ArtistRenamePreview(7, "Old", "Artist X", 3, 1, [], null, true)));
         _mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>()
                  .Returns(Result<ArtistDto>.Ok(new ArtistDto { Id = 7, Name = "Artist X" }));
-        _mediator.Setup<GetAlbumsByArtistIdRequest, IEnumerable<AlbumDto>>()
-                 .Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         _mediator.Setup<GetTracksByArtistIdRequest, Result<IEnumerable<TrackDto>>>()
                  .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
         _dialogService
@@ -332,8 +332,8 @@ public class ArtistViewModelTests
         // Arrange
         _mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>()
                  .Returns(Result<ArtistDto>.Ok(new ArtistDto { Id = 7, Name = "Artist X" }));
-        _mediator.Setup<GetAlbumsByArtistIdRequest, IEnumerable<AlbumDto>>()
-                 .Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         _mediator.Setup<GetTracksByArtistIdRequest, Result<IEnumerable<TrackDto>>>()
                  .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
         _mediator.Setup<GetAllTagsRequest, IEnumerable<TagDto>>()
@@ -357,8 +357,8 @@ public class ArtistViewModelTests
         // Arrange
         _mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>()
                  .Returns(Result<ArtistDto>.Ok(new ArtistDto { Id = 7, Name = "Artist X" }));
-        _mediator.Setup<GetAlbumsByArtistIdRequest, IEnumerable<AlbumDto>>()
-                 .Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         _mediator.Setup<GetTracksByArtistIdRequest, Result<IEnumerable<TrackDto>>>()
                  .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
         _mediator.Setup<GetAllTagsRequest, IEnumerable<TagDto>>()
@@ -402,8 +402,8 @@ public class ArtistViewModelTests
         // Arrange
         _mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>()
                  .Returns(Result<ArtistDto>.Ok(new ArtistDto { Id = 7, Name = "Artist X", TrackCount = 12, FormedYear = 1970 }));
-        _mediator.Setup<GetAlbumsByArtistIdRequest, IEnumerable<AlbumDto>>()
-                 .Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         _mediator.Setup<GetTracksByArtistIdRequest, Result<IEnumerable<TrackDto>>>()
                  .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
         _mediator.Setup<GetAllTagsRequest, IEnumerable<TagDto>>()

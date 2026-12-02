@@ -13,7 +13,7 @@ public class TrackLibraryMonitorTests
     private readonly Messenger _messenger = new();
 
     private TrackLibraryMonitor CreateMonitor() =>
-        new(_messenger, new LibraryRefreshMessageHandler(NullLogger<LibraryRefreshMessageHandler>.Instance), new TrackImportedMessageHandler());
+        new(_messenger, new LibraryRefreshMessageHandler(_messenger, NullLogger<LibraryRefreshMessageHandler>.Instance), new TrackImportedMessageHandler());
 
     [Fact(DisplayName = "album_imported_during_a_scan_does_not_refresh_the_list")]
     public void AlbumImported_DoesNotRefresh()

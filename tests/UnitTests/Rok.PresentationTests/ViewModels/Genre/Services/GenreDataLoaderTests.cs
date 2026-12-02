@@ -53,7 +53,7 @@ public class GenreDataLoaderTests
     public async Task LoadAlbumsAsync_ShouldReturnEmpty_WhenNoAlbums()
     {
         // Arrange
-        _mediator.Setup<GetAlbumsByGenreIdRequest, IEnumerable<AlbumDto>>().Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByGenreIdRequest, Result<IEnumerable<AlbumDto>>>().Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         GenreDataLoader sut = BuildService();
 
         // Act
@@ -91,6 +91,20 @@ public class GenreDataLoaderTests
 
         // Act
         IEnumerable<TrackDto> result = await sut.LoadTracksAsync(2);
+
+        // Assert
+        Assert.Empty(result);
+    }
+
+    [Fact(DisplayName = "when_the_genre_albums_request_fails_then_an_empty_list_is_returned")]
+    public async Task LoadAlbumsAsync_ShouldReturnEmpty_WhenResultIsFailure()
+    {
+        // Arrange
+        _mediator.Setup<GetAlbumsByGenreIdRequest, Result<IEnumerable<AlbumDto>>>().Returns(Result<IEnumerable<AlbumDto>>.Fail(new OperationError("album.failed", "Validation failed")));
+        GenreDataLoader sut = BuildService();
+
+        // Act
+        List<AlbumViewModel> result = await sut.LoadAlbumsAsync(0);
 
         // Assert
         Assert.Empty(result);

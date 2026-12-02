@@ -21,8 +21,15 @@ public class GenreDataLoader(IMediator mediator, IAlbumViewModelFactory albumVie
 
     public async Task<List<AlbumViewModel>> LoadAlbumsAsync(long genreId)
     {
-        IEnumerable<AlbumDto> albums = await mediator.Send(new GetAlbumsByGenreIdRequest(genreId));
-        return AlbumViewModelMap.CreateViewModels(albums.ToList(), albumViewModelFactory);
+        Result<IEnumerable<AlbumDto>> result = await mediator.Send(new GetAlbumsByGenreIdRequest(genreId));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to load albums for genre {GenreId}", genreId);
+            return [];
+        }
+
+        return AlbumViewModelMap.CreateViewModels(result.Value.ToList(), albumViewModelFactory);
     }
 
 

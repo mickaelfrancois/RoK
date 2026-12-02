@@ -257,10 +257,42 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         if (!string.IsNullOrEmpty(folder))
             Directory.CreateDirectory(folder);
 
-        using Stream responseStream = await response.Content.ReadAsStreamAsync(cancellationToken);
-        using FileStream fileStream = new(targetFile, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 81920, useAsync: true);
+        // Downloaded beside the target and moved over it only once complete, so a dropped
+        // connection never leaves a truncated picture that would later pass for a valid one.
+        string tempFile = targetFile + "." + Guid.NewGuid().ToString("n") + ".tmp";
+        long? expectedLength = response.Content.Headers.ContentLength;
 
-        await responseStream.CopyToAsync(fileStream, cancellationToken);
+        try
+        {
+            long copied;
+
+            using (Stream responseStream = await response.Content.ReadAsStreamAsync(cancellationToken))
+            using (FileStream fileStream = new(tempFile, FileMode.Create, FileAccess.Write, FileShare.None, bufferSize: 81920, useAsync: true))
+            {
+                await responseStream.CopyToAsync(fileStream, cancellationToken);
+                await fileStream.FlushAsync(cancellationToken);
+
+                copied = fileStream.Length;
+            }
+
+            if (expectedLength.HasValue && expectedLength.Value != copied)
+                throw new IOException($"Incomplete download: expected {expectedLength.Value} bytes, received {copied}.");
+
+            File.Move(tempFile, targetFile, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(tempFile);
+            }
+            catch (IOException)
+            {
+                /* Best effort cleanup */
+            }
+
+            throw;
+        }
     }
 
     private void SaveArtistToCache(string key, MusicDataArtistDto? artist)

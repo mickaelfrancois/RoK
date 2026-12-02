@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.Globalization;
+using System.Security.Principal;
 using CleanArch.DevKit.Mediator.Results;
 using CleanArch.DevKit.Messaging;
 using Dapper;
@@ -14,10 +16,12 @@ using Rok.Application.Features.Artists.Services;
 using Rok.Application.Features.Tags;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
+using Rok.Application.Messages;
 using Rok.Application.Options;
 using Rok.Application.Player;
 using Rok.Application.Services;
 using Rok.Application.Tag;
+using Rok.Domain.Entities;
 using Rok.Import;
 using Rok.Import.Services;
 using Rok.Infrastructure.Files;
@@ -83,6 +87,32 @@ internal sealed class FailingTagWriter(ITagWriter inner) : ITagWriter
 }
 
 /// <summary>
+/// Tag service that fails to read the basic properties of one file and delegates every other call to the real service.
+/// </summary>
+internal sealed class FailingBasicPropertiesTagService(ITagService inner) : ITagService
+{
+    public string? FailingFileName { get; set; }
+
+    public void FillProperties(string file, TrackFile track)
+    {
+        inner.FillProperties(file, track);
+    }
+
+    public void FillBasicProperties(string file, TrackFile track)
+    {
+        if (FailingFileName is not null && Path.GetFileNameWithoutExtension(file) == FailingFileName)
+            throw new IOException("The file is held by another process");
+
+        inner.FillBasicProperties(file, track);
+    }
+
+    public void FillMusicProperties(string file, TrackFile track)
+    {
+        inner.FillMusicProperties(file, track);
+    }
+}
+
+/// <summary>
 /// Real components of the album edit and the library import over a dedicated SQLite database and real audio files:
 /// repositories, <see cref="TagLibTagWriter"/> behind a failing writer, write gate, <see cref="TrackFileTagWriter"/>,
 /// <see cref="AlbumEditService"/> called by its request handlers, and the complete <see cref="ImportService"/>.
@@ -119,6 +149,8 @@ internal sealed class AlbumTagWriteHarness : IDisposable
     private readonly PendingTagWriteRepository _pendingRepository;
     private readonly TagService _tagService = new(NullLogger<TagService>.Instance);
     private readonly FailingTagWriter _tagWriter;
+    private readonly FailingBasicPropertiesTagService _importTagService;
+    private readonly List<string> _deniedFolders = [];
     private readonly LibraryWriteGate _writeGate = new();
     private readonly AppOptions _options = new() { LibraryTokens = ["lib"], WriteTagsEnabled = true, ImportTrackWithArtistGenre = false };
     private readonly Dictionary<string, string> _paths = [];
@@ -148,6 +180,7 @@ internal sealed class AlbumTagWriteHarness : IDisposable
         _artistRepository = new ArtistRepository(_fixture.Connection, _fixture.Connection, NullLogger<ArtistRepository>.Instance, TimeProvider.System);
         _genreRepository = new GenreRepository(_fixture.Connection, _fixture.Connection, NullLogger<GenreRepository>.Instance, TimeProvider.System);
         _pendingRepository = new PendingTagWriteRepository(_fixture.Connection, NullLogger<PendingTagWriteRepository>.Instance);
+        _importTagService = new FailingBasicPropertiesTagService(_tagService);
         _tagWriter = new FailingTagWriter(new TagLibTagWriter(Path.Combine(_root.FullName, "journal"), NullLogger<TagLibTagWriter>.Instance));
 
         Mock<IPlayerService> player = new();
@@ -332,14 +365,84 @@ internal sealed class AlbumTagWriteHarness : IDisposable
         await ImportAsync();
     }
 
-    public async Task<ImportStatisticsDto> ImportAsync()
+    /// <summary>
+    /// Paths the library token resolves to. Null means the library folder.
+    /// </summary>
+    public List<string>? ResolvedPaths { get; set; }
+
+    public string LibraryRoot => LibraryFolder;
+
+    /// <summary>
+    /// Adds a second library token that resolves to no folder.
+    /// </summary>
+    public void AddUnresolvedToken()
+    {
+        _options.LibraryTokens = ["lib", UnresolvedToken];
+    }
+
+    /// <summary>
+    /// Called each time the import reports its progress, after a folder has been imported.
+    /// </summary>
+    public Action? OnProgress { get; set; }
+
+    /// <summary>
+    /// Makes the basic properties of a file unreadable while the file stays on disk.
+    /// </summary>
+    public void FailBasicPropertiesOf(string name)
+    {
+        _importTagService.FailingFileName = name;
+    }
+
+    /// <summary>
+    /// Denies the current user the right to list a library folder, as a share remounted with other permissions does. Restored on dispose.
+    /// </summary>
+    public void DenyListing(string folderName)
+    {
+        string folder = Path.Combine(LibraryFolder, folderName);
+
+        RunIcacls(folder, $"/deny *{WindowsIdentity.GetCurrent().User!.Value}:(RD)");
+        _deniedFolders.Add(folder);
+    }
+
+    public string MissingRoot => Path.Combine(_root.FullName, "unplugged-drive");
+
+    public void Execute(string sql, object? args = null)
+    {
+        _fixture.Connection.Execute(sql, args);
+    }
+
+    public void DeleteFile(string name)
+    {
+        File.Delete(_paths[name]);
+    }
+
+    /// <summary>
+    /// Loads the import cache, lets the listener change the track in the database, then writes the cached track back as the rescan does.
+    /// </summary>
+    public async Task UpdateCachedTrackWhileListenedAsync(string name, string newTitle)
+    {
+        TrackImport trackImport = new(_trackRepository);
+
+        await trackImport.LoadCacheAsync();
+
+        TrackEntity cached = trackImport.GetFromCache(_paths[name])!;
+
+        _fixture.Connection.Execute("UPDATE Tracks SET score = 5, listenCount = 9, skipCount = 2, lastListen = '2026-01-01 10:00:00', getLyricsLastAttempt = '2026-01-02 10:00:00' WHERE id = @id", new { id = cached.Id });
+
+        cached.Title = newTitle;
+
+        await trackImport.UpdateTrackAsync(cached);
+    }
+
+    public async Task<ImportStatisticsDto> ImportAsync(CancellationToken cancellationToken = default)
     {
         Mock<IFolderResolver> folderResolver = new();
-        folderResolver.Setup(r => r.GetPathFromTokenAsync("lib")).ReturnsAsync([LibraryFolder]);
+        folderResolver.Setup(r => r.GetPathFromTokenAsync("lib")).ReturnsAsync(ResolvedPaths ?? [LibraryFolder]);
+        folderResolver.Setup(r => r.GetPathFromTokenAsync(UnresolvedToken)).ReturnsAsync([]);
 
         ImportService import = CreateImportService(folderResolver.Object);
 
-        await import.ImportAsync(CancellationToken.None);
+        await import.ImportAsync(cancellationToken);
 
         return import.Statistics;
     }
@@ -561,6 +664,9 @@ internal sealed class AlbumTagWriteHarness : IDisposable
 
     public void Dispose()
     {
+        foreach (string folder in _deniedFolders)
+            RunIcacls(folder, $"/remove:d *{WindowsIdentity.GetCurrent().User!.Value}");
+
         _fixture.Dispose();
 
         try
@@ -570,6 +676,23 @@ internal sealed class AlbumTagWriteHarness : IDisposable
         catch (IOException)
         {
         }
+    }
+
+    private const string UnresolvedToken = "gone";
+
+    private static void RunIcacls(string folder, string arguments)
+    {
+        using Process process = Process.Start(new ProcessStartInfo("icacls", $"\"{folder}\" {arguments}")
+        {
+            CreateNoWindow = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true
+        })!;
+
+        process.StandardOutput.ReadToEnd();
+        process.WaitForExit();
+
+        Assert.Equal(0, process.ExitCode);
     }
 
     private static void PrepareTags(string path, string name, string album, string genre, uint year)
@@ -588,6 +711,15 @@ internal sealed class AlbumTagWriteHarness : IDisposable
     {
         TimeProvider time = TimeProvider.System;
         Mock<IMessenger> messenger = new();
+
+        messenger
+            .Setup(m => m.Send(It.IsAny<LibraryRefreshMessage>()))
+            .Callback<LibraryRefreshMessage>(message =>
+            {
+                if (message.ProcessMessage?.EndsWith('%') == true)
+                    OnProgress?.Invoke();
+            });
+
         Mock<CleanArch.DevKit.Mediator.IMediator> mediator = new();
         Mock<ILyricsService> lyrics = new();
         Mock<ITelemetryClient> telemetry = new();
@@ -611,7 +743,7 @@ internal sealed class AlbumTagWriteHarness : IDisposable
             new TrackMetadataService(trackImport, NullLogger<TrackMetadataService>.Instance, time),
             new EmbeddedLyricsImporter(lyrics.Object, NullLogger<EmbeddedLyricsImporter>.Instance),
             tracking,
-            _tagService,
+            _importTagService,
             throttler,
             messenger.Object,
             NullLogger<FolderImportProcessor>.Instance);
