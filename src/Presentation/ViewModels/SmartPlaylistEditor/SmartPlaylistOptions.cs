@@ -41,6 +41,10 @@ public sealed record SmartPlaylistTemplateOption(SmartPlaylistTemplate Template,
         SmartPlaylistTemplateId.NeverPlayed => "",
         SmartPlaylistTemplateId.MostPlayed => "",
         SmartPlaylistTemplateId.GenreEra => "",
+        SmartPlaylistTemplateId.HiddenGems => "",
+        SmartPlaylistTemplateId.OnRepeat => "",
+        SmartPlaylistTemplateId.FavoriteArtists => "",
+        SmartPlaylistTemplateId.Live => "",
         _ => ""
     };
 }

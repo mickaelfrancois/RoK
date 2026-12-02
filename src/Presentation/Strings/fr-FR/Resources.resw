@@ -471,15 +471,6 @@
   <data name="newPlaylist" xml:space="preserve">
     <value>Nouvelle playlist</value>
   </data>
-  <data name="defaultRadioPlaylistName" xml:space="preserve">
-    <value>Radio</value>
-  </data>
-  <data name="defaultBestofPlaylistName" xml:space="preserve">
-    <value>Best of</value>
-  </data>
-  <data name="defaultAlbumOfTheYearfPlaylistName" xml:space="preserve">
-    <value>Albums de l'année</value>
-  </data>
   <data name="tracksViewListenListGroup.Text" xml:space="preserve">
     <value>écouter</value>
   </data>
@@ -3013,7 +3004,7 @@
     <value>Redécouvertes</value>
   </data>
   <data name="smartEditorTemplateRediscoverRule" xml:space="preserve">
-    <value>Titres aimés, pas écoutés depuis plus d’un an.</value>
+    <value>Titres notés, pas écoutés depuis plus d’un an.</value>
   </data>
   <data name="smartEditorTemplateNeverPlayedName" xml:space="preserve">
     <value>Jamais écoutés</value>
@@ -3032,6 +3023,30 @@
   </data>
   <data name="smartEditorTemplateGenreEraRule" xml:space="preserve">
     <value>Un genre et une période à choisir.</value>
+  </data>
+  <data name="smartEditorTemplateHiddenGemsName" xml:space="preserve">
+    <value>Pépites cachées</value>
+  </data>
+  <data name="smartEditorTemplateHiddenGemsRule" xml:space="preserve">
+    <value>Titres notés 4 étoiles ou plus, écoutés moins de 3 fois.</value>
+  </data>
+  <data name="smartEditorTemplateOnRepeatName" xml:space="preserve">
+    <value>Favoris du moment</value>
+  </data>
+  <data name="smartEditorTemplateOnRepeatRule" xml:space="preserve">
+    <value>Titres écoutés ces 30 derniers jours, les plus joués d’abord.</value>
+  </data>
+  <data name="smartEditorTemplateFavoriteArtistsName" xml:space="preserve">
+    <value>Mes artistes favoris</value>
+  </data>
+  <data name="smartEditorTemplateFavoriteArtistsRule" xml:space="preserve">
+    <value>Titres des artistes que vous avez mis en favoris.</value>
+  </data>
+  <data name="smartEditorTemplateLiveName" xml:space="preserve">
+    <value>En concert</value>
+  </data>
+  <data name="smartEditorTemplateLiveRule" xml:space="preserve">
+    <value>Titres issus d’albums live.</value>
   </data>
   <data name="smartEditorTemplateBlankName" xml:space="preserve">
     <value>Partir de zéro</value>

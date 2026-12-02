@@ -97,6 +97,8 @@ public class PlaylistTrackGenerateRepositoryTests
     [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.ListenCount, SmartPlaylistFieldType.Int, SmartPlaylistOperator.LessThan, "5", null)]
     [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.IsFavorite, SmartPlaylistFieldType.Bool, SmartPlaylistOperator.Equals, "True", null)]
     [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.IsFavorite, SmartPlaylistFieldType.Bool, SmartPlaylistOperator.NotEquals, "True", null)]
+    [InlineData(SmartPlaylistEntity.Artists, SmartPlaylistField.IsFavorite, SmartPlaylistFieldType.Bool, SmartPlaylistOperator.Equals, "true", null)]
+    [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.IsLive, SmartPlaylistFieldType.Bool, SmartPlaylistOperator.Equals, "true", null)]
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate, SmartPlaylistFieldType.Date, SmartPlaylistOperator.GreaterThan, "2000/01/01", null)]
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate, SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan, "2000/01/01", null)]
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.LessThan, "7", null)]

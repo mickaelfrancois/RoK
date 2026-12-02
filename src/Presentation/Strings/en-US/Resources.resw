@@ -471,15 +471,6 @@
   <data name="newPlaylist" xml:space="preserve">
     <value>New playlist</value>
   </data>
-  <data name="defaultRadioPlaylistName" xml:space="preserve">
-    <value>Radio</value>
-  </data>
-  <data name="defaultBestofPlaylistName" xml:space="preserve">
-    <value>Best of</value>
-  </data>
-  <data name="defaultAlbumOfTheYearfPlaylistName" xml:space="preserve">
-    <value>Albums of the year</value>
-  </data>
   <data name="tracksViewListenListGroup.Text" xml:space="preserve">
     <value>listen</value>
   </data>
@@ -3014,7 +3005,7 @@
     <value>Rediscoveries</value>
   </data>
   <data name="smartEditorTemplateRediscoverRule" xml:space="preserve">
-    <value>Loved tracks not played for over a year.</value>
+    <value>Rated tracks not played for over a year.</value>
   </data>
   <data name="smartEditorTemplateNeverPlayedName" xml:space="preserve">
     <value>Never played</value>
@@ -3033,6 +3024,30 @@
   </data>
   <data name="smartEditorTemplateGenreEraRule" xml:space="preserve">
     <value>A genre and a period of your choice.</value>
+  </data>
+  <data name="smartEditorTemplateHiddenGemsName" xml:space="preserve">
+    <value>Hidden gems</value>
+  </data>
+  <data name="smartEditorTemplateHiddenGemsRule" xml:space="preserve">
+    <value>Tracks rated 4 stars or more, played fewer than 3 times.</value>
+  </data>
+  <data name="smartEditorTemplateOnRepeatName" xml:space="preserve">
+    <value>Current favorites</value>
+  </data>
+  <data name="smartEditorTemplateOnRepeatRule" xml:space="preserve">
+    <value>Tracks played in the last 30 days, most played first.</value>
+  </data>
+  <data name="smartEditorTemplateFavoriteArtistsName" xml:space="preserve">
+    <value>My favorite artists</value>
+  </data>
+  <data name="smartEditorTemplateFavoriteArtistsRule" xml:space="preserve">
+    <value>Tracks by the artists you marked as favorites.</value>
+  </data>
+  <data name="smartEditorTemplateLiveName" xml:space="preserve">
+    <value>Live</value>
+  </data>
+  <data name="smartEditorTemplateLiveRule" xml:space="preserve">
+    <value>Tracks from live albums.</value>
   </data>
   <data name="smartEditorTemplateBlankName" xml:space="preserve">
     <value>Start from scratch</value>

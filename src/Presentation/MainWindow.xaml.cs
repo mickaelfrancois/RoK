@@ -147,13 +147,10 @@ public sealed partial class MainWindow : Window, IReviewPromptView
     }
 
 
-    private async void NavigationView_Loaded(object sender, RoutedEventArgs e)
+    private void NavigationView_Loaded(object sender, RoutedEventArgs e)
     {
         if (_dbContext.IsFirstStart)
         {
-            PlaylistsSeed playlistsSeed = App.ServiceProvider.GetRequiredService<PlaylistsSeed>();
-            await playlistsSeed.SeedAsync();
-
             _isOnboardingActive = true;
             navMenu.IsPaneVisible = false;
             ContentFrame.Navigate(typeof(Pages.WelcomePage), null, new EntranceNavigationTransitionInfo());

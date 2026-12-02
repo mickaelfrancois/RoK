@@ -412,15 +412,6 @@
   <data name="newPlaylist" xml:space="preserve">
     <value>Новий плейлист</value>
   </data>
-  <data name="defaultRadioPlaylistName" xml:space="preserve">
-    <value>Радіо</value>
-  </data>
-  <data name="defaultBestofPlaylistName" xml:space="preserve">
-    <value>Найкращі</value>
-  </data>
-  <data name="defaultAlbumOfTheYearfPlaylistName" xml:space="preserve">
-    <value>Альбоми року</value>
-  </data>
   <data name="tracksViewListenListGroup.Text" xml:space="preserve">
     <value>слухати</value>
   </data>
@@ -2904,7 +2895,7 @@
     <value>Повернення до забутого</value>
   </data>
   <data name="smartEditorTemplateRediscoverRule" xml:space="preserve">
-    <value>Улюблені треки, які не звучали понад рік.</value>
+    <value>Оцінені треки, які не звучали понад рік.</value>
   </data>
   <data name="smartEditorTemplateNeverPlayedName" xml:space="preserve">
     <value>Ніколи не слухані</value>
@@ -2923,6 +2914,30 @@
   </data>
   <data name="smartEditorTemplateGenreEraRule" xml:space="preserve">
     <value>Жанр і період на ваш вибір.</value>
+  </data>
+  <data name="smartEditorTemplateHiddenGemsName" xml:space="preserve">
+    <value>Приховані перлини</value>
+  </data>
+  <data name="smartEditorTemplateHiddenGemsRule" xml:space="preserve">
+    <value>Треки з оцінкою 4 зірки або більше, прослухані менше 3 разів.</value>
+  </data>
+  <data name="smartEditorTemplateOnRepeatName" xml:space="preserve">
+    <value>Улюблене зараз</value>
+  </data>
+  <data name="smartEditorTemplateOnRepeatRule" xml:space="preserve">
+    <value>Треки, прослухані за останні 30 днів, спершу найпопулярніші.</value>
+  </data>
+  <data name="smartEditorTemplateFavoriteArtistsName" xml:space="preserve">
+    <value>Мої улюблені виконавці</value>
+  </data>
+  <data name="smartEditorTemplateFavoriteArtistsRule" xml:space="preserve">
+    <value>Треки виконавців, яких ви позначили як улюблених.</value>
+  </data>
+  <data name="smartEditorTemplateLiveName" xml:space="preserve">
+    <value>Наживо</value>
+  </data>
+  <data name="smartEditorTemplateLiveRule" xml:space="preserve">
+    <value>Треки з концертних альбомів.</value>
   </data>
   <data name="smartEditorTemplateBlankName" xml:space="preserve">
     <value>З нуля</value>
