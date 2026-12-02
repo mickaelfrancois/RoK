@@ -221,13 +221,14 @@ public class PlayerServiceInterruptionTests
         Assert.Equal(37L, message.DurationPlayed);
     }
 
-    [Fact(DisplayName = "the_end_of_the_queue_keeps_the_last_track_current_and_a_later_stop_reports_nothing")]
-    public void The_end_of_the_queue_keeps_the_last_track_current_and_a_later_stop_reports_nothing()
+    [Fact(DisplayName = "the_end_of_the_queue_reports_the_last_listen_once_and_keeps_the_last_track_current")]
+    public void The_end_of_the_queue_reports_the_last_listen_once_and_keeps_the_last_track_current()
     {
         // Arrange
         PlayerService sut = BuildService();
         List<TrackDto> tracks = BuildTracks(1);
         sut.LoadPlaylist(tracks);
+        _engine.SetupGet(m => m.Position).Returns(180);
         List<MediaChangedMessage> messages = [];
         using IDisposable subscription = _messenger.Subscribe<MediaChangedMessage>(messages.Add);
 
@@ -236,7 +237,11 @@ public class PlayerServiceInterruptionTests
         sut.Stop(true);
 
         // Assert
-        Assert.Empty(messages);
+        MediaChangedMessage message = Assert.Single(messages);
+        Assert.True(message.QueueEnded);
+        Assert.Null(message.NewTrack);
+        Assert.Same(tracks[0], message.PreviousTrack);
+        Assert.Equal(180, message.DurationPlayed);
         Assert.Same(tracks[0], sut.CurrentTrack);
     }
 

@@ -208,6 +208,10 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
     private Task MediaChangedAsync(MediaChangedMessage message)
     {
         _logger.LogDebug("Listening VM handle media changed, title {Message}.", message.NewTrack?.Title);
+
+        if (message.QueueEnded)
+            return Task.CompletedTask;
+
         return _playlistManager.SetCurrentTrackAsync(message.NewTrack);
     }
 

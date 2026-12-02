@@ -591,8 +591,8 @@ public class PlaylistTrackGenerateRepositoryTests
         await AssertGenerateAndCountAsync(fixture, [1, 2], artistA, artistB, notArtistB);
     }
 
-    [Fact(DisplayName = "negative_name_filters_exclude_tracks_without_value")]
-    public async Task Generate_TwoNotEqualsGenreFilters_ShouldExcludeTracksWithoutGenre()
+    [Fact(DisplayName = "negative_name_filters_keep_tracks_without_value")]
+    public async Task Generate_TwoNotEqualsGenreFilters_ShouldKeepTracksWithoutGenre()
     {
         // Arrange
         using SqliteDatabaseFixture fixture = new();
@@ -605,7 +605,54 @@ public class PlaylistTrackGenerateRepositoryTests
         PlaylistFilterDto blues = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotEquals, "Blues");
 
         // Act + Assert
-        await AssertGenerateAndCountAsync(fixture, [2], rock, blues);
+        await AssertGenerateAndCountAsync(fixture, [2, 3], rock, blues);
+    }
+
+    [Fact(DisplayName = "not_contains_name_filter_keeps_tracks_without_value")]
+    public async Task Generate_NotContainsGenreFilter_ShouldKeepTracksWithoutGenre()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Rock' WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Jazz' WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 1 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 2 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = NULL WHERE id = 3");
+        PlaylistFilterDto notRock = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotContains, "Roc");
+
+        // Act + Assert
+        await AssertGenerateAndCountAsync(fixture, [2, 3], notRock);
+    }
+
+    [Fact(DisplayName = "not_equals_number_filter_keeps_tracks_without_value")]
+    public async Task Generate_NotEqualsAlbumYearFilter_ShouldKeepAlbumsWithoutYear()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET year = 2000");
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET year = NULL WHERE id = (SELECT albumId FROM Tracks WHERE id = 3)");
+        long[] expected = (await fixture.Connection.QueryAsync<long>("SELECT id FROM Tracks WHERE albumId = (SELECT albumId FROM Tracks WHERE id = 3) ORDER BY id")).ToArray();
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Albums, SmartPlaylistField.Year, SmartPlaylistFieldType.Int, SmartPlaylistOperator.NotEquals, "2000");
+
+        // Act + Assert
+        Assert.NotEmpty(expected);
+        await AssertGenerateAndCountAsync(fixture, expected, filter);
+    }
+
+    [Fact(DisplayName = "career_start_filter_falls_back_on_the_birth_year_when_the_formed_year_is_missing")]
+    public async Task Generate_FormedYearFilter_ShouldFallBackOnBornYear()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = NULL, bornYear = NULL");
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = 1990, bornYear = 1960 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = NULL, bornYear = 1975 WHERE id = 2");
+        long[] expected = (await fixture.Connection.QueryAsync<long>("SELECT id FROM Tracks WHERE artistId = 2 ORDER BY id")).ToArray();
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Artists, SmartPlaylistField.FormedYear, SmartPlaylistFieldType.Int, SmartPlaylistOperator.LessThan, "1980");
+
+        // Act + Assert
+        Assert.NotEmpty(expected);
+        await AssertGenerateAndCountAsync(fixture, expected, filter);
     }
 
     [Fact(DisplayName = "generate_emits_positive_block_then_one_and_clause_per_negative_name_filter")]
@@ -621,8 +668,8 @@ public class PlaylistTrackGenerateRepositoryTests
         string expected = repo.GetSelectQuery()
             + " WHERE 1=1 "
             + " AND ( " + " (Albums.Name = @param0) " + " ) "
-            + " AND (Albums.Name != @param1) "
-            + @" AND (Albums.Name NOT LIKE @param2 ESCAPE '\') "
+            + " AND (Albums.Name IS NULL OR Albums.Name != @param1) "
+            + @" AND (Albums.Name IS NULL OR Albums.Name NOT LIKE @param2 ESCAPE '\') "
             + " ORDER BY tracks.listencount DESC, RANDOM() "
             + " LIMIT 7 ";
 

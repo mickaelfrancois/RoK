@@ -1293,6 +1293,16 @@ public sealed class PlayerService : IPlayerService, IDisposable
         _messenger.Send(new MediaChangedMessage(null, track, durationPlayed));
     }
 
+    private void ReportQueueEnded()
+    {
+        TrackDto? track = CurrentTrack;
+
+        if (_mode != EPlaybackMode.Music || track == null || _isEngineStopped)
+            return;
+
+        _messenger.Send(new MediaChangedMessage(null, track, (long)_player.Position) { QueueEnded = true });
+    }
+
     private void StopEngine(bool firePlaybackStateChange)
     {
         _isEngineStopped = true;
@@ -1360,6 +1370,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
         if (candidate < 0)
         {
             // Playlist ended
+            ReportQueueEnded();
             _isEngineStopped = true;
             PlaybackState = EPlaybackState.Stopped;
             _smtcService?.UpdatePlaybackState(PlaybackStatus.Stopped);

@@ -571,6 +571,14 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
 
     private async Task OnMediaChangedAsync(MediaChangedMessage message)
     {
+        if (message.QueueEnded)
+        {
+            _stateManager.ExecuteOnUIThread(() => RecordPreviousListenAsync(message),
+                exception => _logger.LogError(exception, "Player VM failed to record the last listen of the queue: {Message}.", exception.Message));
+
+            return;
+        }
+
         int generation = Interlocked.Increment(ref _mediaChangeGeneration);
         TrackDto? newTrack = message.NewTrack;
 
