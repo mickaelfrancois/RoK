@@ -295,4 +295,19 @@ public class StatisticsTests
         // Assert
         track.Verify(r => r.GetAllAsync(It.IsAny<RepositoryConnectionKind>()), Times.Once);
     }
+
+    [Fact(DisplayName = "UpdateGenresAsync should update genre statistics when only the total duration differs")]
+    public async Task UpdateGenresAsync_ShouldUpdateGenreStatistics_WhenOnlyTotalDurationDiffers()
+    {
+        // Arrange
+        List<TrackEntity> tracks = new() { new() { Id = 1, GenreId = 1, Duration = 100 } };
+        List<GenreEntity> genres = new() { new() { Id = 1, TrackCount = 1, TotalDurationSeconds = 40 } };
+        (Statistics service, _, _, _, Mock<IGenreRepository> genreRepo) = Build(tracks, genres: genres);
+
+        // Act
+        await service.UpdateGenresAsync(new[] { 1L });
+
+        // Assert
+        genreRepo.Verify(r => r.UpdateStatisticsAsync(1, 1, 0, 0, 0, 0, 0, 100, RepositoryConnectionKind.Background), Times.Once);
+    }
 }

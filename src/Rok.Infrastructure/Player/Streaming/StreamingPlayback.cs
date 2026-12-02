@@ -37,12 +37,17 @@ internal sealed class StreamingPlayback : IDisposable
     private readonly Func<string, IWaveProvider> _openMediaFoundationUrl;
     private readonly Func<Stream, IWaveProvider> _openMediaFoundationStream;
     private readonly TimeSpan _stopTimeout;
+    private readonly TimeProvider _timeProvider;
+    private bool _paused;
+    private bool _holdOutput;
+    private long _pausedAt;
 
     private const double BufferDurationSeconds = 15.0;
     private const double PreBufferSeconds = 3.0;
     private const double ResumeAfterUnderflowSeconds = 2.0;
     private const double BufferingTriggerSeconds = 0.5;
     private const double TerminalNoBytesSeconds = 5.0;
+    private static readonly TimeSpan StalePauseThreshold = TimeSpan.FromSeconds(5);
 
     public bool IsBuffering { get; private set; }
 
@@ -70,8 +75,10 @@ internal sealed class StreamingPlayback : IDisposable
         Func<WaveFormat, IMp3FrameDecompressor> createMp3Decompressor,
         Func<string, IWaveProvider> openMediaFoundationUrl,
         Func<Stream, IWaveProvider> openMediaFoundationStream,
-        TimeSpan stopTimeout)
+        TimeSpan stopTimeout,
+        TimeProvider? timeProvider = null)
     {
+        _timeProvider = timeProvider ?? TimeProvider.System;
         _httpClient = httpClient;
         _logger = logger;
         _openOutput = openOutput;
@@ -269,17 +276,43 @@ internal sealed class StreamingPlayback : IDisposable
             cts?.Dispose();
     }
 
-    public void Pause() => _output?.Player.Pause();
+    /// <summary>Pauses the output and records the intent, so the pump never starts it while paused.</summary>
+    public void Pause()
+    {
+        lock (_outputLock)
+        {
+            if (!_paused)
+                _pausedAt = _timeProvider.GetTimestamp();
 
-    /// <summary>Resumes playback, reopening the output first when it was released.</summary>
+            _paused = true;
+            _output?.Player.Pause();
+        }
+    }
+
+    /// <summary>
+    /// Resumes playback, reopening the output first when it was released. After a long pause the stale
+    /// buffer is dropped and the output waits for the stream to refill, so playback restarts from live.
+    /// </summary>
     public void Resume()
     {
         lock (_outputLock)
         {
+            bool stale = _paused && _timeProvider.GetElapsedTime(_pausedAt) >= StalePauseThreshold;
+
+            _paused = false;
+
+            if (stale && _buffer is not null)
+            {
+                _buffer.ClearBuffer();
+                _holdOutput = true;
+                SetBuffering(true);
+            }
+
             if (_output is null && _buffer is not null)
                 OpenOutput();
 
-            _output?.Player.Play();
+            if (!_holdOutput)
+                _output?.Player.Play();
         }
     }
 
@@ -304,6 +337,8 @@ internal sealed class StreamingPlayback : IDisposable
             if (!play)
                 return;
 
+            _paused = false;
+            _holdOutput = false;
             OpenOutput();
             _output?.Player.Play();
         }
@@ -389,7 +424,7 @@ internal sealed class StreamingPlayback : IDisposable
                 return;
 
             SetBuffering(false);
-            _output?.Player.Play();
+            StartOutputUnlessPaused();
 
             while (!ct.IsCancellationRequested)
             {
@@ -424,11 +459,18 @@ internal sealed class StreamingPlayback : IDisposable
                 if (!IsBuffering && bufferedSec < BufferingTriggerSeconds)
                     SetBuffering(true);
                 else if (IsBuffering && bufferedSec >= ResumeAfterUnderflowSeconds)
+                {
                     SetBuffering(false);
+                    StartOutputUnlessPaused();
+                }
             }
         }
         catch (Exception) when (ct.IsCancellationRequested)
         {
+        }
+        catch (Exception ex)
+        {
+            EndPlaybackAfterFailure(ex, "MP3");
         }
         finally
         {
@@ -461,7 +503,7 @@ internal sealed class StreamingPlayback : IDisposable
                 return;
 
             SetBuffering(false);
-            _output?.Player.Play();
+            StartOutputUnlessPaused();
 
             while (!ct.IsCancellationRequested)
             {
@@ -508,16 +550,41 @@ internal sealed class StreamingPlayback : IDisposable
                 if (!IsBuffering && bufferedSec < BufferingTriggerSeconds)
                     SetBuffering(true);
                 else if (IsBuffering && bufferedSec >= ResumeAfterUnderflowSeconds)
+                {
                     SetBuffering(false);
+                    StartOutputUnlessPaused();
+                }
             }
         }
         catch (Exception) when (ct.IsCancellationRequested)
         {
         }
+        catch (Exception ex)
+        {
+            EndPlaybackAfterFailure(ex, "AAC");
+        }
         finally
         {
             (decoded as IDisposable)?.Dispose();
         }
+    }
+
+    private void StartOutputUnlessPaused()
+    {
+        lock (_outputLock)
+        {
+            _holdOutput = false;
+
+            if (!_paused)
+                _output?.Player.Play();
+        }
+    }
+
+    private void EndPlaybackAfterFailure(Exception exception, string format)
+    {
+        _logger.LogWarning(exception, "{Format} stream pump failed; ending playback", format);
+        SetBuffering(false);
+        PlaybackEnded?.Invoke(this, EventArgs.Empty);
     }
 
     private void SetBuffering(bool value)

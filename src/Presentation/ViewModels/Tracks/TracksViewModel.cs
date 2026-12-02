@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Dispatching;
+using Rok.ViewModels.Albums;
 using Rok.ViewModels.Common;
 using Rok.ViewModels.Common.Services;
 using Rok.ViewModels.Track;
@@ -18,9 +19,10 @@ public partial class TracksViewModel : ObservableObject, IDisposable
     private readonly TracksSelectionManager _selectionManager;
     private readonly TracksStateManager _stateManager;
     private readonly TracksPlaybackService _playbackService;
-    private readonly DispatcherQueue _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+    private readonly ListDispatcher _dispatcher = ListDispatcher.ForCurrentThread();
     private bool _stateLoaded = false;
     private bool _libraryUpdated = false;
+    private bool _isSnapshot = false;
     private List<TrackViewModel> _filteredTracks = [];
 
     public RangeObservableCollection<TracksGroupCategoryViewModel> GroupedItems { get; private set; } = [];
@@ -80,8 +82,11 @@ public partial class TracksViewModel : ObservableObject, IDisposable
 
     private void OnLibraryRefreshed(object? sender, EventArgs e)
     {
+        if (_isSnapshot)
+            return;
+
         _libraryUpdated = true;
-        _dispatcherQueue.TryEnqueue(async () => await ReloadAfterScanAsync());
+        _dispatcher.Enqueue(async () => await ReloadAfterScanAsync());
     }
 
     private async Task ReloadAfterScanAsync()
@@ -128,6 +133,7 @@ public partial class TracksViewModel : ObservableObject, IDisposable
 
     public void SetData(List<TrackDto> tracks)
     {
+        _isSnapshot = true;
         _trackProvider.SetTracks(tracks);
         FilterAndSort();
     }

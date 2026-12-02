@@ -74,6 +74,8 @@ internal sealed class IcyStreamHandler : IDisposable
         private readonly int _metaInt;
         private readonly Action<string> _onMetadata;
         private readonly ILogger _logger;
+        private static readonly UTF8Encoding StrictUtf8 = new(false, throwOnInvalidBytes: true);
+
         private int _bytesUntilMeta;
         private string? _lastTitle;
 
@@ -118,6 +120,18 @@ internal sealed class IcyStreamHandler : IDisposable
             return read;
         }
 
+        private static string DecodeMetadata(byte[] block, int length)
+        {
+            try
+            {
+                return StrictUtf8.GetString(block, 0, length);
+            }
+            catch (DecoderFallbackException)
+            {
+                return Encoding.Latin1.GetString(block, 0, length);
+            }
+        }
+
         private void ReadMetadataBlock()
         {
             int lenByte = _source.ReadByte();
@@ -133,7 +147,7 @@ internal sealed class IcyStreamHandler : IDisposable
                 read += n;
             }
 
-            string text = Encoding.UTF8.GetString(block, 0, read).TrimEnd('\0');
+            string text = DecodeMetadata(block, read).TrimEnd('\0');
             string? title = IcyMetadataParser.Parse(text);
             if (title is not null && title != _lastTitle)
             {

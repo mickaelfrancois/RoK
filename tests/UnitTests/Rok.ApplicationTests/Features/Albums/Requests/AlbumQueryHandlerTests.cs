@@ -55,10 +55,11 @@ public class GetAlbumListeningStatsRequestHandlerTests
         GetAlbumListeningStatsRequestHandler handler = new(repository.Object);
 
         // Act
-        ListeningStatsDto result = await handler.Handle(new GetAlbumListeningStatsRequest(5), CancellationToken.None);
+        Result<ListeningStatsDto> result = await handler.Handle(new GetAlbumListeningStatsRequest(5), CancellationToken.None);
 
         // Assert
-        Assert.Same(stats, result);
+        result.Should().BeSuccess();
+        Assert.Same(stats, result.Value);
         repository.Verify(r => r.GetAlbumListeningStatsAsync(5), Times.Once);
     }
 }
@@ -105,10 +106,11 @@ public class GetAlbumsByArtistIdRequestHandlerTests
         GetAlbumsByArtistIdRequestHandler handler = new(repository.Object);
 
         // Act
-        IEnumerable<AlbumDto> result = await handler.Handle(new GetAlbumsByArtistIdRequest(10), CancellationToken.None);
+        Result<IEnumerable<AlbumDto>> result = await handler.Handle(new GetAlbumsByArtistIdRequest(10), CancellationToken.None);
 
         // Assert
-        Assert.Equal(2, result.Count());
+        result.Should().BeSuccess();
+        Assert.Equal(2, result.Value.Count());
         repository.Verify(r => r.GetByArtistIdAsync(10, It.IsAny<RepositoryConnectionKind>()), Times.Once);
     }
 }
@@ -128,10 +130,11 @@ public class GetAlbumsByGenreIdRequestHandlerTests
         GetAlbumsByGenreIdRequestHandler handler = new(repository.Object);
 
         // Act
-        IEnumerable<AlbumDto> result = await handler.Handle(new GetAlbumsByGenreIdRequest(5), CancellationToken.None);
+        Result<IEnumerable<AlbumDto>> result = await handler.Handle(new GetAlbumsByGenreIdRequest(5), CancellationToken.None);
 
         // Assert
-        Assert.Single(result);
+        result.Should().BeSuccess();
+        Assert.Single(result.Value);
         repository.Verify(r => r.GetByGenreIdAsync(5, It.IsAny<RepositoryConnectionKind>()), Times.Once);
     }
 }

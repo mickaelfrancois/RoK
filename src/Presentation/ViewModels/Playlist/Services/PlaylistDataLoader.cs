@@ -20,7 +20,14 @@ public class PlaylistDataLoader(IMediator mediator, ITrackViewModelFactory track
 
     public async Task<List<TrackViewModel>> LoadTracksAsync(long playlistId)
     {
-        IEnumerable<TrackDto> tracks = await mediator.Send(new GetTracksByPlaylistIdRequest(playlistId));
-        return TrackViewModelMap.CreateViewModels(tracks, trackViewModelFactory);
+        Result<IEnumerable<TrackDto>> result = await mediator.Send(new GetTracksByPlaylistIdRequest(playlistId));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to load tracks for playlist {PlaylistId}", playlistId);
+            return [];
+        }
+
+        return TrackViewModelMap.CreateViewModels(result.Value, trackViewModelFactory);
     }
 }

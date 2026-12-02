@@ -2,7 +2,7 @@
 
 namespace Rok.Application.Features.Playlists.Requests;
 
-public class UpdatePlaylistPictureRequest : IRequest<Unit>
+public class UpdatePlaylistPictureRequest : IRequest<Result>
 {
     public long Id { get; set; }
 
@@ -14,12 +14,12 @@ public sealed class UpdatePlaylistPictureRequestValidator : Validator<UpdatePlay
     public UpdatePlaylistPictureRequestValidator() { Rule(x => x.Id).GreaterThan(0L); }
 }
 
-public class UpdatePlaylistPictureRequestHandler(IPlaylistHeaderRepository _repository) : IRequestHandler<UpdatePlaylistPictureRequest, Unit>
+public class UpdatePlaylistPictureRequestHandler(IPlaylistHeaderRepository _repository) : IRequestHandler<UpdatePlaylistPictureRequest, Result>
 {
-    public async Task<Unit> Handle(UpdatePlaylistPictureRequest message, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UpdatePlaylistPictureRequest message, CancellationToken cancellationToken)
     {
         await _repository.UpdatePictureAsync(message.Id, message.Picture);
 
-        return Unit.Value;
+        return Result.Ok();
     }
 }

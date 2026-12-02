@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Headers;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Time.Testing;
 using NAudio.Wave;
 using Rok.Application.Dto;
 using Rok.Application.Player.Output;
@@ -27,6 +28,8 @@ public sealed class StreamingPlaybackTests : IDisposable
     private FakeMp3Decompressor? _decoder;
     private int _outputsOpened;
     private int _endedRaised;
+    private readonly TaskCompletionSource _endedSignal = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    private ISampleProvider? _lastSource;
 
     public void Dispose()
     {
@@ -255,20 +258,142 @@ public sealed class StreamingPlaybackTests : IDisposable
         AssertDecoderDisposedOnce();
     }
 
+    [Fact(DisplayName = "mp3_read_failure_during_prebuffer_ends_playback_and_clears_buffering")]
+    public async Task Mp3ReadFailureDuringPrebuffer_EndsPlaybackAndClearsBuffering()
+    {
+        // Arrange
+        ThrowingStream body = new(Mp3FrameBuilder.Frames(1), new IOException("Connection reset."));
+        StreamingPlayback sut = CreateSut(StubHttpHandler.Serving(body, "audio/mpeg"), ShortStopTimeout);
+
+        // Act
+        await StartAsync(sut);
+        bool ended = await WaitForEndedAsync();
+
+        // Assert
+        Assert.True(ended, "PlaybackEnded was not raised after the stream failed during the pre-buffer.");
+        Assert.False(sut.IsBuffering);
+        await AssertPumpEndedCleanlyAsync(sut.PumpTask);
+    }
+
+    [Fact(DisplayName = "aac_read_failure_in_steady_loop_ends_playback")]
+    public async Task AacReadFailureInSteadyLoop_EndsPlayback()
+    {
+        // Arrange
+        ThrowingWaveProvider reader = new(6 * 8192, new InvalidOperationException("Media Foundation failure."));
+        StubHttpHandler handler = StubHttpHandler.Serving(NewStream([], [], disposeReleasesGate: false), "audio/aac");
+        StreamingPlayback sut = CreateSut(handler, ShortStopTimeout, openUrl: _ => reader);
+
+        // Act
+        await StartAsync(sut);
+        bool ended = await WaitForEndedAsync();
+
+        // Assert
+        Assert.True(ended, "PlaybackEnded was not raised after the AAC reader failed.");
+        Assert.False(sut.IsBuffering);
+        await AssertPumpEndedCleanlyAsync(sut.PumpTask);
+    }
+
+    [Fact(DisplayName = "pause_during_prebuffer_keeps_the_output_paused_once_prebuffer_completes")]
+    public async Task PauseDuringPrebuffer_KeepsOutputPaused()
+    {
+        // Arrange
+        GatedStream body = NewStream(Mp3FrameBuilder.Frames(1), Mp3FrameBuilder.Frames(4), disposeReleasesGate: false);
+        StreamingPlayback sut = CreateSut(StubHttpHandler.Serving(body, "audio/mpeg"), ShortStopTimeout);
+        await StartAsync(sut);
+        await body.Blocked.WaitAsync(Guard);
+
+        // Act
+        sut.Pause();
+        body.OpenGate();
+        await WaitUntilAsync(() => _decoder!.DecompressCount >= 4);
+
+        // Assert
+        Assert.Equal(PlaybackState.Paused, sut.Output!.Player.PlaybackState);
+        Assert.False(sut.IsBuffering);
+    }
+
+    [Fact(DisplayName = "resume_after_pause_during_prebuffer_starts_the_output")]
+    public async Task ResumeAfterPauseDuringPrebuffer_StartsOutput()
+    {
+        // Arrange
+        GatedStream body = NewStream(Mp3FrameBuilder.Frames(1), Mp3FrameBuilder.Frames(4), disposeReleasesGate: false);
+        StreamingPlayback sut = CreateSut(StubHttpHandler.Serving(body, "audio/mpeg"), ShortStopTimeout);
+        await StartAsync(sut);
+        await body.Blocked.WaitAsync(Guard);
+        sut.Pause();
+        body.OpenGate();
+        await WaitUntilAsync(() => _decoder!.DecompressCount >= 4);
+
+        // Act
+        sut.Resume();
+
+        // Assert
+        Assert.Equal(PlaybackState.Playing, sut.Output!.Player.PlaybackState);
+    }
+
+    [Fact(DisplayName = "resume_after_long_pause_drops_stale_audio_and_restarts_output_once_refilled")]
+    public async Task ResumeAfterLongPause_DropsStaleAudioAndRestartsOnceRefilled()
+    {
+        // Arrange
+        FakeTimeProvider clock = new();
+        GatedStream body = NewStream(Mp3FrameBuilder.Frames(4), Mp3FrameBuilder.Frames(4), disposeReleasesGate: false);
+        StreamingPlayback sut = CreateSut(StubHttpHandler.Serving(body, "audio/mpeg"), ShortStopTimeout, timeProvider: clock);
+        await StartAsync(sut);
+        await body.Blocked.WaitAsync(Guard);
+        sut.Pause();
+        clock.Advance(TimeSpan.FromSeconds(10));
+
+        // Act
+        sut.Resume();
+
+        // Assert
+        Assert.False(HasAudio());
+        Assert.True(sut.IsBuffering);
+        Assert.Equal(PlaybackState.Paused, sut.Output!.Player.PlaybackState);
+
+        body.OpenGate();
+        await WaitUntilAsync(() => sut.Output!.Player.PlaybackState == PlaybackState.Playing);
+        Assert.False(sut.IsBuffering);
+    }
+
+    [Fact(DisplayName = "resume_after_short_pause_keeps_buffered_audio_and_plays_immediately")]
+    public async Task ResumeAfterShortPause_KeepsBufferedAudio()
+    {
+        // Arrange
+        FakeTimeProvider clock = new();
+        GatedStream body = NewStream(Mp3FrameBuilder.Frames(4), [], disposeReleasesGate: false);
+        StreamingPlayback sut = CreateSut(StubHttpHandler.Serving(body, "audio/mpeg"), ShortStopTimeout, timeProvider: clock);
+        await StartAsync(sut);
+        await body.Blocked.WaitAsync(Guard);
+        sut.Pause();
+        clock.Advance(TimeSpan.FromSeconds(1));
+
+        // Act
+        sut.Resume();
+
+        // Assert
+        Assert.True(HasAudio());
+        Assert.False(sut.IsBuffering);
+        Assert.Equal(PlaybackState.Playing, sut.Output!.Player.PlaybackState);
+    }
+
     private StreamingPlayback CreateSut(
         StubHttpHandler handler,
         TimeSpan stopTimeout,
         Func<string, IWaveProvider>? openUrl = null,
-        Func<Stream, IWaveProvider>? openStream = null)
+        Func<Stream, IWaveProvider>? openStream = null,
+        TimeProvider? timeProvider = null)
     {
         HttpClient client = new(handler);
 
         StreamingPlayback playback = new(
             client,
             _logger,
-            _ =>
+            source =>
             {
                 Interlocked.Increment(ref _outputsOpened);
+                _lastSource = source;
+
                 return new AudioOutputHandle(new FakeWavePlayer(), "device", true, EAudioOutputMode.Shared, null, null);
             },
             _ =>
@@ -278,9 +403,14 @@ public sealed class StreamingPlaybackTests : IDisposable
             },
             openUrl ?? (_ => throw new InvalidOperationException("Media Foundation URL reader not expected.")),
             openStream ?? (_ => throw new InvalidOperationException("Media Foundation stream reader not expected.")),
-            stopTimeout);
+            stopTimeout,
+            timeProvider);
 
-        playback.PlaybackEnded += (_, _) => Interlocked.Increment(ref _endedRaised);
+        playback.PlaybackEnded += (_, _) =>
+        {
+            Interlocked.Increment(ref _endedRaised);
+            _endedSignal.TrySetResult();
+        };
         _playbacks.Add(playback);
 
         return playback;
@@ -302,6 +432,22 @@ public sealed class StreamingPlaybackTests : IDisposable
         return provider;
     }
 
+    private bool HasAudio()
+    {
+        float[] samples = new float[256];
+        int read = _lastSource!.Read(samples);
+
+        return samples.Take(read).Any(sample => sample != 0f);
+    }
+
+    private static async Task WaitUntilAsync(Func<bool> condition)
+    {
+        using CancellationTokenSource timeout = new(Guard);
+
+        while (!condition())
+            await Task.Delay(10, timeout.Token);
+    }
+
 #pragma warning disable VSTHRD003
     private async Task StartAsync(StreamingPlayback sut)
     {
@@ -311,6 +457,8 @@ public sealed class StreamingPlaybackTests : IDisposable
         Assert.True(completed, "StartAsync did not complete.");
         await start;
     }
+
+    private Task<bool> WaitForEndedAsync() => CompletesWithinAsync(_endedSignal.Task, Guard);
 
     private static async Task<TimeSpan> StopAsync(StreamingPlayback sut)
     {
@@ -521,6 +669,7 @@ public sealed class StreamingPlaybackTests : IDisposable
     {
         private int _disposeCount;
         private int _useAfterDisposeCount;
+        private int _decompressCount;
 
         public WaveFormat OutputFormat { get; } = new(8000, 16, 1);
 
@@ -528,12 +677,15 @@ public sealed class StreamingPlaybackTests : IDisposable
 
         public int UseAfterDisposeCount => Volatile.Read(ref _useAfterDisposeCount);
 
+        public int DecompressCount => Volatile.Read(ref _decompressCount);
+
         public int DecompressFrame(Mp3Frame frame, byte[] dest, int destOffset)
         {
             if (DisposeCount > 0)
                 Interlocked.Increment(ref _useAfterDisposeCount);
 
-            Array.Clear(dest, destOffset, 16000);
+            Array.Fill(dest, (byte)0x40, destOffset, 16000);
+            Interlocked.Increment(ref _decompressCount);
 
             return 16000;
         }
@@ -543,6 +695,77 @@ public sealed class StreamingPlaybackTests : IDisposable
         }
 
         public void Dispose() => Interlocked.Increment(ref _disposeCount);
+    }
+
+    private sealed class ThrowingStream : Stream
+    {
+        private readonly byte[] _initial;
+        private readonly Exception _failure;
+        private int _position;
+
+        public ThrowingStream(byte[] initial, Exception failure)
+        {
+            _initial = initial;
+            _failure = failure;
+        }
+
+        public override bool CanRead => true;
+        public override bool CanSeek => false;
+        public override bool CanWrite => false;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => 0; set => throw new NotSupportedException(); }
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            if (_position >= _initial.Length)
+                throw _failure;
+
+            int n = Math.Min(count, _initial.Length - _position);
+            Array.Copy(_initial, _position, buffer, offset, n);
+            _position += n;
+
+            return n;
+        }
+
+        public override void Flush()
+        {
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+    }
+
+    private sealed class ThrowingWaveProvider : IWaveProvider, IDisposable
+    {
+        private readonly Exception _failure;
+        private int _remaining;
+
+        public ThrowingWaveProvider(int initialBytes, Exception failure)
+        {
+            _remaining = initialBytes;
+            _failure = failure;
+        }
+
+        public WaveFormat WaveFormat { get; } = new(8000, 16, 1);
+
+        public int Read(Span<byte> buffer)
+        {
+            if (_remaining <= 0)
+                throw _failure;
+
+            int served = Math.Min(buffer.Length, _remaining);
+            _remaining -= served;
+            buffer[..served].Clear();
+
+            return served;
+        }
+
+        public void Dispose()
+        {
+        }
     }
 
     private sealed class GatedWaveProvider : IWaveProvider, IDisposable

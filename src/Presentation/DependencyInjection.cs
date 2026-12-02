@@ -105,32 +105,17 @@ public static class DependencyInjection
         services.AddSingleton<TagsProvider>();
 
         // Albums ViewModel, services and handlers
-        services.AddSingleton<AlbumsViewModel>();
+        services.AddSingleton<AlbumsViewModel>(CreateAlbumsViewModel);
         services.AddTransient<AlbumsDataLoader>();
         services.AddTransient<AlbumsSelectionManager>();
         services.AddTransient<AlbumsStateManager>();
         services.AddTransient<AlbumsPlaybackService>();
-        services.AddTransient<AlbumUpdateMessageHandler>();
         services.AddTransient<AlbumImportedMessageHandler>();
-        services.AddTransient<IAlbumProvider, AlbumProvider>();
-        services.AddTransient<IAlbumLibraryMonitor, AlbumLibraryMonitor>();
         services.AddTransient<AlbumsGroupCategory>();
         services.AddTransient<IAlbumViewModelFactory, AlbumViewModelFactory>();
         services.AddTransient<AlbumsFilter>();
 
-        services.AddKeyedTransient<AlbumsViewModel>("SearchAlbums", (sp, _) =>
-        {
-            return new AlbumsViewModel(
-                        sp.GetRequiredService<TagsProvider>(),
-                        sp.GetRequiredService<IAlbumProvider>(),
-                        sp.GetRequiredService<IAlbumLibraryMonitor>(),
-                        sp.GetRequiredService<AlbumsSelectionManager>(),
-                        sp.GetRequiredService<AlbumsStateManager>(),
-                        sp.GetRequiredService<AlbumsPlaybackService>(),
-                        sp.GetRequiredService<ITelemetryClient>(),
-                        sp.GetRequiredService<ILogger<AlbumsViewModel>>()
-                       );
-        });
+        services.AddKeyedTransient<AlbumsViewModel>("SearchAlbums", (sp, _) => CreateAlbumsViewModel(sp));
 
         // Album detail services (for AlbumViewModel - single album)
         services.AddTransient<AlbumViewModel>();
@@ -146,33 +131,17 @@ public static class DependencyInjection
         services.AddTransient<GenreEditService>();
 
         // Artists ViewModel, services and handlers
-        services.AddSingleton<ArtistsViewModel>();
+        services.AddSingleton<ArtistsViewModel>(CreateArtistsViewModel);
         services.AddTransient<ArtistsDataLoader>();
         services.AddTransient<ArtistsSelectionManager>();
         services.AddTransient<ArtistsStateManager>();
         services.AddTransient<ArtistsPlaybackService>();
-        services.AddSingleton<ArtistUpdateMessageHandler>();
-        services.AddSingleton<ArtistImportedMessageHandler>();
-        services.AddTransient<IArtistProvider, ArtistProvider>();
-        services.AddTransient<IArtistLibraryMonitor, ArtistLibraryMonitor>();
+        services.AddTransient<ArtistImportedMessageHandler>();
         services.AddTransient<ArtistsGroupCategory>();
         services.AddTransient<IArtistViewModelFactory, ArtistViewModelFactory>();
         services.AddTransient<ArtistsFilter>();
 
-        services.AddKeyedTransient<ArtistsViewModel>("SearchArtists", (sp, _) =>
-        {
-            return new ArtistsViewModel(
-                        sp.GetRequiredService<TagsProvider>(),
-                        sp.GetRequiredService<IArtistProvider>(),
-                        sp.GetRequiredService<IArtistLibraryMonitor>(),
-                        sp.GetRequiredService<ArtistsSelectionManager>(),
-                        sp.GetRequiredService<ArtistsStateManager>(),
-                        sp.GetRequiredService<ArtistsPlaybackService>(),
-                        sp.GetRequiredService<IAppOptions>(),
-                        sp.GetRequiredService<ITelemetryClient>(),
-                        sp.GetRequiredService<ILogger<ArtistsViewModel>>()
-                       );
-        });
+        services.AddKeyedTransient<ArtistsViewModel>("SearchArtists", (sp, _) => CreateArtistsViewModel(sp));
 
         // Artist detail services (for ArtistViewModel - single artist)
         services.AddTransient<ArtistViewModel>();
@@ -183,29 +152,17 @@ public static class DependencyInjection
         services.AddTransient<ArtistEditService>();
 
         // Tracks ViewModel, services and handlers
-        services.AddSingleton<TracksViewModel>();
+        services.AddSingleton<TracksViewModel>(CreateTracksViewModel);
         services.AddTransient<TracksDataLoader>();
         services.AddTransient<TracksSelectionManager>();
         services.AddTransient<TracksStateManager>();
         services.AddTransient<TracksPlaybackService>();
-        services.AddSingleton<TrackImportedMessageHandler>();
+        services.AddTransient<TrackImportedMessageHandler>();
         services.AddTransient<TracksGroupCategory>();
         services.AddTransient<TracksFilter>();
-        services.AddTransient<ITrackProvider, TrackProvider>();
         services.AddTransient<ITrackViewModelFactory, TrackViewModelFactory>();
-        services.AddTransient<ITrackLibraryMonitor, TrackLibraryMonitor>();
 
-        services.AddKeyedTransient<TracksViewModel>("SearchTracks", (sp, _) =>
-        {
-            return new TracksViewModel(
-                        sp.GetRequiredService<ITrackProvider>(),
-                        sp.GetRequiredService<ITrackLibraryMonitor>(),
-                        sp.GetRequiredService<TracksSelectionManager>(),
-                        sp.GetRequiredService<TracksStateManager>(),
-                        sp.GetRequiredService<TracksPlaybackService>(),
-                        sp.GetRequiredService<ILogger<TracksViewModel>>()
-                       );
-        });
+        services.AddKeyedTransient<TracksViewModel>("SearchTracks", (sp, _) => CreateTracksViewModel(sp));
 
         // Track detail services (for TrackViewModel - single track)
         services.AddTransient<TrackViewModel>();
@@ -301,5 +258,40 @@ public static class DependencyInjection
         services.AddSingleton<KeyboardShortcutInstaller>();
 
         return services;
+    }
+
+    /// <summary>
+    /// Builds an albums list with its own graph: one data loader shared by the provider and the update handler,
+    /// so a change message updates the very items the list displays. The main list and each search list
+    /// get separate graphs.
+    /// </summary>
+    public static AlbumsViewModel CreateAlbumsViewModel(IServiceProvider sp)
+    {
+        AlbumsDataLoader dataLoader = sp.GetRequiredService<AlbumsDataLoader>();
+        AlbumProvider provider = ActivatorUtilities.CreateInstance<AlbumProvider>(sp, dataLoader);
+        AlbumUpdateMessageHandler updateHandler = ActivatorUtilities.CreateInstance<AlbumUpdateMessageHandler>(sp, dataLoader);
+        AlbumLibraryMonitor monitor = ActivatorUtilities.CreateInstance<AlbumLibraryMonitor>(sp, updateHandler);
+
+        return ActivatorUtilities.CreateInstance<AlbumsViewModel>(sp, provider, monitor);
+    }
+
+    /// <summary>Builds an artists list with its own graph; see <see cref="CreateAlbumsViewModel"/>.</summary>
+    public static ArtistsViewModel CreateArtistsViewModel(IServiceProvider sp)
+    {
+        ArtistsDataLoader dataLoader = sp.GetRequiredService<ArtistsDataLoader>();
+        ArtistProvider provider = ActivatorUtilities.CreateInstance<ArtistProvider>(sp, dataLoader);
+        ArtistUpdateMessageHandler updateHandler = ActivatorUtilities.CreateInstance<ArtistUpdateMessageHandler>(sp, dataLoader);
+        ArtistLibraryMonitor monitor = ActivatorUtilities.CreateInstance<ArtistLibraryMonitor>(sp, updateHandler);
+
+        return ActivatorUtilities.CreateInstance<ArtistsViewModel>(sp, provider, monitor);
+    }
+
+    /// <summary>Builds a tracks list with its own provider and monitor; see <see cref="CreateAlbumsViewModel"/>.</summary>
+    public static TracksViewModel CreateTracksViewModel(IServiceProvider sp)
+    {
+        TrackProvider provider = ActivatorUtilities.CreateInstance<TrackProvider>(sp);
+        TrackLibraryMonitor monitor = ActivatorUtilities.CreateInstance<TrackLibraryMonitor>(sp);
+
+        return ActivatorUtilities.CreateInstance<TracksViewModel>(sp, provider, monitor);
     }
 }

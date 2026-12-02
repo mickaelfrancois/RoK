@@ -157,11 +157,12 @@ public sealed partial class PlaylistMenuService : IPlaylistMenuService, IDisposa
     {
         try
         {
-            Result<long> playlistResult = await _mediator.Send(new CreatePlaylistRequest() { Name = playlistName, Type = (int)PlaylistType.Classic });
-            long playlistId = playlistResult.Value;
-            _messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Add));
+            long? playlistId = await CreateClassicPlaylistAsync(playlistName);
 
-            await AddTrackToPlaylistAsync(playlistId, trackId);
+            if (playlistId is null)
+                return;
+
+            await AddTrackToPlaylistAsync(playlistId.Value, trackId);
         }
         catch (Exception ex)
         {
@@ -175,11 +176,12 @@ public sealed partial class PlaylistMenuService : IPlaylistMenuService, IDisposa
     {
         try
         {
-            Result<long> playlistResult = await _mediator.Send(new CreatePlaylistRequest() { Name = playlistName, Type = (int)PlaylistType.Classic });
-            long playlistId = playlistResult.Value;
-            _messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Add));
+            long? playlistId = await CreateClassicPlaylistAsync(playlistName);
 
-            await AddAlbumToPlaylistAsync(playlistId, albumId);
+            if (playlistId is null)
+                return;
+
+            await AddAlbumToPlaylistAsync(playlistId.Value, albumId);
         }
         catch (Exception ex)
         {
@@ -193,17 +195,34 @@ public sealed partial class PlaylistMenuService : IPlaylistMenuService, IDisposa
     {
         try
         {
-            Result<long> playlistResult = await _mediator.Send(new CreatePlaylistRequest() { Name = playlistName, Type = (int)PlaylistType.Classic });
-            long playlistId = playlistResult.Value;
-            _messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Add));
+            long? playlistId = await CreateClassicPlaylistAsync(playlistName);
 
-            await AddArtistToPlaylistAsync(playlistId, artistId);
+            if (playlistId is null)
+                return;
+
+            await AddArtistToPlaylistAsync(playlistId.Value, artistId);
         }
         catch (Exception ex)
         {
             _messenger.Send(new ShowNotificationMessage() { Message = _resourceProvider.GetString("notification_playlist_track_add_error"), Type = NotificationType.Error });
             _logger.LogError(ex, "Error while add tracks to playlist");
         }
+    }
+
+
+    private async Task<long?> CreateClassicPlaylistAsync(string playlistName)
+    {
+        Result<long> result = await _mediator.Send(new CreatePlaylistRequest() { Name = playlistName, Type = (int)PlaylistType.Classic });
+
+        if (result.IsFailure)
+        {
+            _messenger.Send(new ShowNotificationMessage() { Message = _resourceProvider.GetString("notification_playlist_track_add_error"), Type = NotificationType.Error });
+            _logger.LogError("Failed to create playlist '{PlaylistName}': {Error}", playlistName, result.Errors[0]);
+            return null;
+        }
+
+        _messenger.Send(new PlaylistUpdatedMessage(result.Value, ActionType.Add));
+        return result.Value;
     }
 
 

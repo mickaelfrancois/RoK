@@ -119,8 +119,8 @@ public class TrackImportTests
         Assert.Equal(ETagWriteFields.None, import.GetPendingFields(1));
     }
 
-    [Fact(DisplayName = "UpdateTrackAsync should delegate to repository UpdateAsync")]
-    public async Task UpdateTrackAsync_ShouldDelegateToRepository_UpdateAsync()
+    [Fact(DisplayName = "UpdateTrackAsync should delegate to repository UpdateImportedFieldsAsync")]
+    public async Task UpdateTrackAsync_ShouldDelegateToRepository_UpdateImportedFieldsAsync()
     {
         // Arrange
         Mock<ITrackRepository> repository = new();
@@ -131,7 +131,7 @@ public class TrackImportTests
         await import.UpdateTrackAsync(track);
 
         // Assert
-        repository.Verify(r => r.UpdateAsync(track, RepositoryConnectionKind.Background), Times.Once);
+        repository.Verify(r => r.UpdateImportedFieldsAsync(track, RepositoryConnectionKind.Background), Times.Once);
     }
 
     [Fact(DisplayName = "UpdateTrackFileDateAsync should forward the call to the repository")]

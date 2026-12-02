@@ -140,7 +140,7 @@ public sealed class FolderImportProcessorTests : IDisposable
             Known(2, paths[1], _fileDate.AddDays(-1)),
             Known(3, paths[2], _fileDate));
 
-        _trackRepository.Setup(r => r.UpdateAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()))
+        _trackRepository.Setup(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()))
             .ThrowsAsync(new InvalidOperationException("update failed"));
 
         // Act
@@ -287,7 +287,7 @@ public sealed class FolderImportProcessorTests : IDisposable
         // Assert
         VerifyNoCompilationUpdate(scenario.Albums);
         scenario.Artists.Verify(r => r.AddAsync(It.IsAny<ArtistEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
-        _trackRepository.Verify(r => r.UpdateAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
     }
 
     [Fact(DisplayName = "old_artist_file_without_pending_row_still_switches_the_album_to_compilation")]
@@ -324,7 +324,7 @@ public sealed class FolderImportProcessorTests : IDisposable
 
         // Assert
         scenario.Albums.Verify(r => r.AddAsync(It.IsAny<AlbumEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
-        _trackRepository.Verify(r => r.UpdateAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
     }
 
     [Fact(DisplayName = "renamed_file_without_pending_row_creates_the_old_album")]
@@ -360,7 +360,7 @@ public sealed class FolderImportProcessorTests : IDisposable
 
         // Assert
         scenario.Genres.Verify(r => r.AddAsync(It.IsAny<GenreEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
-        _trackRepository.Verify(r => r.UpdateAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
     }
 
     [Fact(DisplayName = "old_disc_file_without_pending_row_updates_the_track")]
@@ -376,7 +376,7 @@ public sealed class FolderImportProcessorTests : IDisposable
         await scenario.Sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
 
         // Assert
-        _trackRepository.Verify(r => r.UpdateAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Once);
     }
 
     public void Dispose()

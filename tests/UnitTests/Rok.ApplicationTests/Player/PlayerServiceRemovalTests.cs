@@ -369,7 +369,7 @@ public class PlayerServiceRemovalTests
         Assert.Empty(sut.GetQueue());
     }
 
-    [Fact(DisplayName = "when_next_is_called_on_the_last_track_without_looping_then_playback_stops_and_track_is_kept")]
+    [Fact(DisplayName = "when_next_is_called_on_the_last_track_without_looping_then_playback_is_left_untouched_and_track_is_kept")]
     public void Next_on_last_track_without_looping_stops()
     {
         // Arrange
@@ -382,7 +382,7 @@ public class PlayerServiceRemovalTests
 
         // Assert
         Assert.Equal(t1, sut.CurrentTrack);
-        Assert.Equal(EPlaybackState.Stopped, sut.PlaybackState);
+        Assert.Equal(EPlaybackState.Playing, sut.PlaybackState);
     }
 
     [Fact(DisplayName = "when_tracks_are_inserted_after_the_current_one_then_they_become_the_upcoming_queue")]

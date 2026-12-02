@@ -51,21 +51,31 @@ public class Statistics(ITrackRepository trackRepository, IAlbumRepository album
     }
 
 
+    private static Dictionary<long, T> ToDictionary<T>(IEnumerable<T> items, Func<T, long> idSelector)
+    {
+        Dictionary<long, T> result = [];
+
+        foreach (T item in items)
+            result.TryAdd(idSelector(item), item);
+
+        return result;
+    }
+
+
     public async Task UpdateAlbumsAsync(IEnumerable<long> albumsId, CancellationToken cancellationToken = default)
     {
         if (!albumsId.Any())
             return;
 
-        IEnumerable<TrackEntity> tracks = await GetTracksCacheAsync();
-        IEnumerable<AlbumEntity> albums = await GetAlbumsCacheAsync();
+        ILookup<long?, TrackEntity> tracksByAlbum = (await GetTracksCacheAsync()).ToLookup(t => t.AlbumId);
+        Dictionary<long, AlbumEntity> albumsById = ToDictionary(await GetAlbumsCacheAsync(), a => a.Id);
 
         foreach (long albumId in albumsId)
         {
-            AlbumEntity? album = albums.FirstOrDefault(a => a.Id == albumId);
-            if (album == null)
+            if (!albumsById.TryGetValue(albumId, out AlbumEntity? album))
                 continue;
 
-            List<TrackEntity> albumTracks = tracks.Where(t => t.AlbumId == albumId).ToList();
+            List<TrackEntity> albumTracks = tracksByAlbum[albumId].ToList();
 
             if (album.TrackCount == albumTracks.Count && album.Duration == albumTracks.Sum(t => t.Duration))
                 continue; // No changes needed
@@ -80,20 +90,19 @@ public class Statistics(ITrackRepository trackRepository, IAlbumRepository album
         if (!artistsId.Any())
             return;
 
-        IEnumerable<TrackEntity> tracks = await GetTracksCacheAsync();
-        IEnumerable<AlbumEntity> albums = await GetAlbumsCacheAsync();
-        IEnumerable<ArtistEntity> artists = await GetArtistsCacheAsync();
+        ILookup<long?, TrackEntity> tracksByArtist = (await GetTracksCacheAsync()).ToLookup(t => t.ArtistId);
+        ILookup<long?, AlbumEntity> albumsByArtist = (await GetAlbumsCacheAsync()).ToLookup(a => a.ArtistId);
+        Dictionary<long, ArtistEntity> artistsById = ToDictionary(await GetArtistsCacheAsync(), a => a.Id);
 
         foreach (long artistId in artistsId)
         {
             try
             {
-                ArtistEntity? artist = artists.FirstOrDefault(a => a.Id == artistId);
-                if (artist == null)
+                if (!artistsById.TryGetValue(artistId, out ArtistEntity? artist))
                     continue;
 
-                List<TrackEntity> albumTracks = tracks.Where(t => t.ArtistId == artistId).ToList();
-                List<AlbumEntity> artistAlbums = albums.Where(a => a.ArtistId == artistId).ToList();
+                List<TrackEntity> albumTracks = tracksByArtist[artistId].ToList();
+                List<AlbumEntity> artistAlbums = albumsByArtist[artistId].ToList();
 
                 int trackCount = albumTracks.Count;
                 long totalDurationSeconds = albumTracks.Sum(t => t.Duration);
@@ -148,21 +157,21 @@ public class Statistics(ITrackRepository trackRepository, IAlbumRepository album
             return;
 
         IEnumerable<TrackEntity> tracks = await GetTracksCacheAsync();
-        IEnumerable<AlbumEntity> albums = await GetAlbumsCacheAsync();
-        IEnumerable<ArtistEntity> artists = await GetArtistsCacheAsync();
-        IEnumerable<GenreEntity> genres = await GetGenresCacheAsync();
+        ILookup<long?, TrackEntity> tracksByGenre = tracks.ToLookup(t => t.GenreId);
+        ILookup<long?, AlbumEntity> albumsByGenre = (await GetAlbumsCacheAsync()).ToLookup(a => a.GenreId);
+        ILookup<long?, ArtistEntity> artistsByGenre = (await GetArtistsCacheAsync()).ToLookup(a => a.GenreId);
+        Dictionary<long, GenreEntity> genresById = ToDictionary(await GetGenresCacheAsync(), g => g.Id);
 
         HashSet<long?> artistIdsWithTracks = tracks.Select(t => t.ArtistId).ToHashSet();
 
         foreach (long genreId in genresId)
         {
-            GenreEntity? genre = genres.FirstOrDefault(a => a.Id == genreId);
-            if (genre == null)
+            if (!genresById.TryGetValue(genreId, out GenreEntity? genre))
                 continue;
 
-            List<TrackEntity> genreTracks = tracks.Where(t => t.GenreId == genreId).ToList();
-            List<AlbumEntity> genreAlbums = albums.Where(a => a.GenreId == genreId).ToList();
-            List<ArtistEntity> genreArtists = artists.Where(a => a.GenreId == genreId && artistIdsWithTracks.Contains(a.Id)).ToList();
+            List<TrackEntity> genreTracks = tracksByGenre[genreId].ToList();
+            List<AlbumEntity> genreAlbums = albumsByGenre[genreId].ToList();
+            List<ArtistEntity> genreArtists = artistsByGenre[genreId].Where(a => artistIdsWithTracks.Contains(a.Id)).ToList();
 
             int trackCount = genreTracks.Count;
             int artistCount = genreArtists.Count;
@@ -174,6 +183,7 @@ public class Statistics(ITrackRepository trackRepository, IAlbumRepository album
 
             if (genre.TrackCount == trackCount &&
                genre.ArtistCount == artistCount &&
+               genre.TotalDurationSeconds == totalDurationSeconds &&
                genre.AlbumCount == albumCount &&
                genre.BestofCount == bestofCount &&
                genre.LiveCount == liveCount &&

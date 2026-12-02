@@ -58,7 +58,7 @@ public class ArtistDataLoaderTests
     public async Task LoadAlbumsAsync_ShouldReturnEmpty_WhenNoAlbums()
     {
         // Arrange
-        _mediator.Setup<GetAlbumsByArtistIdRequest, IEnumerable<AlbumDto>>().Returns(new List<AlbumDto>());
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>().Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
         ArtistDataLoader sut = BuildService();
 
         // Act
@@ -118,7 +118,7 @@ public class ArtistDataLoaderTests
     {
         // Arrange
         ListeningStatsDto stats = new() { CompletedListenCount = 156 };
-        _mediator.Setup<GetArtistListeningStatsRequest, ListeningStatsDto>().Returns(stats);
+        _mediator.Setup<GetArtistListeningStatsRequest, Result<ListeningStatsDto>>().Returns(Result<ListeningStatsDto>.Ok(stats));
         ArtistDataLoader sut = BuildService();
 
         // Act
@@ -143,5 +143,33 @@ public class ArtistDataLoaderTests
         // Assert
         Assert.Empty(result);
         _trackFactory.Verify(f => f.Create(), Times.Never);
+    }
+
+    [Fact(DisplayName = "when_the_artist_stats_request_fails_then_empty_stats_are_returned")]
+    public async Task LoadListeningStatsAsync_ShouldReturnEmptyStats_WhenResultIsFailure()
+    {
+        // Arrange
+        _mediator.Setup<GetArtistListeningStatsRequest, Result<ListeningStatsDto>>().Returns(Result<ListeningStatsDto>.Fail(new OperationError("stats.failed", "Validation failed")));
+        ArtistDataLoader sut = BuildService();
+
+        // Act
+        ListeningStatsDto result = await sut.LoadListeningStatsAsync(0);
+
+        // Assert
+        Assert.Equal(0, result.CompletedListenCount);
+    }
+
+    [Fact(DisplayName = "when_the_artist_albums_request_fails_then_an_empty_list_is_returned")]
+    public async Task LoadAlbumsAsync_ShouldReturnEmpty_WhenResultIsFailure()
+    {
+        // Arrange
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>().Returns(Result<IEnumerable<AlbumDto>>.Fail(new OperationError("album.failed", "Validation failed")));
+        ArtistDataLoader sut = BuildService();
+
+        // Act
+        List<AlbumViewModel> result = await sut.LoadAlbumsAsync(0);
+
+        // Assert
+        Assert.Empty(result);
     }
 }

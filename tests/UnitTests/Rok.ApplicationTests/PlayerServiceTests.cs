@@ -99,10 +99,10 @@ public class PlayerServiceTests
         playerService.Next(); // Move to track 2
 
         // Act
-        playerService.Next(); // Should stop playback
+        playerService.Next(); // Nothing after the last track: playback is left untouched
 
         // Assert
-        Assert.Equal(EPlaybackState.Stopped, playerService.PlaybackState);
+        Assert.Equal(EPlaybackState.Playing, playerService.PlaybackState);
     }
 
     [Fact]
@@ -220,10 +220,10 @@ public class PlayerServiceTests
         playerService.LoadPlaylist(new List<TrackDto> { track1, track2 });
 
         // Act
-        playerService.Previous(); // Should stop playback
+        playerService.Previous(); // Nothing before the first track: playback is left untouched
 
         // Assert
-        Assert.Equal(EPlaybackState.Stopped, playerService.PlaybackState);
+        Assert.Equal(EPlaybackState.Playing, playerService.PlaybackState);
     }
 
     [Fact(DisplayName = "next_skips_unreadable_track_and_plays_first_readable_one")]
@@ -244,7 +244,7 @@ public class PlayerServiceTests
 
         playerService.Next();
 
-        Assert.Equal(EPlaybackState.Stopped, playerService.PlaybackState);
+        Assert.Equal(EPlaybackState.Playing, playerService.PlaybackState);
         Assert.Equal(3, playerService.CurrentTrack?.Id);
     }
 

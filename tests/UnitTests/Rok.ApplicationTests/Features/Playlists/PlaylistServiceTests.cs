@@ -144,6 +144,27 @@ public class PlaylistServiceTests
         Assert.Equal(2, result.Tracks.Count);
     }
 
+    [Fact(DisplayName = "when_a_group_has_no_track_count_then_generation_ends_with_the_other_groups_tracks")]
+    public async Task GenerateAsync_Ends_WhenAGroupHasZeroTrackCount()
+    {
+        // Arrange
+        PlaylistGroupDto idle = BuildGroup("idle", trackCount: 0);
+        PlaylistGroupDto active = BuildGroup("active", trackCount: 2);
+        PlaylistHeaderDto playlist = BuildPlaylist(trackMaximum: 10, idle, active);
+        FakeMediator mediator = BuildMediator(new()
+        {
+            { idle, BuildTracks(1, 2, 3) },
+            { active, BuildTracks(10, 20, 30) }
+        });
+        PlaylistService sut = new(mediator);
+
+        // Act
+        PlaylistTracksDto result = await Task.Run(() => sut.GenerateAsync(playlist)).WaitAsync(TimeSpan.FromSeconds(5));
+
+        // Assert
+        Assert.Equal(new long[] { 10, 20, 30 }, result.Tracks.Select(t => t.Id).ToArray());
+    }
+
     [Fact(DisplayName = "GenerateAsync should assign incremental TrackNumber starting at one")]
     public async Task GenerateAsync_ShouldAssignIncrementalTrackNumber()
     {

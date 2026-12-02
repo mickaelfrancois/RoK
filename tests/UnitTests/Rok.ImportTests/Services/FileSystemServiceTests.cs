@@ -46,17 +46,17 @@ public sealed class FileSystemServiceTests : IDisposable
         Assert.Equal(3, files.Count);
     }
 
-    [Fact(DisplayName = "get_music_files_should_return_empty_list_when_folder_does_not_exist")]
-    public void GetMusicFiles_ShouldReturnEmptyList_WhenFolderDoesNotExist()
+    [Fact(DisplayName = "get_music_files_should_throw_when_folder_does_not_exist")]
+    public void GetMusicFiles_ShouldThrow_WhenFolderDoesNotExist()
     {
         // Arrange
         string missing = Path.Combine(_tempDir.FullName, "missing");
 
         // Act
-        List<TrackFile> files = _service.GetMusicFiles(missing, FillFullPath);
+        Action act = () => _service.GetMusicFiles(missing, FillFullPath);
 
         // Assert
-        Assert.Empty(files);
+        Assert.Throws<DirectoryNotFoundException>(act);
     }
 
     [Fact(DisplayName = "get_music_files_should_skip_a_file_whose_properties_cannot_be_read")]

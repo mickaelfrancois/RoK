@@ -54,6 +54,18 @@ public sealed partial class SearchPage : Page
         ViewModel.HasNoResults = TrackCount == 0 && ArtistCount == 0 && AlbumCount == 0;
     }
 
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        base.OnNavigatedFrom(e);
+
+        // The page is not cached: a new one is built on every visit.
+        // Disposing these view models releases their library monitor subscriptions and cached lists;
+        // the instances themselves stay held by the root container.
+        AlbumsViewModel.Dispose();
+        ArtistsViewModel.Dispose();
+        TracksViewModel.Dispose();
+    }
+
     private void grid_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
         if (args.InRecycleQueue && args.ItemContainer?.ContentTemplateRoot is Grid root)

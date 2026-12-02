@@ -1,8 +1,11 @@
 using System.Text.Json;
+using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Rok.Application.Dto;
+using Rok.Application.Errors;
 using Rok.Application.Features.Playlists.Requests;
+using Rok.Application.Features.Tracks.Requests;
 using Rok.Services.PlayerCommand;
 using Rok.Services.PlayerCommand.Api;
 using Rok.WebApi.Contracts;
@@ -42,5 +45,20 @@ public class PlaylistsRouteHandlerTests
 
         Assert.NotNull(summaries);
         Assert.Equal(["Ambiance", "Punk's not dead", "Vacances 2017"], summaries.Select(summary => summary.Name));
+    }
+
+    [Fact(DisplayName = "when_the_playlist_tracks_request_fails_then_the_route_answers_400_instead_of_throwing")]
+    public async Task ListTracks_ShouldAnswerBadRequest_WhenTheRequestFails()
+    {
+        // Arrange
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Fail(new OperationError("track.failed", "Validation failed")));
+        PlaylistsRouteHandler sut = BuildHandler();
+
+        // Act
+        WebApiResult result = await sut.HandleAsync("/api/playlists/0/tracks");
+
+        // Assert
+        Assert.Equal(400, result.StatusCode);
     }
 }

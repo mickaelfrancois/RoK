@@ -112,11 +112,11 @@ public class PlaylistUpdateService(
         Result<bool> result = await mediator.Send(new MovePlaylistTracksRequest { PlaylistId = playlistId, Tracks = tracks });
         if (result.IsSuccess)
         {
-            messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Delete));
+            messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Update));
             return true;
         }
 
-        logger.LogError("Failed to update playlist: {PlaylistId}. Error: {Error}", playlistId, result.Errors[0]);
+        logger.LogError("Failed to update playlist:{PlaylistId}. Error: {Error}", playlistId, result.Errors[0]);
         return false;
     }
 }

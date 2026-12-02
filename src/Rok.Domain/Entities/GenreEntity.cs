@@ -19,6 +19,8 @@ public class GenreEntity : BaseEntity
 
     public int BestofCount { get; set; } = 0;
 
+    public long TotalDurationSeconds { get; set; }
+
     public bool IsFavorite { get; set; }
 
     public int ListenCount { get; set; }

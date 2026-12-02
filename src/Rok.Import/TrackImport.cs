@@ -78,7 +78,7 @@ public class TrackImport(ITrackRepository _trackRepository)
 
     public Task UpdateTrackAsync(TrackEntity track)
     {
-        return _trackRepository.UpdateAsync(track, RepositoryConnectionKind.Background);
+        return _trackRepository.UpdateImportedFieldsAsync(track, RepositoryConnectionKind.Background);
     }
 
 

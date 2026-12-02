@@ -15,7 +15,13 @@ public class CleanLibraryServiceTests
     {
         Mock<ITrackRepository> trackRepo = new();
         trackRepo.Setup(r => r.GetAllAsync(It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(tracks ?? Array.Empty<TrackEntity>());
-        trackRepo.Setup(r => r.DeleteAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
+        trackRepo.Setup(r => r.DeleteTracksAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()))
+            .Returns((IReadOnlyCollection<long> ids, RepositoryConnectionKind _, CancellationToken token) =>
+            {
+                token.ThrowIfCancellationRequested();
+
+                return Task.FromResult(ids.Count);
+            });
         Mock<IAlbumRepository> albumRepo = new();
         albumRepo.Setup(r => r.DeleteOrphansAsync(It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(albumOrphans);
         Mock<IArtistRepository> artistRepo = new();
@@ -43,9 +49,7 @@ public class CleanLibraryServiceTests
         await service.CleanAsync(new[] { 1L, 3L }, stats, CancellationToken.None);
 
         // Assert
-        trackRepo.Verify(r => r.DeleteAsync(It.Is<TrackEntity>(t => t.Id == 2), It.IsAny<RepositoryConnectionKind>()), Times.Once);
-        trackRepo.Verify(r => r.DeleteAsync(It.Is<TrackEntity>(t => t.Id == 1), It.IsAny<RepositoryConnectionKind>()), Times.Never);
-        trackRepo.Verify(r => r.DeleteAsync(It.Is<TrackEntity>(t => t.Id == 3), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        trackRepo.Verify(r => r.DeleteTracksAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.SequenceEqual(new long[] { 2 })), RepositoryConnectionKind.Background, It.IsAny<CancellationToken>()), Times.Once);
         Assert.Equal(1, stats.TracksDeleted);
     }
 
@@ -61,7 +65,7 @@ public class CleanLibraryServiceTests
         await service.CleanAsync(new[] { 1L, 2L }, stats, CancellationToken.None);
 
         // Assert
-        trackRepo.Verify(r => r.DeleteAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        trackRepo.Verify(r => r.DeleteTracksAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()), Times.Never);
         Assert.Equal(0, stats.TracksDeleted);
     }
 

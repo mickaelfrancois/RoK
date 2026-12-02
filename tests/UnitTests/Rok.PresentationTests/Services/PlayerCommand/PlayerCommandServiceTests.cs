@@ -1,3 +1,4 @@
+using CleanArch.DevKit.Mediator.Results;
 using Moq;
 using Rok.Application.Dto;
 using Rok.Application.Errors;
@@ -175,8 +176,8 @@ public class PlayerCommandServiceTests
         PlaylistHeaderDto playlist = new() { Id = 1, Name = "MyMix" };
         _mediator.Setup<GetAllPlaylistsRequest, IEnumerable<PlaylistHeaderDto>>()
                  .Returns(new List<PlaylistHeaderDto> { playlist });
-        _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>()
-                 .Returns(new List<TrackDto>());
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
         PlayerCommandService sut = BuildService();
 
         // Act
@@ -195,8 +196,8 @@ public class PlayerCommandServiceTests
         List<TrackDto> tracks = new() { new TrackDto { Id = 10 } };
         _mediator.Setup<GetAllPlaylistsRequest, IEnumerable<PlaylistHeaderDto>>()
                  .Returns(new List<PlaylistHeaderDto> { playlist });
-        _mediator.Setup<GetTracksByPlaylistIdRequest, IEnumerable<TrackDto>>()
-                 .Returns(tracks);
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Ok(tracks));
         PlayerCommandService sut = BuildService();
 
         // Act
@@ -368,5 +369,38 @@ public class PlayerCommandServiceTests
         // Assert
         Assert.False(result);
         _player.Verify(p => p.LoadPlaylist(It.IsAny<List<TrackDto>>(), It.IsAny<TrackDto>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "when_the_playlist_tracks_request_fails_then_listen_playlist_by_id_returns_false")]
+    public async Task ListenPlaylistByIdAsync_ShouldReturnFalse_WhenResultIsFailure()
+    {
+        // Arrange
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Fail(new OperationError("track.failed", "Validation failed")));
+        PlayerCommandService sut = BuildService();
+
+        // Act
+        bool result = await sut.ListenPlaylistByIdAsync(0);
+
+        // Assert
+        Assert.False(result);
+        _player.Verify(p => p.LoadPlaylist(It.IsAny<List<TrackDto>>(), It.IsAny<TrackDto>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "when_the_playlist_tracks_request_fails_then_listen_playlist_by_name_returns_false")]
+    public async Task ListenPlaylistAsync_ShouldReturnFalse_WhenTracksResultIsFailure()
+    {
+        // Arrange
+        _mediator.Setup<GetAllPlaylistsRequest, IEnumerable<PlaylistHeaderDto>>()
+                 .Returns(new List<PlaylistHeaderDto> { new() { Id = 1, Name = "MyMix" } });
+        _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Fail(new OperationError("track.failed", "Validation failed")));
+        PlayerCommandService sut = BuildService();
+
+        // Act
+        bool result = await sut.ListenPlaylistAsync("MyMix");
+
+        // Assert
+        Assert.False(result);
     }
 }

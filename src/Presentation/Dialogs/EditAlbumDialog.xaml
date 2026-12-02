@@ -67,29 +67,25 @@
         <TextBlock x:Uid="musicBrainzId"
                    Margin="0,8,0,0"
                    Text="MusicBrainz ID"></TextBlock>
-        <TextBox x:Uid="musicBrainzIdInput"
-                 Text="{x:Bind MusicBrainzID, Mode=TwoWay}"
+        <TextBox Text="{x:Bind MusicBrainzID, Mode=TwoWay}"
                  Margin="0,4,0,0"></TextBox>
 
         <TextBlock x:Uid="releaseGroupMusicBrainzId"
                    Margin="0,8,0,0"
                    Text="Release group MusicBrainz ID" />
-        <TextBox x:Uid="releaseGroupMusicBrainzIdInput"
-                 Text="{x:Bind ReleaseGroupMusicBrainzId, Mode=TwoWay}"
+        <TextBox Text="{x:Bind ReleaseGroupMusicBrainzId, Mode=TwoWay}"
                  Margin="0,4,0,0" />
 
         <TextBlock x:Uid="lastFm"
                    Margin="0,8,0,0"
                    Text="LastFM URL" />
-        <TextBox x:Uid="lastFmInput"
-                 Text="{x:Bind LastFmUrl, Mode=TwoWay}"
+        <TextBox Text="{x:Bind LastFmUrl, Mode=TwoWay}"
                  Margin="0,4,0,0"></TextBox>
 
         <TextBlock x:Uid="biography"
                    Margin="0,8,0,0"
                    Text="Informations" />
-        <TextBox x:Uid="biogrpahyInput"
-                 Text="{x:Bind Biography, Mode=TwoWay}"
+        <TextBox Text="{x:Bind Biography, Mode=TwoWay}"
                  TextWrapping="Wrap"
                  AcceptsReturn="True"
                  Height="200"

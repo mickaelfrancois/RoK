@@ -3,7 +3,7 @@ using Rok.Application.Interfaces.Repositories;
 
 namespace Rok.Application.Features.Artists.Requests;
 
-public class GetArtistListeningStatsRequest(long artistId) : IRequest<ListeningStatsDto>
+public class GetArtistListeningStatsRequest(long artistId) : IRequest<Result<ListeningStatsDto>>
 {
     public long ArtistId { get; } = artistId;
 }
@@ -17,10 +17,12 @@ public sealed class GetArtistListeningStatsRequestValidator : Validator<GetArtis
 }
 
 
-public class GetArtistListeningStatsRequestHandler(IListeningEventRepository listeningEventRepository) : IRequestHandler<GetArtistListeningStatsRequest, ListeningStatsDto>
+public class GetArtistListeningStatsRequestHandler(IListeningEventRepository listeningEventRepository) : IRequestHandler<GetArtistListeningStatsRequest, Result<ListeningStatsDto>>
 {
-    public Task<ListeningStatsDto> Handle(GetArtistListeningStatsRequest request, CancellationToken cancellationToken)
+    public async Task<Result<ListeningStatsDto>> Handle(GetArtistListeningStatsRequest request, CancellationToken cancellationToken)
     {
-        return listeningEventRepository.GetArtistListeningStatsAsync(request.ArtistId);
+        ListeningStatsDto stats = await listeningEventRepository.GetArtistListeningStatsAsync(request.ArtistId);
+
+        return Result<ListeningStatsDto>.Ok(stats);
     }
 }

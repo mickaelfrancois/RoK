@@ -3115,4 +3115,79 @@
   <data name="smartEditorSortLead" xml:space="preserve">
     <value>tomando</value>
   </data>
+  <data name="menuInsight.Content" xml:space="preserve">
+    <value>Estadísticas</value>
+  </data>
+  <data name="InsightsPage_ListeningProfileHeader.Text" xml:space="preserve">
+    <value>Perfil de escucha</value>
+  </data>
+  <data name="CommandTabApiDocBaseUrl.Text" xml:space="preserve">
+    <value>URL base: http://localhost:{port}/api</value>
+  </data>
+  <data name="ApiEndpointToggleDesc.Text" xml:space="preserve">
+    <value>Alternar entre reproducir y pausar</value>
+  </data>
+  <data name="musicBrainzId.Text" xml:space="preserve">
+    <value>ID de MusicBrainz</value>
+  </data>
+  <data name="releaseGroupMusicBrainzId.Text" xml:space="preserve">
+    <value>ID de MusicBrainz del grupo de lanzamientos</value>
+  </data>
+  <data name="lastFm.Text" xml:space="preserve">
+    <value>URL de Last.fm</value>
+  </data>
+  <data name="biography.Text" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="artistMusicBrainzId.Text" xml:space="preserve">
+    <value>ID de MusicBrainz</value>
+  </data>
+  <data name="artistFormedYear.Text" xml:space="preserve">
+    <value>Año de formación</value>
+  </data>
+  <data name="artistBornYear.Text" xml:space="preserve">
+    <value>Año de nacimiento</value>
+  </data>
+  <data name="artistDiedYear.Text" xml:space="preserve">
+    <value>Año de fallecimiento</value>
+  </data>
+  <data name="artistMembers.Text" xml:space="preserve">
+    <value>Miembros</value>
+  </data>
+  <data name="artistBiography.Text" xml:space="preserve">
+    <value>Información</value>
+  </data>
+  <data name="radiosFlyoutEdit.Text" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="radiosFlyoutPickImage.Text" xml:space="preserve">
+    <value>Elegir imagen...</value>
+  </data>
+  <data name="radiosSearch.Label" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="radiosSearch.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Buscar radios web</value>
+  </data>
+  <data name="searchRadioDialog.Title" xml:space="preserve">
+    <value>Buscar radio web</value>
+  </data>
+  <data name="searchRadioDialog.CloseButtonText" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="searchRadioQuery.PlaceholderText" xml:space="preserve">
+    <value>Nombre de la emisora...</value>
+  </data>
+  <data name="searchRadioSubmit.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="searchRadioPlay.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Reproducir</value>
+  </data>
+  <data name="searchRadioAdd.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Añadir a favoritos</value>
+  </data>
+  <data name="searchRadioNoResults.Message" xml:space="preserve">
+    <value>Sin resultados. Prueba con otro nombre.</value>
+  </data>
 </root>

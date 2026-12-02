@@ -263,6 +263,7 @@ public partial class App : Microsoft.UI.Xaml.Application
 
     private async void MainWindow_Closed(object sender, WindowEventArgs args)
     {
+        ServiceProvider.GetRequiredService<IEqualizerWindowService>().Close();
         ServiceProvider.GetRequiredService<ThumbBarController>().Dispose();
 
         IAppOptions options = ServiceProvider.GetRequiredService<IAppOptions>();

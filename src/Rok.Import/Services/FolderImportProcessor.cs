@@ -47,9 +47,14 @@ public class FolderImportProcessor(
         ImportStatisticsDto statistics,
         CancellationToken cancellationToken)
     {
+        List<string> unreadFiles = [];
+
         List<TrackFile> files = _fileSystemService.GetMusicFiles(
             musicFolder,
-            _tagService.FillBasicProperties);
+            _tagService.FillBasicProperties,
+            unreadFiles);
+
+        MarkUnreadFilesRead(unreadFiles);
 
         if (files.Count == 0)
             return;
@@ -150,6 +155,20 @@ public class FolderImportProcessor(
         catch (Exception ex)
         {
             _logger.LogWarning(ex, "Failed to update track id {Id} (file '{File}')", track.Id, track.MusicFile);
+        }
+    }
+
+    private void MarkUnreadFilesRead(List<string> unreadFiles)
+    {
+        foreach (string unreadFile in unreadFiles)
+        {
+            TrackEntity? track = _importTrack.GetFromCache(unreadFile);
+
+            if (track == null)
+                continue;
+
+            _trackingService.TrackRead(track.Id);
+            _logger.LogWarning("File '{File}' could not be read, its track {Id} is kept.", unreadFile, track.Id);
         }
     }
 

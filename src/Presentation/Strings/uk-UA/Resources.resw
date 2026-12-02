@@ -3173,4 +3173,79 @@
   <data name="smartEditorSortLead" xml:space="preserve">
     <value>беручи</value>
   </data>
+  <data name="menuInsight.Content" xml:space="preserve">
+    <value>Аналітика</value>
+  </data>
+  <data name="InsightsPage_ListeningProfileHeader.Text" xml:space="preserve">
+    <value>Профіль прослуховування</value>
+  </data>
+  <data name="CommandTabApiDocBaseUrl.Text" xml:space="preserve">
+    <value>Базова URL-адреса: http://localhost:{port}/api</value>
+  </data>
+  <data name="ApiEndpointToggleDesc.Text" xml:space="preserve">
+    <value>Перемкнути між відтворенням і паузою</value>
+  </data>
+  <data name="musicBrainzId.Text" xml:space="preserve">
+    <value>Ідентифікатор MusicBrainz</value>
+  </data>
+  <data name="releaseGroupMusicBrainzId.Text" xml:space="preserve">
+    <value>Ідентифікатор MusicBrainz групи релізів</value>
+  </data>
+  <data name="lastFm.Text" xml:space="preserve">
+    <value>URL-адреса Last.fm</value>
+  </data>
+  <data name="biography.Text" xml:space="preserve">
+    <value>Інформація</value>
+  </data>
+  <data name="artistMusicBrainzId.Text" xml:space="preserve">
+    <value>Ідентифікатор MusicBrainz</value>
+  </data>
+  <data name="artistFormedYear.Text" xml:space="preserve">
+    <value>Рік заснування</value>
+  </data>
+  <data name="artistBornYear.Text" xml:space="preserve">
+    <value>Рік народження</value>
+  </data>
+  <data name="artistDiedYear.Text" xml:space="preserve">
+    <value>Рік смерті</value>
+  </data>
+  <data name="artistMembers.Text" xml:space="preserve">
+    <value>Учасники</value>
+  </data>
+  <data name="artistBiography.Text" xml:space="preserve">
+    <value>Інформація</value>
+  </data>
+  <data name="radiosFlyoutEdit.Text" xml:space="preserve">
+    <value>Редагувати</value>
+  </data>
+  <data name="radiosFlyoutPickImage.Text" xml:space="preserve">
+    <value>Вибрати зображення...</value>
+  </data>
+  <data name="radiosSearch.Label" xml:space="preserve">
+    <value>Пошук</value>
+  </data>
+  <data name="radiosSearch.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Пошук веб-радіо</value>
+  </data>
+  <data name="searchRadioDialog.Title" xml:space="preserve">
+    <value>Пошук веб-радіо</value>
+  </data>
+  <data name="searchRadioDialog.CloseButtonText" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="searchRadioQuery.PlaceholderText" xml:space="preserve">
+    <value>Назва станції...</value>
+  </data>
+  <data name="searchRadioSubmit.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Пошук</value>
+  </data>
+  <data name="searchRadioPlay.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Відтворити</value>
+  </data>
+  <data name="searchRadioAdd.ToolTipService.ToolTip" xml:space="preserve">
+    <value>Додати до обраного</value>
+  </data>
+  <data name="searchRadioNoResults.Message" xml:space="preserve">
+    <value>Нічого не знайдено. Спробуйте іншу назву.</value>
+  </data>
 </root>

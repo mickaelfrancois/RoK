@@ -148,9 +148,10 @@ public class UpdatePlaylistPictureRequestHandlerTests
         UpdatePlaylistPictureRequestHandler handler = new(repository.Object);
 
         // Act
-        Unit _ = await handler.Handle(new UpdatePlaylistPictureRequest { Id = 1, Picture = "pic.png" }, CancellationToken.None);
+        Result result = await handler.Handle(new UpdatePlaylistPictureRequest { Id = 1, Picture = "pic.png" }, CancellationToken.None);
 
         // Assert
+        result.Should().BeSuccess();
         repository.Verify(r => r.UpdatePictureAsync(1, "pic.png", It.IsAny<RepositoryConnectionKind>()), Times.Once);
     }
 }

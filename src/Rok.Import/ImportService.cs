@@ -138,7 +138,9 @@ ILogger<ImportService> logger) : IImport
 
         await LoadCachesAsync();
 
-        List<string> pathsToImport = await GetLibraryImportPathsAsync(cancellationToken);
+        (List<string> pathsToImport, bool tokenUnresolved) = await GetLibraryImportPathsAsync(cancellationToken);
+
+        errorOccurred |= tokenUnresolved;
 
         foreach (string path in pathsToImport)
         {
@@ -151,16 +153,10 @@ ILogger<ImportService> logger) : IImport
             }
         }
 
-        if (cancellationToken.IsCancellationRequested)
-            return;
-
-        await UpdateStatisticsAsync(cancellationToken);
-
-        if (cancellationToken.IsCancellationRequested)
-            return;
-
-        if (!errorOccurred)
+        if (!errorOccurred && !cancellationToken.IsCancellationRequested && !IsLibraryReadEmptyWhileDatabaseIsNot())
             await CleanDataAsync(cancellationToken);
+
+        await UpdateStatisticsAsync();
 
         if (cancellationToken.IsCancellationRequested)
             return;
@@ -181,9 +177,27 @@ ILogger<ImportService> logger) : IImport
         _messageThrottler.Reset();
     }
 
-    private async Task<List<string>> GetLibraryImportPathsAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// Tells whether the scan read no track at all while the database holds some.
+    /// The clean step is then skipped: a vanished drive, a changed token or a broken share look exactly like an emptied library,
+    /// and deleting every track would lose the listening history for good.
+    /// Trade-off: a library emptied on purpose (every file deleted or every folder removed) is never cleaned while the database
+    /// still holds tracks; safety wins over completeness, and the warning is logged on every scan.
+    /// </summary>
+    private bool IsLibraryReadEmptyWhileDatabaseIsNot()
+    {
+        if (_importTrack.CountInCache == 0 || _trackingService.GetTrackedIds().Any())
+            return false;
+
+        _logger.LogWarning("No track was read while the database holds {Count} tracks, the clean step is skipped.", _importTrack.CountInCache);
+
+        return true;
+    }
+
+    private async Task<(List<string> Paths, bool TokenUnresolved)> GetLibraryImportPathsAsync(CancellationToken cancellationToken)
     {
         List<string> pathsToImport = new();
+        bool tokenUnresolved = false;
 
         foreach (string token in _options.LibraryTokens)
         {
@@ -192,10 +206,16 @@ ILogger<ImportService> logger) : IImport
 
             List<string> folderPaths = await _folderResolver.GetPathFromTokenAsync(token).ConfigureAwait(false);
 
+            if (folderPaths.Count == 0)
+            {
+                tokenUnresolved = true;
+                _logger.LogError("A library token could not be resolved to a folder, the clean step will be skipped.");
+            }
+
             pathsToImport = pathsToImport.Union(folderPaths, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        return pathsToImport;
+        return (pathsToImport, tokenUnresolved);
     }
 
     private async Task<bool> ImportPathAsync(string path, CancellationToken cancellationToken)
@@ -215,7 +235,19 @@ ILogger<ImportService> logger) : IImport
             _ = telemetryClient.CaptureExceptionAsync(ex);
         }
 
-        List<string> subFolders = _fileSystemService.GetFoldersByCreationDate(path);
+        List<string> subFolders;
+
+        try
+        {
+            subFolders = _fileSystemService.GetFoldersByCreationDate(path);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogCritical(ex, "An exception occurred while listing the folders of '{Path}'.", path);
+            _ = telemetryClient.CaptureExceptionAsync(ex);
+
+            return true;
+        }
 
         foreach (string subFolder in subFolders)
         {
@@ -246,8 +278,12 @@ ILogger<ImportService> logger) : IImport
         return errorOccurred;
     }
 
-    private async Task UpdateStatisticsAsync(CancellationToken cancellationToken)
+    private async Task UpdateStatisticsAsync()
     {
+        // Runs without the import token: the pass is a short set of counter writes, and skipping it after a
+        // cancellation would leave the albums created by the aborted run with a zero track count for good.
+        CancellationToken cancellationToken = CancellationToken.None;
+
         _progressService.ReportUpdateData();
 
         using (PerfLogger perfLogger = new PerfLogger(_logger).Parameters("Update statistics"))
@@ -277,7 +313,19 @@ ILogger<ImportService> logger) : IImport
         {
             _progressService.ReportCleanData();
 
-            await _cleanLibraryService.CleanAsync(_trackingService.GetTrackedIds(), Statistics, cancellationToken);
+            CleanLibraryResult? result = await _cleanLibraryService.CleanAsync(_trackingService.GetTrackedIds().ToList(), Statistics, cancellationToken);
+
+            if (result is null)
+                return;
+
+            foreach (long albumId in result.AlbumIds)
+                _trackingService.AlbumUpdated(albumId);
+
+            foreach (long artistId in result.ArtistIds)
+                _trackingService.ArtistUpdated(artistId);
+
+            foreach (long genreId in result.GenreIds)
+                _trackingService.GenreUpdated(genreId);
         }
     }
 

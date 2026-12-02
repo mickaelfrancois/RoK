@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
 using Rok.Application.Player;
 using Rok.Application.Player.Output;
@@ -16,8 +17,8 @@ public sealed partial class OptionsPage : Page
 {
     public IAppOptions Options { get; }
 
-    private readonly List<PathItem> _paths = [];
-    public List<PathItem> Paths { get => _paths; }
+    private readonly ObservableCollection<PathItem> _paths = [];
+    public ObservableCollection<PathItem> Paths { get => _paths; }
 
     public string ThemeString
     {
@@ -266,9 +267,6 @@ public sealed partial class OptionsPage : Page
         Options.LibraryTokens.Add(token);
 
         Paths.Add(new PathItem(token, folder.Path));
-
-        LibraryPathsList.ItemsSource = null;
-        LibraryPathsList.ItemsSource = Paths;
     }
 
     private void RemoveLibraryFolderButton_Click(object? sender, Microsoft.UI.Xaml.RoutedEventArgs e)
@@ -282,7 +280,12 @@ public sealed partial class OptionsPage : Page
                 return;
 
             Options.LibraryTokens?.RemoveAll(t => string.Equals(t, selectedPath.Key, StringComparison.OrdinalIgnoreCase));
-            Paths.RemoveAll(p => string.Equals(p.Key, selectedPath.Key, StringComparison.OrdinalIgnoreCase));
+
+            for (int i = Paths.Count - 1; i >= 0; i--)
+            {
+                if (string.Equals(Paths[i].Key, selectedPath.Key, StringComparison.OrdinalIgnoreCase))
+                    Paths.RemoveAt(i);
+            }
 
             try
             {
@@ -293,9 +296,6 @@ public sealed partial class OptionsPage : Page
             {
                 // Ignore
             }
-
-            LibraryPathsList.ItemsSource = null;
-            LibraryPathsList.ItemsSource = Paths;
         }
         catch
         {

@@ -38,8 +38,16 @@ public class AlbumDataLoader(IMediator mediator, ITrackViewModelFactory trackVie
         return albumResult.IsSuccess ? albumResult.Value : null;
     }
 
-    public Task<ListeningStatsDto> LoadListeningStatsAsync(long albumId)
+    public async Task<ListeningStatsDto> LoadListeningStatsAsync(long albumId)
     {
-        return mediator.Send(new GetAlbumListeningStatsRequest(albumId));
+        Result<ListeningStatsDto> result = await mediator.Send(new GetAlbumListeningStatsRequest(albumId));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to load listening stats for album {AlbumId}", albumId);
+            return new ListeningStatsDto();
+        }
+
+        return result.Value;
     }
 }

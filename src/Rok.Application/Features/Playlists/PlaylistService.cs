@@ -49,6 +49,12 @@ public class PlaylistService(IMediator _mediator) : IPlaylistService
 
     private static void HandleGroup(PlaylistGroupDto group, List<TrackDto> tracksGroup, PlaylistTracksDto result, List<PlaylistGroupDto> emptyGroups, PlaylistHeaderDto playlist, ref int trackIndex)
     {
+        if (group.TrackCount <= 0)
+        {
+            emptyGroups.Add(group);
+            return;
+        }
+
         int trackAdded = 0;
 
         tracksGroup.RemoveAll(t => result.Tracks.Any(r => r.Id == t.Id));

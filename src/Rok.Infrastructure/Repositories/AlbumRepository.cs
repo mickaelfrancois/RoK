@@ -72,21 +72,21 @@ public class AlbumRepository(IDbConnection connection, [FromKeyedServices("Backg
 
     public Task<bool> ResetListenCountAsync(RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
-        return ExecuteUpdateAsync(ResetListenCountSql, kind);
+        return ExecuteUpdateAsync(ResetListenCountSql, new { }, kind);
     }
 
     public Task<bool> UpdateStatisticsAsync(long id, int trackCount, long duration, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
 
-        return ExecuteUpdateAsync(UpdateStatisticsSql, new { trackCount, duration, id });
+        return ExecuteUpdateAsync(UpdateStatisticsSql, new { trackCount, duration, id }, kind);
     }
 
     public Task<bool> UpdateGetMetaDataLastAttemptAsync(long id, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
 
-        return ExecuteUpdateAsync(UpdateMetadataAttemptSql, new { lastAttemptDate = _timeProvider.GetUtcNow().UtcDateTime, id });
+        return ExecuteUpdateAsync(UpdateMetadataAttemptSql, new { lastAttemptDate = _timeProvider.GetUtcNow().UtcDateTime, id }, kind);
     }
 
     public Task<bool> UpdateCompilationAsync(long id, bool isCompilation, long? artistId, ECompilationSource source, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
@@ -98,7 +98,7 @@ public class AlbumRepository(IDbConnection connection, [FromKeyedServices("Backg
 
     public Task<int> DeleteOrphansAsync(RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
-        return ExecuteNonQueryAsync(DeleteOrphansSql);
+        return ExecuteNonQueryAsync(DeleteOrphansSql, null, kind);
     }
 
 

@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using Rok.Application.Player;
+using Rok.Commons;
 using Rok.Dialogs;
 using Rok.Infrastructure;
 using Rok.Services.Accessibility;
@@ -39,6 +40,8 @@ public sealed partial class MainWindow : Window, IReviewPromptView
     private readonly IReviewPromptService _reviewPromptService;
 
     private bool _isOnboardingActive = false;
+
+    private bool _isHelpDialogOpen;
 
     private MainViewModel? _viewModel;
     public MainViewModel? ViewModel
@@ -226,10 +229,10 @@ public sealed partial class MainWindow : Window, IReviewPromptView
         else
         {
             _normalModeAppPosition = AppWindow.Position;
-            _normalModeAppSize = AppWindow.ClientSize;
+            _normalModeAppSize = AppWindow.Size;
 
             AppWindow.SetPresenter(AppWindowPresenterKind.CompactOverlay);
-            AppWindow.Resize(new SizeInt32 { Width = 360, Height = 420 });
+            AppWindow.Resize(WindowDpi.ToPhysical(360, 420, WindowDpi.GetScale(this)));
 
             if (_compactModeAppPosition.HasValue)
                 AppWindow.Move(_compactModeAppPosition.Value);
@@ -608,17 +611,53 @@ public sealed partial class MainWindow : Window, IReviewPromptView
     {
         args.Handled = true;
 
-        KeyboardShortcutsDialog dialog = new()
+        if (_isHelpDialogOpen || HasOpenPopup())
+            return;
+
+        _isHelpDialogOpen = true;
+
+        try
         {
-            XamlRoot = Content.XamlRoot
-        };
-        await dialog.ShowAsync();
+            KeyboardShortcutsDialog dialog = new()
+            {
+                XamlRoot = Content.XamlRoot
+            };
+            await dialog.ShowAsync();
+        }
+        catch (Exception ex)
+        {
+            _ = _telemetryClient.CaptureExceptionAsync(ex);
+        }
+        finally
+        {
+            _isHelpDialogOpen = false;
+        }
+    }
+
+
+    private bool HasOpenPopup()
+    {
+        XamlRoot? xamlRoot = Content?.XamlRoot;
+
+        return xamlRoot != null && VisualTreeHelper.GetOpenPopupsForXamlRoot(xamlRoot).Count > 0;
+    }
+
+
+    private bool IsTextInputFocused()
+    {
+        object? focused = Content?.XamlRoot is { } xamlRoot ? FocusManager.GetFocusedElement(xamlRoot) : null;
+
+        return focused is TextBox or AutoSuggestBox or PasswordBox or RichEditBox;
     }
 
 
     private void OnToggleFullScreenAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
         args.Handled = true;
+
+        if (IsInCompactMode())
+            return;
+
         _messenger.Send(new FullScreenMessage(!IsInFullScreenMode()));
     }
 
@@ -632,6 +671,12 @@ public sealed partial class MainWindow : Window, IReviewPromptView
 
     private void OnBackAccelerator(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
     {
+        if (HasOpenPopup() || IsTextInputFocused())
+        {
+            args.Handled = false;
+            return;
+        }
+
         if (IsInFullScreenMode())
         {
             _messenger.Send(new FullScreenMessage(false));

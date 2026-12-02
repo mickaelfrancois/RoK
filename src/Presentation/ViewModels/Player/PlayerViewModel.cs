@@ -39,7 +39,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
     private readonly List<IDisposable> _subscriptions = new();
     private readonly VolumeWheelAccumulator _volumeWheel = new();
 
-    private bool _isFullScreen;
+    private readonly FullScreenState _fullScreenState;
     private readonly IEqualizerWindowService _equalizerWindowService;
 
     public TrackViewModel? CurrentTrack => _stateManager.CurrentTrack;
@@ -330,6 +330,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
         _navigationService = Guard.NotNull(navigationService);
         _mediator = Guard.NotNull(mediator);
         _messenger = Guard.NotNull(messenger);
+        _fullScreenState = new FullScreenState(_messenger);
         _dataLoader = Guard.NotNull(dataLoader);
         _lyricsService = Guard.NotNull(lyricsService);
         _listenTracker = Guard.NotNull(listenTracker);
@@ -760,31 +761,26 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
     {
         _navigationService.NavigateToListening();
 
-        if (_isFullScreen)
+        if (_fullScreenState.IsFullScreen)
             DisableFullScreen();
     }
 
     [RelayCommand]
     private void Fullscreen()
     {
-        if (_isFullScreen)
-            DisableFullScreen();
-        else
-            EnableFullScreen();
+        _fullScreenState.Toggle();
     }
 
     [RelayCommand]
     private void EnableFullScreen()
     {
-        _isFullScreen = true;
-        _messenger.Send(new FullScreenMessage(_isFullScreen));
+        _fullScreenState.Set(true);
     }
 
     [RelayCommand]
     private void DisableFullScreen()
     {
-        _isFullScreen = false;
-        _messenger.Send(new FullScreenMessage(_isFullScreen));
+        _fullScreenState.Set(false);
     }
 
     [RelayCommand]
@@ -818,6 +814,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
             foreach (IDisposable subscription in _subscriptions)
                 subscription.Dispose();
             _subscriptions.Clear();
+            _fullScreenState.Dispose();
 
             if (_stateManager != null)
                 _stateManager.PropertyChanged -= OnStateManagerPropertyChanged;

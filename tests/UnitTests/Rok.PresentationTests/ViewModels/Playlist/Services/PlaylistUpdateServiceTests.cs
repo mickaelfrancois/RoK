@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -5,7 +6,15 @@ using Rok.Application.Dto;
 using Rok.Application.Errors;
 using Rok.Application.Features.Playlists.Requests;
 using Rok.Application.Interfaces.Pictures;
+using Rok.Application.Messages;
+using Rok.Application.Player;
+using Rok.Services;
+using Rok.Shared.Enums;
+using Rok.ViewModels.Playlist;
 using Rok.ViewModels.Playlist.Services;
+using Rok.ViewModels.Playlists.Handlers;
+using Rok.ViewModels.Playlists.Interfaces;
+using Rok.ViewModels.Playlists.Services;
 using Rok.ViewModels.Track;
 
 namespace Rok.PresentationTests.ViewModels.Playlist.Services;
@@ -15,11 +24,28 @@ public class PlaylistUpdateServiceTests
     private readonly FakeMediator _mediator = new();
     private readonly Mock<IArtistPicture> _artistPicture = new();
 
+    private readonly IMessenger _messenger = new Messenger();
+
     private PlaylistUpdateService BuildService()
     {
         PlaylistPictureService pictureService = new(_artistPicture.Object, NullLogger<PlaylistPictureService>.Instance);
-        return new PlaylistUpdateService(_mediator, new Messenger(), pictureService, NullLogger<PlaylistUpdateService>.Instance);
+        return new PlaylistUpdateService(_mediator, _messenger, pictureService, NullLogger<PlaylistUpdateService>.Instance);
     }
+
+    private static PlaylistViewModel BuildPlaylistViewModel() => new(
+        Mock.Of<IBackdropLoader>(),
+        Placeholder<NavigationService>(),
+        Mock.Of<IPlayerService>(),
+        Placeholder<Windows.ApplicationModel.Resources.ResourceLoader>(),
+        Placeholder<PlaylistDataLoader>(),
+        Placeholder<PlaylistPictureService>(),
+        Placeholder<PlaylistUpdateService>(),
+        Placeholder<PlaylistGenerationService>(),
+        Placeholder<PlaylistExportService>(),
+        NullLogger<PlaylistViewModel>.Instance);
+
+    private static T Placeholder<T>()
+        where T : class => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
 
     [Fact(DisplayName = "SavePlaylistAsync should not call mediator when nothing has changed and forceUpdate is false")]
     public async Task SavePlaylistAsync_ShouldSkip_WhenNoChange()
@@ -232,6 +258,48 @@ public class PlaylistUpdateServiceTests
         MovePlaylistTracksRequest sent = Assert.Single(_mediator.Sent<MovePlaylistTracksRequest>());
         Assert.Equal(1, sent.PlaylistId);
         Assert.True(sent.Tracks.SequenceEqual(new long[] { 10, 20 }));
+    }
+
+    [Fact(DisplayName = "when_tracks_are_reordered_then_an_update_message_is_sent")]
+    public async Task SaveTracksPositionAsync_SendsUpdateMessage_WhenSuccess()
+    {
+        // Arrange
+        _mediator.Setup<MovePlaylistTracksRequest, Result<bool>>().Returns(Result<bool>.Ok(true));
+        List<PlaylistUpdatedMessage> messages = [];
+        _messenger.Subscribe<PlaylistUpdatedMessage>(messages.Add);
+        PlaylistUpdateService sut = BuildService();
+
+        // Act
+        await sut.SaveTracksPositionAsync(playlistId: 4, new List<long> { 10, 20 });
+
+        // Assert
+        PlaylistUpdatedMessage message = Assert.Single(messages);
+        Assert.Equal(4, message.Id);
+        Assert.Equal(ActionType.Update, message.Action);
+    }
+
+    [Fact(DisplayName = "when_tracks_are_reordered_then_the_playlist_stays_in_the_playlists_list")]
+    public async Task SaveTracksPositionAsync_KeepsPlaylistInList_WhenHandledByPlaylistsHandler()
+    {
+        // Arrange
+        PlaylistHeaderDto header = new() { Id = 4, Name = "Mix", Type = (int)PlaylistType.Classic };
+        Mock<IPlaylistViewModelFactory> factory = new();
+        factory.Setup(f => f.Create()).Returns(BuildPlaylistViewModel);
+        _mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>().Returns(Result<PlaylistHeaderDto>.Ok(header));
+        _mediator.Setup<MovePlaylistTracksRequest, Result<bool>>().Returns(Result<bool>.Ok(true));
+        PlaylistsDataLoader loader = new(_mediator, factory.Object, NullLogger<PlaylistsDataLoader>.Instance);
+        loader.AddPlaylist(header);
+        PlaylistUpdateMessageHandler handler = new(loader, NullLogger<PlaylistUpdateMessageHandler>.Instance);
+        PlaylistUpdatedMessage? message = null;
+        _messenger.Subscribe<PlaylistUpdatedMessage>(m => message = m);
+        PlaylistUpdateService sut = BuildService();
+
+        // Act
+        await sut.SaveTracksPositionAsync(playlistId: 4, new List<long> { 10, 20 });
+        await handler.HandleAsync(message!);
+
+        // Assert
+        Assert.Contains(loader.ViewModels, p => p.Playlist.Id == 4);
     }
 
     [Fact(DisplayName = "SaveTracksPositionAsync should return false when the mediator fails")]

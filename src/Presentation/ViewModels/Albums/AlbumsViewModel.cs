@@ -20,9 +20,10 @@ public partial class AlbumsViewModel : ObservableObject, IDisposable
     private readonly AlbumsStateManager _stateManager;
     private readonly AlbumsPlaybackService _playbackService;
     private readonly ITelemetryClient _telemetryClient;
-    private readonly DispatcherQueue _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+    private readonly ListDispatcher _dispatcher = ListDispatcher.ForCurrentThread();
     private bool _stateLoaded = false;
     private bool _libraryUpdated = false;
+    private bool _isSnapshot = false;
     private List<AlbumViewModel> _filteredAlbums = [];
 
     public RangeObservableCollection<AlbumsGroupCategoryViewModel> GroupedItems { get; private set; } = [];
@@ -93,13 +94,16 @@ public partial class AlbumsViewModel : ObservableObject, IDisposable
     private void OnLibraryChanged(object? sender, EventArgs e)
     {
         _libraryUpdated = true;
-        _dispatcherQueue.TryEnqueue(() => FilterAndSort());
+        _dispatcher.Enqueue(() => FilterAndSort());
     }
 
     private void OnLibraryRefreshed(object? sender, EventArgs e)
     {
+        if (_isSnapshot)
+            return;
+
         _libraryUpdated = true;
-        _dispatcherQueue.TryEnqueue(async () => await ReloadAfterScanAsync());
+        _dispatcher.Enqueue(async () => await ReloadAfterScanAsync());
     }
 
     private async Task ReloadAfterScanAsync()
@@ -147,6 +151,7 @@ public partial class AlbumsViewModel : ObservableObject, IDisposable
 
     public void SetData(List<AlbumDto> albums)
     {
+        _isSnapshot = true;
         _albumProvider.SetAlbums(albums);
         FilterAndSort();
     }

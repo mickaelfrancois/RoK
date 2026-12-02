@@ -23,7 +23,12 @@ public sealed class ExportPlaylistRequestHandler(
             return Result.Fail(NotFoundError.ForEntity("Playlist", command.PlaylistId));
         }
 
-        IEnumerable<TrackDto> tracks = await _mediator.Send(new GetTracksByPlaylistIdRequest(command.PlaylistId), cancellationToken);
+        Result<IEnumerable<TrackDto>> tracksResult = await _mediator.Send(new GetTracksByPlaylistIdRequest(command.PlaylistId), cancellationToken);
+
+        if (tracksResult.IsFailure)
+            return Result.Fail(tracksResult.Errors);
+
+        IEnumerable<TrackDto> tracks = tracksResult.Value;
 
         List<PlaylistFileEntry> entries = tracks
             .Select(t => new PlaylistFileEntry(

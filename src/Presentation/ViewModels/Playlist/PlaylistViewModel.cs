@@ -282,7 +282,16 @@ public partial class PlaylistViewModel : ObservableObject
         if (Tracks.Count == 0 || Playlist.Id == 0)
             return;
 
-        await _updateService.SaveTracksPositionAsync(Playlist.Id, Tracks.Select(c => c.Track.Id).ToList());
+        bool saved = await _updateService.SaveTracksPositionAsync(Playlist.Id, Tracks.Select(c => c.Track.Id).ToList());
+
+        if (saved)
+            AdoptDisplayedOrder();
+    }
+
+    private void AdoptDisplayedOrder()
+    {
+        _originalTracks = Tracks.ToList();
+        _tracks = _originalTracks.Select(t => t.Track).ToList();
     }
 
     [RelayCommand]
@@ -348,6 +357,7 @@ public partial class PlaylistViewModel : ObservableObject
 
         List<TrackViewModel> reordered = PlaylistShuffleReorderer.Reorder(Tracks.ToList(), track => track.Track);
         Tracks.InitWithAddRange(reordered);
+        AdoptDisplayedOrder();
     }
 
     [RelayCommand]

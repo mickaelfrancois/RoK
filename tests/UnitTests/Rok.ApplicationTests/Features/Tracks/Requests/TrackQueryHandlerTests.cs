@@ -157,10 +157,11 @@ public class GetTracksByPlaylistIdQueryHandlerTests
         GetTracksByPlaylistIdRequestHandler handler = new(repository.Object);
 
         // Act
-        IEnumerable<TrackDto> result = await handler.Handle(new GetTracksByPlaylistIdRequest(10), CancellationToken.None);
+        Result<IEnumerable<TrackDto>> result = await handler.Handle(new GetTracksByPlaylistIdRequest(10), CancellationToken.None);
 
         // Assert
-        Assert.Single(result);
+        result.Should().BeSuccess();
+        Assert.Single(result.Value);
         repository.Verify(r => r.GetByPlaylistIdAsync(10, It.IsAny<RepositoryConnectionKind>()), Times.Once);
     }
 }

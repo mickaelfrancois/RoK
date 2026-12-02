@@ -126,8 +126,12 @@ public sealed class PlayerCommandService(IPlayerService playerService, IMediator
 
     public async Task<bool> ListenPlaylistByIdAsync(long playlistId)
     {
-        IEnumerable<TrackDto> tracks = await mediator.Send(new GetTracksByPlaylistIdRequest(playlistId));
-        List<TrackDto> list = tracks.ToList();
+        Result<IEnumerable<TrackDto>> tracksResult = await mediator.Send(new GetTracksByPlaylistIdRequest(playlistId));
+
+        if (tracksResult.IsFailure)
+            return false;
+
+        List<TrackDto> list = tracksResult.Value.ToList();
 
         if (list.Count == 0)
             return false;
@@ -155,8 +159,12 @@ public sealed class PlayerCommandService(IPlayerService playerService, IMediator
         if (playlist is null)
             return false;
 
-        IEnumerable<TrackDto> tracks = await mediator.Send(new GetTracksByPlaylistIdRequest(playlist.Id));
-        List<TrackDto> list = tracks.ToList();
+        Result<IEnumerable<TrackDto>> tracksResult = await mediator.Send(new GetTracksByPlaylistIdRequest(playlist.Id));
+
+        if (tracksResult.IsFailure)
+            return false;
+
+        List<TrackDto> list = tracksResult.Value.ToList();
         if (list.Count == 0)
             return false;
 
