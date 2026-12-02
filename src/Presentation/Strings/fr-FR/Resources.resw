@@ -2857,7 +2857,7 @@
     <value>Un album n’existe plus.</value>
   </data>
   <data name="smartEditorTemplatesTitle" xml:space="preserve">
-    <value>Nouvelle playlist intelligente</value>
+    <value>Choisissez un point de départ</value>
   </data>
   <data name="smartEditorKickerNew" xml:space="preserve">
     <value>NOUVELLE PLAYLIST INTELLIGENTE</value>
