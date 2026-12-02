@@ -48,6 +48,9 @@
             <Color x:Key="StarSelectedColor">#257EF9</Color>
             <Color x:Key="StarPointerOverColor">#92BEFC</Color>
             <Color x:Key="StarCheckedPointerOverColor">#92BEFC</Color>
+
+            <SolidColorBrush x:Key="FavoriteActiveBrush" Color="{StaticResource FavoriteRed}" />
+            <StaticResource x:Key="FavoriteInactiveBrush" ResourceKey="TextFillColorSecondaryBrush" />
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Light">
@@ -92,6 +95,9 @@
             <Color x:Key="StarSelectedColor">#257EF9</Color>
             <Color x:Key="StarPointerOverColor">#154587</Color>
             <Color x:Key="StarCheckedPointerOverColor">#154587</Color>
+
+            <SolidColorBrush x:Key="FavoriteActiveBrush" Color="{StaticResource FavoriteRed}" />
+            <StaticResource x:Key="FavoriteInactiveBrush" ResourceKey="TextFillColorSecondaryBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

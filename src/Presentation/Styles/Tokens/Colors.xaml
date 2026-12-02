@@ -20,6 +20,8 @@
 
     <Color x:Key="Gray950">#FF1F1F1F</Color>
 
+    <Color x:Key="FavoriteRed">#FFE5484D</Color>
+
     <Color x:Key="BadgeLive">DarkCyan</Color>
     <Color x:Key="BadgeCompilation">DarkViolet</Color>
     <Color x:Key="BadgeNew">DarkOrange</Color>
