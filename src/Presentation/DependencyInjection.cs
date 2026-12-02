@@ -26,6 +26,7 @@ using Rok.ViewModels.Artists.Services;
 using Rok.ViewModels.Genre;
 using Rok.ViewModels.Genre.Services;
 using Rok.ViewModels.Insights;
+using Rok.ViewModels.LibraryHealth;
 using Rok.ViewModels.Listening;
 using Rok.ViewModels.Listening.Services;
 using Rok.ViewModels.Main;
@@ -149,6 +150,11 @@ public static class DependencyInjection
         services.AddTransient<ArtistPictureService>(sp => (ArtistPictureService)sp.GetRequiredService<IArtistPictureService>());
         services.AddTransient<ArtistStatisticsService>();
         services.AddTransient<ArtistEditService>();
+        services.AddTransient<ArtistMergeNotifier>();
+
+        // Library health screen actions
+        services.AddTransient<ILibraryHealthActions, LibraryHealthActions>();
+        services.AddTransient<LibraryHealthViewModel>();
 
         // Tracks ViewModel, services and handlers
         services.AddSingleton<TracksViewModel>(CreateTracksViewModel);

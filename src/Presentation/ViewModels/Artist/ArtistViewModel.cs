@@ -40,6 +40,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
     private readonly BackdropPicture _backdropPicture;
     private readonly IDominantColorCalculator _dominantColorCalculator;
     private readonly IMessenger _messenger;
+    private readonly ArtistMergeNotifier _mergeNotifier;
 
     private IEnumerable<TrackDto>? _tracks = null;
     private CancellationTokenSource _navigationCts = new();
@@ -358,8 +359,10 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
         IAppOptions appOptions,
         IPlaylistMenuService playlistMenuService,
         IMessenger messenger,
+        ArtistMergeNotifier mergeNotifier,
         ILogger<ArtistViewModel> logger)
     {
+        _mergeNotifier = Guard.NotNull(mergeNotifier);
         _backdropLoader = Guard.NotNull(backdropLoader);
         _navigationService = Guard.NotNull(navigationService);
         _playerService = Guard.NotNull(playerService);
@@ -714,23 +717,11 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
 
     private async Task ApplyMergeAsync(ArtistMergeOutcome outcome)
     {
-        if (outcome.State is not (EArtistRenameState.Completed or EArtistRenameState.Partial))
-            return;
-
         CancellationToken token = _navigationCts.Token;
         bool displayedIsMerged = Artist.Id == outcome.DeletedArtistId;
 
-        _messenger.Send(new ArtistUpdateMessage(outcome.DeletedArtistId, ActionType.Delete));
-        _messenger.Send(new ArtistUpdateMessage(outcome.ArtistId, ActionType.Update));
-
-        foreach (long albumId in outcome.DeletedAlbumIds)
-            _messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Delete));
-
-        foreach (long albumId in outcome.UpdatedAlbumIds)
-            _messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Update));
-
-        foreach (long playlistId in outcome.ChangedPlaylistIds)
-            _messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Update));
+        if (!_mergeNotifier.Publish(outcome))
+            return;
 
         if (displayedIsMerged)
         {

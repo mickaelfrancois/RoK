@@ -51,7 +51,10 @@ public static class DependencyInjection
 
         services.AddKeyedSingleton<IDbConnection>("BackgroundConnection", new SqliteConnection(connectionString));
 
-        services.AddSingleton<ITrackAnalysisRepository>(_ => new TrackAnalysisRepository(() => new SqliteConnection(connectionString.Replace("Cache=Shared", "Cache=Private", StringComparison.Ordinal) + "Default Timeout=5;")));
+        string privateConnectionString = connectionString.Replace("Cache=Shared", "Cache=Private", StringComparison.Ordinal) + "Default Timeout=5;";
+
+        services.AddSingleton<ITrackAnalysisRepository>(_ => new TrackAnalysisRepository(() => new SqliteConnection(privateConnectionString)));
+        services.AddSingleton<ILibraryHealthRepository>(_ => new LibraryHealthRepository(() => new SqliteConnection(privateConnectionString)));
         services.AddSingleton<IPowerStateProvider, WindowsPowerStateProvider>();
 
         services.AddSingleton<IFileSystem, DefaultFileSystem>();

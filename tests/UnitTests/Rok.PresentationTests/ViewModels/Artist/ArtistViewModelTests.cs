@@ -72,6 +72,7 @@ public class ArtistViewModelTests
             _appOptions.Object,
             _playlistMenu.Object,
             _messenger,
+            new ArtistMergeNotifier(_messenger),
             NullLogger<ArtistViewModel>.Instance);
     }
 

@@ -917,6 +917,12 @@
                 </Border>
             </PivotItem>
 
+            <PivotItem x:Uid="OptionTabHealth"
+                       VerticalContentAlignment="Stretch">
+                <local:LibraryHealthView x:Name="HealthView"
+                                         VerticalAlignment="Stretch" />
+            </PivotItem>
+
             <PivotItem x:Uid="OptionTabAbout">
                 <Border Background="{ThemeResource CardBackgroundFillColorDefault}"
                         Padding="4"

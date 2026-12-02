@@ -99,6 +99,24 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         return dialogService.ShowMergeArtistsAsync(request, BuildMergeActions(artist.Id));
     }
 
+    /// <summary>Gets whether merging is available: it rewrites the tags of the files.</summary>
+    public bool CanMerge => appOptions.WriteTagsEnabled;
+
+    /// <summary>Opens the merge dialog with both artists already chosen; the first one stays by default.</summary>
+    /// <param name="first">The artist that stays by default.</param>
+    /// <param name="second">The artist merged into the first.</param>
+    /// <param name="anyRenamePending">Whether one of the two artists has an interrupted rename.</param>
+    /// <returns>The outcome of the merge; <see langword="null"/> when merging is not available or the user left without merging.</returns>
+    public Task<ArtistMergeOutcome?> MergePairAsync(ArtistMergeChoice first, ArtistMergeChoice second, bool anyRenamePending)
+    {
+        if (!CanMerge || anyRenamePending)
+            return Task.FromResult<ArtistMergeOutcome?>(null);
+
+        ArtistMergeDialogRequest request = new(first, second, true, null);
+
+        return dialogService.ShowMergeArtistsAsync(request, BuildMergeActions(first.Id));
+    }
+
     /// <summary>Finishes a rename that was interrupted, after the user confirmed it in the rename dialog.</summary>
     /// <param name="artist">The artist that carries a pending rename.</param>
     /// <returns>What the resume changed.</returns>

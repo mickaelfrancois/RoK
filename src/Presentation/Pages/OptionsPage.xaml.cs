@@ -127,6 +127,7 @@ public sealed partial class OptionsPage : Page
     {
         base.OnNavigatedTo(e);
 
+        HealthView.StartAnalysis();
         LoadOutputDevices();
         _outputStateSubscription = _messenger.Subscribe<AudioOutputStateChanged>(message =>
             DispatcherQueue.TryEnqueue(() => ShowOutputStatus(message.State, message.IsLive)));
@@ -156,6 +157,7 @@ public sealed partial class OptionsPage : Page
 
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
+        HealthView.CancelAnalysis();
         _outputStateSubscription?.Dispose();
         _outputStateSubscription = null;
 
