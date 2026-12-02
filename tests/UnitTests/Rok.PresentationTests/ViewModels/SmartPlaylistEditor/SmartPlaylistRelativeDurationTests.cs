@@ -24,6 +24,33 @@ public class SmartPlaylistRelativeDurationTests
         Assert.Equal(days, duration.ToDays());
     }
 
+    [Theory(DisplayName = "common_unit_is_the_largest_dividing_every_bound")]
+    [InlineData(30, 90, null, SmartPlaylistDurationUnit.Months)]
+    [InlineData(7, 30, null, SmartPlaylistDurationUnit.Days)]
+    [InlineData(0, 365, null, SmartPlaylistDurationUnit.Years)]
+    [InlineData(0, 0, SmartPlaylistDurationUnit.Weeks, SmartPlaylistDurationUnit.Days)]
+    [InlineData(30, 90, SmartPlaylistDurationUnit.Days, SmartPlaylistDurationUnit.Days)]
+    [InlineData(14, 30, SmartPlaylistDurationUnit.Weeks, SmartPlaylistDurationUnit.Days)]
+    [InlineData(-7, 14, null, SmartPlaylistDurationUnit.Days)]
+    public void CommonUnit_IsLargestDividingEveryBound(int first, int second, SmartPlaylistDurationUnit? chosen, SmartPlaylistDurationUnit expected)
+    {
+        // Act
+        SmartPlaylistDurationUnit unit = SmartPlaylistRelativeDuration.CommonUnit([first, second], chosen);
+
+        // Assert
+        Assert.Equal(expected, unit);
+    }
+
+    [Fact(DisplayName = "common_unit_without_bound_keeps_the_chosen_unit")]
+    public void CommonUnit_WithoutBound_KeepsChosenUnit()
+    {
+        // Act
+        SmartPlaylistDurationUnit unit = SmartPlaylistRelativeDuration.CommonUnit([], SmartPlaylistDurationUnit.Years);
+
+        // Assert
+        Assert.Equal(SmartPlaylistDurationUnit.Years, unit);
+    }
+
     [Theory(DisplayName = "relative_duration_round_trips_through_the_stored_text")]
     [InlineData("90")]
     [InlineData("1")]

@@ -23,6 +23,11 @@ public static class AudioFormats
     }.ToFrozenSet(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>
+    /// Supported extensions whose files are always lossless. ".m4a" is left out because it holds AAC as often as ALAC.
+    /// </summary>
+    public static IReadOnlyList<string> Lossless { get; } = [".flac", ".wav", ".aiff", ".aif"];
+
+    /// <summary>
     /// Audio extensions recognized as music but not supported yet, reported during onboarding.
     /// </summary>
     public static IReadOnlySet<string> KnownUnsupported { get; } = new[]

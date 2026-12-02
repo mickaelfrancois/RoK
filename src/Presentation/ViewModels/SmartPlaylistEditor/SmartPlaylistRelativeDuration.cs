@@ -57,6 +57,40 @@ public readonly record struct SmartPlaylistRelativeDuration(int Amount, SmartPla
         return new SmartPlaylistRelativeDuration(days, SmartPlaylistDurationUnit.Days);
     }
 
+    /// <summary>
+    /// Unit shared by the bounds of a rule: the chosen unit when it divides every bound, else the largest unit that does, else days.
+    /// Days are used as soon as a bound is negative or every bound is zero.
+    /// </summary>
+    /// <param name="days">Stored bounds that could be read, in days.</param>
+    /// <param name="chosen">Unit picked by the user, if any.</param>
+    /// <returns>The unit to display.</returns>
+    public static SmartPlaylistDurationUnit CommonUnit(IReadOnlyCollection<int> days, SmartPlaylistDurationUnit? chosen)
+    {
+        if (days.Count == 0)
+            return chosen ?? SmartPlaylistDurationUnit.Days;
+
+        if (days.Any(day => day < 0) || days.All(day => day == 0))
+            return SmartPlaylistDurationUnit.Days;
+
+        if (chosen is SmartPlaylistDurationUnit picked && Divides(days, picked))
+            return picked;
+
+        SmartPlaylistDurationUnit[] largestFirst =
+        [
+            SmartPlaylistDurationUnit.Years,
+            SmartPlaylistDurationUnit.Months,
+            SmartPlaylistDurationUnit.Weeks
+        ];
+
+        return largestFirst.FirstOrDefault(unit => Divides(days, unit), SmartPlaylistDurationUnit.Days);
+    }
+
+    /// <summary>Amount of a number of days in a unit. The unit is expected to divide the days.</summary>
+    /// <param name="days">Number of days.</param>
+    /// <param name="unit">Unit.</param>
+    /// <returns>The amount.</returns>
+    public static int AmountIn(int days, SmartPlaylistDurationUnit unit) => days / DaysPerUnit(unit);
+
     /// <summary>Reads a stored value in days.</summary>
     /// <param name="stored">Stored text.</param>
     /// <param name="duration">Parsed duration when the text is a whole number of days.</param>
@@ -72,6 +106,8 @@ public readonly record struct SmartPlaylistRelativeDuration(int Amount, SmartPla
         duration = default;
         return false;
     }
+
+    private static bool Divides(IEnumerable<int> days, SmartPlaylistDurationUnit unit) => days.All(day => day % DaysPerUnit(unit) == 0);
 
     private static int DaysPerUnit(SmartPlaylistDurationUnit unit) => unit switch
     {

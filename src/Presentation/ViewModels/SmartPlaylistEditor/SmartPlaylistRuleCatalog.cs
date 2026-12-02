@@ -24,10 +24,18 @@ public sealed class SmartPlaylistRuleCatalog
         SmartPlaylistOperator.Between
     ];
 
+    private static readonly SmartPlaylistOperator[] MinutesOperators =
+    [
+        SmartPlaylistOperator.LessThan,
+        SmartPlaylistOperator.GreaterThan,
+        SmartPlaylistOperator.Between
+    ];
+
     private static readonly SmartPlaylistOperator[] DayOperators =
     [
         SmartPlaylistOperator.LessThan,
-        SmartPlaylistOperator.GreaterThan
+        SmartPlaylistOperator.GreaterThan,
+        SmartPlaylistOperator.Between
     ];
 
     private static readonly SmartPlaylistOperator[] YesNoOperators = [SmartPlaylistOperator.Equals];
@@ -50,11 +58,14 @@ public sealed class SmartPlaylistRuleCatalog
         Day(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate),
         YesNo(SmartPlaylistEntity.Tracks, SmartPlaylistField.IsLive),
         Number(SmartPlaylistEntity.Tracks, SmartPlaylistField.SkipCount),
+        Minutes(SmartPlaylistEntity.Tracks),
         Number(SmartPlaylistEntity.Tracks, SmartPlaylistField.Bitrate),
+        YesNo(SmartPlaylistEntity.Tracks, SmartPlaylistField.IsLossless),
         Name(SmartPlaylistEntity.Tracks),
 
         Name(SmartPlaylistEntity.Albums),
         Number(SmartPlaylistEntity.Albums, SmartPlaylistField.Year),
+        Minutes(SmartPlaylistEntity.Albums),
         YesNo(SmartPlaylistEntity.Albums, SmartPlaylistField.IsFavorite),
         Number(SmartPlaylistEntity.Albums, SmartPlaylistField.ListenCount),
         Day(SmartPlaylistEntity.Albums, SmartPlaylistField.LastListen),
@@ -75,11 +86,14 @@ public sealed class SmartPlaylistRuleCatalog
         Number(SmartPlaylistEntity.Artists, SmartPlaylistField.AlbumCount),
         Number(SmartPlaylistEntity.Artists, SmartPlaylistField.BestofCount),
         Number(SmartPlaylistEntity.Artists, SmartPlaylistField.CompilationCount),
+        Number(SmartPlaylistEntity.Artists, SmartPlaylistField.LiveCount),
+        Number(SmartPlaylistEntity.Artists, SmartPlaylistField.FormedYear),
         Number(SmartPlaylistEntity.Artists, SmartPlaylistField.SkipCount),
 
         Name(SmartPlaylistEntity.Genres),
         YesNo(SmartPlaylistEntity.Genres, SmartPlaylistField.IsFavorite),
         Number(SmartPlaylistEntity.Genres, SmartPlaylistField.ListenCount),
+        Day(SmartPlaylistEntity.Genres, SmartPlaylistField.LastListen),
         Number(SmartPlaylistEntity.Genres, SmartPlaylistField.TrackCount),
         Number(SmartPlaylistEntity.Genres, SmartPlaylistField.AlbumCount),
         Number(SmartPlaylistEntity.Genres, SmartPlaylistField.ArtistCount),
@@ -179,6 +193,9 @@ public sealed class SmartPlaylistRuleCatalog
 
     private static SmartPlaylistFieldDefinition Number(SmartPlaylistEntity entity, SmartPlaylistField field) =>
         new(entity, field, SmartPlaylistFieldType.Int, SmartPlaylistValueKind.Number, NumberOperators);
+
+    private static SmartPlaylistFieldDefinition Minutes(SmartPlaylistEntity entity) =>
+        new(entity, SmartPlaylistField.Duration, SmartPlaylistFieldType.Int, SmartPlaylistValueKind.Number, MinutesOperators);
 
     private static SmartPlaylistFieldDefinition Day(SmartPlaylistEntity entity, SmartPlaylistField field) =>
         new(entity, field, SmartPlaylistFieldType.Day, SmartPlaylistValueKind.RelativeDuration, DayOperators);

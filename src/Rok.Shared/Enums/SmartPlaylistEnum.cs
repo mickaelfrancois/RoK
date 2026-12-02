@@ -32,7 +32,9 @@ public enum SmartPlaylistField
     Score,
     SkipCount,
     Size,
-    Bitrate
+    Bitrate,
+    IsLossless,
+    FormedYear
 }
 
 public enum SmartPlaylistFieldType

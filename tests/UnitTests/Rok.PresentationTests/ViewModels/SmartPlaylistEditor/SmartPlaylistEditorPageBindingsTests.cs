@@ -165,6 +165,71 @@ public sealed class SmartPlaylistEditorPageBindingsTests
         Assert.Equal(10, rule.DurationAmount);
     }
 
+    [Fact(DisplayName = "relative_date_between_shows_an_empty_second_bound_until_it_is_entered")]
+    public async Task DurationBetween_SecondBound_IsEmptyUntilEntered()
+    {
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Recent);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[0];
+
+        rule.Operator = SmartPlaylistOperator.Between;
+
+        Assert.True(rule.IsDurationBetween);
+        Assert.False(rule.IsBetween);
+        Assert.True(double.IsNaN(rule.DurationAmountInput2));
+        Assert.False(rule.IsComplete);
+
+        rule.DurationAmountInput2 = 3;
+
+        Assert.Equal("90", rule.Value2);
+        Assert.Equal(SmartPlaylistDurationUnit.Months, rule.DurationUnit);
+        Assert.Equal(1, rule.DurationAmount);
+        Assert.Equal(3, rule.DurationAmountInput2);
+        Assert.True(rule.IsComplete);
+    }
+
+    [Fact(DisplayName = "relative_date_between_unit_change_converts_both_bounds")]
+    public async Task DurationBetween_UnitChange_ConvertsBothBounds()
+    {
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Recent);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[0];
+        rule.Operator = SmartPlaylistOperator.Between;
+        rule.DurationAmountInput2 = 3;
+
+        rule.DurationUnitValue = (int)SmartPlaylistDurationUnit.Weeks;
+
+        Assert.Equal("7", rule.Value);
+        Assert.Equal("21", rule.Value2);
+        Assert.Equal(SmartPlaylistDurationUnit.Weeks, rule.DurationUnit);
+        Assert.Equal(1, rule.DurationAmount);
+        Assert.Equal(3, rule.DurationAmountInput2);
+    }
+
+    [Fact(DisplayName = "relative_date_between_unit_divides_both_bounds")]
+    public async Task DurationBetween_Unit_DividesBothBounds()
+    {
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Recent);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[0];
+        rule.Operator = SmartPlaylistOperator.Between;
+
+        rule.Value2 = "45";
+
+        Assert.Equal(SmartPlaylistDurationUnit.Days, rule.DurationUnit);
+        Assert.Equal(30, rule.DurationAmount);
+        Assert.Equal(45, rule.DurationAmountInput2);
+    }
+
+    [Fact(DisplayName = "relative_date_second_bound_is_ignored_unless_between")]
+    public async Task DurationSecondBound_WriteIgnoredUnlessBetween()
+    {
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Recent);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[0];
+
+        rule.DurationAmountInput2 = 3;
+
+        Assert.Null(rule.Value2);
+        Assert.False(sut.IsDirty);
+    }
+
     [Fact(DisplayName = "hidden_editors_cannot_rewrite_a_number_rule")]
     public async Task NumberRule_WritesFromOtherKindsAreIgnored()
     {
