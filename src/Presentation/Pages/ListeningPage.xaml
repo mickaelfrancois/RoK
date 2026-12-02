@@ -74,10 +74,9 @@
                         <HyperlinkButton Command="{x:Bind ViewModel.ArtistOpenCommand}" Padding="0" Margin="0" Style="{StaticResource HeaderHyperlinkStyle}">
                             <TextBlock Text="{x:Bind ViewModel.HeaderTrack.ArtistName, Mode=OneWay}" MaxWidth="320" FontSize="{StaticResource FontSizeMedium}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                         </HyperlinkButton>
-                        <common:AnimatedButton Visibility="{x:Bind ViewModel.HeaderState.ShowArtistFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                        <common:FavoriteButton Visibility="{x:Bind ViewModel.HeaderState.ShowArtistFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                                                VerticalAlignment="Center"
-                                               Icon="{StaticResource HeartPath}"
-                                               Color="{x:Bind ViewModel.Artist.IsFavorite, Converter={StaticResource FavoriteToColorConverter}, Mode=OneWay}"
+                                               IsFavorite="{x:Bind ViewModel.Artist.IsFavorite, Mode=OneWay}"
                                                Command="{x:Bind ViewModel.ToggleArtistFavoriteCommand}"
                                                ToolTipService.ToolTip="{x:Bind ViewModel.ArtistFavoriteLabel, Mode=OneWay}"
                                                AutomationProperties.Name="{x:Bind ViewModel.ArtistFavoriteLabel, Mode=OneWay}" />
@@ -89,10 +88,9 @@
                         <HyperlinkButton Command="{x:Bind ViewModel.AlbumOpenCommand}" Padding="0" Margin="0" Style="{StaticResource HeaderHyperlinkStyle}">
                             <TextBlock Text="{x:Bind ViewModel.HeaderTrack.AlbumName, Mode=OneWay}" MaxWidth="320" FontSize="{StaticResource FontSizeMedium}" TextTrimming="CharacterEllipsis" />
                         </HyperlinkButton>
-                        <common:AnimatedButton Visibility="{x:Bind ViewModel.HeaderState.ShowAlbumFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                        <common:FavoriteButton Visibility="{x:Bind ViewModel.HeaderState.ShowAlbumFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                                                VerticalAlignment="Center"
-                                               Icon="{StaticResource HeartPath}"
-                                               Color="{x:Bind ViewModel.Album.IsFavorite, Converter={StaticResource FavoriteToColorConverter}, Mode=OneWay}"
+                                               IsFavorite="{x:Bind ViewModel.Album.IsFavorite, Mode=OneWay}"
                                                Command="{x:Bind ViewModel.ToggleAlbumFavoriteCommand}"
                                                ToolTipService.ToolTip="{x:Bind ViewModel.AlbumFavoriteLabel, Mode=OneWay}"
                                                AutomationProperties.Name="{x:Bind ViewModel.AlbumFavoriteLabel, Mode=OneWay}" />

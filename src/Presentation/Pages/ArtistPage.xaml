@@ -109,11 +109,12 @@
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" Margin="0,6,0,0">
                     <AppBarButton x:Uid="artistViewListen" Style="{StaticResource ListenAppBarButtonStyle}" Width="Auto" MinWidth="0" Command="{x:Bind ViewModel.ListenCommand}" />
 
-                    <Button Command="{x:Bind ViewModel.ArtistFavoriteCommand}"
+                    <Button x:Name="favoriteToggleButton"
+                            Command="{x:Bind ViewModel.ArtistFavoriteCommand}"
                             ToolTipService.ToolTip="{x:Bind ViewModel.ArtistFavoriteLabel, Mode=OneWay}"
                             AutomationProperties.Name="{x:Bind ViewModel.ArtistFavoriteLabel, Mode=OneWay}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="{StaticResource HeartPath}" Fill="{x:Bind ViewModel.IsFavorite, Converter={StaticResource FavoriteToColorConverter}, Mode=OneWay}" Stretch="Uniform" Width="16" Height="16" VerticalAlignment="Center" />
+                            <common:FavoriteHeart IsFavorite="{x:Bind ViewModel.IsFavorite, Mode=OneWay}" TriggerButton="{x:Bind favoriteToggleButton}" Width="16" Height="16" VerticalAlignment="Center" />
                             <TextBlock x:Uid="albumFavoriteText" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
@@ -205,7 +206,7 @@
                                         <HyperlinkButton Content="{x:Bind Album.Name}" x:Phase="0" Command="{x:Bind AlbumOpenCommand}" Style="{StaticResource GridCoverButtonStyle}" />
                                         <TextBlock x:Name="subTitle" Grid.Row="1" Style="{StaticResource GridCoverBottomSecondLineStyle}" Margin="{StaticResource CoverSubtitleMargin}" Text="{x:Bind SubTitle, Mode=OneWay}" Opacity="1" x:Phase="1" />
 
-                                        <common:AnimatedButton x:Name="favoriteButton" x:Uid="albumFavoriteButton" Grid.Column="1" IsTabStop="False" HorizontalAlignment="Right" VerticalAlignment="Stretch" Opacity="{x:Bind IsFavorite, Converter={StaticResource BoolToOpacityConverter}, Mode=OneWay}" Icon="{StaticResource HeartPath}" Color="{x:Bind IsFavorite, Converter={StaticResource FavoriteToColorConverter}, Mode=OneWay}" Command="{x:Bind AlbumFavoriteCommand}" CommandParameter="{x:Bind IsFavorite, Converter={StaticResource BoolToInvertBoolConverter}, Mode=OneWay}" />
+                                        <common:FavoriteButton x:Name="favoriteButton" x:Uid="albumFavoriteButton" Grid.Column="1" IsTabStop="False" HorizontalAlignment="Right" VerticalAlignment="Stretch" Opacity="{x:Bind IsFavorite, Converter={StaticResource BoolToOpacityConverter}, Mode=OneWay}" IsFavorite="{x:Bind IsFavorite, Mode=OneWay}" InactiveBrush="{ThemeResource OnSurfacePrimaryBrush}" Command="{x:Bind AlbumFavoriteCommand}" CommandParameter="{x:Bind IsFavorite, Converter={StaticResource BoolToInvertBoolConverter}, Mode=OneWay}" />
                                     </Grid>
                                 </Grid>
                             </DataTemplate>

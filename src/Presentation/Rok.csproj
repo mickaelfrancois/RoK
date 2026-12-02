@@ -218,7 +218,10 @@
 	  </Page>
 	</ItemGroup>
 	<ItemGroup>
-	  <Page Update="Commons\AnimatedButton.xaml">
+	  <Page Update="Commons\FavoriteButton.xaml">
+	    <Generator>MSBuild:Compile</Generator>
+	  </Page>
+	  <Page Update="Commons\FavoriteHeart.xaml">
 	    <Generator>MSBuild:Compile</Generator>
 	  </Page>
 	</ItemGroup>

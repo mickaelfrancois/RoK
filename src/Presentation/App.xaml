@@ -43,15 +43,6 @@
             <converters:LanguageAutoTranslationConverter x:Key="LanguageAutoTranslationConverter" />
             <converters:LyricColorConverter x:Key="LyricColorConverter" />
             <converters:LyricsTypeVisibilityConverter x:Key="LyricsTypeVisibilityConverter" />
-            
-            <converters:BoolToColorConverter x:Key="FavoriteToColorConverter">
-                <converters:BoolToColorConverter.TrueBrush>
-                    <SolidColorBrush Color="Gold" />
-                </converters:BoolToColorConverter.TrueBrush>
-                <converters:BoolToColorConverter.FalseBrush>
-                    <SolidColorBrush Color="Gray" />
-                </converters:BoolToColorConverter.FalseBrush>
-            </converters:BoolToColorConverter>
 
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />

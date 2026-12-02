@@ -93,7 +93,7 @@
                         <HyperlinkButton Command="{x:Bind ViewModel.ArtistOpenCommand}" Padding="0" Margin="0" Style="{StaticResource HeaderHyperlinkStyle}">
                             <TextBlock Text="{x:Bind ViewModel.Album.ArtistName, Mode=OneWay}" MaxWidth="320" FontSize="{StaticResource FontSizeMedium}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
                         </HyperlinkButton>
-                        <Path x:Uid="albumArtistFavorite" Data="{StaticResource HeartPath}" Fill="Gold" Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsArtistFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <Path x:Uid="albumArtistFavorite" Data="{StaticResource HeartPath}" Fill="{ThemeResource FavoriteActiveBrush}" Stretch="Uniform" Width="14" Height="14" VerticalAlignment="Center" Visibility="{x:Bind ViewModel.IsArtistFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     </StackPanel>
 
                     <StackPanel x:Name="artistExtras" Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
@@ -141,11 +141,12 @@
                         </StackPanel>
                     </Button>
 
-                    <Button Command="{x:Bind ViewModel.AlbumFavoriteCommand}"
+                    <Button x:Name="favoriteToggleButton"
+                            Command="{x:Bind ViewModel.AlbumFavoriteCommand}"
                             ToolTipService.ToolTip="{x:Bind ViewModel.AlbumFavoriteLabel, Mode=OneWay}"
                             AutomationProperties.Name="{x:Bind ViewModel.AlbumFavoriteLabel, Mode=OneWay}">
                         <StackPanel Orientation="Horizontal" Spacing="6">
-                            <Path Data="{StaticResource HeartPath}" Fill="{x:Bind ViewModel.IsFavorite, Converter={StaticResource FavoriteToColorConverter}, Mode=OneWay}" Stretch="Uniform" Width="16" Height="16" VerticalAlignment="Center" />
+                            <common:FavoriteHeart IsFavorite="{x:Bind ViewModel.IsFavorite, Mode=OneWay}" TriggerButton="{x:Bind favoriteToggleButton}" Width="16" Height="16" VerticalAlignment="Center" />
                             <TextBlock x:Uid="albumFavoriteText" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
