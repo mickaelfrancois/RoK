@@ -180,9 +180,9 @@ public partial class SmartPlaylistSelectionViewModel : ObservableObject
 
     public bool HasIncompleteRule => Rules.Any(rule => !rule.IsComplete);
 
-    /// <summary>True when several rules on the name of the same entity are combined by "or" by the engine.</summary>
+    /// <summary>True when several positive rules on the name of the same entity are combined by "or" by the engine.</summary>
     public bool ShowNameRulesOrLegend => Rules
-        .Where(rule => rule.Field == SmartPlaylistField.Name)
+        .Where(rule => rule.Field == SmartPlaylistField.Name && !rule.Operator.IsExclusion())
         .GroupBy(rule => rule.Entity)
         .Any(group => group.Count() > 1);
 

@@ -612,6 +612,39 @@ public sealed class SmartPlaylistEditorViewModelTests : IDisposable
         Assert.True(sut.Selections[0].ShowNameRulesOrLegend);
     }
 
+    [Fact(DisplayName = "two_exclusion_name_rules_do_not_show_the_or_legend")]
+    public async Task NameRules_TwoExclusions_HideLegend()
+    {
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Blank);
+        SmartPlaylistRuleCatalog catalog = new();
+        SmartPlaylistFieldDefinition genreName = catalog.Find(SmartPlaylistEntity.Genres, SmartPlaylistField.Name)!;
+
+        sut.Selections[0].AddRuleCommand.Execute(genreName);
+        sut.Selections[0].AddRuleCommand.Execute(genreName);
+        sut.Selections[0].Rules[0].Operator = SmartPlaylistOperator.NotEquals;
+        sut.Selections[0].Rules[1].Operator = SmartPlaylistOperator.NotContains;
+
+        Assert.False(sut.Selections[0].ShowNameRulesOrLegend);
+    }
+
+    [Fact(DisplayName = "the_or_legend_follows_the_operator_of_the_second_name_rule")]
+    public async Task NameRules_ChangingOperator_RefreshesLegend()
+    {
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Blank);
+        SmartPlaylistRuleCatalog catalog = new();
+        SmartPlaylistFieldDefinition genreName = catalog.Find(SmartPlaylistEntity.Genres, SmartPlaylistField.Name)!;
+
+        sut.Selections[0].AddRuleCommand.Execute(genreName);
+        sut.Selections[0].AddRuleCommand.Execute(genreName);
+        sut.Selections[0].Rules[1].Operator = SmartPlaylistOperator.NotEquals;
+
+        Assert.False(sut.Selections[0].ShowNameRulesOrLegend);
+
+        sut.Selections[0].Rules[1].Operator = SmartPlaylistOperator.Contains;
+
+        Assert.True(sut.Selections[0].ShowNameRulesOrLegend);
+    }
+
     [Fact(DisplayName = "changing_the_comparison_keeps_the_stars_shown")]
     public async Task RuleOperator_StarsComparisonChange_KeepsDisplayedStars()
     {
