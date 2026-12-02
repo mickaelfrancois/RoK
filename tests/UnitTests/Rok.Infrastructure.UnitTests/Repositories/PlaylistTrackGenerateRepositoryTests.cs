@@ -101,6 +101,7 @@ public class PlaylistTrackGenerateRepositoryTests
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate, SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan, "2000/01/01", null)]
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.LessThan, "7", null)]
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.GreaterThan, "7", null)]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.Between, "0", "7")]
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.Score, SmartPlaylistFieldType.Int, SmartPlaylistOperator.Between, "20", "60")]
     [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.CreatDate, SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between, "2000/01/01", "2100/01/01")]
     [InlineData(SmartPlaylistEntity.Albums, SmartPlaylistField.Name, SmartPlaylistFieldType.String, SmartPlaylistOperator.Equals, "The First Album", null)]
@@ -690,6 +691,159 @@ public class PlaylistTrackGenerateRepositoryTests
 
         // Assert
         Assert.Equal(expectedCount, result.Count);
+    }
+
+    private static readonly DateTimeOffset FixedNow = new(2026, 4, 15, 12, 0, 0, TimeSpan.Zero);
+
+    private static PlaylistTrackGenerateRepository CreateRepositoryAt(SqliteDatabaseFixture fixture) =>
+        new(fixture.Connection, fixture.Connection, NullLogger<PlaylistTrackGenerateRepository>.Instance, new FakeTimeProvider(FixedNow));
+
+    private static PlaylistFilterDto BuildDayBetweenFilter(string? value, string? value2) =>
+        new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.LastListen,
+            FieldType = SmartPlaylistFieldType.Day,
+            Operator = SmartPlaylistOperator.Between,
+            Value = value,
+            Value2 = value2
+        };
+
+    private static Task SetLastListenAsync(SqliteDatabaseFixture fixture, long trackId, double? daysAgo)
+    {
+        DateTime? lastListen = daysAgo is null ? null : FixedNow.UtcDateTime.AddDays(-daysAgo.Value);
+
+        return fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @lastListen WHERE id = @id", new { lastListen, id = trackId });
+    }
+
+    private static async Task PrepareDayRangeAsync(SqliteDatabaseFixture fixture)
+    {
+        await SetLastListenAsync(fixture, 1, 5);
+        await SetLastListenAsync(fixture, 2, 15);
+        await SetLastListenAsync(fixture, 3, 30);
+    }
+
+    [Fact(DisplayName = "generate_between_day_filter_keeps_only_tracks_inside_the_range")]
+    public async Task Generate_BetweenDayFilter_ShouldKeepOnlyTracksInsideTheDayRange()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepositoryAt(fixture);
+        await PrepareDayRangeAsync(fixture);
+        PlaylistFilterDto filter = BuildDayBetweenFilter("10", "20");
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal([2L], result.Select(t => t.Id));
+    }
+
+    [Fact(DisplayName = "count_between_day_filter_counts_only_tracks_inside_the_range")]
+    public async Task CountMatching_BetweenDayFilter_ShouldCountOnlyTracksInsideTheDayRange()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepositoryAt(fixture);
+        await PrepareDayRangeAsync(fixture);
+        PlaylistFilterDto filter = BuildDayBetweenFilter("10", "20");
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+
+        // Assert
+        Assert.Equal(1, count);
+    }
+
+    [Fact(DisplayName = "between_day_filter_gives_the_same_result_when_the_bounds_are_inverted")]
+    public async Task Generate_BetweenDayFilter_InvertedBounds_ShouldGiveSameResult()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepositoryAt(fixture);
+        await PrepareDayRangeAsync(fixture);
+        PlaylistFilterDto filter = BuildDayBetweenFilter("20", "10");
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal([2L], result.Select(t => t.Id));
+    }
+
+    [Fact(DisplayName = "between_day_filter_includes_both_bounds")]
+    public async Task Generate_BetweenDayFilter_ShouldIncludeBothBounds()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepositoryAt(fixture);
+        await SetLastListenAsync(fixture, 1, 10);
+        await SetLastListenAsync(fixture, 2, 20);
+        await SetLastListenAsync(fixture, 3, 30);
+        PlaylistFilterDto filter = BuildDayBetweenFilter("10", "20");
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal([1L, 2L], result.Select(t => t.Id).OrderBy(x => x));
+    }
+
+    [Fact(DisplayName = "between_day_filter_excludes_tracks_never_listened")]
+    public async Task Generate_BetweenDayFilter_ShouldExcludeTracksNeverListened()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepositoryAt(fixture);
+        await SetLastListenAsync(fixture, 1, 15);
+        await SetLastListenAsync(fixture, 2, null);
+        await SetLastListenAsync(fixture, 3, null);
+        PlaylistFilterDto filter = BuildDayBetweenFilter("10", "20");
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal([1L], result.Select(t => t.Id));
+    }
+
+    [Theory(DisplayName = "between_day_filter_with_an_invalid_bound_is_ignored_without_error")]
+    [InlineData("10", "")]
+    [InlineData("10", null)]
+    [InlineData("10", "abc")]
+    [InlineData("10", "10,5")]
+    [InlineData("", "20")]
+    public async Task Generate_BetweenDayFilter_InvalidBound_ShouldBeIgnored(string? value, string? value2)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepositoryAt(fixture);
+        await PrepareDayRangeAsync(fixture);
+        PlaylistFilterDto filter = BuildDayBetweenFilter(value, value2);
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+
+        // Assert
+        Assert.Equal(3, result.Count);
+        Assert.Equal(3, count);
+    }
+
+    [Fact(DisplayName = "between_day_filter_with_a_huge_bound_does_not_throw")]
+    public async Task Generate_BetweenDayFilter_HugeBound_ShouldNotThrow()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepositoryAt(fixture);
+        await PrepareDayRangeAsync(fixture);
+        PlaylistFilterDto filter = BuildDayBetweenFilter("0", "2147483647");
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(3, result.Count);
     }
 
     [Fact(DisplayName = "Generate should apply between int filter on a numeric range")]
