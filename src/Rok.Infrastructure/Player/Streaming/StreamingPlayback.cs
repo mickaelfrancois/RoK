@@ -54,7 +54,9 @@ internal sealed class StreamingPlayback : IDisposable
     /// <summary>Output currently open, if any.</summary>
     public AudioOutputHandle? Output => _output;
 
+#pragma warning disable VSTHRD003 // Test seam: exposes the pump task started by this instance.
     internal Task? PumpTask => _pumpTask;
+#pragma warning restore VSTHRD003
 
     public StreamingPlayback(HttpClient httpClient, ILogger logger, Func<ISampleProvider, AudioOutputHandle> openOutput)
         : this(
