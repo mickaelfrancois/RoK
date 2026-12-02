@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Globalization;
+using System.Text;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Rok.Application.Dto;
@@ -74,6 +75,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
         HandleBetweenIntFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Int && c.Operator == SmartPlaylistOperator.Between), query, parameters);
         HandleBetweenDateFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Date && c.Operator == SmartPlaylistOperator.Between), query, parameters);
+        HandleBetweenDayFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Day && c.Operator == SmartPlaylistOperator.Between), query, parameters);
     }
 
     private static void HandleNameFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
@@ -320,6 +322,47 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             parameter = $"param{parameters.Count}";
             query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter} ");
             parameters.Add($"{parameter}", refDate);
+        }
+    }
+
+    /// <summary>
+    /// Keeps the rows whose day field lies between two numbers of days ago, both included. The order of the bounds does not matter.
+    /// A rule with an invalid bound is ignored and logged, like the engine did before it handled this operator.
+    /// </summary>
+    private void HandleBetweenDayFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
+    {
+        foreach (PlaylistFilterDto filter in filters)
+        {
+            if (!int.TryParse(filter.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int first)
+                || !int.TryParse(filter.Value2, NumberStyles.Integer, CultureInfo.InvariantCulture, out int second))
+            {
+                _logger.LogWarning("Between filter on {Entity}.{Field} ignored: invalid day bounds '{Value}' and '{Value2}'", filter.Entity, filter.Field, filter.Value, filter.Value2);
+                continue;
+            }
+
+            DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
+            DateTime older = DaysAgo(now, Math.Max(first, second));
+            DateTime newer = DaysAgo(now, Math.Min(first, second));
+
+            string parameter1 = $"param{parameters.Count}";
+            parameters.Add(parameter1, older);
+
+            string parameter2 = $"param{parameters.Count}";
+            parameters.Add(parameter2, newer);
+
+            query.Append($" AND {filter.Entity}.{filter.Field} BETWEEN @{parameter1} AND @{parameter2} ");
+        }
+    }
+
+    private static DateTime DaysAgo(DateTime now, int days)
+    {
+        try
+        {
+            return now.AddDays(-days);
+        }
+        catch (ArgumentOutOfRangeException)
+        {
+            return days < 0 ? DateTime.MaxValue : DateTime.MinValue;
         }
     }
 
