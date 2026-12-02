@@ -3297,7 +3297,7 @@
     <value>груп в одному альбомі · {0} інших версій</value>
   </data>
   <data name="libraryHealthCardCoversHint" xml:space="preserve">
-    <value>альбомів без cover.jpg / .png / .webp</value>
+    <value>альбоми без обкладинки</value>
   </data>
   <data name="libraryHealthCardTagsHint" xml:space="preserve">
     <value>{0} без номера · {1} без року · {2} без жанру</value>
@@ -3330,31 +3330,31 @@
     <value>Без фото ({0})</value>
   </data>
   <data name="libraryHealthHelpSameAlbum" xml:space="preserve">
-    <value>Ймовірні справжні дублікати: два файли з однаковою назвою в одному альбомі. Це вигляд за замовчуванням.</value>
+    <value>Той самий трек двічі в одному альбомі — зазвичай це зайва копія. Залиште версію найкращої якості.</value>
   </data>
   <data name="libraryHealthHelpOtherAlbums" xml:space="preserve">
-    <value>Та сама назва в двох звичайних альбомах: часто перевидання або сингл. Перевіряйте окремо.</value>
+    <value>Той самий трек є у двох альбомах — часто це перевидання або сингл. Перевірте, перш ніж видаляти файл.</value>
   </data>
   <data name="libraryHealthHelpBestOf" xml:space="preserve">
-    <value>Один з альбомів — збірка або концертний запис: зазвичай це навмисно. Типово приховано.</value>
+    <value>Трек також є у збірці найкращого, концертному альбомі чи компіляції. Зазвичай так і задумано.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>У теці альбому немає cover.jpg, cover.png чи cover.webp. «Додати зображення…» відкриває вибір файлу; після цього альбом зникає зі списку.</value>
+    <value>Ці альбоми показуються без обкладинки. «Додати зображення…» зберігає вибране зображення в теці альбому.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
-    <value>{0} доріжок без номера.</value>
+    <value>Без номера треки альбому відтворюються не в тому порядку. Відкрийте трек, щоб це виправити.</value>
   </data>
   <data name="libraryHealthHelpYear" xml:space="preserve">
-    <value>{0} альбомів без року (рік зберігається в альбомі).</value>
+    <value>Без року ці альбоми неправильно впорядковуються за датою. Відкрийте альбом, щоб його вказати.</value>
   </data>
   <data name="libraryHealthHelpGenre" xml:space="preserve">
-    <value>{0} доріжок або альбомів без жанру.</value>
+    <value>Без жанру ці треки не потрапляють у фільтри та розумні плейлисти за жанром.</value>
   </data>
   <data name="libraryHealthHelpNames" xml:space="preserve">
-    <value>Імовірно: однакові імена без урахування регістру, акцентів, розділових знаків і «The». Для перевірки: різниця в одну літеру.</value>
+    <value>Схоже, одного виконавця збережено під кількома іменами. Об'єднайте їх, щоб зібрати альбоми й прослуховування разом. «Перевірити»: різниця в одну літеру, інколи це різні виконавці.</value>
   </data>
   <data name="libraryHealthHelpPhoto" xml:space="preserve">
-    <value>Виконавці, що мають принаймні один альбом, але без фото в кеші.</value>
+    <value>Додайте фото, щоб проілюструвати сторінку виконавця та його мініатюру в списку виконавців.</value>
   </data>
   <data name="libraryHealthEmptyTitle" xml:space="preserve">
     <value>Нічого повідомляти</value>
@@ -3495,6 +3495,6 @@
     <value>Об'єднати…</value>
   </data>
   <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
-    <value>«Об'єднати…» відкриває наявне об'єднання виконавців: попередній перегляд, вибір імені, підтвердження. Нічого не об'єднується без вашого підтвердження.</value>
+    <value>Перед об'єднанням попередній перегляд дає змогу вибрати, яке ім'я залишити.</value>
   </data>
 </root>

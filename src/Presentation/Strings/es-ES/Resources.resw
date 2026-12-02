@@ -3239,7 +3239,7 @@
     <value>grupos en un mismo álbum · {0} otras versiones</value>
   </data>
   <data name="libraryHealthCardCoversHint" xml:space="preserve">
-    <value>álbumes sin cover.jpg / .png / .webp</value>
+    <value>álbumes sin imagen de portada</value>
   </data>
   <data name="libraryHealthCardTagsHint" xml:space="preserve">
     <value>{0} sin número · {1} sin año · {2} sin género</value>
@@ -3272,31 +3272,31 @@
     <value>Sin foto ({0})</value>
   </data>
   <data name="libraryHealthHelpSameAlbum" xml:space="preserve">
-    <value>Probables duplicados reales: dos archivos con el mismo título en el mismo álbum. Es la vista por defecto.</value>
+    <value>La misma canción aparece dos veces en un álbum: suele ser una copia sobrante. Conserva la versión de mejor calidad.</value>
   </data>
   <data name="libraryHealthHelpOtherAlbums" xml:space="preserve">
-    <value>Mismo título en dos álbumes «normales»: a menudo una reedición o un sencillo. Revisar caso por caso.</value>
+    <value>La misma canción está en dos álbumes: a menudo una reedición o un sencillo. Compruébalo antes de borrar un archivo.</value>
   </data>
   <data name="libraryHealthHelpBestOf" xml:space="preserve">
-    <value>Uno de los álbumes es un recopilatorio o un directo: normalmente es intencionado. Oculto por defecto.</value>
+    <value>La canción también aparece en un recopilatorio, un directo o una compilación. Suele ser intencionado.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>Ningún archivo cover.jpg, cover.png o cover.webp en la carpeta del álbum. «Añadir una imagen…» abre el selector de archivos; después el álbum sale de la lista.</value>
+    <value>Estos álbumes se muestran sin portada. «Añadir una imagen…» guarda la imagen elegida en la carpeta del álbum.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
-    <value>{0} pistas sin número de pista.</value>
+    <value>Sin número, las pistas de un álbum no se reproducen en el orden correcto. Abre la pista para corregirlo.</value>
   </data>
   <data name="libraryHealthHelpYear" xml:space="preserve">
-    <value>{0} álbumes sin año (el año lo lleva el álbum).</value>
+    <value>Sin año, estos álbumes quedan mal ordenados por fecha. Abre el álbum para indicarlo.</value>
   </data>
   <data name="libraryHealthHelpGenre" xml:space="preserve">
-    <value>{0} pistas o álbumes sin género.</value>
+    <value>Sin género, estas canciones quedan fuera de los filtros y listas inteligentes por género.</value>
   </data>
   <data name="libraryHealthHelpNames" xml:space="preserve">
-    <value>Probable: nombres idénticos sin mayúsculas, acentos, puntuación ni «The». Por revisar: una sola letra de diferencia.</value>
+    <value>Un mismo artista parece guardado con varios nombres. Fusiónalos para reunir sus álbumes y escuchas. «Por revisar»: solo cambia una letra, a veces son dos artistas distintos.</value>
   </data>
   <data name="libraryHealthHelpPhoto" xml:space="preserve">
-    <value>Artistas con al menos un álbum a su nombre y sin foto en la caché.</value>
+    <value>Añade una foto para ilustrar la página del artista y su miniatura en la lista de artistas.</value>
   </data>
   <data name="libraryHealthEmptyTitle" xml:space="preserve">
     <value>Nada que señalar</value>
@@ -3437,6 +3437,6 @@
     <value>Fusionar…</value>
   </data>
   <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
-    <value>«Fusionar…» abre la fusión de artistas existente: vista previa, elección del nombre que se conserva, confirmación. No se fusiona nada sin tu confirmación.</value>
+    <value>Antes de fusionar, una vista previa te deja elegir el nombre que se conserva.</value>
   </data>
 </root>

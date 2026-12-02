@@ -3374,7 +3374,7 @@
     <value>groups in a single album · {0} other versions</value>
   </data>
   <data name="libraryHealthCardCoversHint" xml:space="preserve">
-    <value>albums without cover.jpg / .png / .webp</value>
+    <value>albums without a cover image</value>
   </data>
   <data name="libraryHealthCardTagsHint" xml:space="preserve">
     <value>{0} without number · {1} without year · {2} without genre</value>
@@ -3407,31 +3407,31 @@
     <value>Without photo ({0})</value>
   </data>
   <data name="libraryHealthHelpSameAlbum" xml:space="preserve">
-    <value>Likely real duplicates: two files with the same title in the same album. This is the default view.</value>
+    <value>The same track appears twice in one album, usually a leftover copy. Keep the best-quality version.</value>
   </data>
   <data name="libraryHealthHelpOtherAlbums" xml:space="preserve">
-    <value>Same title on two regular albums: often a reissue or a single. Check case by case.</value>
+    <value>The same track is on two albums, often a reissue or a single. Check before deleting a file.</value>
   </data>
   <data name="libraryHealthHelpBestOf" xml:space="preserve">
-    <value>One of the albums is a best-of, a live or a compilation: usually intended. Hidden by default.</value>
+    <value>The track also appears on a best-of, a live album or a compilation. This is usually intended.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>No cover.jpg, cover.png or cover.webp file in the album folder. “Add an image…” opens the file picker; the album leaves the list afterwards.</value>
+    <value>These albums show no cover. "Add an image…" saves the chosen image in the album folder.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
-    <value>{0} tracks without a track number.</value>
+    <value>Without a number, an album's tracks do not play in the right order. Open the track to fix it.</value>
   </data>
   <data name="libraryHealthHelpYear" xml:space="preserve">
-    <value>{0} albums without a year (the year is carried by the album).</value>
+    <value>Without a year, these albums are misplaced when sorting by date. Open the album to set it.</value>
   </data>
   <data name="libraryHealthHelpGenre" xml:space="preserve">
-    <value>{0} tracks or albums without a genre.</value>
+    <value>Without a genre, these tracks are missed by genre filters and smart playlists.</value>
   </data>
   <data name="libraryHealthHelpNames" xml:space="preserve">
-    <value>Probable: identical names once case, accents, punctuation and “The” are removed. To check: a single letter apart.</value>
+    <value>One artist seems to be stored under several names. Merge them to gather their albums and plays. "To check": only one letter differs, so they may be two different artists.</value>
   </data>
   <data name="libraryHealthHelpPhoto" xml:space="preserve">
-    <value>Artists with at least one album under their name and no photo in the cache.</value>
+    <value>Add a photo to illustrate the artist page and its thumbnail in the artist list.</value>
   </data>
   <data name="libraryHealthEmptyTitle" xml:space="preserve">
     <value>Nothing to report</value>
@@ -3572,6 +3572,6 @@
     <value>Merge…</value>
   </data>
   <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
-    <value>“Merge…” opens the existing artist merge: preview, choice of the name to keep, confirmation. Nothing is merged without your confirmation.</value>
+    <value>Before any merge, a preview lets you choose which name to keep.</value>
   </data>
 </root>
