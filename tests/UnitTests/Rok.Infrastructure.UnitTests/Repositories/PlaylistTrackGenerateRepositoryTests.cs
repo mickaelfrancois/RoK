@@ -385,6 +385,105 @@ public class PlaylistTrackGenerateRepositoryTests
         Assert.Equal(expectedTrackIds.OrderBy(x => x), result.Select(t => t.Id).OrderBy(x => x));
     }
 
+    private static async Task PrepareTrackTitlesAsync(SqliteDatabaseFixture fixture)
+    {
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET title = 'Morning Light' WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET title = 'Morning Rain' WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET title = 'Night Drive' WHERE id = 3");
+    }
+
+    private static PlaylistFilterDto BuildTrackNameFilter(SmartPlaylistOperator op, string value) =>
+        new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = op,
+            Value = value
+        };
+
+    [Theory(DisplayName = "generate_applies_name_filter_operators_on_tracks")]
+    [InlineData(SmartPlaylistOperator.Equals, "Morning Light", new long[] { 1 })]
+    [InlineData(SmartPlaylistOperator.Contains, "Rain", new long[] { 2 })]
+    [InlineData(SmartPlaylistOperator.StartsWith, "Morning", new long[] { 1, 2 })]
+    [InlineData(SmartPlaylistOperator.EndsWith, "Drive", new long[] { 3 })]
+    [InlineData(SmartPlaylistOperator.NotEquals, "Morning Light", new long[] { 2, 3 })]
+    [InlineData(SmartPlaylistOperator.NotContains, "Morning", new long[] { 3 })]
+    public async Task Generate_NameFilterOperators_OnTracks(SmartPlaylistOperator op, string value, long[] expectedTrackIds)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await PrepareTrackTitlesAsync(fixture);
+        PlaylistFilterDto filter = BuildTrackNameFilter(op, value);
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(expectedTrackIds.OrderBy(x => x), result.Select(t => t.Id).OrderBy(x => x));
+    }
+
+    [Theory(DisplayName = "count_applies_name_filter_on_tracks")]
+    [InlineData(SmartPlaylistOperator.Equals, "Morning Light", 1)]
+    [InlineData(SmartPlaylistOperator.Contains, "Rain", 1)]
+    [InlineData(SmartPlaylistOperator.StartsWith, "Morning", 2)]
+    [InlineData(SmartPlaylistOperator.EndsWith, "Drive", 1)]
+    [InlineData(SmartPlaylistOperator.NotEquals, "Morning Light", 2)]
+    [InlineData(SmartPlaylistOperator.NotContains, "Morning", 1)]
+    public async Task CountMatching_NameFilterOperators_OnTracks(SmartPlaylistOperator op, string value, int expectedCount)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await PrepareTrackTitlesAsync(fixture);
+        PlaylistFilterDto filter = BuildTrackNameFilter(op, value);
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10000, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(expectedCount, count);
+        Assert.Equal(expectedCount, generated.Count);
+    }
+
+    [Fact(DisplayName = "count_and_generate_ignore_empty_track_name_filter")]
+    public async Task Generate_EmptyTrackNameFilter_ShouldBeIgnored()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await PrepareTrackTitlesAsync(fixture);
+        PlaylistFilterDto filter = BuildTrackNameFilter(SmartPlaylistOperator.Equals, string.Empty);
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10000, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(3, count);
+        Assert.Equal(3, generated.Count);
+    }
+
+    [Fact(DisplayName = "generate_emits_track_title_column_for_track_name_filter")]
+    public async Task Generate_TrackNameFilter_ShouldEmitTitleColumn()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        CapturingLogger logger = new();
+        PlaylistTrackGenerateRepository repo = new(fixture.Connection, fixture.Connection, logger, TimeProvider.System);
+        PlaylistFilterDto filter = BuildTrackNameFilter(SmartPlaylistOperator.Equals, "Morning Light");
+
+        // Act
+        await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        string query = logger.Queries.Single();
+        Assert.Contains("(tracks.title = @param0)", query);
+        Assert.DoesNotContain("Tracks.Name", query);
+    }
+
     [Fact(DisplayName = "Generate should combine multiple name filters within a group with OR")]
     public async Task Generate_MultipleNameFilters_ShouldUseOrWithinGroup()
     {
