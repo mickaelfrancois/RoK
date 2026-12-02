@@ -87,6 +87,12 @@ public sealed partial class SmartPlaylistPage : Page
             ViewModel.ListenCommand.Execute(track);
     }
 
+    private void OnRemoveFromPlaylistClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: TrackViewModel track } && ViewModel.RemoveFromPlaylistCommand.CanExecute(track.Track.Id))
+            ViewModel.RemoveFromPlaylistCommand.Execute(track.Track.Id);
+    }
+
     private void TracksListContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
         if (args.InRecycleQueue)

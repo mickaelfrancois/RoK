@@ -1,5 +1,6 @@
 ﻿using System.Net.Http.Json;
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Rok.Application.Interfaces;
@@ -8,8 +9,11 @@ using Windows.ApplicationModel;
 
 namespace Rok.Infrastructure.Telemetry;
 
-public class TelemetryClient : ITelemetryClient
+public partial class TelemetryClient : ITelemetryClient
 {
+    [GeneratedRegex(@"(?:\b[A-Za-z]:\\|\\\\)[^'""\r\n<>|]*", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex FilePathPattern();
+
     private readonly ILogger<TelemetryClient> _logger;
 
     private readonly HttpClient _httpClient;
@@ -18,13 +22,11 @@ public class TelemetryClient : ITelemetryClient
 
     private readonly TelemetryOptions _telemetryOptions;
 
-    private bool _isEnabled = true;
+    private bool _isConfigured = true;
 
     private string _appVersion = string.Empty;
 
     private readonly string _correlationId;
-
-    private readonly string _applicationId;
 
     public TelemetryClient(HttpClient httpClient, IAppOptions appOptions, IOptions<TelemetryOptions> telemetryOptions, ILogger<TelemetryClient> logger)
     {
@@ -33,7 +35,6 @@ public class TelemetryClient : ITelemetryClient
         _telemetryOptions = telemetryOptions.Value;
         _logger = logger;
 
-        _applicationId = appOptions.Id.ToString();
         _correlationId = Guid.NewGuid().ToString();
 
         ConfigureHttpClient();
@@ -41,15 +42,15 @@ public class TelemetryClient : ITelemetryClient
 
     private void ConfigureHttpClient()
     {
-        if (!_appOptions.TelemetryEnabled || _telemetryOptions.BaseAddress is null || _telemetryOptions.ApiKey is null)
+        if (_telemetryOptions.BaseAddress is null || _telemetryOptions.ApiKey is null)
         {
             _logger.LogInformation("Telemetry is disabled.");
 
-            _isEnabled = false;
+            _isConfigured = false;
             return;
         }
 
-        _logger.LogInformation("Telemetry is enabled.");
+        _logger.LogInformation("Telemetry is configured.");
 
         _appVersion = GetAppVersion();
 
@@ -59,6 +60,10 @@ public class TelemetryClient : ITelemetryClient
         _httpClient.Timeout = TimeSpan.FromSeconds(10);
     }
 
+    private bool IsEnabled => _isConfigured && _appOptions.TelemetryEnabled;
+
+    private string CurrentApplicationId => _appOptions.Id.ToString();
+
     private static string GetAppVersion()
     {
         PackageVersion version = Package.Current.Id.Version;
@@ -67,12 +72,12 @@ public class TelemetryClient : ITelemetryClient
 
     public async Task CaptureScreenAsync(string screenName)
     {
-        if (!_isEnabled)
+        if (!IsEnabled)
             return;
 
         EventDto eventDto = new()
         {
-            ApplicationId = _applicationId,
+            ApplicationId = CurrentApplicationId,
             CorrelationId = _correlationId,
             EventType = "screen",
             EventName = screenName,
@@ -96,12 +101,12 @@ public class TelemetryClient : ITelemetryClient
 
     public async Task CaptureEventAsync(string eventType, string eventName, Dictionary<string, object>? properties = null)
     {
-        if (!_isEnabled)
+        if (!IsEnabled)
             return;
 
         EventDto eventDto = new()
         {
-            ApplicationId = _applicationId,
+            ApplicationId = CurrentApplicationId,
             CorrelationId = _correlationId,
             EventType = eventType,
             EventName = eventName,
@@ -126,12 +131,12 @@ public class TelemetryClient : ITelemetryClient
 
     public async Task CaptureExceptionAsync(Exception ex)
     {
-        if (!_isEnabled)
+        if (!IsEnabled)
             return;
 
         ExceptionDto exceptionDto = new()
         {
-            ApplicationId = _applicationId,
+            ApplicationId = CurrentApplicationId,
             CorrelationId = _correlationId,
             Type = ex.GetType().FullName ?? ex.GetType().Name,
             Message = BuildFullMessage(ex),
@@ -163,10 +168,15 @@ public class TelemetryClient : ITelemetryClient
         {
             if (parts.Length > 0)
                 parts.Append(" ---> ");
-            parts.Append($"[{current.GetType().Name} {FormatHResult(current.HResult)}] {current.Message}");
+            parts.Append($"[{current.GetType().Name} {FormatHResult(current.HResult)}] {MaskFilePaths(current.Message)}");
             current = current.InnerException;
         }
         return parts.ToString();
+    }
+
+    internal static string MaskFilePaths(string message)
+    {
+        return FilePathPattern().Replace(message, "<path>");
     }
 
     internal static int ResolveHResult(Exception ex)

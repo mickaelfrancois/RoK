@@ -18,6 +18,7 @@ internal sealed class EqualizerWindow : Window
     private readonly EqualizerViewModel _viewModel;
     private PropertyChangedEventHandler? _chipsPropertyChanged;
     private PropertyChangedEventHandler? _savePanelPropertyChanged;
+    private EqualizerControl? _equalizerControl;
 
     internal EqualizerWindow(EqualizerViewModel viewModel, ResourceLoader resourceLoader)
     {
@@ -67,6 +68,7 @@ internal sealed class EqualizerWindow : Window
         root.Children.Add(chipsBar);
 
         EqualizerControl equalizerControl = new() { ViewModel = viewModel };
+        _equalizerControl = equalizerControl;
         Grid.SetRow(equalizerControl, 2);
         root.Children.Add(equalizerControl);
 
@@ -77,7 +79,7 @@ internal sealed class EqualizerWindow : Window
             Margin = new Thickness(0, 12, 0, 0)
         };
 
-        resetButton.Click += (_, _) => viewModel.Reset();
+        resetButton.Click += async (_, _) => await viewModel.ResetAsync();
         Grid.SetRow(resetButton, 3);
         root.Children.Add(resetButton);
 
@@ -285,6 +287,9 @@ internal sealed class EqualizerWindow : Window
 
         _chipsPropertyChanged = null;
         _savePanelPropertyChanged = null;
+
+        _equalizerControl?.Detach();
+        _equalizerControl = null;
     }
 
     private void CenterOnMainWindow()

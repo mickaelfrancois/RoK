@@ -27,7 +27,7 @@ public class ImportStatisticsDto
     {
         get
         {
-            return GenresImported > 0 || TracksDeleted > 0 || AlbumsDeleted > 0 || ArtistsDeleted > 0 || TracksImported > 0 || AlbumsImported > 0 || ArtistsImported > 0 || GenresImported > 0 || TracksUpdated > 0;
+            return GenresDeleted > 0 || TracksDeleted > 0 || AlbumsDeleted > 0 || ArtistsDeleted > 0 || TracksImported > 0 || AlbumsImported > 0 || ArtistsImported > 0 || GenresImported > 0 || TracksUpdated > 0;
         }
     }
 

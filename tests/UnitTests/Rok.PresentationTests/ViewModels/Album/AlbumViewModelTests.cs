@@ -1,12 +1,14 @@
 using System.Windows.Input;
 using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.UI.Xaml.Media.Imaging;
 using Moq;
 using Rok.Application.Dto;
 using Rok.Application.Errors;
 using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Albums.Services;
 using Rok.Application.Features.Artists.Rename;
+using Rok.Application.Features.ListeningEvents;
 using Rok.Application.Features.Playlists.PlaylistMenu;
 using Rok.Application.Features.Tracks.Requests;
 using Rok.Application.Interfaces;
@@ -438,6 +440,31 @@ public class AlbumViewModelTests
         Assert.Contains(("album", 90L, ActionType.Delete), sent);
         Assert.Contains(("artist", 3L, ActionType.Update), sent);
         Assert.Contains(("artist", 4L, ActionType.Update), sent);
+    }
+
+    [Fact(DisplayName = "a_tag_write_that_changes_the_artist_reloads_the_backdrop_and_the_listening_stats")]
+    public async Task ResumeTagWrite_WhenTheArtistChanges_ShouldReloadTheBackdropAndTheListeningStats()
+    {
+        // Arrange
+        _appOptions.SetupGet(o => o.WriteTagsEnabled).Returns(true);
+        _dialogService
+            .Setup(d => d.ShowAlbumTagWriteAsync(It.IsAny<AlbumTagWritePrompt>(), It.IsAny<Func<IProgress<ArtistRenameProgress>, Task<AlbumTagWriteAttempt>>>()))
+            .ReturnsAsync(new AlbumTagWriteOutcome(EArtistRenameState.Completed, 42, [], [], [3], []));
+        _mediator.Setup<GetAlbumByIdRequest, Result<AlbumDto>>()
+                 .Returns(Result<AlbumDto>.Ok(new AlbumDto { Id = 42, Name = "Album", ArtistName = "New artist" }));
+        _mediator.Setup<GetTracksByAlbumIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
+        _mediator.Setup<GetAlbumListeningStatsRequest, Result<ListeningStatsDto>>()
+                 .Returns(Result<ListeningStatsDto>.Ok(new ListeningStatsDto()));
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42, Name = "Album", ArtistName = "Old artist" });
+
+        // Act
+        await sut.ResumeTagWriteCommand.ExecuteAsync(null);
+
+        // Assert
+        _backdropLoader.Verify(b => b.LoadBackdrop("New artist", It.IsAny<Action<BitmapImage?>>()), Times.Once);
+        Assert.Single(_mediator.Sent<GetAlbumListeningStatsRequest>());
     }
 
     [Fact(DisplayName = "a_resume_that_was_blocked_or_dismissed_changes_nothing_on_the_page")]

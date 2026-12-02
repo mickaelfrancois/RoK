@@ -6,8 +6,9 @@ public partial class DoubleToTimespanConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        TimeSpan ts = TimeSpan.FromSeconds((double)value);
-        return $"{ts.Hours:00}:{ts.Minutes:00}:{ts.Seconds:00}";
+        double seconds = value is double d && double.IsFinite(d) ? d : 0;
+        TimeSpan ts = TimeSpan.FromSeconds(seconds);
+        return $"{(long)ts.TotalHours:00}:{ts.Minutes:00}:{ts.Seconds:00}";
     }
 
     public object ConvertBack(object value, Type targetType, object parameter, string language)

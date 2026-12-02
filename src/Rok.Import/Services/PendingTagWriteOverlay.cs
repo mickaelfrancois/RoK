@@ -47,5 +47,8 @@ internal static class PendingTagWriteOverlay
 
         if (fields.HasFlag(ETagWriteFields.Disc))
             file.Disc = track.Disc;
+
+        if (fields.HasFlag(ETagWriteFields.Compilation))
+            file.HasCompilationFlag = track.HasCompilationFlag;
     }
 }

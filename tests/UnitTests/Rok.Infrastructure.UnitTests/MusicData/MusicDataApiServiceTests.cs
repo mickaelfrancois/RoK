@@ -161,12 +161,14 @@ public class MusicDataApiServiceTests
         MusicDataApiService sut = CreateService(handler);
 
         // Act
-        MusicDataArtistDto? first = await sut.GetArtistAsync("Radiohead", null);
-        MusicDataArtistDto? second = await sut.GetArtistAsync("Radiohead", null);
+        (MusicDataArtistDto? first, bool firstIsDefinitive) = await sut.GetArtistAsync("Radiohead", null);
+        (MusicDataArtistDto? second, bool secondIsDefinitive) = await sut.GetArtistAsync("Radiohead", null);
 
         // Assert
         Assert.Null(first);
+        Assert.False(firstIsDefinitive);
         Assert.NotNull(second);
+        Assert.True(secondIsDefinitive);
         Assert.Equal("Radiohead", second!.Name);
         Assert.Equal(2, handler.CallCount);
     }
@@ -182,12 +184,13 @@ public class MusicDataApiServiceTests
         MusicDataApiService sut = CreateService(handler);
 
         // Act
-        MusicDataArtistDto? first = await sut.GetArtistAsync("Radiohead", null);
-        MusicDataArtistDto? second = await sut.GetArtistAsync("Radiohead", null);
+        (MusicDataArtistDto? first, _) = await sut.GetArtistAsync("Radiohead", null);
+        (MusicDataArtistDto? second, bool secondIsDefinitive) = await sut.GetArtistAsync("Radiohead", null);
 
         // Assert
         Assert.NotNull(first);
         Assert.NotNull(second);
+        Assert.True(secondIsDefinitive);
         Assert.Equal(1, handler.CallCount);
     }
 
@@ -202,12 +205,70 @@ public class MusicDataApiServiceTests
         MusicDataApiService sut = CreateService(handler);
 
         // Act
-        MusicDataArtistDto? first = await sut.GetArtistAsync("Unknown Artist", null);
-        MusicDataArtistDto? second = await sut.GetArtistAsync("Unknown Artist", null);
+        (MusicDataArtistDto? first, bool firstIsDefinitive) = await sut.GetArtistAsync("Unknown Artist", null);
+        (MusicDataArtistDto? second, bool secondIsDefinitive) = await sut.GetArtistAsync("Unknown Artist", null);
 
         // Assert
         Assert.Null(first);
+        Assert.True(firstIsDefinitive);
         Assert.Null(second);
+        Assert.True(secondIsDefinitive);
+        Assert.Equal(1, handler.CallCount);
+    }
+
+    [Fact(DisplayName = "a_service_unavailable_response_does_not_disable_the_api")]
+    public async Task A_service_unavailable_response_does_not_disable_the_api()
+    {
+        // Arrange
+        SequenceHandler handler = new(
+        [
+            (HttpStatusCode.ServiceUnavailable, string.Empty),
+            (HttpStatusCode.OK, """{ "name": "Portishead" }""")
+        ]);
+        MusicDataApiService sut = CreateService(handler);
+
+        // Act
+        await sut.GetArtistAsync("Radiohead", null);
+        (MusicDataArtistDto? second, _) = await sut.GetArtistAsync("Portishead", null);
+
+        // Assert
+        Assert.NotNull(second);
+        Assert.Equal(2, handler.CallCount);
+    }
+
+    [Fact(DisplayName = "an_unauthorized_response_disables_the_api")]
+    public async Task An_unauthorized_response_disables_the_api()
+    {
+        // Arrange
+        SequenceHandler handler = new([(HttpStatusCode.Unauthorized, string.Empty)]);
+        MusicDataApiService sut = CreateService(handler);
+
+        // Act
+        await sut.GetArtistAsync("Radiohead", null);
+        await sut.GetArtistAsync("Portishead", null);
+
+        // Assert
+        Assert.Equal(1, handler.CallCount);
+    }
+
+    [Fact(DisplayName = "api_enabled_option_is_read_at_each_request")]
+    public async Task Api_enabled_option_is_read_at_each_request()
+    {
+        // Arrange
+        SequenceHandler handler = new([(HttpStatusCode.OK, """{ "name": "Radiohead" }""")]);
+        Mock<IAppOptions> appOptions = new();
+        MusicDataApiService sut = CreateService(handler, appOptions, new Mock<IHttpClientFactory>());
+        appOptions.SetupGet(o => o.NovaApiEnabled).Returns(false);
+
+        // Act
+        (MusicDataArtistDto? whileDisabled, bool whileDisabledIsDefinitive) = await sut.GetArtistAsync("Radiohead", null);
+        appOptions.SetupGet(o => o.NovaApiEnabled).Returns(true);
+        (MusicDataArtistDto? onceEnabled, _) = await sut.GetArtistAsync("Radiohead", null);
+
+        // Assert
+        Assert.Null(whileDisabled);
+        Assert.False(whileDisabledIsDefinitive);
+        Assert.NotNull(onceEnabled);
         Assert.Equal(1, handler.CallCount);
     }
 }

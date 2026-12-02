@@ -142,4 +142,34 @@ public class M3u8PlaylistReaderTests
         // Assert
         Assert.Equal(crlf.Entries.Count, lf.Entries.Count);
     }
+
+    [Fact(DisplayName = "ansi_m3u_without_bom_keeps_accented_paths")]
+    public async Task Ansi_m3u_without_bom_keeps_accented_paths()
+    {
+        // Arrange
+        byte[] ansi = [.. "C:\\Musique\\Beyonc"u8, 0xE9, .. "\\Th"u8, 0xE9, .. "r"u8, 0xE8, .. "se.mp3\r\n"u8];
+        M3u8PlaylistReader reader = new();
+        using MemoryStream stream = new(ansi);
+
+        // Act
+        PlaylistFileModel model = await reader.ReadAsync(stream, "legacy.m3u", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(@"C:\Musique\Beyoncé\Thérèse.mp3", Assert.Single(model.Entries).FilePath);
+    }
+
+    [Fact(DisplayName = "utf8_m3u_without_bom_is_read_as_utf8")]
+    public async Task Utf8_m3u_without_bom_is_read_as_utf8()
+    {
+        // Arrange
+        byte[] utf8 = System.Text.Encoding.UTF8.GetBytes("C:\\Musique\\Beyoncé\\Thérèse.mp3\r\n");
+        M3u8PlaylistReader reader = new();
+        using MemoryStream stream = new(utf8);
+
+        // Act
+        PlaylistFileModel model = await reader.ReadAsync(stream, "modern.m3u", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(@"C:\Musique\Beyoncé\Thérèse.mp3", Assert.Single(model.Entries).FilePath);
+    }
 }

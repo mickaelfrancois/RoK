@@ -64,7 +64,27 @@ public class DefaultFileSystem : IFileSystem
     public async Task WriteAllTextAsync(string path, string content, CancellationToken cancellationToken = default)
     {
         await EnsureDirectoryInternalAsync(Path.GetDirectoryName(path));
-        await File.WriteAllTextAsync(path, content, cancellationToken).ConfigureAwait(false);
+
+        string tempPath = path + "." + Guid.NewGuid().ToString("n") + ".tmp";
+
+        try
+        {
+            await File.WriteAllTextAsync(tempPath, content, cancellationToken).ConfigureAwait(false);
+            File.Move(tempPath, path, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                File.Delete(tempPath);
+            }
+            catch (IOException)
+            {
+                /* Best effort cleanup */
+            }
+
+            throw;
+        }
     }
 
     public async Task<Stream> OpenWriteAsync(string path, bool overwrite = true, CancellationToken cancellationToken = default)

@@ -250,13 +250,13 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
 
     public void SetVolume(double volume)
     {
+        _volume = ToLinearVolume(volume);
+
         if (_isLive)
         {
             _streaming?.SetVolume(volume);
             return;
         }
-
-        _volume = ToLinearVolume(volume);
 
         PlaybackPipeline? incoming;
 
@@ -340,6 +340,7 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
         Stop();
 
         StreamingPlayback streaming = new(_httpClientFactory.CreateClient("RadioStream"), _logger, OpenRadioOutput);
+        streaming.SetVolume(_volume * 100.0);
         _streaming = streaming;
         streaming.MetadataChanged += (_, title) => OnMetadataChanged?.Invoke(this, title);
         streaming.PlaybackEnded += (_, _) => OnMediaEnded?.Invoke(this, EventArgs.Empty);
@@ -389,7 +390,15 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
         if (!ReferenceEquals(sender, _streaming))
             return;
 
-        OnOutputLost?.Invoke(this, new OutputLostEventArgs(_isPlaying, lost.IsOnPreferred));
+        try
+        {
+            OnOutputLost?.Invoke(this, new OutputLostEventArgs(_isPlaying, lost.IsOnPreferred));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to handle the loss of the radio output");
+        }
+
         RaiseOutputStateChanged();
     }
 
@@ -548,9 +557,11 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
     /// </summary>
     private void ApplyOutputChange()
     {
+        AudioOutputHandle? previous;
+        bool reopenFailed = false;
+
         lock (_outputLock)
         {
-            AudioOutputHandle? previous;
             PlaybackPipeline? pipeline;
 
             lock (_stateLock)
@@ -582,11 +593,28 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
                 catch (Exception ex)
                 {
                     _logger.LogError(ex, "Unable to reopen the audio output");
+                    _isPlaying = false;
+                    reopenFailed = true;
                 }
             }
         }
 
         RaiseOutputStateChanged();
+
+        if (!reopenFailed)
+            return;
+
+        _positionTimer.Stop();
+
+        try
+        {
+            OnMediaStateChanged?.Invoke(this, EventArgs.Empty);
+            OnOutputLost?.Invoke(this, new OutputLostEventArgs(true, previous?.IsOnPreferred ?? true));
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to report the failed reopening of the audio output");
+        }
     }
 
     private AudioOutputHandle EnsureOutput()
@@ -664,14 +692,17 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
             return false;
 
         PlaybackPipeline nextPipeline;
+        AudioFileReader? nextReader = null;
 
         try
         {
-            nextPipeline = PlaybackPipeline.Create(new AudioFileReader(nextTrack.MusicFile), replayGain, nextTrack.Id, _bandGains, _volume);
+            nextReader = new AudioFileReader(nextTrack.MusicFile);
+            nextPipeline = PlaybackPipeline.Create(nextReader, replayGain, nextTrack.Id, _bandGains, _volume);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Crossfade: failed to open next track {File}", nextTrack.MusicFile);
+            nextReader?.Dispose();
             return false;
         }
 
@@ -698,11 +729,13 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
 
         bool promoted = false;
         PlaybackPipeline? outgoing;
+        int generation;
 
         lock (_stateLock)
         {
             _crossfadeIncoming = nextPipeline;
             outgoing = _pipeline;
+            generation = _generation;
         }
 
         AudioOutputHandle? nextOutput = null;
@@ -765,11 +798,24 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
 
             await WaitForFadeAsync(nextPipeline.Fade, duration, ct);
 
-            PromoteCrossfade(nextPipeline, nextOutput, nextTrack.MusicFile);
+            promoted = PromoteCrossfade(nextPipeline, nextOutput, nextTrack.MusicFile, generation);
 
-            promoted = true;
+            if (promoted)
+            {
+                OnMediaChanged?.Invoke(this, EventArgs.Empty);
+            }
+            else
+            {
+                _logger.LogWarning("Crossfade: {File} was not promoted, its output stopped or the track changed during the fade", nextTrack.MusicFile);
 
-            OnMediaChanged?.Invoke(this, EventArgs.Empty);
+                if (IsCurrentGeneration(generation))
+                {
+                    outgoing?.Fade.Reset();
+                    outgoing?.BassSwap.Reset();
+                }
+
+                AbandonCrossfade(nextPipeline, nextOutput);
+            }
         }
         catch (OperationCanceledException)
         {
@@ -840,24 +886,35 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
         nextPipeline.Dispose();
     }
 
-    private void PromoteCrossfade(PlaybackPipeline nextPipeline, AudioOutputHandle nextOutput, string nextFile)
+    private bool IsCurrentGeneration(int generation)
     {
-        _positionTimer.Stop();
-        _cueGate.Clear();
+        lock (_stateLock)
+        {
+            return generation == _generation;
+        }
+    }
 
+    /// <summary>
+    /// Makes the incoming track the current one; <c>false</c>, with nothing changed, when its output stopped during the
+    /// fade or another track was loaded since <paramref name="generation"/>.
+    /// </summary>
+    private bool PromoteCrossfade(PlaybackPipeline nextPipeline, AudioOutputHandle nextOutput, string nextFile, int generation)
+    {
         AudioOutputHandle? previousOutput;
         PlaybackPipeline? previousPipeline;
 
-        // TimeStretch is deliberately not reset: its tempo ramp keeps running on the promoted pipeline.
-        nextPipeline.Fade.Reset();
-        nextPipeline.BassSwap.Reset();
-        nextPipeline.Chain.SourceSwitched += Chain_SourceSwitched;
         nextOutput.Player.PlaybackStopped += Output_PlaybackStopped;
 
         lock (_outputLock)
         {
             lock (_stateLock)
             {
+                if (generation != _generation || nextOutput.Player.PlaybackState == PlaybackState.Stopped)
+                {
+                    nextOutput.Player.PlaybackStopped -= Output_PlaybackStopped;
+                    return false;
+                }
+
                 previousOutput = _output;
                 previousPipeline = _pipeline;
                 _output = nextOutput;
@@ -871,6 +928,14 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
                 _aboutToEndRaised = false;
             }
 
+            _positionTimer.Stop();
+            _cueGate.Clear();
+
+            // TimeStretch is deliberately not reset: its tempo ramp keeps running on the promoted pipeline.
+            nextPipeline.Fade.Reset();
+            nextPipeline.BassSwap.Reset();
+            nextPipeline.Chain.SourceSwitched += Chain_SourceSwitched;
+
             ReleaseOutput(previousOutput);
         }
 
@@ -879,6 +944,8 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
         _positionTimer.Start();
 
         RaiseOutputStateChanged();
+
+        return true;
     }
 
     private void ApplyPendingOutputChange()
@@ -986,8 +1053,23 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
         ThreadPool.UnsafeQueueUserWorkItem(state => state.Engine.HandleOutputStopped(state.Player, state.Exception), (Engine: this, Player: player, e.Exception), preferLocal: false);
     }
 
-    /// <summary>A stop without error ends the track; a stop with an error means the device was lost.</summary>
+    /// <summary>
+    /// A stop without error ends the track, and so does an error raised by the source (decoding, file access); an audio
+    /// client error means the device was lost. Never throws: it runs in a thread pool work item.
+    /// </summary>
     internal void HandleOutputStopped(IWavePlayer player, Exception? exception)
+    {
+        try
+        {
+            HandleOutputStoppedCore(player, exception);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to handle the end of the audio output");
+        }
+    }
+
+    private void HandleOutputStoppedCore(IWavePlayer player, Exception? exception)
     {
         AudioOutputHandle? output;
 
@@ -1000,6 +1082,12 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
             return;
 
         _positionTimer.Stop();
+
+        if (exception is not null && !WasapiErrorClassifier.IsOutputFailure(exception))
+        {
+            _logger.LogError(exception, "Playback of {File} failed at position {Position}s, the track is ended", _currentFile, Position);
+            exception = null;
+        }
 
         if (exception is null)
         {

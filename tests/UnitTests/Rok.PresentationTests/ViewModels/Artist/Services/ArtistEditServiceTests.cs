@@ -1,6 +1,8 @@
+using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Rok.Application.Dto;
+using Rok.Application.Errors;
 using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Interfaces;
 using Rok.Services;
@@ -10,7 +12,7 @@ namespace Rok.PresentationTests.ViewModels.Artist.Services;
 
 public class ArtistEditServiceTests
 {
-    private readonly FakeMediator _mediator = new();
+    private readonly FakeMediator _mediator = SuccessfulWriteMediator.ForArtists();
 
     private readonly Mock<IDialogService> _dialogService = new();
 
@@ -134,6 +136,74 @@ public class ArtistEditServiceTests
         Assert.Equal("new bio", artist.Biography);
     }
 
+    [Theory(DisplayName = "edit_artist_keeps_the_existing_year_when_the_input_is_not_a_plausible_year")]
+    [InlineData("19x0")]
+    [InlineData("-5")]
+    [InlineData("12")]
+    [InlineData("99999")]
+    public async Task EditArtistAsync_InvalidYear_KeepsExistingYear(string typed)
+    {
+        // Arrange
+        ArtistDto artist = new() { Id = 7, FormedYear = 1980 };
+        SetupDialog(new ArtistEditValues { FormedYear = typed });
+        ArtistEditService sut = BuildService();
+
+        // Act
+        await sut.EditArtistAsync(artist);
+
+        // Assert
+        UpdateArtistRequest sent = Assert.Single(_mediator.Sent<UpdateArtistRequest>());
+        Assert.Equal(1980, sent.FormedYear.Value);
+        Assert.Equal(1980, artist.FormedYear);
+    }
+
+    [Fact(DisplayName = "edit_artist_clears_the_year_when_the_input_is_empty")]
+    public async Task EditArtistAsync_EmptyYear_ClearsYear()
+    {
+        // Arrange
+        ArtistDto artist = new() { Id = 7, FormedYear = 1980 };
+        SetupDialog(new ArtistEditValues { FormedYear = "  " });
+        ArtistEditService sut = BuildService();
+
+        // Act
+        await sut.EditArtistAsync(artist);
+
+        // Assert
+        Assert.Null(artist.FormedYear);
+    }
+
+    [Fact(DisplayName = "edit_artist_does_not_touch_the_artist_when_the_update_fails")]
+    public async Task EditArtistAsync_UpdateFails_LeavesArtistUnchanged()
+    {
+        // Arrange
+        ArtistDto artist = new() { Id = 7, Biography = "old bio" };
+        _mediator.Setup<UpdateArtistRequest, Result<bool>>().Returns(Result<bool>.Fail(new OperationError("test.boom", "boom")));
+        SetupDialog(new ArtistEditValues { Biography = "new bio" });
+        ArtistEditService sut = BuildService();
+
+        // Act
+        ArtistEditResult result = await sut.EditArtistAsync(artist);
+
+        // Assert
+        Assert.False(result.Updated);
+        Assert.Equal("old bio", artist.Biography);
+    }
+
+    [Fact(DisplayName = "update_favorite_does_not_change_the_artist_when_the_command_fails")]
+    public async Task UpdateFavoriteAsync_CommandFails_LeavesArtistUnchanged()
+    {
+        // Arrange
+        ArtistDto artist = new() { Id = 5, IsFavorite = false };
+        _mediator.Setup<UpdateArtistFavoriteRequest, Result<bool>>().Returns(Result<bool>.Fail(new OperationError("test.boom", "boom")));
+        ArtistEditService sut = BuildService();
+
+        // Act
+        await sut.UpdateFavoriteAsync(artist, isFavorite: true);
+
+        // Assert
+        Assert.False(artist.IsFavorite);
+    }
+
     [Fact(DisplayName = "EditArtistAsync confirmed should send an update command with the edited fields")]
     public async Task EditArtistAsync_Confirmed_ShouldSendUpdateCommand()
     {
@@ -248,10 +318,9 @@ public class ArtistEditServiceTests
         Assert.True(string.IsNullOrEmpty(artist.Biography));
     }
 
-    [Theory(DisplayName = "EditArtistAsync should map an empty or non-numeric year to null")]
+    [Theory(DisplayName = "EditArtistAsync should map an empty year to null")]
     [InlineData("")]
     [InlineData("   ")]
-    [InlineData("abc")]
     [InlineData(null)]
     public async Task EditArtistAsync_NonNumericYear_ShouldMapToNull(string? yearInput)
     {

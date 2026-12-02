@@ -15,16 +15,16 @@ public class TrackMetadataService(TrackImport importTrack, ILogger<TrackMetadata
         if (!AreTrackAndFileEquals(track, file))
             return true;
 
-        DateTime trackDateTimeUtc = DateTime.SpecifyKind(track.FileDate, DateTimeKind.Utc).TruncateToMinutes();
-        DateTime fileDateUtcTrunc = file.FileDateModified.UtcDateTime.TruncateToMinutes();
+        DateTime trackDateTimeUtc = DateTime.SpecifyKind(track.FileDate, DateTimeKind.Utc);
+        DateTime fileDateUtc = file.FileDateModified.UtcDateTime;
 
-        if (trackDateTimeUtc == fileDateUtcTrunc)
+        if (trackDateTimeUtc == fileDateUtc)
             return false;
 
-        if (fileDateUtcTrunc > trackDateTimeUtc)
+        if (fileDateUtc > trackDateTimeUtc)
             await UpdateTrackFileDateAsync(track, file.FileDateModified.DateTime);
         else
-            logger.LogTrace("Database file date is newer for track id {Id} (db:{Db} file:{File}) - no update performed", track.Id, trackDateTimeUtc, fileDateUtcTrunc);
+            logger.LogTrace("Database file date is newer for track id {Id} (db:{Db} file:{File}) - no update performed", track.Id, trackDateTimeUtc, fileDateUtc);
 
         return false;
     }

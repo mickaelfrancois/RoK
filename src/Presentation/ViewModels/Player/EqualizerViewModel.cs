@@ -132,12 +132,18 @@ public sealed partial class EqualizerViewModel : ObservableObject
             _ => null
         };
 
-        await _mediator.Send(new SaveEqualizerPresetRequest
+        Result<bool> result = await _mediator.Send(new SaveEqualizerPresetRequest
         {
             Scope = scope,
             ScopeId = scopeId,
             Bands = GetCurrentBands()
         });
+
+        if (result.IsFailure)
+        {
+            _logger.LogError("Failed to save the equalizer preset (Scope: {Scope}, ScopeId: {ScopeId}): {Error}", scope, scopeId, result.Errors[0]);
+            return;
+        }
 
         ActivePresetScope = scope;
     }
@@ -185,14 +191,7 @@ public sealed partial class EqualizerViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public void Reset()
-    {
-        _suppressClearBuiltinPreset = true;
-        Apply(EqualizerBuiltinPresets.Flat.Bands);
-        _suppressClearBuiltinPreset = false;
-        ActiveBuiltinPreset = EqualizerBuiltinPresets.Flat;
-        ActivePresetScope = EqualizerScope.Default;
-    }
+    public Task ResetAsync() => ApplyBuiltinPresetAsync(EqualizerBuiltinPresets.Flat);
 
     public async Task ApplyPresetAsync(TrackDto track)
     {

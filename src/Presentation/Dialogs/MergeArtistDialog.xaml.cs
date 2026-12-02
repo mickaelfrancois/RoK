@@ -173,6 +173,13 @@ public sealed partial class MergeArtistDialog : ContentDialog
         if (args.Reason != AutoSuggestionBoxTextChangeReason.UserInput)
             return;
 
+        if (_second is not null)
+        {
+            _second = null;
+            ShowKeepChoice();
+            await RefreshPreviewAsync();
+        }
+
         IReadOnlyList<ArtistMergeChoice> choices = sender.Text.Trim().Length == 0
             ? []
             : await _actions.SearchAsync(sender.Text);
@@ -212,10 +219,11 @@ public sealed partial class MergeArtistDialog : ContentDialog
         ErrorBar.IsOpen = false;
         ClearDetails();
 
+        int version = ++_previewVersion;
+
         if (pair is null)
             return;
 
-        int version = ++_previewVersion;
         ArtistMergePreviewAttempt attempt = await _actions.PreviewAsync(pair.Value.SourceId, pair.Value.TargetId);
 
         if (version != _previewVersion)

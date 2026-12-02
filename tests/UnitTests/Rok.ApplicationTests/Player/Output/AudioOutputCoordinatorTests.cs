@@ -133,6 +133,64 @@ public class AudioOutputCoordinatorTests
         _playerService.Verify(p => p.Pause(), Times.Never);
     }
 
+    [Fact(DisplayName = "coordinator_pauses_when_reopening_the_output_fails_while_playing")]
+    public void OutputLost_Pauses_WhenReopenLeavesTheOutputClosed()
+    {
+        // Arrange
+        GivenDevices(Snapshot(Dac, Speakers, Dac));
+        using AudioOutputCoordinator sut = BuildCoordinator();
+
+        // Act
+        RaiseOutputLost();
+
+        // Assert
+        _engine.Verify(e => e.ReopenOutput(), Times.Once);
+        _playerService.Verify(p => p.Pause(), Times.Once);
+    }
+
+    [Fact(DisplayName = "coordinator_keeps_playing_when_the_output_reopens")]
+    public void OutputLost_KeepsPlaying_WhenReopenSucceeds()
+    {
+        // Arrange
+        GivenDevices(Snapshot(Dac, Speakers, Dac));
+        _engine.SetupGet(e => e.OutputState).Returns(new AudioOutputState(true, Dac, true, EAudioOutputMode.Shared, null, true));
+        using AudioOutputCoordinator sut = BuildCoordinator();
+
+        // Act
+        RaiseOutputLost();
+
+        // Assert
+        _engine.Verify(e => e.ReopenOutput(), Times.Once);
+        _playerService.Verify(p => p.Pause(), Times.Never);
+    }
+
+    [Fact(DisplayName = "coordinator_pauses_once_when_a_failed_reopen_reports_the_output_lost")]
+    public void OutputLost_PausesOnce_WhenFailedReopenRaisesOutputLost()
+    {
+        // Arrange
+        GivenDevices(Snapshot(Dac, Speakers, Dac));
+        EPlaybackState state = EPlaybackState.Playing;
+        int reopenCount = 0;
+        _playerService.SetupGet(p => p.PlaybackState).Returns(() => state);
+        _playerService.Setup(p => p.Pause()).Callback(() => state = EPlaybackState.Paused);
+        _engine.Setup(e => e.ReopenOutput()).Callback(() =>
+        {
+            reopenCount++;
+
+            if (reopenCount == 1)
+                RaiseOutputLost();
+        });
+        using AudioOutputCoordinator sut = BuildCoordinator();
+
+        // Act
+        RaiseOutputLost();
+
+        // Assert
+        Assert.Equal(EPlaybackState.Paused, state);
+        Assert.Equal(2, reopenCount);
+        _playerService.Verify(p => p.Pause(), Times.Once);
+    }
+
     [Fact(DisplayName = "coordinator_applies_new_target_on_output_options_changed")]
     public void OutputOptionsChanged_AppliesNewTarget()
     {

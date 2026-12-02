@@ -160,7 +160,7 @@
 
                             <Grid.ContextFlyout>
                                 <MenuFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
-                                    <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Command="{Binding ViewModel.RemoveFromPlaylistCommand, ElementName=smartPlaylistPage}" CommandParameter="{x:Bind Track.Id}">
+                                    <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Click="OnRemoveFromPlaylistClick" Tag="{x:Bind}">
                                         <MenuFlyoutItem.Icon>
                                             <FontIcon Glyph="&#xECC9;" />
                                         </MenuFlyoutItem.Icon>

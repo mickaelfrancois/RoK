@@ -48,13 +48,31 @@ public class ArtistApiServiceTests
         _musicData.Verify(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>()), Times.Never);
     }
 
-    [Fact(DisplayName = "GetAndUpdateArtistDataAsync should update last-attempt timestamp before calling the API")]
-    public async Task GetAndUpdateArtistDataAsync_ShouldUpdateLastAttempt_BeforeApiCall()
+    [Fact(DisplayName = "a_transient_api_failure_does_not_record_the_artist_last_attempt")]
+    public async Task TransientApiFailure_DoesNotRecordTheArtistLastAttempt()
     {
         // Arrange
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((MusicDataArtistDto?)null);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(((MusicDataArtistDto?)null, false));
+        ArtistApiService sut = BuildService();
+
+        // Act
+        ArtistApiUpdateResult result = await sut.GetAndUpdateArtistDataAsync(artist, _pictureService.Object, _backdropPicture.Object);
+
+        // Assert
+        Assert.Equal(ArtistApiUpdateResult.None, result);
+        Assert.Empty(_mediator.Sent<UpdateArtistGetMetaDataLastAttemptRequest>());
+        Assert.Null(artist.GetMetaDataLastAttempt);
+    }
+
+    [Fact(DisplayName = "a_definitive_not_found_answer_records_the_artist_last_attempt")]
+    public async Task DefinitiveNotFoundAnswer_RecordsTheArtistLastAttempt()
+    {
+        // Arrange
+        ArtistDto artist = new() { Id = 1, Name = "Beatles" };
+        _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(((MusicDataArtistDto?)null, true));
         ArtistApiService sut = BuildService();
 
         // Act
@@ -72,7 +90,7 @@ public class ArtistApiServiceTests
         // Arrange
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((MusicDataArtistDto?)null);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(((MusicDataArtistDto?)null, true));
         ArtistApiService sut = BuildService();
 
         // Act
@@ -89,7 +107,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
         _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>()))
-                  .ReturnsAsync(new MusicDataArtistDto { MusicBrainzID = string.Empty });
+                  .ReturnsAsync((new MusicDataArtistDto { MusicBrainzID = string.Empty }, true));
         ArtistApiService sut = BuildService();
 
         // Act
@@ -106,7 +124,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", PictureUrl = "https://example.com/pic.jpg" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.SetupSequence(p => p.PictureExists(artist.Name)).Returns(false).Returns(true);
         _pictureService.Setup(p => p.GetPictureFilePath(artist.Name)).Returns("C:/tmp/Beatles.jpg");
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
@@ -128,7 +146,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", PictureUrl = "https://example.com/pic.jpg" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -148,7 +166,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", PictureUrl = string.Empty };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(false);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -168,7 +186,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.SetupSequence(b => b.HasBackdrops(artist.Name)).Returns(false).Returns(true);
         _backdropPicture.Setup(b => b.GetArtistPictureFolder(artist.Name)).Returns("C:/tmp/backdrops");
@@ -189,7 +207,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -209,7 +227,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", Biography = "manual bio", FlickrUrl = "old-flickr" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Biography = "api bio", Flickr = "new-flickr" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -229,7 +247,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", Biography = string.Empty, FlickrUrl = "old-flickr" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Biography = "api bio", Flickr = "new-flickr" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -250,7 +268,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "mbid", Members = "members", FormedYear = 1960, SimilarArtists = "similar", Disbanded = true, FlickrUrl = "old-flickr" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Flickr = "new-flickr", Disbanded = false };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -275,7 +293,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", IsLock = true, MusicBrainzID = "old", FlickrUrl = "old-flickr" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Flickr = "new-flickr", PictureUrl = "https://example.com/pic.jpg" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.SetupSequence(p => p.PictureExists(artist.Name)).Returns(false).Returns(true);
         _pictureService.Setup(p => p.GetPictureFilePath(artist.Name)).Returns("C:/tmp/Beatles.jpg");
         _backdropPicture.SetupSequence(b => b.HasBackdrops(artist.Name)).Returns(false).Returns(true);
@@ -311,7 +329,7 @@ public class ArtistApiServiceTests
         };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Flickr = "flickr", Wikipedia = "wiki", BeginYear = 1940, Biography = null, Website = null, Youtube = string.Empty };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -331,7 +349,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "mbid", Disbanded = false };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Disbanded = true };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -351,7 +369,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "local-mbid", BornYear = 1941, DiedYear = 1971, FlickrUrl = "old-flickr" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "api-mbid", BeginYear = 1940, EndYear = 1970, Flickr = "new-flickr" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -374,7 +392,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "mbid" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", BeginYear = 1940, EndYear = 1980 };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -398,7 +416,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "mbid", WikipediaUrl = "https://old.example.com", FlickrUrl = "old-flickr" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Wikipedia = apiUrl, Flickr = "old-flickr" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -425,7 +443,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "mbid" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", PictureUrl = "https://example.com/pic.jpg" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.SetupSequence(p => p.PictureExists(artist.Name)).Returns(false).Returns(true);
         _pictureService.Setup(p => p.GetPictureFilePath(artist.Name)).Returns("C:/tmp/Beatles.jpg");
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
@@ -447,7 +465,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "mbid", WikipediaUrl = "https://mine.example.com", FlickrUrl = null, YoutubeUrl = "" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Wikipedia = "https://api.example.com", Flickr = "api-flickr", Youtube = "api-youtube" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -470,7 +488,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", IsLock = true, FlickrUrl = null };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Flickr = "api-flickr" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();
@@ -490,7 +508,7 @@ public class ArtistApiServiceTests
         ArtistDto artist = new() { Id = 1, Name = "Beatles", MusicBrainzID = "mbid", WikipediaUrl = "https://mine.example.com" };
         MusicDataArtistDto artistApi = new() { MusicBrainzID = "mbid", Wikipedia = "https://api.example.com" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(artistApi);
+        _musicData.Setup(m => m.GetArtistAsync(It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync((artistApi, true));
         _pictureService.Setup(p => p.PictureExists(artist.Name)).Returns(true);
         _backdropPicture.Setup(b => b.HasBackdrops(artist.Name)).Returns(true);
         ArtistApiService sut = BuildService();

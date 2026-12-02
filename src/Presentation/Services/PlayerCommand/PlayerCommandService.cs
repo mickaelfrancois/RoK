@@ -25,7 +25,13 @@ public sealed class PlayerCommandService(IPlayerService playerService, IMediator
 
     public void ToggleMute() => playerService.IsMuted = !playerService.IsMuted;
 
-    public void SetVolume(double volume) => playerService.Volume = Math.Clamp(volume, 0, 100);
+    public void SetVolume(double volume)
+    {
+        if (!double.IsFinite(volume))
+            return;
+
+        playerService.Volume = Math.Clamp(volume, 0, 100);
+    }
 
     public void ToggleShuffle() => playerService.IsShuffleEnabled = !playerService.IsShuffleEnabled;
 
@@ -34,7 +40,7 @@ public sealed class PlayerCommandService(IPlayerService playerService, IMediator
 
     public void Seek(double positionSeconds)
     {
-        if (!playerService.CanSeek)
+        if (!playerService.CanSeek || !double.IsFinite(positionSeconds))
             return;
 
         playerService.Position = Math.Max(0, positionSeconds);

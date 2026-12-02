@@ -139,4 +139,56 @@ public class RadioStreamUrlResolverTests
         // Assert
         result.Should().BeFailure().And.HaveError<OperationError>().And.HaveErrorWithCode("radio.no_stream_in_playlist");
     }
+
+    [Fact(DisplayName = "resolve_returns_a_failure_when_the_request_times_out")]
+    public async Task Resolve_ReturnsAFailure_WhenTheRequestTimesOut()
+    {
+        // Arrange
+        Mock<HttpMessageHandler> handlerMock = new(MockBehavior.Strict);
+        handlerMock.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            .ThrowsAsync(new TaskCanceledException("timeout", new TimeoutException()));
+        RadioStreamUrlResolver resolver = new(new HttpClient(handlerMock.Object));
+
+        // Act
+        Result<string> result = await resolver.ResolveAsync("http://radio/slow.mp3", CancellationToken.None);
+
+        // Assert
+        result.Should().BeFailure().And.HaveError<OperationError>().And.HaveErrorWithCode("radio.fetch_failed");
+    }
+
+    [Fact(DisplayName = "resolve_disposes_the_response_of_a_direct_stream")]
+    public async Task Resolve_DisposesTheResponseOfADirectStream()
+    {
+        // Arrange
+        TrackingContent content = new();
+        content.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue("audio/mpeg");
+        Mock<HttpMessageHandler> handlerMock = new(MockBehavior.Strict);
+        handlerMock.Protected()
+            .Setup<Task<HttpResponseMessage>>("SendAsync", ItExpr.IsAny<HttpRequestMessage>(), ItExpr.IsAny<CancellationToken>())
+            .ReturnsAsync(new HttpResponseMessage(HttpStatusCode.OK) { Content = content });
+        RadioStreamUrlResolver resolver = new(new HttpClient(handlerMock.Object));
+
+        // Act
+        Result<string> result = await resolver.ResolveAsync("http://stream/live.mp3", CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.True(content.IsDisposed);
+    }
+
+    private sealed class TrackingContent : ByteArrayContent
+    {
+        public TrackingContent() : base([1, 2, 3])
+        {
+        }
+
+        public bool IsDisposed { get; private set; }
+
+        protected override void Dispose(bool disposing)
+        {
+            IsDisposed = true;
+            base.Dispose(disposing);
+        }
+    }
 }

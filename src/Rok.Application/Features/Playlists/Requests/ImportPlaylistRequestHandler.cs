@@ -54,6 +54,7 @@ public sealed class ImportPlaylistRequestHandler(
         }
 
         List<(TrackEntity Track, PlaylistFileEntry Entry)> matched = new List<(TrackEntity, PlaylistFileEntry)>();
+        HashSet<long> matchedTrackIds = [];
         int ignored = 0;
 
         foreach (PlaylistFileEntry entry in model.Entries)
@@ -67,6 +68,9 @@ public sealed class ImportPlaylistRequestHandler(
                 ignored++;
                 continue;
             }
+
+            if (!matchedTrackIds.Add(track.Id))
+                continue;
 
             matched.Add((track, entry));
         }

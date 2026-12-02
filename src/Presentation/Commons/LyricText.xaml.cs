@@ -12,7 +12,9 @@ public sealed partial class LyricText : UserControl
 
     public static readonly DependencyProperty LyricColorProperty =
         DependencyProperty.Register(nameof(LyricColor), typeof(SolidColorBrush), typeof(LyricText),
-            new PropertyMetadata(new SolidColorBrush(Colors.White)));
+            new PropertyMetadata(null));
+
+    private readonly SolidColorBrush _defaultLyricColor = new(Colors.White);
 
     public string Text
     {
@@ -22,7 +24,7 @@ public sealed partial class LyricText : UserControl
 
     public SolidColorBrush LyricColor
     {
-        get => (SolidColorBrush)GetValue(LyricColorProperty);
+        get => (SolidColorBrush?)GetValue(LyricColorProperty) ?? _defaultLyricColor;
         set => SetValue(LyricColorProperty, value);
     }
 

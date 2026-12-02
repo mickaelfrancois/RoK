@@ -27,6 +27,7 @@ public partial class PlaylistViewModel : ObservableObject
     private readonly PlaylistExportService _exportService;
 
     private List<TrackViewModel> _originalTracks = [];
+    private bool _isLoading;
 
     public PlaylistHeaderDto Playlist { get; private set; } = new();
     public RangeObservableCollection<TrackViewModel> Tracks { get; set; } = [];
@@ -52,8 +53,17 @@ public partial class PlaylistViewModel : ObservableObject
         get => Playlist.Name;
         set
         {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                OnPropertyChanged();
+                return;
+            }
+
+            if (value == Playlist.Name)
+                return;
+
             Playlist.Name = value;
-            _ = SaveInBackgroundAsync();
+            SaveFromSetter();
         }
     }
 
@@ -62,8 +72,11 @@ public partial class PlaylistViewModel : ObservableObject
         get => Playlist.ShuffleOnPlay;
         set
         {
+            if (value == Playlist.ShuffleOnPlay)
+                return;
+
             Playlist.ShuffleOnPlay = value;
-            _ = SaveInBackgroundAsync();
+            SaveFromSetter();
         }
     }
 
@@ -72,8 +85,11 @@ public partial class PlaylistViewModel : ObservableObject
         get => Playlist.RefreshOnPlay;
         set
         {
+            if (value == Playlist.RefreshOnPlay)
+                return;
+
             Playlist.RefreshOnPlay = value;
-            _ = SaveInBackgroundAsync();
+            SaveFromSetter();
         }
     }
 
@@ -179,24 +195,33 @@ public partial class PlaylistViewModel : ObservableObject
             LoadBackdrop();
         }
 
-        OnPropertyChanged();
+        OnPropertyChanged(string.Empty);
     }
 
     public async Task LoadDataAsync(long playlistId)
     {
         Stopwatch stopwatch = Stopwatch.StartNew();
 
-        await LoadPlaylistAsync(playlistId);
-        await LoadTracksAsync(playlistId);
+        _isLoading = true;
 
-        if (!Tracks.Any() && Playlist.Type == (int)PlaylistType.Smart)
+        try
         {
-            await GenerateAsync();
-            List<TrackViewModel> tracks = await _dataLoader.LoadTracksAsync(playlistId);
-            _tracks = tracks.Select(t => t.Track);
-        }
+            await LoadPlaylistAsync(playlistId);
+            await LoadTracksAsync(playlistId);
 
-        await SavePlaylistAsync();
+            if (!Tracks.Any() && Playlist.Type == (int)PlaylistType.Smart)
+            {
+                await GenerateAsync();
+                List<TrackViewModel> tracks = await _dataLoader.LoadTracksAsync(playlistId);
+                _tracks = tracks.Select(t => t.Track);
+            }
+
+            await SavePlaylistAsync();
+        }
+        finally
+        {
+            _isLoading = false;
+        }
 
         stopwatch.Stop();
         _logger.LogInformation("Playlist {PlaylistId} loaded in {ElapsedMilliseconds}ms", playlistId, stopwatch.ElapsedMilliseconds);
@@ -249,10 +274,16 @@ public partial class PlaylistViewModel : ObservableObject
             return;
 
         LoadPicture();
-        OnPropertyChanged();
+        OnPropertyChanged(string.Empty);
     }
 
+    private void SaveFromSetter()
+    {
+        if (_isLoading)
+            return;
 
+        _ = SaveInBackgroundAsync();
+    }
 
     /// <summary>Saves from a property setter, where nobody awaits: failures are logged instead of vanishing in an unobserved task.</summary>
     private async Task SaveInBackgroundAsync()
@@ -387,8 +418,8 @@ public partial class PlaylistViewModel : ObservableObject
         if (!deleted)
             return;
 
-        _navigationService.RemoveLastEntry();
         _navigationService.NavigateToPlaylists();
+        _navigationService.RemoveLastEntry();
     }
 
     [RelayCommand]

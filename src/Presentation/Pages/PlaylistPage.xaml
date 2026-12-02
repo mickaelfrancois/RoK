@@ -148,7 +148,7 @@
 
                             <Grid.ContextFlyout>
                                 <MenuFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
-                                    <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Command="{Binding ViewModel.RemoveFromPlaylistCommand, ElementName=playlistPage}" CommandParameter="{x:Bind Track.Id}">
+                                    <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Click="OnRemoveFromPlaylistClick" Tag="{x:Bind}">
                                         <MenuFlyoutItem.Icon>
                                             <FontIcon Glyph="&#xECC9;" />
                                         </MenuFlyoutItem.Icon>
@@ -173,7 +173,7 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <TextBlock x:Name="RowIndexText" Style="{StaticResource GridTracksRowIndexTextBlockStyle}" />
-                                <HyperlinkButton Style="{StaticResource GridTracksTitleHyperlinkButtonStyle}" Command="{Binding DataContext.ListenCommand, ElementName=playlistPage}" CommandParameter="{Binding}" />
+                                <HyperlinkButton Style="{StaticResource GridTracksTitleHyperlinkButtonStyle}" Click="OnTrackTitleClick" Tag="{x:Bind}" />
                                 <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Synchronized, Mode=OneWay}" Style="{StaticResource GridTracksSyncLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
                                 <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Plain, Mode=OneWay}" Style="{StaticResource GridTracksPlainLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
                             </StackPanel>

@@ -51,13 +51,31 @@ public class AlbumApiServiceTests
         Assert.Empty(_mediator.Sent<UpdateAlbumGetMetaDataLastAttemptRequest>());
     }
 
-    [Fact(DisplayName = "GetAndUpdateAlbumDataAsync should update last-attempt timestamp before calling the API")]
-    public async Task GetAndUpdateAlbumDataAsync_ShouldUpdateLastAttempt_BeforeApiCall()
+    [Fact(DisplayName = "a_transient_api_failure_does_not_record_the_album_last_attempt")]
+    public async Task TransientApiFailure_DoesNotRecordTheAlbumLastAttempt()
     {
         // Arrange
         AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((MusicDataAlbumDto?)null);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(((MusicDataAlbumDto?)null, false));
+        AlbumApiService sut = BuildService();
+
+        // Act
+        AlbumApiUpdateResult result = await sut.GetAndUpdateAlbumDataAsync(album, _pictureService.Object);
+
+        // Assert
+        Assert.Equal(AlbumApiUpdateResult.None, result);
+        Assert.Empty(_mediator.Sent<UpdateAlbumGetMetaDataLastAttemptRequest>());
+        Assert.Null(album.GetMetaDataLastAttempt);
+    }
+
+    [Fact(DisplayName = "a_definitive_not_found_answer_records_the_album_last_attempt")]
+    public async Task DefinitiveNotFoundAnswer_RecordsTheAlbumLastAttempt()
+    {
+        // Arrange
+        AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist" };
+        _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(((MusicDataAlbumDto?)null, true));
         AlbumApiService sut = BuildService();
 
         // Act
@@ -75,7 +93,7 @@ public class AlbumApiServiceTests
         // Arrange
         AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((MusicDataAlbumDto?)null);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(((MusicDataAlbumDto?)null, true));
         AlbumApiService sut = BuildService();
 
         // Act
@@ -92,7 +110,7 @@ public class AlbumApiServiceTests
         AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
         _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()))
-                  .ReturnsAsync(new MusicDataAlbumDto { MusicBrainzID = string.Empty });
+                  .ReturnsAsync((new MusicDataAlbumDto { MusicBrainzID = string.Empty }, true));
         AlbumApiService sut = BuildService();
 
         // Act
@@ -109,7 +127,7 @@ public class AlbumApiServiceTests
         AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", AlbumPath = "C:/music/Album" };
         MusicDataAlbumDto albumApi = new() { MusicBrainzID = "mbid" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(albumApi);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((albumApi, true));
         _pictureService.SetupSequence(p => p.PictureExists(album.AlbumPath)).Returns(false).Returns(true);
         _pictureService.Setup(p => p.GetPictureFilePath(album.AlbumPath)).Returns("C:/music/Album/cover.jpg");
         AlbumApiService sut = BuildService();
@@ -129,7 +147,7 @@ public class AlbumApiServiceTests
         AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", AlbumPath = "C:/music/Album" };
         MusicDataAlbumDto albumApi = new() { MusicBrainzID = "mbid" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(albumApi);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((albumApi, true));
         _pictureService.Setup(p => p.PictureExists(album.AlbumPath)).Returns(true);
         AlbumApiService sut = BuildService();
 
@@ -148,7 +166,7 @@ public class AlbumApiServiceTests
         AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", AlbumPath = "C:/music/Album", MusicBrainzID = "mbid" };
         MusicDataAlbumDto albumApi = new() { MusicBrainzID = "mbid" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(albumApi);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((albumApi, true));
         _pictureService.SetupSequence(p => p.PictureExists(album.AlbumPath)).Returns(false).Returns(true);
         _pictureService.Setup(p => p.GetPictureFilePath(album.AlbumPath)).Returns("C:/music/Album/cover.jpg");
         AlbumApiService sut = BuildService();
@@ -165,7 +183,7 @@ public class AlbumApiServiceTests
     private Task<AlbumApiUpdateResult> RunAsync(AlbumDto album, MusicDataAlbumDto albumApi)
     {
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(albumApi);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((albumApi, true));
         _pictureService.Setup(p => p.PictureExists(It.IsAny<string>())).Returns(true);
 
         return BuildService().GetAndUpdateAlbumDataAsync(album, _pictureService.Object);
@@ -193,7 +211,7 @@ public class AlbumApiServiceTests
         AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", AlbumPath = "C:/music/Album", IsLock = true };
         MusicDataAlbumDto albumApi = new() { MusicBrainzID = "mbid" };
         _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
-        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(albumApi);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((albumApi, true));
         _pictureService.SetupSequence(p => p.PictureExists(album.AlbumPath)).Returns(false).Returns(true);
         _pictureService.Setup(p => p.GetPictureFilePath(album.AlbumPath)).Returns("C:/music/Album/cover.jpg");
 

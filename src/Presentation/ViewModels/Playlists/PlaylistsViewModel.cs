@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Dispatching;
 using Rok.Application.Features.Playlists.Messages;
+using Rok.Application.Messages;
 using Rok.ViewModels.Playlist;
 using Rok.ViewModels.Playlists.Handlers;
 using Rok.ViewModels.Playlists.Services;
@@ -22,6 +23,7 @@ public partial class PlaylistsViewModel : ObservableObject, IDisposable
     private readonly IMessenger _messenger;
     private readonly DispatcherQueue _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
     private readonly List<IDisposable> _subscriptions = new();
+    private volatile bool _reloadRequested;
 
     public RangeObservableCollection<PlaylistViewModel> Playlists { get; private set; } = [];
 
@@ -65,12 +67,19 @@ public partial class PlaylistsViewModel : ObservableObject, IDisposable
     {
         _subscriptions.Add(_messenger.Subscribe<PlaylistUpdatedMessage>(async (message) => await _updateHandler.HandleAsync(message)));
         _subscriptions.Add(_messenger.Subscribe<PlaylistImportedMessage>(async (message) => await _importedHandler.HandleAsync(message)));
+        _subscriptions.Add(_messenger.Subscribe<LibraryRefreshMessage>(OnLibraryRefresh));
     }
 
     private void SubscribeToEvents()
     {
         _updateHandler.DataChanged += OnDataChanged;
         _importedHandler.DataChanged += OnDataChanged;
+    }
+
+    private void OnLibraryRefresh(LibraryRefreshMessage message)
+    {
+        if (message.ProcessState == LibraryRefreshMessage.EState.Stop)
+            _reloadRequested = true;
     }
 
     private void OnDataChanged(object? sender, EventArgs e)
@@ -82,12 +91,14 @@ public partial class PlaylistsViewModel : ObservableObject, IDisposable
     {
         IsGridView = _appOptions.IsGridView;
 
-        bool mustLoad = forceReload || _dataLoader.ViewModels.Count == 0;
+        bool mustLoad = forceReload || _reloadRequested || _dataLoader.ViewModels.Count == 0;
         if (!mustLoad)
         {
             _logger.LogInformation("Playlists already loaded, skipping reload.");
             return;
         }
+
+        _reloadRequested = false;
 
         await _dataLoader.LoadPlaylistsAsync();
         RefreshPlaylists();

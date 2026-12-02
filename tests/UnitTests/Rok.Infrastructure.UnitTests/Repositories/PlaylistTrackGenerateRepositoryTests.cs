@@ -622,7 +622,7 @@ public class PlaylistTrackGenerateRepositoryTests
             + " WHERE 1=1 "
             + " AND ( " + " (Albums.Name = @param0) " + " ) "
             + " AND (Albums.Name != @param1) "
-            + " AND (Albums.Name NOT LIKE @param2) "
+            + @" AND (Albums.Name NOT LIKE @param2 ESCAPE '\') "
             + " ORDER BY tracks.listencount DESC, RANDOM() "
             + " LIMIT 7 ";
 
@@ -1232,5 +1232,85 @@ public class PlaylistTrackGenerateRepositoryTests
         Assert.Equal(2, result[0].Id);
         Assert.Equal(3, result[1].Id);
         Assert.Equal(1, result[2].Id);
+    }
+
+    [Theory(DisplayName = "skip_count_rule_on_albums_or_artists_sums_the_skips_of_their_tracks")]
+    [InlineData(SmartPlaylistEntity.Albums)]
+    [InlineData(SmartPlaylistEntity.Artists)]
+    public async Task SkipCountRule_OnAlbumsOrArtists_ShouldSumTrackSkips(SmartPlaylistEntity entity)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET skipCount = 3 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET skipCount = 4 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET skipCount = 1 WHERE id = 3");
+        PlaylistFilterDto filter = new()
+        {
+            Entity = entity,
+            Field = SmartPlaylistField.SkipCount,
+            FieldType = SmartPlaylistFieldType.Int,
+            Operator = SmartPlaylistOperator.GreaterThan,
+            Value = "5"
+        };
+
+        // Act
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+
+        // Assert
+        Assert.Equal([1L, 2L], generated.Select(t => t.Id).Order());
+        Assert.Equal(2, count);
+    }
+
+    [Fact(DisplayName = "between_int_rule_with_reversed_bounds_keeps_the_rows_in_range")]
+    public async Task BetweenIntRule_WithReversedBounds_ShouldKeepRowsInRange()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 10 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 50 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 90 WHERE id = 3");
+        PlaylistFilterDto filter = new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.Score,
+            FieldType = SmartPlaylistFieldType.Int,
+            Operator = SmartPlaylistOperator.Between,
+            Value = "60",
+            Value2 = "40"
+        };
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+
+        // Assert
+        Assert.Equal(1, count);
+    }
+
+    [Theory(DisplayName = "contains_rule_treats_like_wildcards_as_literal_characters")]
+    [InlineData("%")]
+    [InlineData("_")]
+    public async Task ContainsRule_ShouldTreatWildcardsAsLiterals(string wildcard)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET title = @title WHERE id = 1", new { title = $"100{wildcard} live" });
+        PlaylistFilterDto filter = new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = SmartPlaylistOperator.Contains,
+            Value = wildcard
+        };
+
+        // Act
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(1, Assert.Single(generated).Id);
     }
 }

@@ -8,6 +8,7 @@ namespace Rok.ViewModels.Artist.Services;
 public class ArtistEditService(IMediator mediator, IDialogService dialogService, IAppOptions appOptions, IStringResourceProvider strings, ILogger<ArtistEditService> logger)
 {
     private const int MaxSuggestions = 8;
+    private const int MinYear = 1000;
 
     private ArtistRenamePreview? _validatedPreview;
 
@@ -38,9 +39,9 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         if (edited is null)
             return ArtistEditResult.Nothing;
 
-        int? formedYear = ParseYear(edited.FormedYear);
-        int? bornYear = ParseYear(edited.BornYear);
-        int? diedYear = ParseYear(edited.DiedYear);
+        int? formedYear = ParseYear(edited.FormedYear, artist.FormedYear);
+        int? bornYear = ParseYear(edited.BornYear, artist.BornYear);
+        int? diedYear = ParseYear(edited.DiedYear, artist.DiedYear);
 
         UpdateArtistRequest command = new() { Id = artist.Id };
         command.MusicBrainzID.Set(edited.MusicBrainzID);
@@ -52,7 +53,13 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         command.Members.Set(edited.Members);
         command.Biography.Set(edited.Biography);
 
-        await mediator.Send(command);
+        Result<bool> updated = await mediator.Send(command);
+
+        if (updated.IsFailure)
+        {
+            logger.LogError("Failed to update artist {ArtistId}. Error: {Error}", artist.Id, updated.Errors[0]);
+            return ArtistEditResult.Nothing;
+        }
 
         artist.MusicBrainzID = edited.MusicBrainzID;
         artist.FormedYear = formedYear;
@@ -345,17 +352,29 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         public IReadOnlyList<ArtistMergeChoice>? Artists { get; set; }
     }
 
-    /// <summary>Parses a year typed in the dialog; empty or non-numeric input maps to <see langword="null"/>.</summary>
-    private static int? ParseYear(string? value)
+    /// <summary>Parses a year typed in the dialog; empty input clears the year, and input that is not a plausible year keeps <paramref name="existing"/>.</summary>
+    private static int? ParseYear(string? value, int? existing)
     {
-        return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int year)
-            ? year
-            : null;
+        if (string.IsNullOrWhiteSpace(value))
+            return null;
+
+        bool valid = int.TryParse(value.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out int year)
+            && year >= MinYear
+            && year <= DateTime.UtcNow.Year + 1;
+
+        return valid ? year : existing;
     }
 
     public async Task UpdateFavoriteAsync(ArtistDto artist, bool isFavorite)
     {
-        await mediator.Send(new UpdateArtistFavoriteRequest(artist.Id, isFavorite));
+        Result<bool> result = await mediator.Send(new UpdateArtistFavoriteRequest(artist.Id, isFavorite));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to update the favorite flag of artist {ArtistId}. Error: {Error}", artist.Id, result.Errors[0]);
+            return;
+        }
+
         artist.IsFavorite = isFavorite;
     }
 

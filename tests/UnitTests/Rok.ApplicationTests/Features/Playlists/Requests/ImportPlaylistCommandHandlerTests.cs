@@ -82,6 +82,38 @@ public sealed class ImportPlaylistRequestHandlerTests : IDisposable
         }
     }
 
+    [Fact(DisplayName = "a_file_listed_twice_creates_a_single_playlist_track")]
+    public async Task A_file_listed_twice_creates_a_single_playlist_track()
+    {
+        // Arrange
+        string path = WritePlaylistFile("dummy");
+        try
+        {
+            _reader.Setup(r => r.ReadAsync(It.IsAny<Stream>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                   .ReturnsAsync(Model("Twice",
+                        ("D:\\a.mp3", "A", "Aa", TimeSpan.FromSeconds(100)),
+                        ("D:\\b.mp3", "B", "Bb", TimeSpan.FromSeconds(50)),
+                        ("D:\\a.mp3", "A", "Aa", TimeSpan.FromSeconds(100))));
+            _trackRepository.Setup(r => r.GetByFilePathAsync("D:\\a.mp3", It.IsAny<CancellationToken>())).ReturnsAsync(new TrackEntity { Id = 11, Duration = 100 });
+            _trackRepository.Setup(r => r.GetByFilePathAsync("D:\\b.mp3", It.IsAny<CancellationToken>())).ReturnsAsync(new TrackEntity { Id = 12, Duration = 50 });
+
+            ImportPlaylistRequestHandler sut = BuildHandler();
+
+            // Act
+            Result<PlaylistImportResult> result = await sut.Handle(new ImportPlaylistRequest(path), CancellationToken.None);
+
+            // Assert
+            result.Should().BeSuccess();
+            Assert.Equal(2, result.Value.MatchedCount);
+            List<long> trackIds = _connection.Query<long>("SELECT trackId FROM playlisttracks WHERE playlistId = @id ORDER BY position", new { id = result.Value.PlaylistId }).ToList();
+            Assert.Equal([11L, 12L], trackIds);
+        }
+        finally
+        {
+            File.Delete(path);
+        }
+    }
+
     [Fact(DisplayName = "skipped_when_zero_tracks_match")]
     public async Task Skipped_when_zero_tracks_match()
     {

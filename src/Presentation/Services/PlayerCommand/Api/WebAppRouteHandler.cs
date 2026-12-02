@@ -40,7 +40,7 @@ public sealed class WebAppRouteHandler(string defaultRoot, IAppOptions options, 
 
             return WebApiResult.Binary(content, WebAssetContentType.FromPath(file));
         }
-        catch (IOException ex)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             logger.LogError(ex, "Failed to read web companion asset {File}", file);
             return WebApiResult.NotFound();

@@ -361,4 +361,52 @@ public class UpdateAlbumRequestHandlerTests
         // Assert
         result.Should().BeFailure().And.HaveError<OperationError>().And.HaveErrorWithCode("album.update_failed");
     }
+
+    [Theory(DisplayName = "changing_live_or_best_of_recomputes_the_library_counters")]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    public async Task Handle_ChangingLiveOrBestOf_RecomputesTheLibraryCounters(bool setLive, bool setBestOf)
+    {
+        // Arrange
+        AlbumEntity entity = new() { Id = 1, IsLive = false, IsBestOf = false };
+        Mock<IAlbumRepository> repository = new();
+        repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
+        repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
+        UpdateAlbumRequestHandler handler = new(repository.Object);
+
+        UpdateAlbumRequest command = new() { Id = 1, Kind = RepositoryConnectionKind.Background };
+        command.IsLive.Set(setLive);
+        command.IsBestOf.Set(setBestOf);
+
+        // Act
+        Result<bool> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        repository.Verify(r => r.UpdateLibraryCountersAsync(1, RepositoryConnectionKind.Background, It.IsAny<CancellationToken>()), Times.Once);
+        repository.Verify(r => r.UpdateAsync(entity, RepositoryConnectionKind.Background), Times.Once);
+    }
+
+    [Fact(DisplayName = "setting_live_and_best_of_to_their_current_values_does_not_recompute_the_counters")]
+    public async Task Handle_UnchangedLiveAndBestOf_DoesNotRecomputeTheCounters()
+    {
+        // Arrange
+        AlbumEntity entity = new() { Id = 1, IsLive = true, IsBestOf = false };
+        Mock<IAlbumRepository> repository = new();
+        repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
+        repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
+        UpdateAlbumRequestHandler handler = new(repository.Object);
+
+        UpdateAlbumRequest command = new() { Id = 1 };
+        command.IsLive.Set(true);
+        command.IsBestOf.Set(false);
+        command.Label.Set("Label");
+
+        // Act
+        Result<bool> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        repository.Verify(r => r.UpdateLibraryCountersAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

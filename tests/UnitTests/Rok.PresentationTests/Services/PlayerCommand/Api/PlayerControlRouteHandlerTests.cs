@@ -133,4 +133,36 @@ public class PlayerControlRouteHandlerTests
         // Assert
         Assert.Equal(404, result.StatusCode);
     }
+
+    [Theory(DisplayName = "HandleAsync should return BadRequest for a non finite volume or position")]
+    [InlineData("/api/player/volume/NaN")]
+    [InlineData("/api/player/volume/Infinity")]
+    [InlineData("/api/player/seek/nan")]
+    [InlineData("/api/player/seek/-infinity")]
+    public async Task HandleAsync_ShouldReturnBadRequest_ForNonFiniteNumbers(string path)
+    {
+        // Arrange
+        PlayerControlRouteHandler sut = BuildHandler();
+
+        // Act
+        WebApiResult result = await sut.HandleAsync(path);
+
+        // Assert
+        Assert.Equal(400, result.StatusCode);
+        _commandService.Verify(c => c.SetVolume(It.IsAny<double>()), Times.Never);
+        _commandService.Verify(c => c.Seek(It.IsAny<double>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "HandleAsync should return BadRequest for a truncated queue path")]
+    public async Task HandleAsync_ShouldReturnBadRequest_ForTruncatedQueuePath()
+    {
+        // Arrange
+        PlayerControlRouteHandler sut = BuildHandler();
+
+        // Act
+        WebApiResult result = await sut.HandleAsync("/api/player/queue/play");
+
+        // Assert
+        Assert.Equal(400, result.StatusCode);
+    }
 }

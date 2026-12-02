@@ -74,4 +74,20 @@ public class TelemetryClientTests
         Assert.Contains(" ---> ", result);
         Assert.Contains("[COMException 0x8001010E] ", result);
     }
+
+    [Fact(DisplayName = "build_full_message_masks_user_file_paths")]
+    public void BuildFullMessage_WithFilePath_MasksIt()
+    {
+        // Arrange
+        UnauthorizedAccessException inner = new(@"Access to the path 'C:\Users\jane\Music\Les Noces\01 - Intro.flac' is denied.");
+        IOException outer = new(@"Could not copy \\nas\share\jane\cover.jpg", inner);
+
+        // Act
+        string result = TelemetryClient.BuildFullMessage(outer);
+
+        // Assert
+        Assert.DoesNotContain("jane", result);
+        Assert.Contains("Access to the path '<path>' is denied.", result);
+        Assert.Contains("Could not copy <path>", result);
+    }
 }

@@ -15,13 +15,14 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
 
     public async Task<InsightsDto> GetInsightsAsync(DateTime month)
     {
-        DateTime startDate = new(month.Year, month.Month, 1, 0, 0, 0, month.Kind);
-        DateTime endDate = startDate.AddMonths(1).AddTicks(-1);
-        DateTime previousStart = startDate.AddMonths(-1);
+        DateTime localMonth = month.Kind == DateTimeKind.Utc ? ToLocal(month) : month;
+        DateTime startDate = new(localMonth.Year, localMonth.Month, 1);
+        DateTime endDate = ToUtc(startDate.AddMonths(1)).AddTicks(-1);
+        DateTime previousStart = ToUtc(startDate.AddMonths(-1));
 
         IEnumerable<RawListeningEvent> rows = await _connection.QueryAsync<RawListeningEvent>(RawListeningEventsSql, new { previousStart, endDate });
 
-        List<RawListeningEvent> allEvents = rows.ToList();
+        List<RawListeningEvent> allEvents = rows.Select(e => e with { PlayedAt = ToLocal(e.PlayedAt) }).ToList();
         List<RawListeningEvent> currentEvents = allEvents.Where(e => e.PlayedAt >= startDate).ToList();
         List<RawListeningEvent> previousEvents = allEvents.Where(e => e.PlayedAt < startDate).ToList();
 
@@ -90,8 +91,8 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         {
             CompletedListenCount = completedEvents.Count,
             TotalDurationPlayedSeconds = playedEvents.Sum(e => e.DurationPlayed),
-            FirstListenedAt = playedEvents.Count > 0 ? playedEvents.Min(e => e.PlayedAt) : null,
-            LastListenedAt = playedEvents.Count > 0 ? playedEvents.Max(e => e.PlayedAt) : null,
+            FirstListenedAt = playedEvents.Count > 0 ? DateTime.SpecifyKind(playedEvents.Min(e => e.PlayedAt), DateTimeKind.Utc) : null,
+            LastListenedAt = playedEvents.Count > 0 ? DateTime.SpecifyKind(playedEvents.Max(e => e.PlayedAt), DateTimeKind.Utc) : null,
             PeakHour = GetScopedPeakHour(playedEvents),
             MonthlyListens = GetMonthlyListens(completedEvents),
             ListenedTrackIds = completedEvents.Select(e => e.TrackId).Distinct().ToList(),
@@ -99,11 +100,21 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         };
     }
 
-    private static int GetScopedPeakHour(List<RawScopedListeningEvent> events)
+    private DateTime ToLocal(DateTime utc)
+    {
+        return TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(utc, DateTimeKind.Utc), _timeProvider.LocalTimeZone);
+    }
+
+    private DateTime ToUtc(DateTime local)
+    {
+        return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(local, DateTimeKind.Unspecified), _timeProvider.LocalTimeZone);
+    }
+
+    private int GetScopedPeakHour(List<RawScopedListeningEvent> events)
     {
         if (events.Count == 0) return -1;
         return events
-            .GroupBy(e => e.PlayedAt.Hour)
+            .GroupBy(e => ToLocal(e.PlayedAt).Hour)
             .OrderByDescending(g => g.Count())
             .ThenBy(g => g.Key)
             .First().Key;
@@ -111,11 +122,12 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
 
     private List<MonthlyListenCountDto> GetMonthlyListens(List<RawScopedListeningEvent> completedEvents)
     {
-        DateTime now = _timeProvider.GetUtcNow().UtcDateTime;
-        DateTime currentMonth = new(now.Year, now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        DateTime now = ToLocal(_timeProvider.GetUtcNow().UtcDateTime);
+        DateTime currentMonth = new(now.Year, now.Month, 1);
 
         Dictionary<(int Year, int Month), int> counts = completedEvents
-            .GroupBy(e => (e.PlayedAt.Year, e.PlayedAt.Month))
+            .Select(e => ToLocal(e.PlayedAt))
+            .GroupBy(playedAt => (playedAt.Year, playedAt.Month))
             .ToDictionary(g => g.Key, g => g.Count());
 
         List<MonthlyListenCountDto> months = new(12);

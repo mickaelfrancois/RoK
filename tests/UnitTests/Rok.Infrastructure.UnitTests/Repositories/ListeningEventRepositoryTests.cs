@@ -14,7 +14,7 @@ public class ListeningEventRepositoryTests
     private static SqliteDatabaseFixture CreateFixture() => new();
 
     private static ListeningEventRepository CreateRepository(SqliteDatabaseFixture fixture)
-        => new(fixture.Connection, fixture.Connection, NullLogger<ListeningEventRepository>.Instance, TimeProvider.System);
+        => new(fixture.Connection, fixture.Connection, NullLogger<ListeningEventRepository>.Instance, new FakeTimeProvider());
 
     private static ListeningEventRepository CreateRepository(SqliteDatabaseFixture fixture, TimeProvider timeProvider)
         => new(fixture.Connection, fixture.Connection, NullLogger<ListeningEventRepository>.Instance, timeProvider);
@@ -875,5 +875,67 @@ public class ListeningEventRepositoryTests
         Assert.Equal(1, stats.CompletedListenCount);
         long albumId = Assert.Single(stats.ListenedAlbumIds);
         Assert.Equal(1, albumId);
+    }
+
+    private static FakeTimeProvider CreateShiftedTimeProvider()
+    {
+        FakeTimeProvider timeProvider = new(new DateTimeOffset(2026, 4, 15, 12, 0, 0, TimeSpan.Zero));
+        timeProvider.SetLocalTimeZone(TimeZoneInfo.CreateCustomTimeZone("Test+05", TimeSpan.FromHours(5), "Test+05", "Test+05"));
+        return timeProvider;
+    }
+
+    [Fact(DisplayName = "GetInsightsAsync should group peak hour and heatmap by local time")]
+    public async Task GetInsightsAsync_ShouldGroupByLocalTime()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture, CreateShiftedTimeProvider());
+        DateTime apr5 = new(2026, 4, 5, 0, 0, 0, DateTimeKind.Utc);
+        await InsertEventAsync(fixture, 1, 1, 1, 1, apr5.AddHours(8));
+        await InsertEventAsync(fixture, 2, 1, 1, 2, apr5.AddHours(20).AddMinutes(30));
+        await InsertEventAsync(fixture, 3, 2, 2, 1, apr5.AddHours(20).AddMinutes(40));
+
+        // Act
+        InsightsDto insights = await repo.GetInsightsAsync(CurrentMonth);
+
+        // Assert
+        Assert.Equal(1, insights.GlobalPeakHour);
+        Assert.Equal(2, insights.HeatmapCells.Single(c => c.DayOfWeek == 0 && c.Hour == 1).Count);
+        Assert.Equal(1, insights.SessionStats.MostCommonStartHour);
+    }
+
+    [Fact(DisplayName = "GetInsightsAsync should place an event in the local month it was played in")]
+    public async Task GetInsightsAsync_ShouldUseLocalMonthBounds()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture, CreateShiftedTimeProvider());
+        await InsertEventAsync(fixture, 1, 1, 1, 1, new DateTime(2026, 3, 31, 21, 0, 0, DateTimeKind.Utc));
+
+        // Act
+        InsightsDto insights = await repo.GetInsightsAsync(new DateTime(2026, 4, 15, 12, 0, 0, DateTimeKind.Utc));
+
+        // Assert
+        Assert.Equal(1, insights.TracksPlayed);
+        Assert.Equal(0, insights.PreviousTracksPlayed);
+    }
+
+    [Fact(DisplayName = "GetAlbumListeningStatsAsync should compute peak hour and months in local time")]
+    public async Task GetAlbumListeningStatsAsync_ShouldUseLocalTime()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture, CreateShiftedTimeProvider());
+        DateTime mar31 = new(2026, 3, 31, 21, 0, 0, DateTimeKind.Utc);
+        await InsertEventAsync(fixture, 1, 1, 1, 1, mar31);
+        await InsertEventAsync(fixture, 2, 1, 1, 2, mar31.AddMinutes(10));
+
+        // Act
+        ListeningStatsDto stats = await repo.GetAlbumListeningStatsAsync(1);
+
+        // Assert
+        Assert.Equal(2, stats.PeakHour);
+        Assert.Equal(2, stats.MonthlyListens[11].Count);
+        Assert.Equal(0, stats.MonthlyListens[10].Count);
     }
 }

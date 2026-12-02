@@ -6,6 +6,7 @@ using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Albums.Services;
 using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Features.Artists.Services;
+using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Shared;
 
@@ -40,7 +41,7 @@ public class PostImportApiEnrichmentTask(
 
             try
             {
-                Result<ArtistDto> result = await mediator.Send(new GetArtistByIdRequest(artistId), cancellationToken);
+                Result<ArtistDto> result = await mediator.Send(new GetArtistByIdRequest(artistId) { Kind = RepositoryConnectionKind.Background }, cancellationToken);
 
                 if (!result.IsSuccess)
                 {
@@ -48,7 +49,7 @@ public class PostImportApiEnrichmentTask(
                     continue;
                 }
 
-                await artistApiService.GetAndUpdateArtistDataAsync(result.Value, artistPictureService, backdropPicture, cancellationToken);
+                await artistApiService.GetAndUpdateArtistDataAsync(result.Value, artistPictureService, backdropPicture, ArtistApiMergeMode.Default, RepositoryConnectionKind.Background, cancellationToken);
                 enriched++;
             }
             catch (Exception ex)
@@ -72,7 +73,7 @@ public class PostImportApiEnrichmentTask(
 
             try
             {
-                Result<AlbumDto> result = await mediator.Send(new GetAlbumByIdRequest(albumId), cancellationToken);
+                Result<AlbumDto> result = await mediator.Send(new GetAlbumByIdRequest(albumId) { Kind = RepositoryConnectionKind.Background }, cancellationToken);
 
                 if (!result.IsSuccess)
                 {
@@ -80,7 +81,7 @@ public class PostImportApiEnrichmentTask(
                     continue;
                 }
 
-                await albumApiService.GetAndUpdateAlbumDataAsync(result.Value, albumPictureService, cancellationToken);
+                await albumApiService.GetAndUpdateAlbumDataAsync(result.Value, albumPictureService, RepositoryConnectionKind.Background, cancellationToken);
                 enriched++;
             }
             catch (Exception ex)

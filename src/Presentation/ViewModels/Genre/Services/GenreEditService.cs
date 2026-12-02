@@ -6,7 +6,11 @@ public class GenreEditService(IMediator mediator)
 {
     public async Task UpdateFavoriteAsync(GenreDto genre, bool isFavorite)
     {
-        await mediator.Send(new UpdateGenreFavoriteRequest(genre.Id, isFavorite));
+        Result<bool> result = await mediator.Send(new UpdateGenreFavoriteRequest(genre.Id, isFavorite));
+
+        if (result.IsFailure)
+            return;
+
         genre.IsFavorite = isFavorite;
     }
 }

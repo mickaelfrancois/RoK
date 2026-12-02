@@ -8,8 +8,8 @@ using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Player;
 using Rok.Application.Services;
 using Rok.Application.Tag;
-using Rok.Domain.Interfaces.Entities;
 using Rok.Domain.Enums;
+using Rok.Domain.Interfaces.Entities;
 
 namespace Rok.ApplicationTests.Features.Albums.Edit;
 
@@ -139,7 +139,9 @@ public class AlbumEditServiceTests
     private static TagWriteResult Written(TagWriteRequest request)
     {
         TagChanges changes = request.Changes;
-        TagFieldValues values = Values(changes.Album ?? "Old", changes.Artist ?? "Old Artist", changes.Year ?? 1999, changes.Genre ?? "Rock");
+        TagFieldValues values = Values(changes.Album ?? "Old", changes.Artist ?? "Old Artist", changes.Year ?? 1999, changes.Genre ?? "Rock")
+            with
+        { Disc = changes.Disc, IsCompilation = changes.IsCompilation ?? false };
 
         return new TagWriteResult(request.FilePath, ETagWriteOutcome.Succeeded, ETagWriteReason.None, FileDate, 100) { Values = values };
     }

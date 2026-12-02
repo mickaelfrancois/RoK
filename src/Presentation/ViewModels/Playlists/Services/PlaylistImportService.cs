@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Threading;
 using Rok.Application.Features.Playlists;
 using Rok.Application.Features.Playlists.Requests;
@@ -8,6 +9,7 @@ public sealed class PlaylistImportService(
     IMediator _mediator,
     IPlaylistFilePickerService _picker,
     IMessenger _messenger,
+    IStringResourceProvider _strings,
     ILogger<PlaylistImportService> _logger)
 {
     public async Task RunAsync(CancellationToken cancellationToken)
@@ -52,15 +54,15 @@ public sealed class PlaylistImportService(
         _messenger.Send(BuildToast(imported, tracksTotal, ignoredTotal, skipped, failed));
     }
 
-    private static ShowNotificationMessage BuildToast(int imported, int tracks, int ignored, int skipped, int failed)
+    private ShowNotificationMessage BuildToast(int imported, int tracks, int ignored, int skipped, int failed)
     {
-        string message = $"{imported} importée(s) — {tracks} piste(s), {ignored} ignorée(s)";
+        string message = string.Format(CultureInfo.CurrentCulture, _strings.GetString("playlistImportSummary"), imported, tracks, ignored);
 
         if (skipped > 0)
-            message += $" — {skipped} vide(s) ignorée(s)";
+            message += string.Format(CultureInfo.CurrentCulture, _strings.GetString("playlistImportSkipped"), skipped);
 
         if (failed > 0)
-            message += $" — {failed} en échec";
+            message += string.Format(CultureInfo.CurrentCulture, _strings.GetString("playlistImportFailed"), failed);
 
         NotificationType type = (imported == 0 && (skipped > 0 || failed > 0))
             ? NotificationType.Warning

@@ -8,12 +8,16 @@ public sealed class M3u8PlaylistReader : IPlaylistFormatReader
 {
     private const string ExtinfPrefix = "#EXTINF:";
     private const string ArtistTitleSeparator = " - ";
+    private const int WindowsWesternCodePage = 1252;
+
+    private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
     public ExportPlaylistFormat Format => ExportPlaylistFormat.M3u8;
 
     public async Task<PlaylistFileModel> ReadAsync(Stream stream, string fileNameHint, CancellationToken cancellationToken)
     {
-        using StreamReader reader = new(stream, Encoding.UTF8, detectEncodingFromByteOrderMarks: true, bufferSize: 1024, leaveOpen: true);
+        string content = await DecodeAsync(stream, fileNameHint, cancellationToken);
+        using StringReader reader = new(content);
 
         List<PlaylistFileEntry> entries = new();
         TimeSpan? pendingDuration = null;
@@ -47,6 +51,40 @@ public sealed class M3u8PlaylistReader : IPlaylistFormatReader
 
         string name = Path.GetFileNameWithoutExtension(fileNameHint);
         return new PlaylistFileModel(name, entries);
+    }
+
+    private static async Task<string> DecodeAsync(Stream stream, string fileNameHint, CancellationToken cancellationToken)
+    {
+        using MemoryStream buffer = new();
+        await stream.CopyToAsync(buffer, cancellationToken);
+        byte[] bytes = buffer.ToArray();
+
+        bool isLegacyM3u = string.Equals(Path.GetExtension(fileNameHint), ".m3u", StringComparison.OrdinalIgnoreCase);
+
+        if (!isLegacyM3u || HasByteOrderMark(bytes))
+        {
+            using StreamReader reader = new(new MemoryStream(bytes), Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+            return await reader.ReadToEndAsync(cancellationToken);
+        }
+
+        try
+        {
+            return StrictUtf8.GetString(bytes);
+        }
+        catch (DecoderFallbackException)
+        {
+            Encoding ansi = CodePagesEncodingProvider.Instance.GetEncoding(WindowsWesternCodePage) ?? Encoding.Latin1;
+            return ansi.GetString(bytes);
+        }
+    }
+
+    private static bool HasByteOrderMark(byte[] bytes)
+    {
+        ReadOnlySpan<byte> span = bytes;
+
+        return span.StartsWith(Encoding.UTF8.Preamble)
+            || span.StartsWith(Encoding.Unicode.Preamble)
+            || span.StartsWith(Encoding.BigEndianUnicode.Preamble);
     }
 
     private static void ParseExtinf(string line, out TimeSpan? duration, out string? artist, out string? title)

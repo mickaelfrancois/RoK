@@ -6,6 +6,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Dto;
 using Rok.Application.Features.Radios.Requests;
+using Rok.Application.Messages;
 using Rok.ViewModels.Radio.Services;
 
 namespace Rok.ViewModels.Radio;
@@ -16,6 +17,7 @@ public sealed partial class RadiosViewModel : ObservableObject
     private readonly RadioPictureService _pictureService;
     private readonly RadioSuggestionsService _suggestionsService;
     private readonly IResourceService _resourceService;
+    private readonly IMessenger _messenger;
     private bool _suggestionsLoaded;
 
     public ObservableCollection<RadioTileViewModel> Stations { get; } = [];
@@ -40,12 +42,13 @@ public sealed partial class RadiosViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(ShowEmptyMessage))]
     public partial bool IsLoadingSuggestions { get; set; }
 
-    public RadiosViewModel(IMediator mediator, RadioPictureService pictureService, RadioSuggestionsService suggestionsService, IResourceService resourceService)
+    public RadiosViewModel(IMediator mediator, RadioPictureService pictureService, RadioSuggestionsService suggestionsService, IResourceService resourceService, IMessenger messenger)
     {
         _mediator = mediator;
         _pictureService = pictureService;
         _suggestionsService = suggestionsService;
         _resourceService = resourceService;
+        _messenger = messenger;
         Stations.CollectionChanged += OnCollectionChanged;
         Suggestions.CollectionChanged += OnCollectionChanged;
     }
@@ -102,12 +105,34 @@ public sealed partial class RadiosViewModel : ObservableObject
     }
 
     [RelayCommand]
-    public Task PlayAsync(RadioTileViewModel tile) =>
-        _mediator.Send(new PlayRadioStationByIdRequest { Id = tile.Id });
+    public async Task PlayAsync(RadioTileViewModel tile)
+    {
+        Result<bool> result = await _mediator.Send(new PlayRadioStationByIdRequest { Id = tile.Id });
+
+        if (result.IsFailure)
+        {
+            _messenger.Send(new ShowNotificationMessage
+            {
+                Message = _resourceService.GetString("radioErrorFetchFailed"),
+                Type = NotificationType.Error
+            });
+        }
+    }
 
     [RelayCommand]
-    public Task PlaySuggestionAsync(RadioSearchResultDto station) =>
-        _suggestionsService.PlayAsync(station, SuggestionSource);
+    public async Task PlaySuggestionAsync(RadioSearchResultDto station)
+    {
+        bool played = await _suggestionsService.PlayAsync(station, SuggestionSource);
+
+        if (!played)
+        {
+            _messenger.Send(new ShowNotificationMessage
+            {
+                Message = _resourceService.GetString("radioErrorFetchFailed"),
+                Type = NotificationType.Error
+            });
+        }
+    }
 
     [RelayCommand]
     public async Task AddSuggestionAsync(RadioSearchResultDto station)

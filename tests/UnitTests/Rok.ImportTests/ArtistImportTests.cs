@@ -17,6 +17,23 @@ public class ArtistImportTests
         Assert.Null(import.GetFromCache(""));
     }
 
+    [Fact(DisplayName = "get_from_cache_finds_an_artist_whose_tag_ends_with_a_zero_width_space")]
+    public async Task GetFromCache_TrailingZeroWidthSpace_ShouldFindTheArtist()
+    {
+        // Arrange
+        Mock<IArtistRepository> repository = new();
+        repository.Setup(r => r.GetAllAsync(It.IsAny<RepositoryConnectionKind>())).ReturnsAsync([new ArtistEntity { Id = 1, Name = "Foo" }]);
+        ArtistImport import = new(repository.Object, TimeProvider.System);
+        await import.LoadCacheAsync();
+
+        // Act
+        ArtistCacheItem? artist = import.GetFromCache("Foo​");
+
+        // Assert
+        Assert.NotNull(artist);
+        Assert.Equal(1L, artist.Id);
+    }
+
     [Fact(DisplayName = "LoadCache should populate the cache case-insensitively")]
     public async Task LoadCache_ShouldPopulateCache_CaseInsensitively()
     {

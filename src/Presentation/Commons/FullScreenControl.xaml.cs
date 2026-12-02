@@ -45,8 +45,11 @@ public sealed partial class FullScreenControl : UserControl
             list.ScrollIntoView(e.AddedItems[0]);
     }
 
-    public async Task TrackChangedAsync(TrackDto newTrack, TrackDto? previousTrack)
+    public async Task TrackChangedAsync(TrackDto? newTrack, TrackDto? previousTrack)
     {
+        if (newTrack == null)
+            return;
+
         _logger.LogDebug("Track changed - updating full screen view.");
 
         CancellationToken ct;
@@ -186,7 +189,7 @@ public sealed partial class FullScreenControl : UserControl
             if (ct.IsCancellationRequested)
                 return;
 
-            BackdropImage.Source = new BitmapImage(new Uri($"file:///{backdropPath}"));
+            BackdropImage.Source = backdropPath == null ? null : new BitmapImage(new Uri(backdropPath, UriKind.Absolute));
 
             _kenBurnsStoryboard?.Stop();
             _kenBurnsStoryboard?.Begin();

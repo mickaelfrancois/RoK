@@ -73,7 +73,7 @@ public static class WebApiOriginGuard
     private static bool IsPrivateAddress(IPAddress address)
     {
         if (address.AddressFamily != AddressFamily.InterNetwork)
-            return address.IsIPv6LinkLocal || address.IsIPv6SiteLocal;
+            return address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || IsUniqueLocalIPv6(address);
 
         byte[] bytes = address.GetAddressBytes();
 
@@ -83,7 +83,12 @@ public static class WebApiOriginGuard
             172 => bytes[1] is >= 16 and <= 31,
             192 => bytes[1] == 168,
             169 => bytes[1] == 254,
+            100 => bytes[1] is >= 64 and <= 127,
             _ => false
         };
     }
+
+
+    private static bool IsUniqueLocalIPv6(IPAddress address) =>
+        address.AddressFamily == AddressFamily.InterNetworkV6 && (address.GetAddressBytes()[0] & 0xFE) == 0xFC;
 }

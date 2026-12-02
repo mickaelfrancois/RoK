@@ -42,7 +42,11 @@ public class AlbumMergeRequestHandlerTests
         _writer.Setup(w => w.CheckAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new TagWriteCheck(MusicFile, ETagWriteReason.None, "Artist") { FileDateModified = DateTimeOffset.UnixEpoch, Size = 1, Current = new TagFieldValues("T", 1, null, "", null) { Album = "Src", Artist = "Artist" } }]);
         _writer.Setup(w => w.WriteAsync(It.IsAny<IReadOnlyList<TagWriteRequest>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new TagWriteResult(MusicFile, ETagWriteOutcome.Succeeded, ETagWriteReason.None, DateTimeOffset.UnixEpoch, 1) { Values = new TagFieldValues("T", 1, 3, "", null) { Album = "Target", Disc = 3 } }]);
+            .ReturnsAsync((IReadOnlyList<TagWriteRequest> requests, CancellationToken _) => (IReadOnlyList<TagWriteResult>)
+                [new TagWriteResult(MusicFile, ETagWriteOutcome.Succeeded, ETagWriteReason.None, DateTimeOffset.UnixEpoch, 1)
+                {
+                    Values = new TagFieldValues("T", 1, requests[0].Changes.Disc, "", null) { Album = "Target", IsCompilation = requests[0].Changes.IsCompilation ?? false }
+                }]);
 
         _service = new AlbumMergeService(
             _albums.Object,

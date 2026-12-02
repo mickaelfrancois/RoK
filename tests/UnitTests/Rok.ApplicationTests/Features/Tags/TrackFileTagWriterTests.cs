@@ -134,6 +134,8 @@ public class TrackFileTagWriterTests
     [InlineData("album")]
     [InlineData("genre")]
     [InlineData("year")]
+    [InlineData("disc")]
+    [InlineData("compilation")]
     public async Task WriteAsync_WrongReadBack_IsVerificationFailure(string field)
     {
         // Arrange
@@ -142,6 +144,8 @@ public class TrackFileTagWriterTests
             "artist" => new TagChanges { Artist = "New" },
             "album" => new TagChanges { Album = "New" },
             "genre" => new TagChanges { Genre = "New" },
+            "disc" => new TagChanges { Disc = 2 },
+            "compilation" => new TagChanges { IsCompilation = true },
             _ => new TagChanges { Year = 2001 }
         };
         SetupWrite(r => Succeeded(r.FilePath, Values(artist: "Old", album: "Old", genre: "Old", year: 1999)));
@@ -167,14 +171,29 @@ public class TrackFileTagWriterTests
         Assert.Equal(ETagWriteReason.VerificationFailed, Assert.Single(failures).Reason);
     }
 
-    [Fact(DisplayName = "track_file_tag_writer_accepts_a_field_the_write_result_does_not_carry")]
-    public async Task WriteAsync_DiscOnly_IsAcceptedWithoutValues()
+    [Fact(DisplayName = "track_file_tag_writer_accepts_a_change_it_does_not_verify")]
+    public async Task WriteAsync_TitleOnly_IsAcceptedWithoutValues()
     {
         // Arrange
         SetupWrite(r => Succeeded(r.FilePath, null));
 
         // Act
-        List<ArtistRenameFailure> failures = await _sut.WriteAsync([new PlannedFileWrite(Track(1, "a.mp3"), new TagChanges { Disc = 2 })], OnWrittenAsync, null, CancellationToken.None);
+        List<ArtistRenameFailure> failures = await _sut.WriteAsync([new PlannedFileWrite(Track(1, "a.mp3"), new TagChanges { Title = "New" })], OnWrittenAsync, null, CancellationToken.None);
+
+        // Assert
+        Assert.Empty(failures);
+        Assert.Single(_written);
+    }
+
+    [Fact(DisplayName = "track_file_tag_writer_accepts_a_disc_and_compilation_change_read_back_from_the_file")]
+    public async Task WriteAsync_DiscAndCompilationReadBack_IsAccepted()
+    {
+        // Arrange
+        SetupWrite(r => Succeeded(r.FilePath, new TagFieldValues("T", 1, 2, "", null) { IsCompilation = true }));
+
+        // Act
+        List<ArtistRenameFailure> failures = await _sut.WriteAsync(
+            [new PlannedFileWrite(Track(1, "a.mp3"), new TagChanges { Disc = 2, IsCompilation = true })], OnWrittenAsync, null, CancellationToken.None);
 
         // Assert
         Assert.Empty(failures);

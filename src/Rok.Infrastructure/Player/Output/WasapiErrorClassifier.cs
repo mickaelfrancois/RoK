@@ -23,6 +23,13 @@ internal static class WasapiErrorClassifier
     public static bool IsDeviceInvalidated(int hresult) => hresult == DeviceInvalidated;
 
     /// <summary>
+    /// The output failed while playing: an audio client error (AUDCLNT facility). Any other exception was raised by the
+    /// source while rendering (decoding, file access) and ends the track instead.
+    /// </summary>
+    public static bool IsOutputFailure(Exception exception) =>
+        exception is COMException com && (com.HResult & unchecked((int)0xFFFF0000)) == unchecked((int)0x88890000);
+
+    /// <summary>
     /// Reason to fall back to the shared mode after an exclusive open failed, or <c>null</c> when the exception must
     /// propagate: a vanished device is a lost output, and an unexpected exception is not a device refusal.
     /// <see cref="NotSupportedException"/> is what <c>WasapiPlayer</c> raises when the device refuses the sample rate.

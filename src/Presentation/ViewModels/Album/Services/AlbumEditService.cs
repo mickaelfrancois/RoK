@@ -64,7 +64,13 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
         command.IsLock.Set(edited.IsLock);
         command.LastFmUrl.Set(edited.LastFmUrl);
 
-        await mediator.Send(command);
+        Result<bool> updated = await mediator.Send(command);
+
+        if (updated.IsFailure)
+        {
+            logger.LogError("Failed to update album {AlbumId}. Error: {Error}", album.Id, updated.Errors[0]);
+            return AlbumEditResult.Nothing;
+        }
 
         album.IsBestOf = edited.IsBestOf;
         album.IsLive = edited.IsLive;
@@ -253,7 +259,14 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
 
     public async Task UpdateFavoriteAsync(AlbumDto album, bool isFavorite)
     {
-        await mediator.Send(new UpdateAlbumFavoriteRequest(album.Id, isFavorite));
+        Result<bool> result = await mediator.Send(new UpdateAlbumFavoriteRequest(album.Id, isFavorite));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to update the favorite flag of album {AlbumId}. Error: {Error}", album.Id, result.Errors[0]);
+            return;
+        }
+
         album.IsFavorite = isFavorite;
     }
 

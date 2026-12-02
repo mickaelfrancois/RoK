@@ -15,10 +15,15 @@ public class ArtistApiService(
 {
     public Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, CancellationToken cancellationToken = default)
     {
-        return GetAndUpdateArtistDataAsync(artist, pictureService, backdropPicture, ArtistApiMergeMode.Default, cancellationToken);
+        return GetAndUpdateArtistDataAsync(artist, pictureService, backdropPicture, ArtistApiMergeMode.Default, RepositoryConnectionKind.Foreground, cancellationToken);
     }
 
-    public async Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, ArtistApiMergeMode mode, CancellationToken cancellationToken = default)
+    public Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, ArtistApiMergeMode mode, CancellationToken cancellationToken = default)
+    {
+        return GetAndUpdateArtistDataAsync(artist, pictureService, backdropPicture, mode, RepositoryConnectionKind.Foreground, cancellationToken);
+    }
+
+    public async Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, ArtistApiMergeMode mode, RepositoryConnectionKind kind, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(artist.Name))
             return ArtistApiUpdateResult.None;
@@ -26,10 +31,14 @@ public class ArtistApiService(
         if (!musicDataApiService.IsApiRetryAllowed(artist.GetMetaDataLastAttempt))
             return ArtistApiUpdateResult.None;
 
-        await mediator.Send(new UpdateArtistGetMetaDataLastAttemptRequest(artist.Id));
-        artist.GetMetaDataLastAttempt = DateTime.UtcNow;
+        (MusicDataArtistDto? artistApi, bool isDefinitive) = await musicDataApiService.GetArtistAsync(artist.Name, artist.MusicBrainzID);
 
-        MusicDataArtistDto? artistApi = await musicDataApiService.GetArtistAsync(artist.Name, artist.MusicBrainzID);
+        if (isDefinitive)
+        {
+            await mediator.Send(new UpdateArtistGetMetaDataLastAttemptRequest(artist.Id) { Kind = kind }, cancellationToken);
+            artist.GetMetaDataLastAttempt = DateTime.UtcNow;
+        }
+
         if (artistApi == null)
             return ArtistApiUpdateResult.None;
 
@@ -41,7 +50,7 @@ public class ArtistApiService(
 
         bool dataUpdated = false;
         if (!artist.IsLock)
-            dataUpdated = await UpdateArtistDataIfNeededAsync(artist, artistApi, mode);
+            dataUpdated = await UpdateArtistDataIfNeededAsync(artist, artistApi, mode, kind);
 
         return new ArtistApiUpdateResult(dataUpdated, pictureDownloaded, backdropsDownloaded);
     }
@@ -73,9 +82,9 @@ public class ArtistApiService(
         return backdropPicture.HasBackdrops(artist.Name);
     }
 
-    private async Task<bool> UpdateArtistDataIfNeededAsync(ArtistDto artist, MusicDataArtistDto artistApi, ArtistApiMergeMode mode)
+    private async Task<bool> UpdateArtistDataIfNeededAsync(ArtistDto artist, MusicDataArtistDto artistApi, ArtistApiMergeMode mode, RepositoryConnectionKind kind)
     {
-        UpdateArtistRequest command = new() { Id = artist.Id };
+        UpdateArtistRequest command = new() { Id = artist.Id, Kind = kind };
 
         if (!BuildPatch(command, artist, artistApi, mode))
             return false;

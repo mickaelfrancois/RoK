@@ -3573,4 +3573,28 @@
   <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
     <value>Avant toute fusion, un aperçu vous laisse choisir le nom à garder.</value>
   </data>
+  <data name="playlistExportSuccess" xml:space="preserve">
+    <value>Playlist exportée</value>
+  </data>
+  <data name="playlistExportFailed" xml:space="preserve">
+    <value>Échec de l'export</value>
+  </data>
+  <data name="playlistRemoveTrackFailed" xml:space="preserve">
+    <value>Impossible de retirer le titre de la playlist</value>
+  </data>
+  <data name="playlistImportSummary" xml:space="preserve">
+    <value>{0} importée(s) — {1} piste(s), {2} ignorée(s)</value>
+  </data>
+  <data name="playlistImportSkipped" xml:space="preserve">
+    <value> — {0} vide(s) ignorée(s)</value>
+  </data>
+  <data name="playlistImportFailed" xml:space="preserve">
+    <value> — {0} en échec</value>
+  </data>
+  <data name="smartEditorCreateFailed" xml:space="preserve">
+    <value>La playlist intelligente n'a pas pu être créée.</value>
+  </data>
+  <data name="smartEditorSaveFailed" xml:space="preserve">
+    <value>La playlist intelligente n'a pas pu être enregistrée.</value>
+  </data>
 </root>

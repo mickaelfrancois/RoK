@@ -24,6 +24,7 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
     private readonly SmartPlaylistRuleCatalog _catalog;
     private readonly SmartPlaylistRuleMapper _mapper;
     private readonly SmartPlaylistTemplates _templates;
+    private readonly IMessenger _messenger;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<SmartPlaylistEditorViewModel> _logger;
 
@@ -39,6 +40,7 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
     private int _previewVersion = -1;
     private bool _isLoading;
     private bool _isClosed;
+    private bool _isPreviewRerolled;
 
     private string _snapshot = string.Empty;
     private string _generationSnapshot = string.Empty;
@@ -61,9 +63,11 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         SmartPlaylistRuleCatalog catalog,
         SmartPlaylistRuleMapper mapper,
         SmartPlaylistTemplates templates,
+        IMessenger messenger,
         TimeProvider timeProvider,
         ILogger<SmartPlaylistEditorViewModel> logger)
     {
+        _messenger = Guard.NotNull(messenger);
         _service = Guard.NotNull(service);
         _navigationService = Guard.NotNull(navigationService);
         _resources = Guard.NotNull(resources);
@@ -346,7 +350,10 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         }
 
         if (playlistId is not long id)
+        {
+            NotifyError(SmartPlaylistTextKeys.CreateFailed);
             return;
+        }
 
         Close();
         _navigationService.NavigateToSmartPlaylist(id);
@@ -366,7 +373,7 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
 
         try
         {
-            bool replaceTracks = CaptureGenerationState() != _generationSnapshot;
+            bool replaceTracks = _isPreviewRerolled || CaptureGenerationState() != _generationSnapshot;
             IReadOnlyList<TrackDto>? tracks = replaceTracks ? await GetTracksToStoreAsync() : null;
 
             saved = await _service.SaveAsync(_persisted, BuildDraft(false), tracks);
@@ -382,10 +389,14 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         }
 
         if (!saved)
+        {
+            NotifyError(SmartPlaylistTextKeys.SaveFailed);
             return;
+        }
 
         _snapshot = CaptureState();
         _generationSnapshot = CaptureGenerationState();
+        _isPreviewRerolled = false;
         IsDirty = false;
 
         Close();
@@ -405,7 +416,12 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         if (_step != SmartPlaylistEditorStep.Rules || _isClosed)
             return;
 
-        _refreshTask = RefreshPreviewAsync(_version, false);
+        _refreshTask = RefreshPreviewAsync(_version, false, true);
+    }
+
+    private void NotifyError(string key)
+    {
+        _messenger.Send(new ShowNotificationMessage { Message = _resources.GetString(key), Type = NotificationType.Error });
     }
 
     [RelayCommand]
@@ -487,6 +503,7 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
 
         _snapshot = CaptureState();
         _generationSnapshot = CaptureGenerationState();
+        _isPreviewRerolled = false;
         _version++;
         IsDirty = false;
         NotifyCommandStates();
@@ -556,7 +573,7 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
         }
     }
 
-    private async Task RefreshPreviewAsync(int version, bool recount)
+    private async Task RefreshPreviewAsync(int version, bool recount, bool isReroll = false)
     {
         await _gate.WaitAsync();
 
@@ -584,6 +601,9 @@ public partial class SmartPlaylistEditorViewModel : ObservableObject
                 return;
 
             ApplyPreview(count, tracks, version);
+
+            if (isReroll)
+                _isPreviewRerolled = true;
         }
         catch (Exception ex)
         {

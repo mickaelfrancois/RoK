@@ -565,6 +565,10 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         {
             _logger.LogWarning(ex, "Failed to load picture or dominant color for {AlbumPath}", Album.AlbumPath);
         }
+        finally
+        {
+            Interlocked.Exchange(ref _dominantColorCalculating, 0);
+        }
     }
 
     private async Task UpdateStatisticsIfNeededAsync()
@@ -726,8 +730,15 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
 
         Album = reloaded;
         UpdateDominantColor();
+        UpdateAnniversaryBadge();
+        LoadBackrop();
 
         await LoadTracksAsync(Album.Id, token);
+
+        if (token.IsCancellationRequested)
+            return;
+
+        await LoadListeningStatsAsync();
     }
 
     [RelayCommand(CanExecute = nameof(IsEntityLoaded))]

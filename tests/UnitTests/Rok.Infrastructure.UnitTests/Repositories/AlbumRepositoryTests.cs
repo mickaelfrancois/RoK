@@ -184,6 +184,31 @@ public class AlbumRepositoryTests
         Assert.True(album!.IsFavorite);
     }
 
+    [Fact(DisplayName = "update_album_path_writes_the_folder_and_keeps_favorite_and_listen_count")]
+    public async Task UpdateAlbumPathAsync_WritesTheFolderAndKeepsOtherColumns()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        AlbumRepository repo = CreateRepository(fixture);
+        long testAlbumId = 5004;
+
+        await fixture.Connection.ExecuteAsync(@"
+            INSERT INTO Albums(id, name, isLive, isCompilation, isBestof, trackCount, duration, isFavorite, listenCount, creatDate, artistId, genreId, albumPath)
+            VALUES (@id, 'Test Album Path', 0, 0, 0, 5, 1200, 1, 7, @now, 1, 1, 'C:\Music\Old')",
+            new { id = testAlbumId, now = DateTime.UtcNow });
+
+        // Act
+        bool ok = await repo.UpdateAlbumPathAsync(testAlbumId, @"C:\Music\New");
+        AlbumEntity? album = await repo.GetByIdAsync(testAlbumId);
+
+        // Assert
+        Assert.True(ok);
+        Assert.NotNull(album);
+        Assert.Equal(@"C:\Music\New", album!.AlbumPath);
+        Assert.True(album.IsFavorite);
+        Assert.Equal(7, album.ListenCount);
+    }
+
     [Fact(DisplayName = "update_compilation_writes_both_columns_and_keeps_favorite_and_listen_count")]
     public async Task UpdateCompilationAsync_WritesBothColumnsAndKeepsOtherColumns()
     {
@@ -609,5 +634,49 @@ public class AlbumRepositoryTests
 
         // Assert
         Assert.Equal(51, result.Count);
+    }
+
+    [Fact(DisplayName = "switching_an_album_to_live_updates_the_counters_of_its_artist_and_genre")]
+    public async Task UpdateLibraryCountersAsync_AfterSwitchingToLive_UpdatesArtistAndGenreCounters()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        AlbumRepository repo = CreateRepository(fixture);
+        AlbumEntity album = (await repo.GetByIdAsync(1))!;
+        album.IsLive = true;
+        await repo.UpdateAsync(album);
+
+        // Act
+        await repo.UpdateLibraryCountersAsync(1);
+
+        // Assert
+        (int artistAlbumCount, int artistLiveCount) = await fixture.Connection.QuerySingleAsync<(int, int)>("SELECT albumCount, liveCount FROM artists WHERE id = 1");
+        (int genreAlbumCount, int genreLiveCount) = await fixture.Connection.QuerySingleAsync<(int, int)>("SELECT albumCount, liveCount FROM genres WHERE id = 1");
+        Assert.Equal(1, artistAlbumCount);
+        Assert.Equal(1, artistLiveCount);
+        Assert.Equal(1, genreAlbumCount);
+        Assert.Equal(1, genreLiveCount);
+    }
+
+    [Fact(DisplayName = "switching_an_album_back_from_best_of_restores_the_counters")]
+    public async Task UpdateLibraryCountersAsync_AfterBestOfRoundTrip_RestoresCounters()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        AlbumRepository repo = CreateRepository(fixture);
+        AlbumEntity album = (await repo.GetByIdAsync(1))!;
+        album.IsBestOf = true;
+        await repo.UpdateAsync(album);
+        await repo.UpdateLibraryCountersAsync(1);
+        album.IsBestOf = false;
+        await repo.UpdateAsync(album);
+
+        // Act
+        await repo.UpdateLibraryCountersAsync(1);
+
+        // Assert
+        (int albumCount, int bestofCount) = await fixture.Connection.QuerySingleAsync<(int, int)>("SELECT albumCount, bestofCount FROM artists WHERE id = 1");
+        Assert.Equal(2, albumCount);
+        Assert.Equal(0, bestofCount);
     }
 }

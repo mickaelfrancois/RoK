@@ -96,9 +96,22 @@ public partial class ListeningPlaylistManager : ObservableObject
 
     public void LoadTracksList(List<TrackDto> tracks)
     {
+        List<TrackViewModel> viewModels = tracks is null ? [] : _dataLoader.CreateTracksViewModels(tracks);
+
+        if (_dispatcherQueue.HasThreadAccess)
+        {
+            ApplyTracksList(viewModels, onUIThread: true);
+            return;
+        }
+
+        _dispatcherQueue.TryEnqueue(() => ApplyTracksList(viewModels, onUIThread: false));
+    }
+
+    private void ApplyTracksList(List<TrackViewModel> viewModels, bool onUIThread)
+    {
         // One Reset for every list still bound to the singleton queue, not two.
-        Tracks.InitWithAddRange(tracks is null ? [] : _dataLoader.CreateTracksViewModels(tracks));
-        _breadcrumbs.Add("listening.tracks", $"n={Tracks.Count} ui={(_dispatcherQueue.HasThreadAccess ? 1 : 0)}");
+        Tracks.InitWithAddRange(viewModels);
+        _breadcrumbs.Add("listening.tracks", $"n={Tracks.Count} ui={(onUIThread ? 1 : 0)}");
 
         OnPropertyChanged(nameof(TrackCount));
         OnPropertyChanged(nameof(Duration));

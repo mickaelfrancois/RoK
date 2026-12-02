@@ -38,7 +38,11 @@ public class ArtistMergeRequestHandlerTests
         _writer.Setup(w => w.CheckAsync(It.IsAny<IReadOnlyList<string>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new TagWriteCheck(MusicFile, ETagWriteReason.None, "Old") { FileDateModified = DateTimeOffset.UnixEpoch, Size = 1 }]);
         _writer.Setup(w => w.WriteAsync(It.IsAny<IReadOnlyList<TagWriteRequest>>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync([new TagWriteResult(MusicFile, ETagWriteOutcome.Succeeded, ETagWriteReason.None, DateTimeOffset.UnixEpoch, 1) { Values = new TagFieldValues("T", 1, null, "", null) { Artist = "Kept" } }]);
+            .ReturnsAsync((IReadOnlyList<TagWriteRequest> requests, CancellationToken _) => (IReadOnlyList<TagWriteResult>)
+                [new TagWriteResult(MusicFile, ETagWriteOutcome.Succeeded, ETagWriteReason.None, DateTimeOffset.UnixEpoch, 1)
+                {
+                    Values = new TagFieldValues("T", 1, requests[0].Changes.Disc, "", null) { Artist = "Kept", IsCompilation = requests[0].Changes.IsCompilation ?? false }
+                }]);
 
         _service = new ArtistMergeService(
             _artists.Object,

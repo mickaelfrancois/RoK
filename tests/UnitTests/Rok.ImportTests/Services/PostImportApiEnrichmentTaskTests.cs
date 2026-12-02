@@ -77,8 +77,8 @@ public class PostImportApiEnrichmentTaskTests
         await task.RunAsync(CancellationToken.None);
 
         // Assert
-        artistApi.Verify(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Never);
-        albumApi.Verify(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()), Times.Never);
+        artistApi.Verify(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()), Times.Never);
+        albumApi.Verify(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact(DisplayName = "EnrichArtistsAsync should call the api service for each newly created artist id")]
@@ -88,7 +88,7 @@ public class PostImportApiEnrichmentTaskTests
         ArtistImport artistImport = await BuildArtistImportAsync(2);
         AlbumImport albumImport = new(Mock.Of<IAlbumRepository>(), TimeProvider.System);
         Mock<IArtistApiService> artistApi = new();
-        artistApi.Setup(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()))
+        artistApi.Setup(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ArtistApiUpdateResult.None);
         FakeMediator mediator = new();
         mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>()
@@ -99,7 +99,7 @@ public class PostImportApiEnrichmentTaskTests
         await task.EnrichArtistsAsync(CancellationToken.None);
 
         // Assert
-        artistApi.Verify(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+        artistApi.Verify(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
     }
 
     [Fact(DisplayName = "EnrichAlbumsAsync should call the api service for each newly created album id")]
@@ -109,7 +109,7 @@ public class PostImportApiEnrichmentTaskTests
         ArtistImport artistImport = new(Mock.Of<IArtistRepository>(), TimeProvider.System);
         AlbumImport albumImport = await BuildAlbumImportAsync(3);
         Mock<IAlbumApiService> albumApi = new();
-        albumApi.Setup(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()))
+        albumApi.Setup(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(AlbumApiUpdateResult.None);
         FakeMediator mediator = new();
         mediator.Setup<GetAlbumByIdRequest, Result<AlbumDto>>()
@@ -120,7 +120,7 @@ public class PostImportApiEnrichmentTaskTests
         await task.EnrichAlbumsAsync(CancellationToken.None);
 
         // Assert
-        albumApi.Verify(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
+        albumApi.Verify(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()), Times.Exactly(3));
     }
 
     [Fact(DisplayName = "EnrichArtistsAsync should continue processing remaining artists when one throws")]
@@ -130,7 +130,7 @@ public class PostImportApiEnrichmentTaskTests
         ArtistImport artistImport = await BuildArtistImportAsync(2);
         AlbumImport albumImport = new(Mock.Of<IAlbumRepository>(), TimeProvider.System);
         Mock<IArtistApiService> artistApi = new();
-        artistApi.SetupSequence(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()))
+        artistApi.SetupSequence(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()))
             .Returns(Task.FromException<ArtistApiUpdateResult>(new InvalidOperationException("API failure")))
             .ReturnsAsync(ArtistApiUpdateResult.None);
         FakeMediator mediator = new();
@@ -142,7 +142,53 @@ public class PostImportApiEnrichmentTaskTests
         await task.EnrichArtistsAsync(CancellationToken.None);
 
         // Assert — second artist was still processed
-        artistApi.Verify(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+        artistApi.Verify(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()), Times.Exactly(2));
+    }
+
+    [Fact(DisplayName = "artist_enrichment_after_import_uses_the_background_connection")]
+    public async Task ArtistEnrichmentAfterImport_UsesTheBackgroundConnection()
+    {
+        // Arrange
+        ArtistImport artistImport = await BuildArtistImportAsync(1);
+        AlbumImport albumImport = new(Mock.Of<IAlbumRepository>(), TimeProvider.System);
+        Mock<IArtistApiService> artistApi = new();
+        artistApi.Setup(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ArtistApiUpdateResult.None);
+        FakeMediator mediator = new();
+        mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>()
+            .Returns(Result<ArtistDto>.Ok(new ArtistDto { Id = 1, Name = "Artist" }));
+        PostImportApiEnrichmentTask task = BuildTask(artistImport, albumImport, artistApi, new(), mediator);
+
+        // Act
+        await task.EnrichArtistsAsync(CancellationToken.None);
+
+        // Assert
+        GetArtistByIdRequest request = Assert.Single(mediator.Sent<GetArtistByIdRequest>());
+        Assert.Equal(RepositoryConnectionKind.Background, request.Kind);
+        artistApi.Verify(s => s.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), ArtistApiMergeMode.Default, RepositoryConnectionKind.Background, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact(DisplayName = "album_enrichment_after_import_uses_the_background_connection")]
+    public async Task AlbumEnrichmentAfterImport_UsesTheBackgroundConnection()
+    {
+        // Arrange
+        ArtistImport artistImport = new(Mock.Of<IArtistRepository>(), TimeProvider.System);
+        AlbumImport albumImport = await BuildAlbumImportAsync(1);
+        Mock<IAlbumApiService> albumApi = new();
+        albumApi.Setup(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<RepositoryConnectionKind>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(AlbumApiUpdateResult.None);
+        FakeMediator mediator = new();
+        mediator.Setup<GetAlbumByIdRequest, Result<AlbumDto>>()
+            .Returns(Result<AlbumDto>.Ok(new AlbumDto { Id = 1, Name = "Album" }));
+        PostImportApiEnrichmentTask task = BuildTask(artistImport, albumImport, new(), albumApi, mediator);
+
+        // Act
+        await task.EnrichAlbumsAsync(CancellationToken.None);
+
+        // Assert
+        GetAlbumByIdRequest request = Assert.Single(mediator.Sent<GetAlbumByIdRequest>());
+        Assert.Equal(RepositoryConnectionKind.Background, request.Kind);
+        albumApi.Verify(s => s.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), RepositoryConnectionKind.Background, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact(DisplayName = "EnrichArtistsAsync should stop processing when cancellation is requested")]

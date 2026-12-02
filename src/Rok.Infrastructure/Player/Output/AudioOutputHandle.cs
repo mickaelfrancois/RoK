@@ -46,7 +46,13 @@ public sealed class AudioOutputHandle(IWavePlayer player, string deviceId, bool 
             // The device may already be gone; releasing it is all that matters here.
         }
 
-        Player.Dispose();
-        ownedResource?.Dispose();
+        try
+        {
+            Player.Dispose();
+        }
+        finally
+        {
+            ownedResource?.Dispose();
+        }
     }
 }

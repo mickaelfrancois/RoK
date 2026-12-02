@@ -131,6 +131,10 @@ public sealed partial class ListViewExtended : ListView, IDisposable
             return;
 
         SelectionChanged -= OnSelectionChanged;
+
+        if (BindableSelectedItems is { } selectedItems)
+            selectedItems.CollectionChanged -= BindableSelectedItems_CollectionChanged;
+
         disposedValue = true;
     }
 }

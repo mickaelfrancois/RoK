@@ -27,7 +27,10 @@ public class AlbumStatisticsService(IMediator mediator)
             Duration = duration,
         };
 
-        await mediator.Send(command);
+        Result<bool> result = await mediator.Send(command);
+
+        if (result.IsFailure)
+            return false;
 
         album.TrackCount = trackCount;
         album.Duration = duration;

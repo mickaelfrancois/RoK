@@ -457,6 +457,171 @@ public sealed class FolderImportProcessorTests : IDisposable
         Assert.Contains(5L, _tracking.GetUpdatedGenres());
     }
 
+    [Fact(DisplayName = "when_the_tags_of_a_file_cannot_be_read_its_track_is_kept_and_not_updated")]
+    public async Task ImportFolder_TagsUnreadable_ShouldKeepTheTrackUnchanged()
+    {
+        // Arrange
+        string[] paths = CreateFiles("a-locked", "b-stale");
+        await LoadCacheAsync(Known(1, paths[0], _fileDate.AddDays(-1)), Known(2, paths[1], _fileDate.AddDays(-1)));
+
+        _tagService.Setup(t => t.FillMusicProperties(It.IsAny<string>(), It.IsAny<TrackFile>()))
+            .Callback<string, TrackFile>((path, file) =>
+            {
+                if (path == paths[0])
+                    throw new IOException("locked");
+
+                file.Title = "Title";
+            });
+
+        List<long> updated = [];
+        _trackRepository.Setup(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()))
+            .Callback<TrackEntity, RepositoryConnectionKind>((track, _) => updated.Add(track.Id))
+            .ReturnsAsync(true);
+
+        // Act
+        await _sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal([1L, 2L], _tracking.GetTrackedIds().Order());
+        Assert.Equal([2L], updated);
+        _trackRepository.Verify(r => r.UpdateFileDateAsync(1, It.IsAny<DateTime>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "reconcile_does_not_move_a_non_compilation_album_between_the_artists_of_a_multi_artist_folder")]
+    public async Task ImportFolder_ManualNonCompilationMultiArtist_ShouldNotMoveTheAlbum()
+    {
+        // Arrange
+        string[] paths = CreateFiles("a-known", "b-known");
+        Mock<IAlbumRepository> albumRepository = new();
+        FolderImportProcessor sut = await BuildReconcilingProcessorAsync(
+            albumRepository,
+            new AlbumEntity { Id = 10, Name = "Album", ArtistId = 1, GenreId = 5, IsCompilation = false, CompilationSource = ECompilationSource.Manual },
+            path => path.Contains("a-known") ? "Artist A" : "Artist B",
+            Known(1, paths[0], _fileDate.AddDays(-1), artistId: 1, albumId: 10),
+            Known(2, paths[1], _fileDate.AddDays(-1), artistId: 2, albumId: 10));
+
+        // Act
+        await sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        VerifyNoCompilationUpdate(albumRepository);
+    }
+
+    [Fact(DisplayName = "when_only_the_file_date_changed_within_the_same_minute_the_stored_date_is_updated")]
+    public async Task ImportFolder_FileDateChangedWithinTheMinute_ShouldUpdateTheStoredDate()
+    {
+        // Arrange
+        string[] paths = CreateFiles("a-touched");
+        File.SetLastWriteTimeUtc(paths[0], _fileDate.AddSeconds(40));
+        SetupUnchangedTags();
+        await LoadCacheAsync(UnchangedTrack(1, paths[0], _fileDate, genreName: "Genre"));
+
+        // Act
+        await _sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        _trackRepository.Verify(r => r.UpdateFileDateAsync(1, _fileDate.AddSeconds(40), It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "a_track_without_genre_is_not_updated_when_its_file_has_no_genre")]
+    public async Task ImportFolder_TrackWithoutGenre_ShouldNotUpdateTheTrack()
+    {
+        // Arrange
+        string[] paths = CreateFiles("a-no-genre");
+        SetupUnchangedTags(genre: "");
+        await LoadCacheAsync(UnchangedTrack(1, paths[0], _fileDate.AddDays(-1), genreName: null));
+
+        // Act
+        await _sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        _trackRepository.Verify(r => r.UpdateFileDateAsync(1, _fileDate, It.IsAny<RepositoryConnectionKind>()), Times.Once);
+    }
+
+    [Fact(DisplayName = "pending_compilation_flag_is_not_reverted_by_the_file")]
+    public async Task ImportFolder_PendingFileKeepsOldCompilationFlag_ShouldLeaveTheTrackUnchanged()
+    {
+        // Arrange
+        string[] paths = CreateFiles("a-pending", "b-known");
+        PendingScenario scenario = await BuildPendingScenarioAsync(
+            paths,
+            file => file.HasCompilationFlag = file.FullPath == paths[0],
+            new PendingTagWrite(1, ETagWriteFields.Compilation));
+
+        // Act
+        await scenario.Sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        VerifyNoCompilationUpdate(scenario.Albums);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "an_album_whose_folder_was_renamed_moves_to_the_new_folder")]
+    public async Task ImportFolder_AlbumFolderRenamed_ShouldUpdateTheAlbumPath()
+    {
+        // Arrange
+        CreateFiles("a-new", "b-new");
+        Mock<IAlbumRepository> albumRepository = new();
+        FolderImportProcessor sut = await BuildReconcilingProcessorAsync(
+            albumRepository,
+            new AlbumEntity { Id = 10, Name = "Album", ArtistId = 1, AlbumPath = Path.Combine(_folder.FullName, "renamed-away") },
+            _ => "Artist A");
+
+        // Act
+        await sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        albumRepository.Verify(r => r.UpdateAlbumPathAsync(10, _folder.FullName, RepositoryConnectionKind.Background), Times.Once);
+        albumRepository.Verify(r => r.AddAsync(It.IsAny<AlbumEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "an_album_spread_over_two_existing_folders_keeps_its_folder")]
+    public async Task ImportFolder_AlbumOnSeveralExistingFolders_ShouldKeepTheAlbumPath()
+    {
+        // Arrange
+        string firstDisc = CreateFilesIn("CD1", "a-one");
+        string secondDisc = CreateFilesIn("CD2", "b-two");
+        Mock<IAlbumRepository> albumRepository = new();
+        FolderImportProcessor sut = await BuildReconcilingProcessorAsync(
+            albumRepository,
+            new AlbumEntity { Id = 10, Name = "Album", ArtistId = 1, AlbumPath = firstDisc },
+            _ => "Artist A");
+
+        // Act
+        await sut.ImportFolderAsync(secondDisc, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        albumRepository.Verify(r => r.UpdateAlbumPathAsync(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    private void SetupUnchangedTags(string genre = "Genre")
+    {
+        _tagService.Setup(t => t.FillMusicProperties(It.IsAny<string>(), It.IsAny<TrackFile>()))
+            .Callback<string, TrackFile>((_, file) =>
+            {
+                file.Title = "Title";
+                file.Artist = "Artist";
+                file.Album = "Album";
+                file.Genre = genre;
+            });
+    }
+
+    private static TrackEntity UnchangedTrack(long id, string path, DateTime fileDate, string? genreName)
+    {
+        return new TrackEntity
+        {
+            Id = id,
+            MusicFile = path,
+            FileDate = fileDate,
+            Title = "Title",
+            ArtistName = "Artist",
+            AlbumName = "Album",
+            GenreName = genreName!,
+        };
+    }
+
     private string CreateFilesIn(string relativeFolder, params string[] names)
     {
         string folder = Path.Combine(_folder.FullName, relativeFolder);

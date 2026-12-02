@@ -354,9 +354,9 @@ public sealed partial class PlayerView : UserControl
     }
 
 
-    public async Task TrackChangedAsync(TrackDto newTrack, TrackDto? previousTrack)
+    public async Task TrackChangedAsync(TrackDto? newTrack, TrackDto? previousTrack)
     {
-        if (previousTrack == null)
+        if (previousTrack == null || newTrack == null)
             return;
 
         if (previousTrack.ArtistId != newTrack.ArtistId)

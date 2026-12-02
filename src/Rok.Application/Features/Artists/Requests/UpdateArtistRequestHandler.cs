@@ -1,3 +1,4 @@
+using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Shared;
 using Rok.Shared.Extensions;
@@ -7,6 +8,8 @@ namespace Rok.Application.Features.Artists.Requests;
 public class UpdateArtistRequest : IRequest<Result<bool>>
 {
     public long Id { get; set; }
+
+    public RepositoryConnectionKind Kind { get; init; } = RepositoryConnectionKind.Foreground;
 
     public PatchField<string?> MusicBrainzID { get; set; } = new();
 
@@ -73,7 +76,7 @@ public class UpdateArtistRequestHandler(IArtistRepository _artistRepository) : I
 {
     public async Task<Result<bool>> Handle(UpdateArtistRequest command, CancellationToken cancellationToken)
     {
-        ArtistEntity? entity = await _artistRepository.GetByIdAsync(command.Id);
+        ArtistEntity? entity = await _artistRepository.GetByIdAsync(command.Id, command.Kind);
         if (entity is null)
             return Result<bool>.Fail(NotFoundError.ForEntity("Artist", command.Id));
 
@@ -163,7 +166,7 @@ public class UpdateArtistRequestHandler(IArtistRepository _artistRepository) : I
         if (identifierChanged)
             entity.GetMetaDataLastAttempt = null;
 
-        bool result = await _artistRepository.UpdateAsync(entity);
+        bool result = await _artistRepository.UpdateAsync(entity, command.Kind);
 
         if (result)
             return Result<bool>.Ok(true);

@@ -1,4 +1,6 @@
-﻿using DiscordRPC;
+﻿using System.Diagnostics.CodeAnalysis;
+using System.Text;
+using DiscordRPC;
 using DiscordRPC.Logging;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -12,16 +14,20 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
 {
     private const string StoreUrl = "https://apps.microsoft.com/store/detail/9NX19R28Q92S?cid=discord-rpc";
 
+    private const int MaxFieldBytes = 128;
+
     private readonly DiscordRpcClient? _client;
     private readonly ILogger<DiscordRichPresenceService> _logger;
+    private readonly IAppOptions _appOptions;
     private readonly object _lock = new();
     private bool _isInitialized;
     private bool _disposed;
     private string _currentStationName = string.Empty;
 
-    public DiscordRichPresenceService(ILogger<DiscordRichPresenceService> logger, IOptions<DiscordOptions> discordOptions)
+    public DiscordRichPresenceService(ILogger<DiscordRichPresenceService> logger, IOptions<DiscordOptions> discordOptions, IAppOptions appOptions)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
+        _appOptions = appOptions ?? throw new ArgumentNullException(nameof(appOptions));
 
         string? applicationId = discordOptions?.Value?.ApplicationId;
 
@@ -87,7 +93,7 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
     {
         lock (_lock)
         {
-            if (_disposed || _client == null || !_isInitialized)
+            if (!CanPublish())
                 return;
 
             if (string.IsNullOrWhiteSpace(trackTitle))
@@ -97,8 +103,8 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
             {
                 RichPresence presence = new()
                 {
-                    Details = string.IsNullOrWhiteSpace(trackTitle) ? "Unknown title" : trackTitle,
-                    State = string.IsNullOrWhiteSpace(artistName) ? "Unknown Artist" : $"by {artistName}",
+                    Details = TruncateUtf8(trackTitle, MaxFieldBytes),
+                    State = string.IsNullOrWhiteSpace(artistName) ? "Unknown Artist" : TruncateUtf8($"by {artistName}", MaxFieldBytes),
                     StatusDisplay = StatusDisplayType.Details,
                     Type = ActivityType.Listening,
                     Buttons =
@@ -120,7 +126,7 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
     {
         lock (_lock)
         {
-            if (_disposed || _client == null || !_isInitialized)
+            if (!CanPublish())
                 return;
 
             _currentStationName = station.Name;
@@ -129,7 +135,7 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
             {
                 RichPresence presence = new()
                 {
-                    Details = $"Listening to {station.Name}",
+                    Details = TruncateUtf8($"Listening to {station.Name}", MaxFieldBytes),
                     State = string.Empty,
                     StatusDisplay = StatusDisplayType.Details,
                     Type = ActivityType.Listening,
@@ -152,17 +158,15 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
     {
         lock (_lock)
         {
-            if (_disposed || _client == null || !_isInitialized)
+            if (!CanPublish())
                 return;
-
-            string state = streamTitle.Length > 128 ? streamTitle[..128] : streamTitle;
 
             try
             {
                 RichPresence presence = new()
                 {
-                    Details = $"Listening to {_currentStationName}",
-                    State = state,
+                    Details = TruncateUtf8($"Listening to {_currentStationName}", MaxFieldBytes),
+                    State = TruncateUtf8(streamTitle, MaxFieldBytes),
                     StatusDisplay = StatusDisplayType.Details,
                     Type = ActivityType.Listening,
                     Buttons =
@@ -178,6 +182,35 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
                 _logger.LogError(ex, "Error while updating Discord radio metadata presence");
             }
         }
+    }
+
+    internal static string TruncateUtf8(string value, int maxBytes)
+    {
+        if (Encoding.UTF8.GetByteCount(value) <= maxBytes)
+            return value;
+
+        int byteCount = 0;
+        int index = 0;
+
+        while (index < value.Length)
+        {
+            int charCount = char.IsSurrogatePair(value, index) ? 2 : 1;
+            int charBytes = Encoding.UTF8.GetByteCount(value.AsSpan(index, charCount));
+
+            if (byteCount + charBytes > maxBytes)
+                break;
+
+            byteCount += charBytes;
+            index += charCount;
+        }
+
+        return value[..index];
+    }
+
+    [MemberNotNullWhen(true, nameof(_client))]
+    private bool CanPublish()
+    {
+        return !_disposed && _client != null && _isInitialized && _appOptions.DiscordRichPresenceEnabled;
     }
 
     public void ClearPresence()

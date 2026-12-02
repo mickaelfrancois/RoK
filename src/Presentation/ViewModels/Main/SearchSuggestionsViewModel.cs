@@ -59,10 +59,14 @@ public sealed partial class SearchSuggestionsViewModel : ObservableObject, IDisp
 
         try
         {
-            await Task.Delay(300, _debounceCts.Token);
+            CancellationToken token = _debounceCts.Token;
+
+            await Task.Delay(300, token);
 
             if (!_isCacheLoaded)
                 await LoadCacheAsync();
+
+            token.ThrowIfCancellationRequested();
 
             string lowerKeyword = keyword.ToLowerInvariant();
 

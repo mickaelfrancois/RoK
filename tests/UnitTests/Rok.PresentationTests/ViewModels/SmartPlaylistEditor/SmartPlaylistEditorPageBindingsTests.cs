@@ -38,6 +38,7 @@ public sealed class SmartPlaylistEditorPageBindingsTests
         new SmartPlaylistRuleCatalog(),
         new SmartPlaylistRuleMapper(),
         new SmartPlaylistTemplates(),
+        new Messenger(),
         _time,
         NullLogger<SmartPlaylistEditorViewModel>.Instance);
 
@@ -135,6 +136,22 @@ public sealed class SmartPlaylistEditorPageBindingsTests
 
         Assert.Equal(SmartPlaylistDurationUnit.Days, rule.DurationUnit);
         Assert.Equal(7, rule.DurationAmount);
+    }
+
+    [Fact(DisplayName = "typing_an_amount_freezes_the_displayed_unit")]
+    public async Task DurationAmountInput_WhenUnitWasDerived_KeepsTheDisplayedUnit()
+    {
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Recent);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[0];
+        rule.Value = "7";
+
+        Assert.Equal(SmartPlaylistDurationUnit.Weeks, rule.DurationUnit);
+
+        rule.DurationAmountInput = 30;
+
+        Assert.Equal("210", rule.Value);
+        Assert.Equal(SmartPlaylistDurationUnit.Weeks, rule.DurationUnit);
+        Assert.Equal(30, rule.DurationAmountInput);
     }
 
     [Fact(DisplayName = "assigning_the_unit_already_shown_raises_no_notification")]

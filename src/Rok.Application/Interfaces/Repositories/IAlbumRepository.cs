@@ -35,4 +35,22 @@ public interface IAlbumRepository : IRepository<AlbumEntity>
     /// <param name="kind">Connection to use.</param>
     /// <returns><c>true</c> when a row was updated.</returns>
     Task<bool> UpdateCompilationAsync(long id, bool isCompilation, long? artistId, ECompilationSource source, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground);
+
+    /// <summary>
+    /// Sets the folder of an album, leaving every other column untouched.
+    /// </summary>
+    /// <param name="id">Album id.</param>
+    /// <param name="albumPath">New album folder.</param>
+    /// <param name="kind">Connection to use.</param>
+    /// <returns><c>true</c> when a row was updated.</returns>
+    Task<bool> UpdateAlbumPathAsync(long id, string albumPath, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground);
+
+    /// <summary>
+    /// Recomputes, in one transaction, the counters of the album's artist and the album counters of its genre
+    /// (albums, live, best of, compilations), after a change of the live or best of flag.
+    /// </summary>
+    /// <param name="albumId">Album id.</param>
+    /// <param name="kind">Connection to use.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    Task UpdateLibraryCountersAsync(long albumId, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground, CancellationToken cancellationToken = default);
 }

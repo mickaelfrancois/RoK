@@ -5,12 +5,28 @@ namespace Rok.Import.Services;
 
 public class TrackFileProcessor(ITagService _tagService, ILogger<TrackFileProcessor> _logger)
 {
-    public void ReadMusicProperties(List<TrackFile> files)
+    /// <summary>
+    /// Reads the tags of each file. A file whose tags cannot be read is removed from <paramref name="files"/>
+    /// and added to <paramref name="unreadFiles"/>, so its track is kept as it is.
+    /// </summary>
+    public void ReadMusicProperties(List<TrackFile> files, ICollection<string> unreadFiles)
     {
-        foreach (TrackFile file in files)
+        files.RemoveAll(file =>
         {
-            _tagService.FillMusicProperties(file.FullPath, file);
-        }
+            try
+            {
+                _tagService.FillMusicProperties(file.FullPath, file);
+
+                return false;
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "The tags of '{File}' could not be read, the file is skipped.", file.FullPath);
+                unreadFiles.Add(file.FullPath);
+
+                return true;
+            }
+        });
     }
 
     public void DetectCompilations(List<TrackFile> files)

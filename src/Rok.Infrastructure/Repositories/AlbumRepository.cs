@@ -4,6 +4,7 @@ using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Domain.Enums;
 using Rok.Domain.Interfaces.Entities;
+using Rok.Infrastructure.Repositories.Sql;
 
 namespace Rok.Infrastructure.Repositories;
 
@@ -15,9 +16,18 @@ public class AlbumRepository(IDbConnection connection, [FromKeyedServices("Backg
     private const string UpdateStatisticsSql = "UPDATE albums SET trackCount = @trackCount, duration = @duration WHERE id = @id";
     private const string UpdateMetadataAttemptSql = "UPDATE albums SET getMetaDataLastAttempt = @lastAttemptDate WHERE id = @id";
     private const string UpdateCompilationSql = "UPDATE albums SET isCompilation = @isCompilation, artistId = @artistId, compilationSource = @compilationSource WHERE id = @id";
+    private const string UpdateAlbumPathSql = "UPDATE albums SET albumPath = @albumPath WHERE id = @id";
     private const string DeleteOrphansSql = "DELETE FROM albums WHERE id NOT IN (SELECT DISTINCT albumId FROM tracks WHERE albumId IS NOT NULL)";
     private const string DefaultGroupBy = " GROUP BY albums.id ";
     private const string UpdateDominantColorSql = "UPDATE albums SET pictureDominantColor = @colorValue WHERE Id = @id";
+    private const string SelectAlbumOwnersSql = "SELECT artistId AS ArtistId, genreId AS GenreId FROM albums WHERE id = @albumId";
+
+    private sealed class AlbumOwners
+    {
+        public long? ArtistId { get; init; }
+
+        public long? GenreId { get; init; }
+    }
 
     public async Task<IEnumerable<IAlbumEntity>> SearchAsync(string name, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
@@ -96,9 +106,48 @@ public class AlbumRepository(IDbConnection connection, [FromKeyedServices("Backg
         return ExecuteUpdateAsync(UpdateCompilationSql, new { isCompilation, artistId, compilationSource = (int)source, id }, kind);
     }
 
+    public Task<bool> UpdateAlbumPathAsync(long id, string albumPath, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(id);
+        ArgumentException.ThrowIfNullOrEmpty(albumPath);
+
+        return ExecuteUpdateAsync(UpdateAlbumPathSql, new { albumPath, id }, kind);
+    }
+
     public Task<int> DeleteOrphansAsync(RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground)
     {
         return ExecuteNonQueryAsync(DeleteOrphansSql, null, kind);
+    }
+
+    public async Task UpdateLibraryCountersAsync(long albumId, RepositoryConnectionKind kind = RepositoryConnectionKind.Foreground, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(albumId);
+
+        IDbConnection localConnection = ResolveConnection(kind);
+
+        if (localConnection.State == ConnectionState.Closed)
+            localConnection.Open();
+
+        using IDbTransaction transaction = localConnection.BeginTransaction();
+
+        try
+        {
+            AlbumOwners? owners = await localConnection.QuerySingleOrDefaultAsync<AlbumOwners>(new CommandDefinition(SelectAlbumOwnersSql, new { albumId }, transaction, cancellationToken: cancellationToken));
+
+            if (owners?.ArtistId is long artistId)
+                await LibraryCounterSql.UpdateArtistAsync(localConnection, artistId, transaction, cancellationToken);
+
+            if (owners?.GenreId is long genreId)
+                await LibraryCounterSql.UpdateGenreAlbumCountersAsync(localConnection, genreId, transaction, cancellationToken);
+
+            transaction.Commit();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Counter update of album {AlbumId} failed, rolling back", albumId);
+            transaction.Rollback();
+            throw;
+        }
     }
 
 

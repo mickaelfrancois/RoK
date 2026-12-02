@@ -33,6 +33,7 @@ public sealed partial class StartViewModel : ObservableObject, IDisposable
     private readonly IFolderResolver _folderResolver;
     private readonly ICrashBreadcrumbs _breadcrumbs;
     private readonly List<IDisposable> _subscriptions = new();
+    private readonly ILogger<StartViewModel> _logger;
     private bool _disposed;
 
     private readonly DispatcherQueue _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
@@ -67,8 +68,10 @@ public sealed partial class StartViewModel : ObservableObject, IDisposable
     [ObservableProperty]
     public partial string? ErrorBannerMessage { get; set; }
 
-    public StartViewModel(IAlbumPicture albumPicture, ISettingsFile settingsFile, NavigationService navigationService, IResourceService resourceService, IMediator mediator, IMessenger messenger, IImport importService, IAppOptions appOptions, ITelemetryClient telemetryClient, IFolderResolver folderResolver, ICrashBreadcrumbs breadcrumbs)
+    public StartViewModel(IAlbumPicture albumPicture, ISettingsFile settingsFile, NavigationService navigationService, IResourceService resourceService, IMediator mediator, IMessenger messenger, IImport importService, IAppOptions appOptions, ITelemetryClient telemetryClient, IFolderResolver folderResolver, ICrashBreadcrumbs breadcrumbs, ILogger<StartViewModel> logger)
     {
+        _logger = logger;
+
         Debug.Assert(
             ImportMessageThrottler.MaxMessagesBeforeThrottle >= KMinAlbumsToUnlockApp,
             $"Throttle ({ImportMessageThrottler.MaxMessagesBeforeThrottle}) must be >= unlock threshold ({KMinAlbumsToUnlockApp}).");
@@ -101,7 +104,18 @@ public sealed partial class StartViewModel : ObservableObject, IDisposable
         _subscriptions.Add(_messenger.Subscribe<AlbumImportedMessage>(AlbumImported));
     }
 
-    private void OnLibraryRefreshMessage(LibraryRefreshMessage message) => _ = LibraryRefreshChangeAsync(message);
+    private async void OnLibraryRefreshMessage(LibraryRefreshMessage message)
+    {
+        try
+        {
+            await LibraryRefreshChangeAsync(message);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to handle the library refresh message {ProcessState}.", message.ProcessState);
+            _dispatcherQueue.TryEnqueue(() => LibraryRefreshRunning = false);
+        }
+    }
 
     /// <summary>
     /// Starts revealing the imported albums. Idempotent and safe to call more than

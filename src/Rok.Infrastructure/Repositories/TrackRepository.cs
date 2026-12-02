@@ -33,8 +33,8 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
         if (string.IsNullOrWhiteSpace(name))
             return [];
 
-        name = $"%{name}%";
-        string sql = GetSelectQuery() + $" WHERE tracks.title LIKE @name " + DefaultGroupBy;
+        name = $"%{name.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_")}%";
+        string sql = GetSelectQuery() + @" WHERE tracks.title LIKE @name ESCAPE '\' " + DefaultGroupBy;
 
         return await ExecuteQueryAsync(sql, kind, new { name });
     }
@@ -46,7 +46,7 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
         string sql = GetSelectQuery() +
                      "INNER JOIN playlisttracks AS pt ON pt.trackId = tracks.id AND pt.playlistId = @playlistId " +
                      DefaultGroupBy +
-                     " ORDER BY pt.position";
+                     " ORDER BY pt.position, pt.id";
 
         return await ExecuteQueryAsync(sql, kind, new { playlistId });
     }
@@ -70,7 +70,7 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
         string sql = GetSelectQuery() +
                      "WHERE tracks.artistId = @artistId " +
                      DefaultGroupBy +
-                     " ORDER BY albums.year DESC, tracks.trackNumber ASC";
+                     " ORDER BY albums.year DESC, tracks.albumId, tracks.trackNumber ASC";
 
         return await ExecuteQueryAsync(sql, kind, new { artistId });
     }
