@@ -514,6 +514,122 @@ public class PlaylistTrackGenerateRepositoryTests
         Assert.Equal(3, result.Count);
     }
 
+    private static PlaylistFilterDto BuildNameFilter(SmartPlaylistEntity entity, SmartPlaylistOperator op, string value) =>
+        new()
+        {
+            Entity = entity,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = op,
+            Value = value
+        };
+
+    private static async Task AssertGenerateAndCountAsync(SqliteDatabaseFixture fixture, long[] expectedTrackIds, params PlaylistFilterDto[] filters)
+    {
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10000, SmartPlaylistSelectBy.Random, filters));
+        int count = await repo.CountMatchingAsync(BuildGroup(filters));
+
+        Assert.Equal(expectedTrackIds.OrderBy(x => x), generated.Select(t => t.Id).OrderBy(x => x));
+        Assert.Equal(expectedTrackIds.Length, count);
+    }
+
+    [Fact(DisplayName = "two_not_equals_name_filters_exclude_each_value")]
+    public async Task Generate_TwoNotEqualsNameFilters_ShouldExcludeEachValue()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistFilterDto first = BuildNameFilter(SmartPlaylistEntity.Albums, SmartPlaylistOperator.NotEquals, "The First Album");
+        PlaylistFilterDto second = BuildNameFilter(SmartPlaylistEntity.Albums, SmartPlaylistOperator.NotEquals, "Another Album");
+
+        // Act + Assert
+        await AssertGenerateAndCountAsync(fixture, [3], first, second);
+    }
+
+    [Fact(DisplayName = "two_not_contains_name_filters_exclude_each_value")]
+    public async Task Generate_TwoNotContainsNameFilters_ShouldExcludeEachValue()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistFilterDto first = BuildNameFilter(SmartPlaylistEntity.Albums, SmartPlaylistOperator.NotContains, "First");
+        PlaylistFilterDto second = BuildNameFilter(SmartPlaylistEntity.Albums, SmartPlaylistOperator.NotContains, "Another");
+
+        // Act + Assert
+        await AssertGenerateAndCountAsync(fixture, [3], first, second);
+    }
+
+    [Fact(DisplayName = "two_not_equals_genre_filters_keep_the_other_genres")]
+    public async Task Generate_TwoNotEqualsGenreFilters_ShouldKeepOtherGenres()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Rock' WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Jazz' WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 1 WHERE id IN (1, 3)");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 2 WHERE id = 2");
+        PlaylistFilterDto rock = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotEquals, "Rock");
+        PlaylistFilterDto blues = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotEquals, "Blues");
+
+        // Act + Assert
+        await AssertGenerateAndCountAsync(fixture, [2], rock, blues);
+    }
+
+    [Fact(DisplayName = "positive_name_filters_stay_combined_with_or_and_negative_ones_with_and")]
+    public async Task Generate_MixedNameFilters_ShouldCombinePositiveWithOrAndNegativeWithAnd()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistFilterDto artistA = BuildNameFilter(SmartPlaylistEntity.Artists, SmartPlaylistOperator.Equals, "Artist A");
+        PlaylistFilterDto artistB = BuildNameFilter(SmartPlaylistEntity.Artists, SmartPlaylistOperator.Equals, "Artist B");
+        PlaylistFilterDto notArtistB = BuildNameFilter(SmartPlaylistEntity.Artists, SmartPlaylistOperator.NotEquals, "Artist B");
+
+        // Act + Assert
+        await AssertGenerateAndCountAsync(fixture, [1, 2], artistA, artistB, notArtistB);
+    }
+
+    [Fact(DisplayName = "negative_name_filters_exclude_tracks_without_value")]
+    public async Task Generate_TwoNotEqualsGenreFilters_ShouldExcludeTracksWithoutGenre()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Rock' WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Jazz' WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 1 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 2 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = NULL WHERE id = 3");
+        PlaylistFilterDto rock = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotEquals, "Rock");
+        PlaylistFilterDto blues = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotEquals, "Blues");
+
+        // Act + Assert
+        await AssertGenerateAndCountAsync(fixture, [2], rock, blues);
+    }
+
+    [Fact(DisplayName = "generate_emits_positive_block_then_one_and_clause_per_negative_name_filter")]
+    public async Task Generate_MixedNameFilters_ShouldEmitExpectedSql()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        CapturingLogger logger = new();
+        PlaylistTrackGenerateRepository repo = new(fixture.Connection, fixture.Connection, logger, TimeProvider.System);
+        PlaylistFilterDto positive = BuildNameFilter(SmartPlaylistEntity.Albums, SmartPlaylistOperator.Equals, "The First Album");
+        PlaylistFilterDto notEquals = BuildNameFilter(SmartPlaylistEntity.Albums, SmartPlaylistOperator.NotEquals, "Second Sounds");
+        PlaylistFilterDto notContains = BuildNameFilter(SmartPlaylistEntity.Albums, SmartPlaylistOperator.NotContains, "Another");
+        string expected = repo.GetSelectQuery()
+            + " WHERE 1=1 "
+            + " AND ( " + " (Albums.Name = @param0) " + " ) "
+            + " AND (Albums.Name != @param1) "
+            + " AND (Albums.Name NOT LIKE @param2) "
+            + " ORDER BY tracks.listencount DESC, RANDOM() "
+            + " LIMIT 7 ";
+
+        // Act
+        await repo.GenerateAsync(BuildQuery(7, SmartPlaylistSelectBy.MostPlayed, positive, notEquals, notContains));
+
+        // Assert
+        Assert.Equal(expected, logger.Queries.Single());
+    }
+
     [Fact(DisplayName = "Generate should filter by artist name")]
     public async Task Generate_NameFilter_OnArtists()
     {

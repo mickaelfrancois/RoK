@@ -6,6 +6,7 @@ using Rok.Application.Features.Playlists.Requests;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Shared.Enums;
+using Rok.Shared.Extensions;
 
 namespace Rok.Infrastructure.Repositories;
 
@@ -77,51 +78,65 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
     private static void HandleNameFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
     {
-        string groupOp = "";
+        List<PlaylistFilterDto> inclusions = filters.Where(f => !f.Operator.IsExclusion()).ToList();
+        List<PlaylistFilterDto> exclusions = filters.Where(f => f.Operator.IsExclusion()).ToList();
 
-        if (!filters.Any())
-            return;
-
-        query.Append(" AND (");
-
-        foreach (PlaylistFilterDto filter in filters)
+        if (inclusions.Count > 0)
         {
-            string op = "";
-            string value = filter.Value!;
+            string groupOp = "";
 
-            switch (filter.Operator)
+            query.Append(" AND (");
+
+            foreach (PlaylistFilterDto filter in inclusions)
             {
-                case SmartPlaylistOperator.Equals:
-                    op = "=";
-                    break;
-                case SmartPlaylistOperator.NotEquals:
-                    op = "!=";
-                    break;
-                case SmartPlaylistOperator.Contains:
-                    op = "LIKE";
-                    value = $"%{value}%";
-                    break;
-                case SmartPlaylistOperator.NotContains:
-                    op = "NOT LIKE";
-                    value = $"%{value}%";
-                    break;
-                case SmartPlaylistOperator.StartsWith:
-                    op = "LIKE";
-                    value = $"{value}%";
-                    break;
-                case SmartPlaylistOperator.EndsWith:
-                    op = "LIKE";
-                    value = $"%{value}";
-                    break;
+                query.Append($" {groupOp} {BuildNameCondition(filter, parameters)} ");
+                groupOp = " OR ";
             }
 
-            string parameter = $"param{parameters.Count}";
-            query.Append($" {groupOp} ({NameColumn(filter)} {op} @{parameter}) ");
-            parameters.Add($"{parameter}", value);
-            groupOp = " OR ";
+            query.Append(" ) ");
         }
 
-        query.Append(" ) ");
+        foreach (PlaylistFilterDto filter in exclusions)
+        {
+            query.Append($" AND {BuildNameCondition(filter, parameters)} ");
+        }
+    }
+
+    private static string BuildNameCondition(PlaylistFilterDto filter, Dictionary<string, object> parameters)
+    {
+        string op = "";
+        string value = filter.Value!;
+
+        switch (filter.Operator)
+        {
+            case SmartPlaylistOperator.Equals:
+                op = "=";
+                break;
+            case SmartPlaylistOperator.NotEquals:
+                op = "!=";
+                break;
+            case SmartPlaylistOperator.Contains:
+                op = "LIKE";
+                value = $"%{value}%";
+                break;
+            case SmartPlaylistOperator.NotContains:
+                op = "NOT LIKE";
+                value = $"%{value}%";
+                break;
+            case SmartPlaylistOperator.StartsWith:
+                op = "LIKE";
+                value = $"{value}%";
+                break;
+            case SmartPlaylistOperator.EndsWith:
+                op = "LIKE";
+                value = $"%{value}";
+                break;
+        }
+
+        string parameter = $"param{parameters.Count}";
+        parameters.Add(parameter, value);
+
+        return $"({NameColumn(filter)} {op} @{parameter})";
     }
 
     private static string NameColumn(PlaylistFilterDto filter)
