@@ -784,7 +784,7 @@ public class PlaylistTrackGenerateRepositoryTests
 
     [Theory(DisplayName = "Generate should apply day filter operators with inverted comparison semantic")]
     [InlineData(SmartPlaylistOperator.LessThan, 7, 1)]
-    [InlineData(SmartPlaylistOperator.GreaterThan, 7, 1)]
+    [InlineData(SmartPlaylistOperator.GreaterThan, 7, 2)]
     [InlineData(SmartPlaylistOperator.Equals, 7, 0)]
     [InlineData(SmartPlaylistOperator.NotEquals, 7, 2)]
     public async Task Generate_DayFilterOperators(SmartPlaylistOperator op, int dayValue, int expectedCount)
@@ -962,6 +962,147 @@ public class PlaylistTrackGenerateRepositoryTests
 
         // Assert
         Assert.Equal(3, result.Count);
+    }
+
+    private static PlaylistFilterDto BuildFilter(SmartPlaylistEntity entity, SmartPlaylistField field, SmartPlaylistFieldType fieldType, SmartPlaylistOperator op, string? value, string? value2 = null) =>
+        new()
+        {
+            Entity = entity,
+            Field = field,
+            FieldType = fieldType,
+            Operator = op,
+            Value = value,
+            Value2 = value2
+        };
+
+    [Fact(DisplayName = "last_listen_older_than_keeps_tracks_never_listened")]
+    public async Task LastListenGreaterThan_ShouldKeepTracksNeverListened()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @recent WHERE id = 1", new { recent = DateTime.UtcNow.AddDays(-1) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @old WHERE id = 2", new { old = DateTime.UtcNow.AddDays(-30) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = NULL WHERE id = 3");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.GreaterThan, "7");
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, [2L, 3L], filter);
+    }
+
+    [Fact(DisplayName = "last_listen_newer_than_excludes_tracks_never_listened")]
+    public async Task LastListenLessThan_ShouldExcludeTracksNeverListened()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @recent WHERE id = 1", new { recent = DateTime.UtcNow.AddDays(-1) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = NULL WHERE id IN (2, 3)");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Tracks, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.LessThan, "7");
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, [1L], filter);
+    }
+
+    [Fact(DisplayName = "genre_last_listen_older_than_keeps_genres_never_listened")]
+    public async Task GenreLastListenGreaterThan_ShouldKeepGenresNeverListened()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 1 WHERE id IN (1, 2)");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 2 WHERE id = 3");
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET lastListen = @recent WHERE id = 1", new { recent = DateTime.UtcNow.AddDays(-1) });
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET lastListen = NULL WHERE id = 2");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Genres, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.GreaterThan, "7");
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, [3L], filter);
+    }
+
+    [Fact(DisplayName = "genre_last_listen_older_than_excludes_tracks_without_genre")]
+    public async Task GenreLastListenGreaterThan_ShouldExcludeTracksWithoutGenre()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 1 WHERE id IN (1, 2)");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = NULL WHERE id = 3");
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET lastListen = NULL WHERE id = 1");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Genres, SmartPlaylistField.LastListen, SmartPlaylistFieldType.Day, SmartPlaylistOperator.GreaterThan, "7");
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, [1L, 2L], filter);
+    }
+
+    [Fact(DisplayName = "release_date_older_than_excludes_albums_without_release_date")]
+    public async Task ReleaseDateGreaterThan_ShouldExcludeAlbumsWithoutReleaseDate()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET releaseDate = @old WHERE id = 1", new { old = DateTime.UtcNow.AddDays(-3000) });
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET releaseDate = NULL WHERE id = 2");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Albums, SmartPlaylistField.ReleaseDate, SmartPlaylistFieldType.Day, SmartPlaylistOperator.GreaterThan, "365");
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, [1L, 2L], filter);
+    }
+
+    [Theory(DisplayName = "track_duration_filter_compares_minutes_with_seconds")]
+    [InlineData(SmartPlaylistOperator.LessThan, "4", null, new long[] { 1L, 2L })]
+    [InlineData(SmartPlaylistOperator.GreaterThan, "3", null, new long[] { 2L, 3L })]
+    [InlineData(SmartPlaylistOperator.Between, "4", "5", new long[] { 3L })]
+    public async Task TrackDurationFilter_ShouldCompareMinutesWithSeconds(SmartPlaylistOperator op, string value, string? value2, long[] expected)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET duration = 180 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET duration = 200 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET duration = 240 WHERE id = 3");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Tracks, SmartPlaylistField.Duration, SmartPlaylistFieldType.Int, op, value, value2);
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, expected, filter);
+    }
+
+    [Fact(DisplayName = "album_duration_filter_compares_minutes_with_seconds")]
+    public async Task AlbumDurationFilter_ShouldCompareMinutesWithSeconds()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Albums, SmartPlaylistField.Duration, SmartPlaylistFieldType.Int, SmartPlaylistOperator.LessThan, "50");
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, [3L], filter);
+    }
+
+    [Theory(DisplayName = "lossless_filter_matches_lossless_extensions_whatever_their_case")]
+    [InlineData(SmartPlaylistOperator.Equals, "true", new long[] { 1L, 3L })]
+    [InlineData(SmartPlaylistOperator.Equals, "false", new long[] { 2L })]
+    [InlineData(SmartPlaylistOperator.NotEquals, "true", new long[] { 2L })]
+    public async Task LosslessFilter_ShouldMatchLosslessExtensions(SmartPlaylistOperator op, string value, long[] expected)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET musicFile = 'D:\\Music\\a.flac' WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET musicFile = 'D:\\Music\\b.flac.mp3' WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET musicFile = 'D:\\Music\\c.WAV' WHERE id = 3");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Tracks, SmartPlaylistField.IsLossless, SmartPlaylistFieldType.Bool, op, value);
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, expected, filter);
+    }
+
+    [Theory(DisplayName = "artist_number_filters_read_the_artist_columns")]
+    [InlineData(SmartPlaylistField.FormedYear, SmartPlaylistOperator.Between, "1970", "1979", new long[] { 3L })]
+    [InlineData(SmartPlaylistField.FormedYear, SmartPlaylistOperator.LessThan, "2000", null, new long[] { 3L })]
+    [InlineData(SmartPlaylistField.LiveCount, SmartPlaylistOperator.GreaterThan, "0", null, new long[] { 1L, 2L })]
+    public async Task ArtistNumberFilters_ShouldReadArtistColumns(SmartPlaylistField field, SmartPlaylistOperator op, string value, string? value2, long[] expected)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = NULL, liveCount = 2 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = 1975, liveCount = 0 WHERE id = 2");
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Artists, field, SmartPlaylistFieldType.Int, op, value, value2);
+
+        // Act & Assert
+        await AssertGenerateAndCountAsync(fixture, expected, filter);
     }
 
     [Fact(DisplayName = "Generate should apply between int filter on a numeric range")]

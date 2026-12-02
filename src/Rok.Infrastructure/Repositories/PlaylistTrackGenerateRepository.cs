@@ -6,6 +6,7 @@ using Rok.Application.Dto;
 using Rok.Application.Features.Playlists.Requests;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
+using Rok.Shared;
 using Rok.Shared.Enums;
 using Rok.Shared.Extensions;
 
@@ -138,16 +139,22 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
         string parameter = $"param{parameters.Count}";
         parameters.Add(parameter, value);
 
-        return $"({NameColumn(filter)} {op} @{parameter})";
+        return $"({ColumnFor(filter)} {op} @{parameter})";
     }
 
-    private static string NameColumn(PlaylistFilterDto filter)
+    private static readonly string LosslessExpression =
+        "(" + string.Join(" OR ", AudioFormats.Lossless.Select(extension => $"tracks.musicFile LIKE '%{extension}'")) + ")";
+
+    /// <summary>SQL expression of a filtered field. Most fields are the column of the same name; a few are stored elsewhere or computed.</summary>
+    private static string ColumnFor(PlaylistFilterDto filter) => (filter.Entity, filter.Field) switch
     {
-        if (filter.Entity == SmartPlaylistEntity.Tracks && filter.Field == SmartPlaylistField.Name)
-            return "tracks.title";
+        (SmartPlaylistEntity.Tracks, SmartPlaylistField.Name) => "tracks.title",
+        (SmartPlaylistEntity.Tracks, SmartPlaylistField.IsLossless) => LosslessExpression,
+        _ => $"{filter.Entity}.{filter.Field}"
+    };
 
-        return $"{filter.Entity}.{filter.Field}";
-    }
+    /// <summary>Factor from the value entered in a rule to the stored unit. Durations are entered in minutes and stored in seconds.</summary>
+    private static long ValueScale(PlaylistFilterDto filter) => filter.Field == SmartPlaylistField.Duration ? 60 : 1;
 
     private static void HandleIntFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
     {
@@ -156,7 +163,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
         foreach (PlaylistFilterDto filter in filters)
         {
-            int value = Convert.ToInt32(filter.Value);
+            long value = Convert.ToInt32(filter.Value) * ValueScale(filter);
             string parameter;
             string op = "";
 
@@ -177,7 +184,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             }
 
             parameter = $"param{parameters.Count}";
-            query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter} ");
+            query.Append($" AND {ColumnFor(filter)} {op} @{parameter} ");
             parameters.Add($"{parameter}", value);
         }
     }
@@ -189,8 +196,8 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
         foreach (PlaylistFilterDto filter in filters)
         {
-            int value = Convert.ToInt32(filter.Value);
-            int value2 = Convert.ToInt32(filter.Value2!);
+            long value = Convert.ToInt32(filter.Value) * ValueScale(filter);
+            long value2 = Convert.ToInt32(filter.Value2!) * ValueScale(filter);
 
             string parameter1;
             string parameter2;
@@ -202,7 +209,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             parameter2 = $"param{parameters.Count}";
             parameters.Add($"{parameter2}", value2);
 
-            query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter1} AND @{parameter2} ");
+            query.Append($" AND {ColumnFor(filter)} {op} @{parameter1} AND @{parameter2} ");
         }
     }
 
@@ -228,7 +235,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             }
 
             parameter = $"param{parameters.Count}";
-            query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter} ");
+            query.Append($" AND {ColumnFor(filter)} {op} @{parameter} ");
             parameters.Add($"{parameter}", value);
         }
     }
@@ -320,8 +327,15 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             }
 
             parameter = $"param{parameters.Count}";
-            query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter} ");
             parameters.Add($"{parameter}", refDate);
+
+            if (filter.Field == SmartPlaylistField.LastListen && filter.Operator == SmartPlaylistOperator.GreaterThan)
+            {
+                query.Append($" AND ({filter.Entity}.{filter.Field} {op} @{parameter} OR ({filter.Entity}.id IS NOT NULL AND {filter.Entity}.{filter.Field} IS NULL)) ");
+                continue;
+            }
+
+            query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter} ");
         }
     }
 

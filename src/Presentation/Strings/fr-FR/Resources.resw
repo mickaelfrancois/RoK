@@ -3168,6 +3168,24 @@
   <data name="smartEditorFieldGenresCompilationCount" xml:space="preserve">
     <value>Compilations du genre</value>
   </data>
+  <data name="smartEditorFieldTracksDuration" xml:space="preserve">
+    <value>Durée (min)</value>
+  </data>
+  <data name="smartEditorFieldTracksIsLossless" xml:space="preserve">
+    <value>Sans perte (FLAC, WAV, AIFF)</value>
+  </data>
+  <data name="smartEditorFieldAlbumsDuration" xml:space="preserve">
+    <value>Durée de l’album (min)</value>
+  </data>
+  <data name="smartEditorFieldArtistsLiveCount" xml:space="preserve">
+    <value>Albums live de l’artiste</value>
+  </data>
+  <data name="smartEditorFieldArtistsFormedYear" xml:space="preserve">
+    <value>Début de carrière de l’artiste (année)</value>
+  </data>
+  <data name="smartEditorFieldGenresLastListen" xml:space="preserve">
+    <value>Dernière écoute du genre</value>
+  </data>
   <data name="smartEditorFieldCountriesName" xml:space="preserve">
     <value>Pays</value>
   </data>

@@ -90,6 +90,9 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
 
     public bool IsDuration => ValueKind == SmartPlaylistValueKind.RelativeDuration;
 
+    /// <summary>True when a second relative date is entered ("between"). Both bounds share one unit.</summary>
+    public bool IsDurationBetween => IsDuration && _operator == SmartPlaylistOperator.Between;
+
     public bool IsYesNo => ValueKind == SmartPlaylistValueKind.YesNo;
 
     public bool IsTokens => ValueKind == SmartPlaylistValueKind.Tokens;
@@ -222,7 +225,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
     /// <summary>Amount of a relative date rule, in <see cref="DurationUnit"/>.</summary>
     public int DurationAmount
     {
-        get => ReadDuration().Amount;
+        get => AmountOf(_value);
         set
         {
             if (IsDuration)
@@ -246,10 +249,30 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         }
     }
 
-    /// <summary>Unit of a relative date. A unit chosen by the user is kept while the stored days divide exactly.</summary>
+    /// <summary>
+    /// Second amount of a "between" relative date, in <see cref="DurationUnit"/>. Empty (NaN) while no second bound is stored,
+    /// so the box shows an empty value like the number boxes. An emptied box or a negative amount is ignored.
+    /// </summary>
+    public double DurationAmountInput2
+    {
+        get => TryReadDays(_value2, out _) ? AmountOf(_value2) : double.NaN;
+        set
+        {
+            if (!double.IsFinite(value) || value < 0)
+            {
+                OnPropertyChanged();
+                return;
+            }
+
+            if (IsDurationBetween)
+                Value2 = new SmartPlaylistRelativeDuration((int)Math.Min(value, SmartPlaylistRelativeDuration.MaxAmount), DurationUnit).ToStoredValue();
+        }
+    }
+
+    /// <summary>Unit of a relative date, shared by both bounds of a "between". A unit chosen by the user is kept while the stored days divide exactly.</summary>
     public SmartPlaylistDurationUnit DurationUnit
     {
-        get => ReadDuration().Unit;
+        get => SmartPlaylistRelativeDuration.CommonUnit(StoredDays(), _chosenUnit);
         set
         {
             if (!IsDuration)
@@ -262,11 +285,25 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
             }
 
             int amount = DurationAmount;
+            bool hasSecond = IsDurationBetween && TryReadDays(_value2, out _);
+            int amount2 = hasSecond ? AmountOf(_value2) : 0;
 
             _chosenUnit = value;
-            Value = new SmartPlaylistRelativeDuration(amount, value).ToStoredValue();
+
+            string newValue = new SmartPlaylistRelativeDuration(amount, value).ToStoredValue();
+            string? newValue2 = hasSecond ? new SmartPlaylistRelativeDuration(amount2, value).ToStoredValue() : _value2;
+
+            if (newValue != _value || newValue2 != _value2)
+            {
+                _value = newValue;
+                _value2 = newValue2;
+                NotifyValueChanged();
+                _changed();
+            }
+
             OnPropertyChanged(nameof(DurationAmount));
             OnPropertyChanged(nameof(DurationAmountInput));
+            OnPropertyChanged(nameof(DurationAmountInput2));
             OnPropertyChanged(nameof(DurationUnitValue));
             OnPropertyChanged(nameof(UnitName));
         }
@@ -339,19 +376,24 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         _remove(this);
     }
 
-    private SmartPlaylistRelativeDuration ReadDuration()
+    private List<int> StoredDays()
     {
-        if (!SmartPlaylistRelativeDuration.TryFromStoredValue(_value, out SmartPlaylistRelativeDuration derived))
-            return new SmartPlaylistRelativeDuration(0, _chosenUnit ?? SmartPlaylistDurationUnit.Days);
+        List<int> days = [];
 
-        if (_chosenUnit is not SmartPlaylistDurationUnit chosen)
-            return derived;
+        if (TryReadDays(_value, out int first))
+            days.Add(first);
 
-        int size = new SmartPlaylistRelativeDuration(1, chosen).ToDays();
-        int days = derived.ToDays();
+        if (IsDurationBetween && TryReadDays(_value2, out int second))
+            days.Add(second);
 
-        return days > 0 && days % size == 0 ? new SmartPlaylistRelativeDuration(days / size, chosen) : derived;
+        return days;
     }
+
+    private int AmountOf(string? stored) =>
+        TryReadDays(stored, out int days) ? SmartPlaylistRelativeDuration.AmountIn(days, DurationUnit) : 0;
+
+    private static bool TryReadDays(string? stored, out int days) =>
+        int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out days);
 
     private List<SmartPlaylistOperatorOption> BuildOperatorOptions()
     {
@@ -399,6 +441,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         OnPropertyChanged(nameof(IsNumber));
         OnPropertyChanged(nameof(IsBetween));
         OnPropertyChanged(nameof(IsDuration));
+        OnPropertyChanged(nameof(IsDurationBetween));
         OnPropertyChanged(nameof(IsYesNo));
         OnPropertyChanged(nameof(IsTokens));
         OnPropertyChanged(nameof(IsText));
@@ -410,6 +453,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         OnPropertyChanged(nameof(Stars));
         OnPropertyChanged(nameof(DurationAmount));
         OnPropertyChanged(nameof(DurationAmountInput));
+        OnPropertyChanged(nameof(DurationAmountInput2));
         OnPropertyChanged(nameof(DurationUnit));
         OnPropertyChanged(nameof(DurationUnitValue));
         OnPropertyChanged(nameof(BoolValue));

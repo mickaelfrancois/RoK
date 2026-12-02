@@ -61,15 +61,44 @@ public class SmartPlaylistRuleCatalogTests
         Assert.All(withTokens, pair => Assert.Equal(SmartPlaylistField.Name, pair.Definition.Field));
     }
 
-    [Fact(DisplayName = "catalog_does_not_offer_between_or_equals_on_day_fields")]
-    public void DayFields_OfferOnlyLessThanAndGreaterThan()
+    [Fact(DisplayName = "catalog_offers_less_than_greater_than_and_between_on_day_fields")]
+    public void DayFields_OfferLessThanGreaterThanAndBetween()
     {
         // Act
         SmartPlaylistFieldDefinition[] dayFields = [.. _catalog.Fields.Where(definition => definition.FieldType == SmartPlaylistFieldType.Day)];
 
         // Assert
         Assert.NotEmpty(dayFields);
-        Assert.All(dayFields, definition => Assert.Equal([SmartPlaylistOperator.LessThan, SmartPlaylistOperator.GreaterThan], definition.Operators));
+        Assert.All(dayFields, definition => Assert.Equal([SmartPlaylistOperator.LessThan, SmartPlaylistOperator.GreaterThan, SmartPlaylistOperator.Between], definition.Operators));
+    }
+
+    [Theory(DisplayName = "duration_fields_are_numbers_without_equality")]
+    [InlineData(SmartPlaylistEntity.Tracks)]
+    [InlineData(SmartPlaylistEntity.Albums)]
+    public void DurationFields_AreNumbersWithoutEquality(SmartPlaylistEntity entity)
+    {
+        // Act
+        SmartPlaylistFieldDefinition? definition = _catalog.Find(entity, SmartPlaylistField.Duration);
+
+        // Assert
+        Assert.NotNull(definition);
+        Assert.Equal(SmartPlaylistValueKind.Number, definition.ValueKind);
+        Assert.Equal([SmartPlaylistOperator.LessThan, SmartPlaylistOperator.GreaterThan, SmartPlaylistOperator.Between], definition.Operators);
+    }
+
+    [Theory(DisplayName = "catalog_offers_the_new_rules")]
+    [InlineData(SmartPlaylistEntity.Tracks, SmartPlaylistField.IsLossless, SmartPlaylistValueKind.YesNo)]
+    [InlineData(SmartPlaylistEntity.Artists, SmartPlaylistField.LiveCount, SmartPlaylistValueKind.Number)]
+    [InlineData(SmartPlaylistEntity.Artists, SmartPlaylistField.FormedYear, SmartPlaylistValueKind.Number)]
+    [InlineData(SmartPlaylistEntity.Genres, SmartPlaylistField.LastListen, SmartPlaylistValueKind.RelativeDuration)]
+    public void Catalog_OffersTheNewRules(SmartPlaylistEntity entity, SmartPlaylistField field, SmartPlaylistValueKind kind)
+    {
+        // Act
+        SmartPlaylistFieldDefinition? definition = _catalog.Find(entity, field);
+
+        // Assert
+        Assert.NotNull(definition);
+        Assert.Equal(kind, definition.ValueKind);
     }
 
     [Fact(DisplayName = "score_at_least_n_stars_maps_to_greater_than_n_minus_one")]
@@ -181,13 +210,14 @@ public class SmartPlaylistRuleCatalogTests
         SmartPlaylistRule rule = new()
         {
             Entity = SmartPlaylistEntity.Tracks,
-            Field = SmartPlaylistField.Duration,
+            Field = SmartPlaylistField.Size,
             FieldType = SmartPlaylistFieldType.Int,
             Operator = SmartPlaylistOperator.GreaterThan,
             Value = string.Empty
         };
 
         // Assert
+        Assert.Null(_catalog.Find(rule.Entity, rule.Field));
         Assert.True(_catalog.IsComplete(rule));
     }
 }

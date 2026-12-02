@@ -118,6 +118,13 @@
                                Value="{x:Bind DurationAmountInput, Mode=TwoWay}"
                                Visibility="{x:Bind IsDuration, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                                AutomationProperties.Name="{x:Bind ValueName, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind AndText}" VerticalAlignment="Center"
+                               Visibility="{x:Bind IsDurationBetween, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    <NumberBox MinWidth="90" Minimum="0" Maximum="36500" SpinButtonPlacementMode="Hidden"
+                               NumberFormatter="{StaticResource WholeNumberFormatter}"
+                               Value="{x:Bind DurationAmountInput2, Mode=TwoWay}"
+                               Visibility="{x:Bind IsDurationBetween, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                               AutomationProperties.Name="{x:Bind AndText}" />
                     <ComboBox MinWidth="120"
                               ItemsSource="{x:Bind UnitOptions}"
                               DisplayMemberPath="Label"
