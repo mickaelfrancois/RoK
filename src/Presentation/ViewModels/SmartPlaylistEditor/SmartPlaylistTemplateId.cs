@@ -8,5 +8,9 @@ public enum SmartPlaylistTemplateId
     NeverPlayed,
     MostPlayed,
     GenreEra,
+    HiddenGems,
+    OnRepeat,
+    FavoriteArtists,
+    Live,
     Blank
 }

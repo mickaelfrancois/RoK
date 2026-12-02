@@ -62,7 +62,6 @@ public static class DependencyInjection
         services.AddSingleton<NavigationTrail>();
         services.AddSingleton<ICrashBreadcrumbs, CrashBreadcrumbs>();
         services.AddSingleton<NavigationService>();
-        services.AddSingleton<PlaylistsSeed>();
         services.AddSingleton<IDialogService, DialogService>();
         services.AddSingleton<IPlaylistMenuService, PlaylistMenuService>();
         services.AddSingleton<IFolderResolver, FolderResolver>();

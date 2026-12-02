@@ -15,6 +15,10 @@ public class SmartPlaylistTemplatesTests
     [InlineData(SmartPlaylistTemplateId.NeverPlayed, 1, SmartPlaylistSelectBy.Random, true)]
     [InlineData(SmartPlaylistTemplateId.MostPlayed, 0, SmartPlaylistSelectBy.MostPlayed, true)]
     [InlineData(SmartPlaylistTemplateId.GenreEra, 2, SmartPlaylistSelectBy.Random, false)]
+    [InlineData(SmartPlaylistTemplateId.HiddenGems, 2, SmartPlaylistSelectBy.LeastPlayed, true)]
+    [InlineData(SmartPlaylistTemplateId.OnRepeat, 1, SmartPlaylistSelectBy.MostPlayed, true)]
+    [InlineData(SmartPlaylistTemplateId.FavoriteArtists, 1, SmartPlaylistSelectBy.Random, true)]
+    [InlineData(SmartPlaylistTemplateId.Live, 1, SmartPlaylistSelectBy.Random, true)]
     [InlineData(SmartPlaylistTemplateId.Blank, 0, SmartPlaylistSelectBy.Random, true)]
     public void Template_BuildsExpectedGroup(SmartPlaylistTemplateId id, int ruleCount, SmartPlaylistSelectBy sortBy, bool complete)
     {
@@ -29,8 +33,8 @@ public class SmartPlaylistTemplatesTests
         Assert.Equal(complete, template.Selection.Rules.All(_catalog.IsComplete));
     }
 
-    [Fact(DisplayName = "templates_list_six_models_then_start_from_scratch")]
-    public void All_ListsSevenTemplatesBlankLast()
+    [Fact(DisplayName = "templates_list_models_then_start_from_scratch")]
+    public void All_ListsTemplatesBlankLast()
     {
         // Assert
         Assert.Equal(Enum.GetValues<SmartPlaylistTemplateId>().Length, _templates.All.Count);
