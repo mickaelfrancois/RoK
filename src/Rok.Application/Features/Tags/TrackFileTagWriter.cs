@@ -164,7 +164,8 @@ public class TrackFileTagWriter
 
     private static bool IsVerified(TagChanges changes, TagFieldValues? values)
     {
-        bool anyVerifiable = changes.Artist is not null || changes.Album is not null || changes.Genre is not null || changes.Year is not null;
+        bool anyVerifiable = changes.Artist is not null || changes.Album is not null || changes.Genre is not null || changes.Year is not null
+            || changes.Disc is not null || changes.IsCompilation is not null;
 
         if (!anyVerifiable)
             return true;
@@ -175,7 +176,9 @@ public class TrackFileTagWriter
         return (changes.Artist is null || string.Equals(values.Artist, changes.Artist, StringComparison.Ordinal))
             && (changes.Album is null || string.Equals(values.Album, changes.Album, StringComparison.Ordinal))
             && (changes.Genre is null || string.Equals(values.Genre, changes.Genre, StringComparison.Ordinal))
-            && (changes.Year is null || values.Year == changes.Year);
+            && (changes.Year is null || values.Year == changes.Year)
+            && (changes.Disc is null || values.Disc == changes.Disc)
+            && (changes.IsCompilation is null || values.IsCompilation == changes.IsCompilation);
     }
 
     private static bool IsPlaying(TrackDto? current, TrackEntity track)

@@ -17,6 +17,9 @@ public sealed class TrackScoreRouteHandler(IPlayerCommandService commandService,
         string remainder = path[Prefix.Length..];
         int separator = remainder.IndexOf(ScoreSegment, StringComparison.Ordinal);
 
+        if (separator < 0)
+            return WebApiResult.BadRequest();
+
         if (!long.TryParse(remainder[..separator], out long trackId)
             || !int.TryParse(remainder[(separator + ScoreSegment.Length)..], out int score)
             || score is < 0 or > 5)

@@ -8,10 +8,12 @@ namespace Rok.Infrastructure.Lyrics;
 public partial class LyricsParser : ILyricsParser
 {
     private static readonly string[] LineSeparators = ["\r\n", "\n", "\r"];
-    private static readonly string[] TimeFormats = [@"mm\:ss\.ff", @"mm\:ss"];
 
     [GeneratedRegex(@"\[.*?\]", RegexOptions.None, matchTimeoutMilliseconds: 1000)]
     private static partial Regex TimestampPattern();
+
+    [GeneratedRegex(@"^(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?$", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
+    private static partial Regex TimeValuePattern();
 
     public SyncLyricsModel Parse(string lyrics)
     {
@@ -54,12 +56,8 @@ public partial class LyricsParser : ILyricsParser
             if (TryParseTimestamp(match.Value, out TimeSpan time))
             {
                 hasValidTimestamp = true;
-                TimeSpan normalizedTime = new(0, time.Minutes, time.Seconds);
 
-                if (!sortedLyrics.ContainsKey(normalizedTime))
-                {
-                    sortedLyrics.Add(normalizedTime, lyric);
-                }
+                sortedLyrics.TryAdd(time, lyric);
             }
         }
 
@@ -78,15 +76,27 @@ public partial class LyricsParser : ILyricsParser
 
         string timestamp = timestampWithBrackets.Substring(1, timestampWithBrackets.Length - 2);
 
-        foreach (string format in TimeFormats)
+        Match match = TimeValuePattern().Match(timestamp);
+        if (!match.Success)
+            return false;
+
+        int minutes = int.Parse(match.Groups[1].Value, CultureInfo.InvariantCulture);
+        int seconds = int.Parse(match.Groups[2].Value, CultureInfo.InvariantCulture);
+
+        if (seconds >= 60)
+            return false;
+
+        int milliseconds = 0;
+
+        if (match.Groups[3].Success)
         {
-            if (TimeSpan.TryParseExact(timestamp, format, CultureInfo.InvariantCulture, out time))
-            {
-                return time != TimeSpan.Zero;
-            }
+            string fraction = match.Groups[3].Value.PadRight(3, '0');
+            milliseconds = int.Parse(fraction, CultureInfo.InvariantCulture);
         }
 
-        return false;
+        time = new TimeSpan(0, 0, minutes, seconds, milliseconds);
+
+        return true;
     }
 
     private static void PopulateResult(SortedDictionary<TimeSpan, string> sortedLyrics, SyncLyricsModel result)

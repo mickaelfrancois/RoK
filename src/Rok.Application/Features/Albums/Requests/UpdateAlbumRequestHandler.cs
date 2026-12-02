@@ -1,3 +1,4 @@
+using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Shared;
 using Rok.Shared.Extensions;
@@ -7,6 +8,8 @@ namespace Rok.Application.Features.Albums.Requests;
 public class UpdateAlbumRequest : IRequest<Result<bool>>
 {
     public long Id { get; set; }
+
+    public RepositoryConnectionKind Kind { get; init; } = RepositoryConnectionKind.Foreground;
 
     public PatchField<string?> MusicBrainzID { get; set; } = new();
 
@@ -66,7 +69,7 @@ public class UpdateAlbumRequestHandler(IAlbumRepository _albumRepository) : IReq
 {
     public async Task<Result<bool>> Handle(UpdateAlbumRequest command, CancellationToken cancellationToken)
     {
-        AlbumEntity? entity = await _albumRepository.GetByIdAsync(command.Id);
+        AlbumEntity? entity = await _albumRepository.GetByIdAsync(command.Id, command.Kind);
         if (entity is null)
             return Result<bool>.Fail(NotFoundError.ForEntity("Album", command.Id));
 
@@ -126,11 +129,19 @@ public class UpdateAlbumRequestHandler(IAlbumRepository _albumRepository) : IReq
         if (command.ReleaseDate.TryGetValue(out DateTime? releaseDate))
             entity.ReleaseDate = releaseDate;
 
+        bool countersChanged = false;
+
         if (command.IsLive.TryGetValue(out bool isLive))
+        {
+            countersChanged |= entity.IsLive != isLive;
             entity.IsLive = isLive;
+        }
 
         if (command.IsBestOf.TryGetValue(out bool isBestOf))
+        {
+            countersChanged |= entity.IsBestOf != isBestOf;
             entity.IsBestOf = isBestOf;
+        }
 
         if (command.IsLock.TryGetValue(out bool isLock))
             entity.IsLock = isLock;
@@ -147,11 +158,14 @@ public class UpdateAlbumRequestHandler(IAlbumRepository _albumRepository) : IReq
         if (identifierChanged)
             entity.GetMetaDataLastAttempt = null;
 
-        bool result = await _albumRepository.UpdateAsync(entity);
+        bool result = await _albumRepository.UpdateAsync(entity, command.Kind);
 
-        if (result)
-            return Result<bool>.Ok(true);
-        else
+        if (!result)
             return Result<bool>.Fail(new OperationError("album.update_failed", "Failed to update album."));
+
+        if (countersChanged)
+            await _albumRepository.UpdateLibraryCountersAsync(entity.Id, command.Kind, cancellationToken);
+
+        return Result<bool>.Ok(true);
     }
 }

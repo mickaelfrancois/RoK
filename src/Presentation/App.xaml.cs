@@ -231,11 +231,11 @@ public partial class App : Microsoft.UI.Xaml.Application
         IAppOptions options = ServiceProvider.GetRequiredService<IAppOptions>();
         ISettingsFile settingFileService = ServiceProvider.GetRequiredService<ISettingsFile>();
 
-        if (settingFileService.Exists())
+        IAppOptions? newOptions = settingFileService.Exists() ? await settingFileService.LoadAsync<AppOptions>() : null;
+
+        if (newOptions != null)
         {
-            IAppOptions? newOptions = await settingFileService.LoadAsync<AppOptions>();
-            if (newOptions != null)
-                options.CopyFrom(newOptions);
+            options.CopyFrom(newOptions);
 
             await settingFileService.RemoveInvalidLibraryTokensAsync(options);
         }

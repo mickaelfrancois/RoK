@@ -443,3 +443,71 @@ public class PlaybackStateToButtonIconConverterTests
         Assert.Throws<NotImplementedException>(() => sut.ConvertBack(Microsoft.UI.Xaml.Controls.Symbol.Play, typeof(Rok.Application.Player.EPlaybackState), null!, ""));
     }
 }
+
+public class TimespanAndVisibilityConvertersTests
+{
+    [Fact(DisplayName = "DoubleToTimespanConverter should show total hours beyond one day")]
+    public void DoubleToTimespan_ShouldShowTotalHours()
+    {
+        // Arrange
+        DoubleToTimespanConverter sut = new();
+
+        // Act
+        object result = sut.Convert(30 * 3600d, typeof(string), null!, "");
+
+        // Assert
+        Assert.Equal("30:00:00", result);
+    }
+
+    [Fact(DisplayName = "LongToTimespanConverter should show total hours beyond one day")]
+    public void LongToTimespan_ShouldShowTotalHours()
+    {
+        // Arrange
+        LongToTimespanConverter sut = new();
+
+        // Act
+        object result = sut.Convert(30L * 3600, typeof(string), null!, "");
+
+        // Assert
+        Assert.Equal("30:00:00", result);
+    }
+
+    [Fact(DisplayName = "Timespan converters should not throw on a null value")]
+    public void TimespanConverters_ShouldHandleNull()
+    {
+        // Arrange
+        DoubleToTimespanConverter doubleConverter = new();
+        LongToTimespanConverter longConverter = new();
+        TimeSpanToDoubleConverter timeSpanConverter = new();
+        VolumeToGlyphConverter volumeConverter = new();
+
+        // Act
+        object doubleResult = doubleConverter.Convert(null!, typeof(string), null!, "");
+        object longResult = longConverter.Convert(null!, typeof(string), null!, "");
+        object timeSpanResult = timeSpanConverter.Convert(null!, typeof(double), null!, "");
+        object volumeResult = volumeConverter.Convert(null!, typeof(string), null!, "");
+
+        // Assert
+        Assert.Equal("00:00:00", doubleResult);
+        Assert.Equal("00:00:00", longResult);
+        Assert.Equal(0d, timeSpanResult);
+        Assert.Equal("\xE992", volumeResult);
+    }
+
+    [Theory(DisplayName = "IntToVisibilityConverter should honor InvertVisibility")]
+    [InlineData(3, false, Visibility.Visible)]
+    [InlineData(0, false, Visibility.Collapsed)]
+    [InlineData(3, true, Visibility.Collapsed)]
+    [InlineData(0, true, Visibility.Visible)]
+    public void IntToVisibility_ShouldHonorInvertVisibility(int value, bool invert, Visibility expected)
+    {
+        // Arrange
+        IntToVisibilityConverter sut = new() { InvertVisibility = invert };
+
+        // Act
+        object result = sut.Convert(value, typeof(Visibility), null!, "");
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+}

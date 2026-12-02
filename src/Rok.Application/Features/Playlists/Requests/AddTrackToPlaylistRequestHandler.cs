@@ -1,4 +1,4 @@
-﻿using System.Transactions;
+﻿using System.Data;
 using Microsoft.Extensions.Logging;
 using Rok.Application.Interfaces.Repositories;
 
@@ -12,7 +12,7 @@ public class AddTrackToPlaylistRequest : IRequest<Result<long>>
 }
 
 
-public class AddTrackToPlaylistRequestHandler(IPlaylistTrackRepository _repository, IPlaylistHeaderRepository _playlistHeaderRepository, ITrackRepository _trackRepository, ILogger<AddTrackToPlaylistRequestHandler> _logger) : IRequestHandler<AddTrackToPlaylistRequest, Result<long>>
+public class AddTrackToPlaylistRequestHandler(IPlaylistTrackRepository _repository, IPlaylistHeaderRepository _playlistHeaderRepository, ITrackRepository _trackRepository, IDbConnection _connection, ILogger<AddTrackToPlaylistRequestHandler> _logger) : IRequestHandler<AddTrackToPlaylistRequest, Result<long>>
 {
     public async Task<Result<long>> Handle(AddTrackToPlaylistRequest message, CancellationToken cancellationToken)
     {
@@ -30,17 +30,21 @@ public class AddTrackToPlaylistRequestHandler(IPlaylistTrackRepository _reposito
         if (id > 0)
             return Result<long>.Fail(new ConflictError("playlist.duplicate_track", "Track already exists in the playlist."));
 
-        using TransactionScope scope = new(TransactionScopeAsyncFlowOption.Enabled);
+        if (_connection.State != ConnectionState.Open)
+            _connection.Open();
+
+        using IDbTransaction transaction = _connection.BeginTransaction();
 
         try
         {
-            id = await AddTrackToPlaylistAsync(message.PlaylistId, message.TrackId);
+            id = await _repository.AppendAsync(message.PlaylistId, message.TrackId);
             await UpdatePlaylistHeaderAsync(playlistHeader, track);
 
-            scope.Complete();
+            transaction.Commit();
         }
         catch (Exception ex)
         {
+            transaction.Rollback();
             _logger.LogError(ex, "Failed to add track {TrackId} to playlist {PlaylistId}.", message.TrackId, message.PlaylistId);
             return Result<long>.Fail(new OperationError("playlist.add_track_transaction_failed", "Failed to add track to playlist due to an error."));
         }
@@ -50,18 +54,6 @@ public class AddTrackToPlaylistRequestHandler(IPlaylistTrackRepository _reposito
             return Result<long>.Ok(id);
         else
             return Result<long>.Fail(new OperationError("playlist.add_track_persistence_failed", "Failed to add track to playlist."));
-    }
-
-
-    private Task<long> AddTrackToPlaylistAsync(long playlistId, long trackId)
-    {
-        PlaylistTrackEntity playlistTrackEntity = new()
-        {
-            PlaylistId = playlistId,
-            TrackId = trackId
-        };
-
-        return _repository.AddAsync(playlistTrackEntity);
     }
 
 

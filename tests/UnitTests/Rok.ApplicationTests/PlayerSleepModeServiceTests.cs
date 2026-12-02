@@ -55,6 +55,21 @@ public class PlayerSleepModeServiceTests
         Assert.True(_service.IsSleepTimerActive);
     }
 
+    [Fact(DisplayName = "a_failing_stop_does_not_escape_the_sleep_timer_callback")]
+    public void A_failing_stop_does_not_escape_the_sleep_timer_callback()
+    {
+        // Arrange
+        _mockPlayer.Setup(p => p.Stop(true)).Throws(new InvalidOperationException("boom"));
+        _service.StartSleepTimer(1);
+
+        // Act
+        Exception? exception = Record.Exception(() => _fakeTime.Advance(TimeSpan.FromMinutes(1)));
+
+        // Assert
+        Assert.Null(exception);
+        Assert.False(_service.IsSleepTimerActive);
+    }
+
     [Fact]
     public void StopSleepTimer_ShouldDeactivateTimer()
     {

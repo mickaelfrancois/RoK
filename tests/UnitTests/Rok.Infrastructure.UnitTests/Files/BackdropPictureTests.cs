@@ -219,4 +219,61 @@ public class BackdropPictureTests
         Assert.Contains("Artist One", path1);
         Assert.Contains("Artist Two", path2);
     }
+
+    [Fact(DisplayName = "partial_download_temp_file_is_not_taken_for_a_backdrop")]
+    public void PartialDownloadTempFile_IsNotTakenForABackdrop()
+    {
+        // Arrange
+        string cachePath = Path.Combine(Path.GetTempPath(), $"rok-backdrop-{Guid.NewGuid():N}");
+        Mock<IAppOptions> options = new();
+        options.Setup(o => o.CachePath).Returns(cachePath);
+        BackdropPicture sut = new(options.Object, NullLogger<BackdropPicture>.Instance);
+        string folder = sut.GetArtistPictureFolder(ArtistName);
+        Directory.CreateDirectory(folder);
+        File.WriteAllBytes(Path.Combine(folder, $"backdrop{Guid.NewGuid():d}.jpg.{Guid.NewGuid():n}.tmp"), [1, 2, 3]);
+
+        try
+        {
+            // Act
+            bool hasBackdrops = sut.HasBackdrops(ArtistName);
+            List<string> backdrops = sut.GetBackdrops(ArtistName);
+
+            // Assert
+            Assert.False(hasBackdrops);
+            Assert.Empty(backdrops);
+        }
+        finally
+        {
+            Directory.Delete(cachePath, recursive: true);
+        }
+    }
+
+    [Fact(DisplayName = "downloaded_backdrop_picture_is_listed")]
+    public void DownloadedBackdropPicture_IsListed()
+    {
+        // Arrange
+        string cachePath = Path.Combine(Path.GetTempPath(), $"rok-backdrop-{Guid.NewGuid():N}");
+        Mock<IAppOptions> options = new();
+        options.Setup(o => o.CachePath).Returns(cachePath);
+        BackdropPicture sut = new(options.Object, NullLogger<BackdropPicture>.Instance);
+        string folder = sut.GetArtistPictureFolder(ArtistName);
+        Directory.CreateDirectory(folder);
+        string picture = Path.Combine(folder, $"backdrop{Guid.NewGuid():d}.jpg");
+        File.WriteAllBytes(picture, [1, 2, 3]);
+
+        try
+        {
+            // Act
+            bool hasBackdrops = sut.HasBackdrops(ArtistName);
+            List<string> backdrops = sut.GetBackdrops(ArtistName);
+
+            // Assert
+            Assert.True(hasBackdrops);
+            Assert.Equal([picture], backdrops);
+        }
+        finally
+        {
+            Directory.Delete(cachePath, recursive: true);
+        }
+    }
 }

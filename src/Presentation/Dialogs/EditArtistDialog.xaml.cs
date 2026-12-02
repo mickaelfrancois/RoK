@@ -55,6 +55,11 @@ public sealed partial class EditArtistDialog : ContentDialog
         IsPrimaryButtonEnabled = !isBusy;
     }
 
+    private void YearInput_BeforeTextChanging(TextBox sender, TextBoxBeforeTextChangingEventArgs args)
+    {
+        args.Cancel = !args.NewText.All(char.IsAsciiDigit);
+    }
+
     private void NameInput_TextChanged(object sender, TextChangedEventArgs e)
     {
         NameInput.Description = null;

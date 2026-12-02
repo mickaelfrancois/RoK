@@ -84,4 +84,21 @@ public class WebApiOriginGuardTests
         Assert.False(devServer);
         Assert.True(attacker);
     }
+
+    [Theory(DisplayName = "IsCrossSite should treat unique local IPv6 and CGNAT addresses as private networks")]
+    [InlineData("http://[fd00::1]:5075", false)]
+    [InlineData("http://[fc00::5]", false)]
+    [InlineData("http://100.64.0.1:5075", false)]
+    [InlineData("http://100.127.255.254", false)]
+    [InlineData("http://100.63.255.255", true)]
+    [InlineData("http://100.128.0.1", true)]
+    [InlineData("http://[2001:db8::1]", true)]
+    public void IsCrossSite_ShouldAcceptUniqueLocalAndCgnatAddresses(string origin, bool expected)
+    {
+        // Arrange & Act
+        bool result = WebApiOriginGuard.IsCrossSite(origin, null);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
 }

@@ -54,6 +54,30 @@ public class StringExtensionsTests
         Assert.Equal(expected, result);
     }
 
+    [Theory(DisplayName = "is_different_treats_null_as_an_empty_string")]
+    [InlineData(null, "", false)]
+    [InlineData("", null, false)]
+    [InlineData(null, null, false)]
+    [InlineData(null, "abc", true)]
+    public void IsDifferent_ShouldTreatNullAsEmpty(string? a, string? b, bool expected)
+    {
+        // Act
+        bool result = a.IsDifferent(b);
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+
+    [Fact(DisplayName = "normalize_indexed_name_drops_a_trailing_zero_width_space")]
+    public void NormalizeIndexedName_TrailingZeroWidthSpace_ShouldBeTrimmed()
+    {
+        // Act
+        string key = "Foo​".ToIndexKey();
+
+        // Assert
+        Assert.Equal("FOO", key);
+    }
+
     [Theory(DisplayName = "AreEquals should treat null as empty string")]
     [InlineData(null, null, true)]
     [InlineData("", null, true)]

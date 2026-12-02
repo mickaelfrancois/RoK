@@ -80,6 +80,13 @@ public sealed class PlaylistsRouteHandler(IMediator mediator, IPlayerCommandServ
     }
 
 
-    private static bool TryReadId(string path, string suffix, out long id) =>
-        long.TryParse(path[Prefix.Length..^suffix.Length], out id);
+    private static bool TryReadId(string path, string suffix, out long id)
+    {
+        id = 0;
+
+        if (path.Length < Prefix.Length + suffix.Length)
+            return false;
+
+        return long.TryParse(path[Prefix.Length..^suffix.Length], out id);
+    }
 }

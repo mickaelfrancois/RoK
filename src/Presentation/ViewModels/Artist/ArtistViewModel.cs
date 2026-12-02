@@ -563,6 +563,10 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
         {
             _logger.LogWarning(ex, "Failed to load picture or dominant color for {ArtistName}", Artist.Name);
         }
+        finally
+        {
+            Interlocked.Exchange(ref _dominantColorCalculating, 0);
+        }
     }
 
     private async Task LoadAlbumsAsync(long artistId, CancellationToken cancellationToken)

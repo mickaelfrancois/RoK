@@ -230,6 +230,8 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
     private bool _isEngineStopped;
 
+    private bool _isCurrentTrackReleased;
+
     public bool CanSeek { get; set; } = true;
 
     private TrackDto? _currentTrack;
@@ -846,12 +848,15 @@ public sealed class PlayerService : IPlayerService, IDisposable
     {
         Guard.NotNull(tracks);
 
+        TrackDto? playingTrack = _mode == EPlaybackMode.Music && !_isEngineStopped ? CurrentTrack : null;
+        InterruptedTrack interrupted = new(playingTrack, playingTrack == null ? 0 : (long)_player.Position);
+
         StopForModeSwitch();
 
         if (CurrentTrack != null)
             _messenger.Send(new MediaEvent(EPlaybackState.Ended, CurrentTrack));
 
-        Stop(false);
+        StopEngine(false);
 
         _mode = EPlaybackMode.Music;
 
@@ -874,7 +879,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         _currentTrack = null;
 
-        Start(startTrack);
+        StartCore(startTrack, interrupted);
 
         _messenger.Send(CreatePlaylistChanged());
     }
@@ -1049,13 +1054,31 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
     private void CancelCrossfade()
     {
+        CancellationTokenSource? cts;
+
         lock (_transitionLock)
         {
             _crossfadeGeneration++;
             _isCrossfadeRunning = false;
+            cts = _crossfadeCts;
         }
 
-        _crossfadeCts?.Cancel();
+        CancelQuietly(cts);
+    }
+
+    private static void CancelQuietly(CancellationTokenSource? cts)
+    {
+        if (cts == null)
+            return;
+
+        try
+        {
+            cts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // Already disposed by the crossfade that owned it.
+        }
     }
 
     public void AddTracksToPlaylist(List<TrackDto> tracks)
@@ -1142,7 +1165,9 @@ public sealed class PlayerService : IPlayerService, IDisposable
         _messenger.Send(CreatePlaylistChanged());
     }
 
-    public void Start(TrackDto? startTrack = null)
+    public void Start(TrackDto? startTrack = null) => StartCore(startTrack, null);
+
+    private void StartCore(TrackDto? startTrack, InterruptedTrack? interrupted)
     {
         int startIndex;
 
@@ -1158,7 +1183,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
             }
         }
 
-        if (TryLoadFirstReadable(startIndex, 1))
+        if (TryLoadFirstReadable(startIndex, 1, interrupted))
         {
             Play();
 
@@ -1183,8 +1208,13 @@ public sealed class PlayerService : IPlayerService, IDisposable
         _pauseReason = reason;
         _pauseTimestampUtc = _timeProvider.GetUtcNow().UtcDateTime;
 
+        bool crossfadePending = _isCrossfadeRunning;
+
         CancelCrossfade();
         _player.Pause();
+
+        if (crossfadePending)
+            _player.ClearNextTrack();
 
         _discordService?.ClearPresence();
         _smtcService?.UpdatePlaybackState(PlaybackStatus.Paused);
@@ -1245,6 +1275,35 @@ public sealed class PlayerService : IPlayerService, IDisposable
     }
 
     public void Stop(bool firePlaybackStateChange)
+    {
+        ReleaseCurrentTrack();
+        StopEngine(firePlaybackStateChange);
+    }
+
+    private void ReleaseCurrentTrack()
+    {
+        TrackDto? track = CurrentTrack;
+
+        if (_mode != EPlaybackMode.Music || track == null || _isEngineStopped)
+            return;
+
+        long durationPlayed = (long)_player.Position;
+
+        _isCurrentTrackReleased = true;
+        _messenger.Send(new MediaChangedMessage(null, track, durationPlayed));
+    }
+
+    private void ReportQueueEnded()
+    {
+        TrackDto? track = CurrentTrack;
+
+        if (_mode != EPlaybackMode.Music || track == null || _isEngineStopped)
+            return;
+
+        _messenger.Send(new MediaChangedMessage(null, track, (long)_player.Position) { QueueEnded = true });
+    }
+
+    private void StopEngine(bool firePlaybackStateChange)
     {
         _isEngineStopped = true;
 
@@ -1311,6 +1370,8 @@ public sealed class PlayerService : IPlayerService, IDisposable
         if (candidate < 0)
         {
             // Playlist ended
+            ReportQueueEnded();
+            _isEngineStopped = true;
             PlaybackState = EPlaybackState.Stopped;
             _smtcService?.UpdatePlaybackState(PlaybackStatus.Stopped);
             StopSmtcTimelineTimer();
@@ -1372,6 +1433,12 @@ public sealed class PlayerService : IPlayerService, IDisposable
     public void PlayRadioStation(RadioStationDto station)
     {
         Guard.NotNull(station);
+
+        ReleaseCurrentTrack();
+        StopSmtcTimelineTimer();
+        CancelCrossfade();
+        CancelMixPreparation(out _);
+        ResetPendingTransition();
 
         StopForModeSwitch();
 
@@ -1463,10 +1530,14 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
     #region Engine
 
-    private bool TryLoadFirstReadable(int firstIndex, int step)
+    private readonly record struct InterruptedTrack(TrackDto? Track, long DurationPlayed);
+
+    private bool TryLoadFirstReadable(int firstIndex, int step, InterruptedTrack? interrupted = null)
     {
-        long durationPlayed = (long)_player.Position;
-        TrackDto? previousTrack = CurrentTrack;
+        CancelCrossfade();
+
+        long durationPlayed = interrupted?.DurationPlayed ?? (long)_player.Position;
+        TrackDto? previousTrack = interrupted.HasValue ? interrupted.Value.Track : _isCurrentTrackReleased ? null : CurrentTrack;
 
         ResetPendingTransition();
         _player.Stop();
@@ -1500,7 +1571,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
             if (_player.SetTrack(track, gain))
             {
-                CommitLoadedTrack(index, track, previousTrack, durationPlayed);
+                CommitLoadedTrack(index, track, previousTrack, durationPlayed, announce: interrupted.HasValue);
 
                 return true;
             }
@@ -1519,7 +1590,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
         return false;
     }
 
-    private void CommitLoadedTrack(int index, TrackDto track, TrackDto? previousTrack, long durationPlayed)
+    private void CommitLoadedTrack(int index, TrackDto track, TrackDto? previousTrack, long durationPlayed, bool announce)
     {
         lock (_transitionLock)
         {
@@ -1539,8 +1610,9 @@ public sealed class PlayerService : IPlayerService, IDisposable
         }
 
         CurrentTrack = track;
+        _isCurrentTrackReleased = false;
 
-        if (previousTrack == null || previousTrack.Id != track.Id)
+        if (announce || previousTrack == null || previousTrack.Id != track.Id)
             _messenger.Send(new MediaChangedMessage(track, previousTrack, durationPlayed));
 
         UpdateDiscordPresence(track, isPlaying: false);
@@ -1587,30 +1659,32 @@ public sealed class PlayerService : IPlayerService, IDisposable
     {
         long generation;
         bool handled = false;
+        CancellationTokenSource cts = new();
+        CancellationTokenSource? previous;
 
         lock (_transitionLock)
         {
             generation = _crossfadeGeneration;
+            previous = _crossfadeCts;
+            _crossfadeCts = cts;
         }
 
         try
         {
-            if (_crossfadeCts != null)
+            if (previous != null)
             {
                 try
                 {
-                    await _crossfadeCts.CancelAsync();
+                    await previous.CancelAsync();
                 }
                 catch { /* ignore */ }
                 finally
                 {
-                    _crossfadeCts.Dispose();
-                    _crossfadeCts = null;
+                    previous.Dispose();
                 }
             }
 
-            _crossfadeCts = new CancellationTokenSource();
-            CancellationToken cancellationToken = _crossfadeCts.Token;
+            CancellationToken cancellationToken = cts.Token;
 
             if (!TryPeekNext(out int nextIndex, out TrackDto? nextTrack))
                 return;
@@ -1634,6 +1708,7 @@ public sealed class PlayerService : IPlayerService, IDisposable
         finally
         {
             bool fallback = false;
+            bool release = false;
 
             lock (_transitionLock)
             {
@@ -1643,13 +1718,16 @@ public sealed class PlayerService : IPlayerService, IDisposable
                     fallback = !handled && _outgoingEndedDuringCrossfade;
                     _outgoingEndedDuringCrossfade = false;
                 }
+
+                if (ReferenceEquals(_crossfadeCts, cts) && cts.IsCancellationRequested)
+                {
+                    _crossfadeCts = null;
+                    release = true;
+                }
             }
 
-            if (_crossfadeCts != null && _crossfadeCts.IsCancellationRequested)
-            {
-                _crossfadeCts.Dispose();
-                _crossfadeCts = null;
-            }
+            if (release)
+                cts.Dispose();
 
             if (fallback)
             {
@@ -1767,6 +1845,9 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
         lock (_transitionLock)
         {
+            if (_mode == EPlaybackMode.Radio)
+                return;
+
             _currentIndex = index;
         }
 
@@ -1873,13 +1954,22 @@ public sealed class PlayerService : IPlayerService, IDisposable
 
     private void OnSmtcTimelineTick()
     {
-        if (_smtcService is null || CurrentTrack is null)
-            return;
+        try
+        {
+            TrackDto? track = CurrentTrack;
 
-        TimeSpan position = TimeSpan.FromSeconds(_player.Position);
-        TimeSpan duration = TimeSpan.FromSeconds(CurrentTrack.Duration);
+            if (_smtcService is null || track is null)
+                return;
 
-        _smtcService.UpdateTimeline(position, duration);
+            TimeSpan position = TimeSpan.FromSeconds(_player.Position);
+            TimeSpan duration = TimeSpan.FromSeconds(track.Duration);
+
+            _smtcService.UpdateTimeline(position, duration);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to update the SMTC timeline.");
+        }
     }
 
     #endregion

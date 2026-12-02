@@ -21,11 +21,19 @@ public sealed class RadioSuggestionsService(IMediator mediator, ITelemetryClient
         return result.IsSuccess ? result.Value : NoSuggestions;
     }
 
-    public async Task PlayAsync(RadioSearchResultDto station, RadioSuggestionSource source)
+    /// <summary>
+    /// Plays a suggested station. Returns <c>true</c> when the playback started.
+    /// </summary>
+    public async Task<bool> PlayAsync(RadioSearchResultDto station, RadioSuggestionSource source)
     {
-        await mediator.Send(new PlayRadioUrlRequest { Url = station.StreamUrl });
+        Result<bool> result = await mediator.Send(new PlayRadioUrlRequest { Url = station.StreamUrl });
+
+        if (result.IsFailure)
+            return false;
 
         _ = telemetryClient.CaptureEventAsync(TelemetryType, "SuggestionPlayed", BuildSourceProperties(source));
+
+        return true;
     }
 
     /// <summary>

@@ -40,6 +40,8 @@
                            Margin="0,8,0,0"
                            Text="Formed year" />
                 <TextBox Text="{x:Bind FormedYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="4"
+                         BeforeTextChanging="YearInput_BeforeTextChanging"
                          Margin="0,4,0,0" />
             </StackPanel>
             <StackPanel Width="180">
@@ -47,6 +49,8 @@
                            Margin="0,8,0,0"
                            Text="Born year" />
                 <TextBox Text="{x:Bind BornYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="4"
+                         BeforeTextChanging="YearInput_BeforeTextChanging"
                          Margin="0,4,0,0" />
             </StackPanel>
             <StackPanel Width="180">
@@ -54,6 +58,8 @@
                            Margin="0,8,0,0"
                            Text="Died year" />
                 <TextBox Text="{x:Bind DiedYear, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                         MaxLength="4"
+                         BeforeTextChanging="YearInput_BeforeTextChanging"
                          Margin="0,4,0,0" />
             </StackPanel>
         </StackPanel>

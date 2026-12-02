@@ -14,7 +14,7 @@ namespace Rok.PresentationTests.ViewModels.Artist.Services;
 
 public class ArtistEditServiceRenameTests
 {
-    private readonly FakeMediator _mediator = new();
+    private readonly FakeMediator _mediator = SuccessfulWriteMediator.ForArtists();
     private readonly Mock<IDialogService> _dialogService = new();
     private readonly Mock<IAppOptions> _appOptions = new();
     private readonly Mock<IStringResourceProvider> _strings = new();

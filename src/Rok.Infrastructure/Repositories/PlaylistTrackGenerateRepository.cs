@@ -109,6 +109,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
     {
         string op = "";
         string value = filter.Value!;
+        string escape = "";
 
         switch (filter.Operator)
         {
@@ -120,27 +121,49 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
                 break;
             case SmartPlaylistOperator.Contains:
                 op = "LIKE";
-                value = $"%{value}%";
+                value = $"%{EscapeLike(value)}%";
+                escape = LikeEscapeClause;
                 break;
             case SmartPlaylistOperator.NotContains:
                 op = "NOT LIKE";
-                value = $"%{value}%";
+                value = $"%{EscapeLike(value)}%";
+                escape = LikeEscapeClause;
                 break;
             case SmartPlaylistOperator.StartsWith:
                 op = "LIKE";
-                value = $"{value}%";
+                value = $"{EscapeLike(value)}%";
+                escape = LikeEscapeClause;
                 break;
             case SmartPlaylistOperator.EndsWith:
                 op = "LIKE";
-                value = $"%{value}";
+                value = $"%{EscapeLike(value)}";
+                escape = LikeEscapeClause;
                 break;
         }
 
         string parameter = $"param{parameters.Count}";
         parameters.Add(parameter, value);
 
-        return $"({ColumnFor(filter)} {op} @{parameter})";
+        string column = ColumnFor(filter);
+
+        if (filter.Operator.IsExclusion())
+            return $"({column} IS NULL OR {column} {op} @{parameter}{escape})";
+
+        return $"({column} {op} @{parameter}{escape})";
     }
+
+    /// <summary>Compares a column to a parameter. A "not equal" rule also keeps the rows that have no value: a track without genre is not a Rock track.</summary>
+    private static string Comparison(string column, SmartPlaylistOperator filterOperator, string op, string parameter)
+    {
+        if (filterOperator == SmartPlaylistOperator.NotEquals)
+            return $"({column} IS NULL OR {column} {op} @{parameter})";
+
+        return $"{column} {op} @{parameter}";
+    }
+
+    private const string LikeEscapeClause = @" ESCAPE '\'";
+
+    private static string EscapeLike(string value) => value.Replace(@"\", @"\\").Replace("%", @"\%").Replace("_", @"\_");
 
     private static readonly string LosslessExpression =
         "(" + string.Join(" OR ", AudioFormats.Lossless.Select(extension => $"tracks.musicFile LIKE '%{extension}'")) + ")";
@@ -150,6 +173,9 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
     {
         (SmartPlaylistEntity.Tracks, SmartPlaylistField.Name) => "tracks.title",
         (SmartPlaylistEntity.Tracks, SmartPlaylistField.IsLossless) => LosslessExpression,
+        (SmartPlaylistEntity.Albums, SmartPlaylistField.SkipCount) => "COALESCE((SELECT SUM(albumTracks.skipCount) FROM tracks AS albumTracks WHERE albumTracks.albumId = albums.id), 0)",
+        (SmartPlaylistEntity.Artists, SmartPlaylistField.SkipCount) => "COALESCE((SELECT SUM(artistTracks.skipCount) FROM tracks AS artistTracks WHERE artistTracks.artistId = artists.id), 0)",
+        (SmartPlaylistEntity.Artists, SmartPlaylistField.FormedYear) => "COALESCE(NULLIF(artists.formedYear, 0), NULLIF(artists.bornYear, 0))",
         _ => $"{filter.Entity}.{filter.Field}"
     };
 
@@ -184,7 +210,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             }
 
             parameter = $"param{parameters.Count}";
-            query.Append($" AND {ColumnFor(filter)} {op} @{parameter} ");
+            query.Append($" AND {Comparison(ColumnFor(filter), filter.Operator, op, parameter)} ");
             parameters.Add($"{parameter}", value);
         }
     }
@@ -196,18 +222,18 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
         foreach (PlaylistFilterDto filter in filters)
         {
-            long value = Convert.ToInt32(filter.Value) * ValueScale(filter);
-            long value2 = Convert.ToInt32(filter.Value2!) * ValueScale(filter);
+            long first = Convert.ToInt32(filter.Value) * ValueScale(filter);
+            long second = Convert.ToInt32(filter.Value2!) * ValueScale(filter);
 
             string parameter1;
             string parameter2;
             string op = "BETWEEN";
 
             parameter1 = $"param{parameters.Count}";
-            parameters.Add($"{parameter1}", value);
+            parameters.Add($"{parameter1}", Math.Min(first, second));
 
             parameter2 = $"param{parameters.Count}";
-            parameters.Add($"{parameter2}", value2);
+            parameters.Add($"{parameter2}", Math.Max(first, second));
 
             query.Append($" AND {ColumnFor(filter)} {op} @{parameter1} AND @{parameter2} ");
         }
@@ -235,7 +261,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             }
 
             parameter = $"param{parameters.Count}";
-            query.Append($" AND {ColumnFor(filter)} {op} @{parameter} ");
+            query.Append($" AND {Comparison(ColumnFor(filter), filter.Operator, op, parameter)} ");
             parameters.Add($"{parameter}", value);
         }
     }
@@ -269,7 +295,7 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
             }
 
             parameter = $"param{parameters.Count}";
-            query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter} ");
+            query.Append($" AND {Comparison($"{filter.Entity}.{filter.Field}", filter.Operator, op, parameter)} ");
             parameters.Add($"{parameter}", value);
         }
     }

@@ -43,15 +43,24 @@ public sealed class PlayerControlRouteHandler(IPlayerCommandService commandServi
 
         if (TryReadNumber(command, VolumePrefix, out double volume))
         {
+            if (!double.IsFinite(volume))
+                return WebApiResult.BadRequest();
+
             await UiDispatch.InvokeAsync(dispatch, () => commandService.SetVolume(volume));
             return WebApiResult.Ok();
         }
 
         if (TryReadNumber(command, SeekPrefix, out double position))
         {
+            if (!double.IsFinite(position))
+                return WebApiResult.BadRequest();
+
             await UiDispatch.InvokeAsync(dispatch, () => commandService.Seek(position));
             return WebApiResult.Ok();
         }
+
+        if (IsTruncatedQueuePath(command))
+            return WebApiResult.BadRequest();
 
         if (TryReadQueuedTrackId(command, out long trackId))
         {
@@ -71,6 +80,12 @@ public sealed class PlayerControlRouteHandler(IPlayerCommandService commandServi
         return command.StartsWith(prefix, StringComparison.Ordinal)
             && double.TryParse(command[prefix.Length..], NumberStyles.Any, CultureInfo.InvariantCulture, out value);
     }
+
+
+    private static bool IsTruncatedQueuePath(string command) =>
+        command.StartsWith(QueuePrefix, StringComparison.Ordinal)
+        && command.EndsWith(PlaySuffix, StringComparison.Ordinal)
+        && command.Length < QueuePrefix.Length + PlaySuffix.Length;
 
 
     private static bool TryReadQueuedTrackId(string command, out long trackId)

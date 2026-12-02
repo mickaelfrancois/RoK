@@ -1,9 +1,13 @@
-﻿namespace Rok.Application.Player;
+﻿using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Abstractions;
+
+namespace Rok.Application.Player;
 
 public sealed class PlayerSleepModeService : IDisposable, IPlayerSleepModeService
 {
     private readonly IPlayerService _player;
     private readonly TimeProvider _timeProvider;
+    private readonly ILogger<PlayerSleepModeService> _logger;
     private ITimer? _sleepTimer;
     private TimeSpan _sleepRemaining;
     private bool _isActive;
@@ -13,10 +17,11 @@ public sealed class PlayerSleepModeService : IDisposable, IPlayerSleepModeServic
     public int GetRemainingSleepTimeInSeconds() => (int)_sleepRemaining.TotalSeconds;
 
 
-    public PlayerSleepModeService(IPlayerService player, TimeProvider? timeProvider = null)
+    public PlayerSleepModeService(IPlayerService player, TimeProvider? timeProvider = null, ILogger<PlayerSleepModeService>? logger = null)
     {
         _player = player;
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _logger = logger ?? NullLogger<PlayerSleepModeService>.Instance;
     }
 
     public void StartSleepTimer(int minutes)
@@ -47,12 +52,19 @@ public sealed class PlayerSleepModeService : IDisposable, IPlayerSleepModeServic
 
     private void OnTimerTick(object? state)
     {
-        _sleepRemaining -= TimeSpan.FromSeconds(1);
-
-        if (_sleepRemaining <= TimeSpan.Zero)
+        try
         {
-            StopSleepTimer();
-            _player.Stop(true);
+            _sleepRemaining -= TimeSpan.FromSeconds(1);
+
+            if (_sleepRemaining <= TimeSpan.Zero)
+            {
+                StopSleepTimer();
+                _player.Stop(true);
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Sleep timer tick failed.");
         }
     }
 

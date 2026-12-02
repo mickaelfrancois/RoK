@@ -14,7 +14,7 @@ internal sealed class FloatToPcmWaveProvider : IWaveProvider
     private readonly int _containerBytes;
     private readonly int _validBits;
     private readonly bool _isFloat;
-    private float[] _samples = [];
+    private float[] _samples;
 
     public FloatToPcmWaveProvider(ISampleProvider source, WaveFormat targetFormat)
     {
@@ -30,6 +30,7 @@ internal sealed class FloatToPcmWaveProvider : IWaveProvider
             throw new ArgumentException($"Unsupported container of {targetFormat.BitsPerSample} bits.", nameof(targetFormat));
 
         WaveFormat = targetFormat;
+        _samples = new float[targetFormat.SampleRate * targetFormat.Channels];
     }
 
     public WaveFormat WaveFormat { get; }

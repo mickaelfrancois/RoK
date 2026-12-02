@@ -23,7 +23,19 @@ public class RadioStreamUrlResolver(HttpClient httpClient) : IRadioStreamUrlReso
         {
             return Result<string>.Fail(new OperationError("radio.fetch_failed", ex.Message));
         }
+        catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+        {
+            return Result<string>.Fail(new OperationError("radio.fetch_failed", ex.Message));
+        }
 
+        using (response)
+        {
+            return await ResolveFromResponseAsync(response, uri, cancellationToken);
+        }
+    }
+
+    private static async Task<Result<string>> ResolveFromResponseAsync(HttpResponseMessage response, Uri uri, CancellationToken cancellationToken)
+    {
         if (!response.IsSuccessStatusCode)
             return Result<string>.Fail(new OperationError("radio.fetch_failed", $"HTTP {(int)response.StatusCode}"));
 

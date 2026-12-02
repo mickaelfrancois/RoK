@@ -13,7 +13,12 @@ public class AlbumApiService(
     IMusicDataApiService musicDataApiService,
     ILogger<AlbumApiService> logger) : IAlbumApiService
 {
-    public async Task<AlbumApiUpdateResult> GetAndUpdateAlbumDataAsync(AlbumDto album, IAlbumPictureService pictureService, CancellationToken cancellationToken = default)
+    public Task<AlbumApiUpdateResult> GetAndUpdateAlbumDataAsync(AlbumDto album, IAlbumPictureService pictureService, CancellationToken cancellationToken = default)
+    {
+        return GetAndUpdateAlbumDataAsync(album, pictureService, RepositoryConnectionKind.Foreground, cancellationToken);
+    }
+
+    public async Task<AlbumApiUpdateResult> GetAndUpdateAlbumDataAsync(AlbumDto album, IAlbumPictureService pictureService, RepositoryConnectionKind kind, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(album.Name) || string.IsNullOrEmpty(album.ArtistName))
             return AlbumApiUpdateResult.None;
@@ -21,10 +26,14 @@ public class AlbumApiService(
         if (!musicDataApiService.IsApiRetryAllowed(album.GetMetaDataLastAttempt))
             return AlbumApiUpdateResult.None;
 
-        await mediator.Send(new UpdateAlbumGetMetaDataLastAttemptRequest(album.Id));
-        album.GetMetaDataLastAttempt = DateTime.UtcNow;
+        (MusicDataAlbumDto? albumApi, bool isDefinitive) = await musicDataApiService.GetAlbumAsync(album.Name, album.ArtistName, album.MusicBrainzID, album.ArtistMusicBrainzID);
 
-        MusicDataAlbumDto? albumApi = await musicDataApiService.GetAlbumAsync(album.Name, album.ArtistName, album.MusicBrainzID, album.ArtistMusicBrainzID);
+        if (isDefinitive)
+        {
+            await mediator.Send(new UpdateAlbumGetMetaDataLastAttemptRequest(album.Id) { Kind = kind }, cancellationToken);
+            album.GetMetaDataLastAttempt = DateTime.UtcNow;
+        }
+
         if (albumApi == null)
             return AlbumApiUpdateResult.None;
 
@@ -35,7 +44,7 @@ public class AlbumApiService(
 
         bool dataUpdated = false;
         if (!album.IsLock)
-            dataUpdated = await UpdateAlbumDataIfNeededAsync(album, albumApi);
+            dataUpdated = await UpdateAlbumDataIfNeededAsync(album, albumApi, kind);
 
         return new AlbumApiUpdateResult(dataUpdated, pictureDownloaded);
     }
@@ -54,9 +63,9 @@ public class AlbumApiService(
         return pictureService.PictureExists(album.AlbumPath);
     }
 
-    private async Task<bool> UpdateAlbumDataIfNeededAsync(AlbumDto album, MusicDataAlbumDto albumApi)
+    private async Task<bool> UpdateAlbumDataIfNeededAsync(AlbumDto album, MusicDataAlbumDto albumApi, RepositoryConnectionKind kind)
     {
-        UpdateAlbumRequest command = new() { Id = album.Id };
+        UpdateAlbumRequest command = new() { Id = album.Id, Kind = kind };
 
         if (!BuildPatch(command, album, albumApi))
             return false;

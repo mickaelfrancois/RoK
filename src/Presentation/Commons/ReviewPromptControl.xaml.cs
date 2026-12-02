@@ -28,6 +28,7 @@ public sealed partial class ReviewPromptControl : UserControl
         this.Visibility = Visibility.Visible;
         ((Storyboard)Resources["ShowStoryboard"]).Begin();
 
+        _tcs?.TrySetResult(null);
         _tcs = new TaskCompletionSource<bool?>();
 
         // The TCS is completed by button clicks / storyboard callbacks on the UI thread;

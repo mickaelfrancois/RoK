@@ -107,8 +107,13 @@ public sealed partial class SearchRadioStationsViewModel : ObservableObject
     private bool CanSearch() => !IsSearching && Query?.Trim().Length >= 2;
 
     [RelayCommand]
-    private Task PlayAsync(RadioSearchResultDto r) =>
-        _mediator.Send(new PlayRadioUrlRequest { Url = r.StreamUrl });
+    private async Task PlayAsync(RadioSearchResultDto r)
+    {
+        Result<bool> result = await _mediator.Send(new PlayRadioUrlRequest { Url = r.StreamUrl });
+
+        if (result.IsFailure)
+            SetFeedback(_resourceLoader.GetString("radioErrorFetchFailed"), SearchFeedbackKind.Error);
+    }
 
     [RelayCommand]
     private async Task AddToFavoritesAsync(RadioSearchResultDto r)

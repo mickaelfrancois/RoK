@@ -379,19 +379,26 @@ internal sealed class StreamingPlayback : IDisposable
 
     private void HandleOutputLost(IWavePlayer player)
     {
-        AudioOutputHandle? lost;
-
-        lock (_outputLock)
+        try
         {
-            lost = _output;
+            AudioOutputHandle? lost;
 
-            if (lost is null || !ReferenceEquals(lost.Player, player))
-                return;
+            lock (_outputLock)
+            {
+                lost = _output;
 
-            ReleaseOutput();
+                if (lost is null || !ReferenceEquals(lost.Player, player))
+                    return;
+
+                ReleaseOutput();
+            }
+
+            OutputLost?.Invoke(this, lost);
         }
-
-        OutputLost?.Invoke(this, lost);
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to handle the loss of the radio output");
+        }
     }
 
     private async Task PumpMp3Async(

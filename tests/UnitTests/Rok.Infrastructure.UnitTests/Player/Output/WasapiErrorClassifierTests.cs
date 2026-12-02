@@ -69,6 +69,30 @@ public class WasapiErrorClassifierTests
         Assert.Null(reason);
     }
 
+    [Theory(DisplayName = "only_audio_client_errors_are_output_failures")]
+    [InlineData(unchecked((int)0x88890004), true)]
+    [InlineData(unchecked((int)0x8889000A), true)]
+    [InlineData(unchecked((int)0xC00D36B4), false)]
+    [InlineData(unchecked((int)0x80004005), false)]
+    public void IsOutputFailure_RecognisesAudioClientErrors(int hresult, bool expected)
+    {
+        // Act
+        bool isOutputFailure = WasapiErrorClassifier.IsOutputFailure(new COMException("failure", hresult));
+
+        // Assert
+        Assert.Equal(expected, isOutputFailure);
+    }
+
+    [Fact(DisplayName = "a_source_io_error_is_not_an_output_failure")]
+    public void IsOutputFailure_ReturnsFalse_ForIoError()
+    {
+        // Act
+        bool isOutputFailure = WasapiErrorClassifier.IsOutputFailure(new IOException("network share lost"));
+
+        // Assert
+        Assert.False(isOutputFailure);
+    }
+
     [Fact(DisplayName = "classifier_treats_an_invalidated_device_as_a_lost_output")]
     public void IsDeviceInvalidated_RecognisesInvalidatedDevice()
     {

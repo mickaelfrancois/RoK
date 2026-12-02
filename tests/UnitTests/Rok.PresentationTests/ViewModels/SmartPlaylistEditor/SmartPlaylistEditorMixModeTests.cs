@@ -37,6 +37,7 @@ public sealed class SmartPlaylistEditorMixModeTests
             new SmartPlaylistRuleCatalog(),
             new SmartPlaylistRuleMapper(),
             new SmartPlaylistTemplates(),
+            new Messenger(),
             _time,
             NullLogger<SmartPlaylistEditorViewModel>.Instance);
 

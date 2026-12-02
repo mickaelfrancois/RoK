@@ -165,4 +165,20 @@ public class WebAppRouteHandlerTests
         // Assert
         Assert.Equal(404, result.StatusCode);
     }
+
+    [Fact(DisplayName = "HandleAsync should return NotFound when the asset cannot be accessed")]
+    public async Task HandleAsync_ShouldReturnNotFound_WhenAccessIsDenied()
+    {
+        // Arrange
+        ExistingFiles(@"C:\rok\webapp\index.html");
+        _fileSystem.Setup(f => f.ReadAllBytesAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+                   .ThrowsAsync(new UnauthorizedAccessException());
+        WebAppRouteHandler sut = BuildHandler();
+
+        // Act
+        WebApiResult result = await sut.HandleAsync("/index.html");
+
+        // Assert
+        Assert.Equal(404, result.StatusCode);
+    }
 }

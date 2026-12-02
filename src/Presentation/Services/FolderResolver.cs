@@ -31,6 +31,24 @@ public class FolderResolver(ILogger<FolderResolver> logger) : IFolderResolver
     }
 
 
+    public bool IsTokenRegistered(string token)
+    {
+        if (string.IsNullOrWhiteSpace(token))
+            return false;
+
+        try
+        {
+            return StorageApplicationPermissions.FutureAccessList.ContainsItem(token);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Exception while checking token registration: {Token}", token);
+
+            return false;
+        }
+    }
+
+
     private async Task<StorageFolder?> GetFolderFromTokenAsync(string token)
     {
         try

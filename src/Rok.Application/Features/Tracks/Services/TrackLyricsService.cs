@@ -35,17 +35,20 @@ public class TrackLyricsService(IMediator mediator, ILyricsService lyricsService
 
         logger.LogTrace("Fetching lyrics for {Artist} - {Title} from API", track.ArtistName, track.Title);
 
-        track.GetLyricsLastAttempt = DateTime.UtcNow;
-        await mediator.Send(new UpdateTrackGetLyricsLastAttemptRequest(track.Id));
-
-
         try
         {
-            MusicDataLyricsDto? lyrics = await musicDataService.GetLyricsAsync(track.ArtistName, track.AlbumName, track.Title, track.Duration);
+            (MusicDataLyricsDto? lyrics, bool isDefinitive) = await musicDataService.GetLyricsAsync(track.ArtistName, track.AlbumName, track.Title, track.Duration);
+
+            if (isDefinitive)
+            {
+                track.GetLyricsLastAttempt = DateTime.UtcNow;
+                await mediator.Send(new UpdateTrackGetLyricsLastAttemptRequest(track.Id));
+            }
+
             if (lyrics is null)
                 return false;
 
-            if (lyrics.SyncLyrics is null && lyrics.PlainLyrics is null)
+            if (string.IsNullOrWhiteSpace(lyrics.Lyrics))
                 return false;
 
             string fileName = lyrics.IsSynchronized

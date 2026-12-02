@@ -102,7 +102,7 @@ ILogger<ImportService> logger) : IImport
         try
         {
             if (delayInSeconds > 0)
-                await Task.Delay(delayInSeconds, _cts!.Token);
+                await Task.Delay(TimeSpan.FromSeconds(delayInSeconds), _cts!.Token);
 
             using IDisposable lease = await _libraryWriteGate.EnterAsync(_cts!.Token);
 
@@ -270,7 +270,7 @@ ILogger<ImportService> logger) : IImport
             catch (Exception ex)
             {
                 errorOccurred = true;
-                _logger.LogCritical(ex, "An exception occurred while importing music of '{Path}'.", path);
+                _logger.LogCritical(ex, "An exception occurred while importing music of '{Path}'.", subFolder);
                 _ = telemetryClient.CaptureExceptionAsync(ex);
             }
         }

@@ -7,6 +7,6 @@ public class TrackViewModelFactory(IServiceProvider serviceProvider) : ITrackVie
 {
     public TrackViewModel Create()
     {
-        return serviceProvider.GetRequiredService<TrackViewModel>();
+        return ActivatorUtilities.CreateInstance<TrackViewModel>(serviceProvider);
     }
 }

@@ -8,6 +8,7 @@ public class PlaylistUpdateService(
     IMediator mediator,
     IMessenger messenger,
     PlaylistPictureService pictureService,
+    IStringResourceProvider strings,
     ILogger<PlaylistUpdateService> logger)
 {
     public async Task<bool> SavePlaylistAsync(
@@ -87,7 +88,7 @@ public class PlaylistUpdateService(
 
         messenger.Send(new ShowNotificationMessage
         {
-            Message = "Failed to remove track from playlist",
+            Message = strings.GetString("playlistRemoveTrackFailed"),
             Type = NotificationType.Error
         });
         return false;

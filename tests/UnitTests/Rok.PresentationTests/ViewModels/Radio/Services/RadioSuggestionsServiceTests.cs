@@ -77,6 +77,20 @@ public class RadioSuggestionsServiceTests
             It.Is<Dictionary<string, object>>(p => p.Count == 1 && (string)p["source"] == "Country")), Times.Once);
     }
 
+    [Fact(DisplayName = "play_should_report_failure_and_skip_telemetry_when_request_fails")]
+    public async Task PlayAsync_ShouldReportFailure_AndSkipTelemetry_WhenRequestFails()
+    {
+        // Arrange
+        _mediator.Setup<PlayRadioUrlRequest, Result<bool>>().Returns(Result<bool>.Fail(new OperationError("radio.play_failed", "failed")));
+
+        // Act
+        bool played = await BuildService().PlayAsync(Station, RadioSuggestionSource.Country);
+
+        // Assert
+        Assert.False(played);
+        _telemetry.Verify(t => t.CaptureEventAsync("Radio", "SuggestionPlayed", It.IsAny<Dictionary<string, object>>()), Times.Never);
+    }
+
     [Fact(DisplayName = "add_should_send_add_request_with_all_station_fields")]
     public async Task AddAsync_ShouldSendAddRequest_WithAllStationFields()
     {

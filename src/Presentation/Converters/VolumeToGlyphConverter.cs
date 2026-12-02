@@ -6,7 +6,7 @@ public partial class VolumeToGlyphConverter : IValueConverter
 
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        double volume = (double)value;
+        double volume = value is double d ? d : 0;
 
         if (Math.Abs(volume) < VolumeEpsilon)
             return "\xE992";

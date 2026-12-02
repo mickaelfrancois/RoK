@@ -1,4 +1,4 @@
-﻿using System.Transactions;
+﻿using System.Data;
 using Microsoft.Extensions.Logging;
 using Rok.Application.Interfaces.Repositories;
 
@@ -12,7 +12,7 @@ public class RemoveTrackFromPlaylistRequest : IRequest<Result>
 }
 
 
-public class RemoveTrackFromPlaylistRequestHandler(IPlaylistTrackRepository _repository, IPlaylistHeaderRepository _playlistHeaderRepository, ITrackRepository _trackRepository, ILogger<RemoveTrackFromPlaylistRequestHandler> _logger) : IRequestHandler<RemoveTrackFromPlaylistRequest, Result>
+public class RemoveTrackFromPlaylistRequestHandler(IPlaylistTrackRepository _repository, IPlaylistHeaderRepository _playlistHeaderRepository, ITrackRepository _trackRepository, IDbConnection _connection, ILogger<RemoveTrackFromPlaylistRequestHandler> _logger) : IRequestHandler<RemoveTrackFromPlaylistRequest, Result>
 {
     public async Task<Result> Handle(RemoveTrackFromPlaylistRequest message, CancellationToken cancellationToken)
     {
@@ -30,17 +30,21 @@ public class RemoveTrackFromPlaylistRequestHandler(IPlaylistTrackRepository _rep
         if (id <= 0)
             return Result.Fail(new OperationError("playlist.track_not_in_playlist", "Track not in the playlist."));
 
-        using TransactionScope scope = new(TransactionScopeAsyncFlowOption.Enabled);
+        if (_connection.State != ConnectionState.Open)
+            _connection.Open();
+
+        using IDbTransaction transaction = _connection.BeginTransaction();
 
         try
         {
             await RemoveTrackFromPlaylistAsync(message.PlaylistId, message.TrackId);
             await UpdatePlaylistHeaderAsync(playlistHeader, track);
 
-            scope.Complete();
+            transaction.Commit();
         }
         catch (Exception ex)
         {
+            transaction.Rollback();
             _logger.LogError(ex, "Failed to remove track {TrackId} from playlist {PlaylistId}.", message.TrackId, message.PlaylistId);
             return Result.Fail(new OperationError("playlist.remove_track_failed", "Failed to remove track from playlist due to an error."));
         }

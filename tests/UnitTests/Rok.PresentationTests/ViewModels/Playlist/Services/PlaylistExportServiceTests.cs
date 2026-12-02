@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Rok.Application.Dto;
 using Rok.Application.Features.Playlists.Requests;
+using Rok.Application.Messages;
+using Rok.Services;
 using Rok.ViewModels.Playlist.Services;
 
 namespace Rok.PresentationTests.ViewModels.Playlist.Services;
@@ -13,8 +15,32 @@ public class PlaylistExportServiceTests
     private readonly Mock<IPlaylistExportPrompts> _prompts = new();
     private readonly IMessenger _messenger = new Messenger();
 
+    private readonly Mock<IStringResourceProvider> _strings = new();
+
     private PlaylistExportService BuildService()
-        => new(_mediator, _prompts.Object, _messenger, NullLogger<PlaylistExportService>.Instance);
+        => new(_mediator, _prompts.Object, _messenger, _strings.Object, NullLogger<PlaylistExportService>.Instance);
+
+    [Fact(DisplayName = "export_notifications_use_resource_strings")]
+    public async Task Export_notifications_use_resource_strings()
+    {
+        // Arrange
+        _strings.Setup(s => s.GetString("playlistExportSuccess")).Returns("exported-text");
+        _strings.Setup(s => s.GetString("playlistExportFailed")).Returns("failed-text");
+        _prompts.Setup(p => p.PickSavePathAsync(It.IsAny<string>())).ReturnsAsync("X:\\out.m3u8");
+        List<string> messages = [];
+        _messenger.Subscribe<ShowNotificationMessage>(m => messages.Add(m.Message));
+        PlaylistHeaderDto playlist = new() { Id = 1, Name = "Mix", Type = 1 };
+        PlaylistExportService sut = BuildService();
+
+        // Act
+        _mediator.Setup<ExportPlaylistRequest, Result>().Returns(Result.Ok());
+        await sut.RunAsync(playlist, CancellationToken.None);
+        _mediator.Setup<ExportPlaylistRequest, Result>().Returns(Result.Fail(new Rok.Application.Errors.OperationError("export.failed", "boom")));
+        await sut.RunAsync(playlist, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(["exported-text", "failed-text"], messages);
+    }
 
     [Fact(DisplayName = "shows_warning_dialog_for_smart_playlist_before_picker")]
     public async Task Shows_warning_dialog_for_smart_playlist_before_picker()

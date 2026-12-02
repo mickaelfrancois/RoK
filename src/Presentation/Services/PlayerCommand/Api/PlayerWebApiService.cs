@@ -154,7 +154,7 @@ public sealed partial class PlayerWebApiService(
             try
             {
                 HttpListenerContext context = await _listener.GetContextAsync();
-                _ = Task.Run(() => HandleRequestAsync(context), cancellationToken);
+                _ = Task.Run(() => HandleRequestAsync(context));
             }
             catch (HttpListenerException) when (cancellationToken.IsCancellationRequested)
             {
@@ -271,6 +271,9 @@ public sealed partial class PlayerWebApiService(
             && double.TryParse(path["/volume/".Length..], System.Globalization.NumberStyles.Any,
                 System.Globalization.CultureInfo.InvariantCulture, out double volume))
         {
+            if (!double.IsFinite(volume))
+                return WebApiResult.BadRequest();
+
             await DispatchVoidAsync(() => commandService.SetVolume(volume));
             return WebApiResult.Ok();
         }

@@ -47,7 +47,17 @@ public partial class EmbeddedLyricsImporter(ILyricsService lyricsService, ILogge
         if (!WouldWriteSidecar(file))
             return false;
 
-        bool isSynchronized = SynchronizedTimestampRegex().IsMatch(file.Lyrics);
+        bool isSynchronized;
+
+        try
+        {
+            isSynchronized = SynchronizedTimestampRegex().IsMatch(file.Lyrics);
+        }
+        catch (RegexMatchTimeoutException ex)
+        {
+            logger.LogWarning(ex, "Embedded lyrics of '{File}' could not be analyzed in time, they are saved as plain text", file.FullPath);
+            isSynchronized = false;
+        }
 
         string fileName = isSynchronized
             ? lyricsService.GetSynchronizedLyricsFileName(file.FullPath)

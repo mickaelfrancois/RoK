@@ -1,4 +1,5 @@
-﻿using Rok.Application.PlayerCommand.Terminal;
+﻿using System.Globalization;
+using Rok.Application.PlayerCommand.Terminal;
 
 namespace Rok.Services.PlayerCommand.Terminal;
 
@@ -59,8 +60,13 @@ public sealed class PlayerCommandHandler(IPlayerCommandService commandService, I
                 break;
 
             case "volume":
-                if (double.TryParse(commandArgs[0], out double volume))
+                if (commandArgs.Length > 0
+                    && double.TryParse(commandArgs[0], NumberStyles.Float, CultureInfo.InvariantCulture, out double volume)
+                    && double.IsFinite(volume))
+                {
                     commandService.SetVolume(volume);
+                }
+
                 break;
         }
     }

@@ -11,6 +11,7 @@ public sealed class PlaylistExportService(
     IMediator _mediator,
     IPlaylistExportPrompts _prompts,
     IMessenger _messenger,
+    IStringResourceProvider _strings,
     ILogger<PlaylistExportService> _logger)
 {
     public async Task RunAsync(PlaylistHeaderDto playlist, CancellationToken cancellationToken)
@@ -30,12 +31,12 @@ public sealed class PlaylistExportService(
 
         if (result.IsSuccess)
         {
-            _messenger.Send(new ShowNotificationMessage { Message = "Playlist exportée", Type = NotificationType.Success });
+            _messenger.Send(new ShowNotificationMessage { Message = _strings.GetString("playlistExportSuccess"), Type = NotificationType.Success });
         }
         else
         {
             _logger.LogError("Export failed for playlist {Id}: {Error}", playlist.Id, result.Errors[0]);
-            _messenger.Send(new ShowNotificationMessage { Message = "Échec de l'export", Type = NotificationType.Error });
+            _messenger.Send(new ShowNotificationMessage { Message = _strings.GetString("playlistExportFailed"), Type = NotificationType.Error });
         }
     }
 }

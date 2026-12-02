@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
@@ -381,6 +382,142 @@ public sealed class NAudioMediaPlayerOutputTests : IDisposable
         Assert.True(outgoing.IsDisposed);
     }
 
+    [Fact(DisplayName = "volume_set_while_live_is_kept_for_the_next_track")]
+    public void SetVolume_WhileLive_IsKeptForTheNextTrack()
+    {
+        // Arrange
+        _sut.SetStream(new RadioStationDto(1, "Test radio", "http://radio.test/stream", null, null, null, null, null, null, DateTime.UtcNow, null));
+        _sut.SetVolume(30);
+        _sut.Stop();
+
+        // Act
+        _sut.SetTrack(Track(1, _first), 1f);
+
+        // Assert
+        Assert.False(_sut.OutputState.IsProcessingNeutral);
+    }
+
+    [Fact(DisplayName = "a_track_sampled_at_22050_hz_opens_with_the_equalizer_on")]
+    public void SetTrack_LowSampleRateWithEqualizer_Opens()
+    {
+        // Arrange
+        using TestWaveFile lowRate = TestWaveFile.Create(22050, 16, 2, new byte[22050 * 4]);
+        _sut.SetEqualizerBand(9, 6f);
+
+        // Act
+        bool opened = _sut.SetTrack(Track(1, lowRate), 1f);
+
+        // Assert
+        Assert.True(opened);
+    }
+
+    [Fact(DisplayName = "a_throwing_media_ended_handler_does_not_escape_the_stop_handling")]
+    public void HandleOutputStopped_ThrowingMediaEndedHandler_DoesNotEscape()
+    {
+        // Arrange
+        _sut.OnMediaEnded += (_, _) => throw new InvalidOperationException("subscriber failed");
+        _sut.SetTrack(Track(1, _first), 1f);
+        _sut.Play();
+
+        // Act
+        Exception? escaped = Record.Exception(() => _sut.HandleOutputStopped(_factory.LastPlayer, null));
+
+        // Assert
+        Assert.Null(escaped);
+    }
+
+    [Theory(DisplayName = "a_source_read_failure_ends_the_track_instead_of_losing_the_output")]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void HandleOutputStopped_SourceFailure_RaisesMediaEnded_NotOutputLost(bool mediaFoundationError)
+    {
+        // Arrange
+        bool mediaEnded = false;
+        bool outputLost = false;
+        _sut.OnMediaEnded += (_, _) => mediaEnded = true;
+        _sut.OnOutputLost += (_, _) => outputLost = true;
+        _sut.SetTrack(Track(1, _first), 1f);
+        _sut.Play();
+        Exception failure = mediaFoundationError ? new COMException("decode failed", unchecked((int)0xC00D36B4)) : new IOException("network share lost");
+
+        // Act
+        _sut.HandleOutputStopped(_factory.LastPlayer, failure);
+
+        // Assert
+        Assert.True(mediaEnded);
+        Assert.False(outputLost);
+    }
+
+    [Fact(DisplayName = "a_failed_output_reopen_raises_output_lost_once_and_closes_the_output")]
+    public void ReopenOutput_FailedOpen_RaisesOutputLostOnce()
+    {
+        // Arrange
+        int lostCount = 0;
+        _sut.OnOutputLost += (_, _) =>
+        {
+            lostCount++;
+            _sut.ReopenOutput();
+        };
+        _sut.SetTrack(Track(1, _first), 1f);
+        _sut.Play();
+        _factory.ThrowOnOpen = true;
+
+        // Act
+        _sut.ReopenOutput();
+
+        // Assert
+        Assert.Equal(1, lostCount);
+        Assert.False(_sut.OutputState.IsOpen);
+    }
+
+    [Fact(DisplayName = "crossfade_is_not_promoted_when_the_incoming_output_stopped_during_the_fade")]
+    public async Task Crossfade_IncomingOutputStopped_IsNotPromoted()
+    {
+        // Arrange
+        _sut.SetTrack(Track(1, _first), 1f);
+        _sut.Play();
+        FakeWavePlayer outgoing = _factory.LastPlayer;
+        Task<bool> crossfade = _sut.CrossfadeToAsync(Track(2, _second), 1f, 0.5, CancellationToken.None);
+        await WaitForOpenedAsync(2);
+
+        // Act
+        _factory.LastPlayer.Stop();
+        bool result = await crossfade.WaitAsync(EventTimeout);
+
+        // Assert
+        Assert.False(result);
+        Assert.False(outgoing.IsDisposed);
+        Assert.True(_sut.OutputState.IsOpen);
+    }
+
+    [Fact(DisplayName = "crossfade_is_not_promoted_when_a_new_track_was_loaded_during_the_fade")]
+    public async Task Crossfade_NewTrackLoadedDuringFade_IsNotPromoted()
+    {
+        // Arrange
+        using TestWaveFile third = TestWaveFile.CreateSilence(2);
+        _sut.SetTrack(Track(1, _first), 1f);
+        _sut.Play();
+        Task<bool> crossfade = _sut.CrossfadeToAsync(Track(2, _second), 1f, 0.5, CancellationToken.None);
+        await WaitForOpenedAsync(2);
+
+        // Act
+        _sut.SetTrack(Track(3, third), 1f);
+        FakeWavePlayer current = _factory.LastPlayer;
+        bool result = await crossfade.WaitAsync(EventTimeout);
+
+        // Assert
+        Assert.False(result);
+        Assert.False(current.IsDisposed);
+    }
+
+    private async Task WaitForOpenedAsync(int count)
+    {
+        Stopwatch elapsed = Stopwatch.StartNew();
+
+        while (_factory.Opened.Count < count && elapsed.Elapsed < EventTimeout)
+            await Task.Delay(10);
+    }
+
     [Fact(DisplayName = "try_seek_incoming_returns_false_when_the_reader_throws")]
     public void TrySeekIncoming_ReaderThrows_ReturnsFalse()
     {
@@ -435,8 +572,13 @@ public sealed class NAudioMediaPlayerOutputTests : IDisposable
 
         public ISampleProvider LastSource { get; private set; } = null!;
 
+        public bool ThrowOnOpen { get; set; }
+
         public AudioOutputHandle Open(AudioOutputTarget target, ISampleProvider source, int nativeBitsPerSample)
         {
+            if (ThrowOnOpen)
+                throw new COMException("no device", unchecked((int)0x80070490));
+
             Opened.Add((target, nativeBitsPerSample));
             LastPlayer = new FakeWavePlayer();
             LastSource = source;

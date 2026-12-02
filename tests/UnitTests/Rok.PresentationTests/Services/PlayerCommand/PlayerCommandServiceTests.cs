@@ -403,4 +403,36 @@ public class PlayerCommandServiceTests
         // Assert
         Assert.False(result);
     }
+
+    [Theory(DisplayName = "SetVolume should ignore a non finite value")]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    [InlineData(double.NegativeInfinity)]
+    public void SetVolume_ShouldIgnoreNonFiniteValue(double volume)
+    {
+        // Arrange
+        PlayerCommandService sut = BuildService();
+
+        // Act
+        sut.SetVolume(volume);
+
+        // Assert
+        _player.VerifySet(p => p.Volume = It.IsAny<double>(), Times.Never);
+    }
+
+    [Theory(DisplayName = "Seek should ignore a non finite position")]
+    [InlineData(double.NaN)]
+    [InlineData(double.PositiveInfinity)]
+    public void Seek_ShouldIgnoreNonFinitePosition(double position)
+    {
+        // Arrange
+        _player.SetupGet(p => p.CanSeek).Returns(true);
+        PlayerCommandService sut = BuildService();
+
+        // Act
+        sut.Seek(position);
+
+        // Assert
+        _player.VerifySet(p => p.Position = It.IsAny<double>(), Times.Never);
+    }
 }

@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using Rok.ViewModels.Album.Services;
 using Rok.ViewModels.Track;
+using Rok.ViewModels.Tracks.Interfaces;
 
 
 namespace Rok.Pages;
@@ -34,7 +35,7 @@ public sealed partial class TrackPage : Page
 
         try
         {
-            ViewModel = App.ServiceProvider.GetRequiredService<TrackViewModel>();
+            ViewModel = App.ServiceProvider.GetRequiredService<ITrackViewModelFactory>().Create();
             DataContext = ViewModel;
 
             await ViewModel.LoadDataAsync(options.TrackId);

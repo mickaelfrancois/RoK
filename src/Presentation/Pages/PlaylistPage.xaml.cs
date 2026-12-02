@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
 using Rok.ViewModels.Playlist;
+using Rok.ViewModels.Track;
 
 namespace Rok.Pages;
 
@@ -85,6 +86,18 @@ public sealed partial class PlaylistPage : Page
         {
             ViewModel.MoveTrackCommand.Execute(null);
         }
+    }
+
+    private void OnTrackTitleClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: TrackViewModel track } && ViewModel.ListenCommand.CanExecute(track))
+            ViewModel.ListenCommand.Execute(track);
+    }
+
+    private void OnRemoveFromPlaylistClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: TrackViewModel track } && ViewModel.RemoveFromPlaylistCommand.CanExecute(track.Track.Id))
+            ViewModel.RemoveFromPlaylistCommand.Execute(track.Track.Id);
     }
 
     private void TracksListContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)

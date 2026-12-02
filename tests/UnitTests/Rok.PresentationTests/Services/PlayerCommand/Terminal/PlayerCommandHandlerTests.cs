@@ -134,4 +134,42 @@ public class PlayerCommandHandlerTests
         // Assert
         _commandService.VerifyNoOtherCalls();
     }
+
+    [Fact(DisplayName = "HandleAsync should ignore the volume command without argument")]
+    public async Task HandleAsync_ShouldIgnoreVolumeWithoutArgument()
+    {
+        // Arrange
+        PlayerCommandHandler sut = BuildHandler();
+
+        // Act
+        await sut.HandleAsync("rok volume");
+
+        // Assert
+        _commandService.VerifyNoOtherCalls();
+    }
+
+    [Theory(DisplayName = "HandleAsync should parse the volume with the invariant culture and refuse non finite values")]
+    [InlineData("rok volume 12.5", 12.5, true)]
+    [InlineData("rok volume NaN", 0, false)]
+    [InlineData("rok volume Infinity", 0, false)]
+    public async Task HandleAsync_ShouldParseVolumeInvariantly(string command, double expected, bool expectCall)
+    {
+        // Arrange
+        PlayerCommandHandler sut = BuildHandler();
+        System.Globalization.CultureInfo previous = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("fr-FR");
+
+        try
+        {
+            // Act
+            await sut.HandleAsync(command);
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previous;
+        }
+
+        // Assert
+        _commandService.Verify(c => c.SetVolume(expected), expectCall ? Times.Once() : Times.Never());
+    }
 }

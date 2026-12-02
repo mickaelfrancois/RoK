@@ -61,4 +61,19 @@ public class PlaylistsRouteHandlerTests
         // Assert
         Assert.Equal(400, result.StatusCode);
     }
+
+    [Theory(DisplayName = "HandleAsync should return BadRequest when the playlist identifier is missing")]
+    [InlineData("/api/playlists/tracks")]
+    [InlineData("/api/playlists/play")]
+    public async Task HandleAsync_ShouldReturnBadRequest_WhenPlaylistIdIsMissing(string path)
+    {
+        // Arrange
+        PlaylistsRouteHandler sut = BuildHandler();
+
+        // Act
+        WebApiResult result = await sut.HandleAsync(path);
+
+        // Assert
+        Assert.Equal(400, result.StatusCode);
+    }
 }

@@ -13,7 +13,7 @@ namespace Rok.PresentationTests.ViewModels.Album.Services;
 
 public class AlbumEditServiceTests
 {
-    private readonly FakeMediator _mediator = new();
+    private readonly FakeMediator _mediator = SuccessfulWriteMediator.ForAlbums();
 
     private readonly Mock<IDialogService> _dialogService = new();
 
@@ -50,6 +50,38 @@ public class AlbumEditServiceTests
         UpdateAlbumFavoriteRequest sent = Assert.Single(_mediator.Sent<UpdateAlbumFavoriteRequest>());
         Assert.Equal(5, sent.Id);
         Assert.True(sent.IsFavorite);
+    }
+
+    [Fact(DisplayName = "update_favorite_does_not_change_the_album_when_the_command_fails")]
+    public async Task UpdateFavoriteAsync_CommandFails_LeavesAlbumUnchanged()
+    {
+        // Arrange
+        _mediator.Setup<UpdateAlbumFavoriteRequest, Result<bool>>().Returns(Result<bool>.Fail(new OperationError("test.boom", "boom")));
+        AlbumDto album = new() { Id = 5, IsFavorite = false };
+        AlbumEditService sut = BuildService();
+
+        // Act
+        await sut.UpdateFavoriteAsync(album, isFavorite: true);
+
+        // Assert
+        Assert.False(album.IsFavorite);
+    }
+
+    [Fact(DisplayName = "edit_album_does_not_touch_the_album_when_the_update_fails")]
+    public async Task EditAlbumAsync_UpdateFails_LeavesAlbumUnchanged()
+    {
+        // Arrange
+        _mediator.Setup<UpdateAlbumRequest, Result<bool>>().Returns(Result<bool>.Fail(new OperationError("test.boom", "boom")));
+        AlbumDto album = new() { Id = 7, Biography = "old bio" };
+        SetupEditDialog(new AlbumEditValues { Biography = "new bio" });
+        AlbumEditService sut = BuildService();
+
+        // Act
+        AlbumEditResult result = await sut.EditAlbumAsync(album);
+
+        // Assert
+        Assert.False(result.Updated);
+        Assert.Equal("old bio", album.Biography);
     }
 
     [Fact(DisplayName = "UpdateTagsAsync should send the tags command for the given album")]

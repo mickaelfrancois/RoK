@@ -1,4 +1,4 @@
-﻿using System.Transactions;
+﻿using System.Data;
 using Microsoft.Extensions.Logging;
 using Rok.Application.Interfaces.Repositories;
 
@@ -12,7 +12,7 @@ public class AddArtistToPlaylistRequest : IRequest<Result<long>>
 }
 
 
-public class AddArtistToPlaylistRequestHandler(IPlaylistTrackRepository _repository, IPlaylistHeaderRepository _playlistHeaderRepository, ITrackRepository _trackRepository, ILogger<AddArtistToPlaylistRequestHandler> _logger) : IRequestHandler<AddArtistToPlaylistRequest, Result<long>>
+public class AddArtistToPlaylistRequestHandler(IPlaylistTrackRepository _repository, IPlaylistHeaderRepository _playlistHeaderRepository, ITrackRepository _trackRepository, IDbConnection _connection, ILogger<AddArtistToPlaylistRequestHandler> _logger) : IRequestHandler<AddArtistToPlaylistRequest, Result<long>>
 {
     public async Task<Result<long>> Handle(AddArtistToPlaylistRequest message, CancellationToken cancellationToken)
     {
@@ -26,7 +26,10 @@ public class AddArtistToPlaylistRequestHandler(IPlaylistTrackRepository _reposit
 
         int addCount = 0;
 
-        using TransactionScope scope = new(TransactionScopeAsyncFlowOption.Enabled);
+        if (_connection.State != ConnectionState.Open)
+            _connection.Open();
+
+        using IDbTransaction transaction = _connection.BeginTransaction();
 
         try
         {
@@ -35,17 +38,18 @@ public class AddArtistToPlaylistRequestHandler(IPlaylistTrackRepository _reposit
                 long existingId = await _repository.GetAsync(message.PlaylistId, track.Id);
                 if (existingId <= 0)
                 {
-                    await AddTrackToPlaylistAsync(message.PlaylistId, track.Id);
+                    await _repository.AppendAsync(message.PlaylistId, track.Id);
                     await UpdatePlaylistHeaderAsync(playlistHeader, track);
 
                     addCount++;
                 }
             }
 
-            scope.Complete();
+            transaction.Commit();
         }
         catch (Exception ex)
         {
+            transaction.Rollback();
             _logger.LogError(ex, "Failed to add artist {ArtistId} tracks to playlist {PlaylistId}.", message.ArtistId, message.PlaylistId);
             return Result<long>.Fail(new OperationError("playlist.add_artist_transaction_failed", "Failed to add track to playlist due to an error."));
         }
@@ -54,18 +58,6 @@ public class AddArtistToPlaylistRequestHandler(IPlaylistTrackRepository _reposit
             return Result<long>.Ok(addCount);
         else
             return Result<long>.Fail(new OperationError("playlist.add_artist_no_tracks", "Failed to add tracks to playlist."));
-    }
-
-
-    private Task<long> AddTrackToPlaylistAsync(long playlistId, long trackId)
-    {
-        PlaylistTrackEntity playlistTrackEntity = new()
-        {
-            PlaylistId = playlistId,
-            TrackId = trackId
-        };
-
-        return _repository.AddAsync(playlistTrackEntity);
     }
 
 

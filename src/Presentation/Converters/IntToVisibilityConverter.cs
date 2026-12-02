@@ -4,10 +4,9 @@ public partial class IntToVisibilityConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
     {
-        if (value is int && (int)value > 0)
-            return Visibility.Visible;
+        bool isVisible = value is int intValue && intValue > 0;
 
-        return Visibility.Collapsed;
+        return isVisible != InvertVisibility ? Visibility.Visible : Visibility.Collapsed;
     }
 
 

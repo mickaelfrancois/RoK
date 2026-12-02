@@ -1,5 +1,10 @@
+using CleanArch.DevKit.Mediator.Results;
 using Dapper;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
+using Rok.Application.Features.Playlists.Requests;
+using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Repositories;
 using Rok.Domain.Entities;
 using Rok.Infrastructure.Repositories;
 
@@ -142,5 +147,93 @@ public class PlaylistTrackRepositoryTests
         // Assert
         Assert.Equal(1, deleted);
         Assert.Single(await repo.GetAsync(playlistId));
+    }
+
+    private static TrackRepository CreateTrackRepository(SqliteDatabaseFixture fixture) =>
+        new(fixture.Connection, fixture.Connection, NullLogger<TrackRepository>.Instance, TimeProvider.System);
+
+    private static PlaylistHeaderRepository CreateHeaderRepository(SqliteDatabaseFixture fixture) =>
+        new(fixture.Connection, fixture.Connection, NullLogger<PlaylistHeaderRepository>.Instance, TimeProvider.System);
+
+    [Fact(DisplayName = "track_added_after_a_reorder_is_read_back_last")]
+    public async Task TrackAddedAfterReorder_ShouldBeReadBackLast()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackRepository repo = CreateRepository(fixture);
+        TrackRepository trackRepository = CreateTrackRepository(fixture);
+        long playlistId = await SeedPlaylistAsync(fixture);
+        await repo.AddAsync(new PlaylistTrackEntity { PlaylistId = playlistId, TrackId = 1, Position = 0 });
+        await repo.AddAsync(new PlaylistTrackEntity { PlaylistId = playlistId, TrackId = 2, Position = 1 });
+        MovePlaylistTracksRequestHandler move = new(repo, fixture.Connection, NullLogger<MovePlaylistTracksRequestHandler>.Instance);
+        await move.Handle(new MovePlaylistTracksRequest { PlaylistId = playlistId, Tracks = [2, 1] }, CancellationToken.None);
+        AddTrackToPlaylistRequestHandler add = new(repo, CreateHeaderRepository(fixture), trackRepository, fixture.Connection, NullLogger<AddTrackToPlaylistRequestHandler>.Instance);
+
+        // Act
+        Result<long> result = await add.Handle(new AddTrackToPlaylistRequest { PlaylistId = playlistId, TrackId = 3 }, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        IEnumerable<TrackEntity> tracks = await trackRepository.GetByPlaylistIdAsync(playlistId);
+        Assert.Equal([2L, 1L, 3L], tracks.Select(t => t.Id));
+    }
+
+    [Fact(DisplayName = "album_added_to_a_playlist_keeps_its_track_order_after_existing_tracks")]
+    public async Task AlbumAdded_ShouldKeepTrackOrderAfterExistingTracks()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackRepository repo = CreateRepository(fixture);
+        TrackRepository trackRepository = CreateTrackRepository(fixture);
+        long playlistId = await SeedPlaylistAsync(fixture);
+        await repo.AddAsync(new PlaylistTrackEntity { PlaylistId = playlistId, TrackId = 3, Position = 0 });
+        AddAlbumToPlaylistRequestHandler add = new(repo, CreateHeaderRepository(fixture), trackRepository, fixture.Connection, NullLogger<AddAlbumToPlaylistRequestHandler>.Instance);
+
+        // Act
+        Result<long> result = await add.Handle(new AddAlbumToPlaylistRequest { PlaylistId = playlistId, AlbumId = 1 }, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
+        IEnumerable<TrackEntity> tracks = await trackRepository.GetByPlaylistIdAsync(playlistId);
+        Assert.Equal([3L, 2L, 1L], tracks.Select(t => t.Id));
+    }
+
+    [Fact(DisplayName = "added_track_is_rolled_back_when_the_playlist_header_update_fails")]
+    public async Task AddedTrack_ShouldBeRolledBack_WhenHeaderUpdateFails()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackRepository repo = CreateRepository(fixture);
+        long playlistId = await SeedPlaylistAsync(fixture);
+        Mock<IPlaylistHeaderRepository> headerRepository = new();
+        headerRepository.Setup(r => r.GetByIdAsync(playlistId, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(new PlaylistHeaderEntity { Id = playlistId, Name = "P" });
+        headerRepository.Setup(r => r.UpdateAsync(It.IsAny<PlaylistHeaderEntity>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
+        AddTrackToPlaylistRequestHandler add = new(repo, headerRepository.Object, CreateTrackRepository(fixture), fixture.Connection, NullLogger<AddTrackToPlaylistRequestHandler>.Instance);
+
+        // Act
+        Result<long> result = await add.Handle(new AddTrackToPlaylistRequest { PlaylistId = playlistId, TrackId = 1 }, CancellationToken.None);
+
+        // Assert
+        Assert.False(result.IsSuccess);
+        Assert.Empty(await repo.GetAsync(playlistId));
+    }
+
+    [Fact(DisplayName = "move_tolerates_a_track_present_twice_in_the_playlist")]
+    public async Task Move_ShouldTolerateDuplicateTrack()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackRepository repo = CreateRepository(fixture);
+        long playlistId = await SeedPlaylistAsync(fixture);
+        await repo.AddAsync(new PlaylistTrackEntity { PlaylistId = playlistId, TrackId = 1, Position = 0 });
+        await repo.AddAsync(new PlaylistTrackEntity { PlaylistId = playlistId, TrackId = 2, Position = 1 });
+        await repo.AddAsync(new PlaylistTrackEntity { PlaylistId = playlistId, TrackId = 1, Position = 2 });
+        MovePlaylistTracksRequestHandler move = new(repo, fixture.Connection, NullLogger<MovePlaylistTracksRequestHandler>.Instance);
+
+        // Act
+        Result<bool> result = await move.Handle(new MovePlaylistTracksRequest { PlaylistId = playlistId, Tracks = [2, 1] }, CancellationToken.None);
+
+        // Assert
+        Assert.True(result.IsSuccess);
     }
 }

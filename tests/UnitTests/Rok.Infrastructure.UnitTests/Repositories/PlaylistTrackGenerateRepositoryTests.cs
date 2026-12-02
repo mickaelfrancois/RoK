@@ -591,8 +591,8 @@ public class PlaylistTrackGenerateRepositoryTests
         await AssertGenerateAndCountAsync(fixture, [1, 2], artistA, artistB, notArtistB);
     }
 
-    [Fact(DisplayName = "negative_name_filters_exclude_tracks_without_value")]
-    public async Task Generate_TwoNotEqualsGenreFilters_ShouldExcludeTracksWithoutGenre()
+    [Fact(DisplayName = "negative_name_filters_keep_tracks_without_value")]
+    public async Task Generate_TwoNotEqualsGenreFilters_ShouldKeepTracksWithoutGenre()
     {
         // Arrange
         using SqliteDatabaseFixture fixture = new();
@@ -605,7 +605,54 @@ public class PlaylistTrackGenerateRepositoryTests
         PlaylistFilterDto blues = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotEquals, "Blues");
 
         // Act + Assert
-        await AssertGenerateAndCountAsync(fixture, [2], rock, blues);
+        await AssertGenerateAndCountAsync(fixture, [2, 3], rock, blues);
+    }
+
+    [Fact(DisplayName = "not_contains_name_filter_keeps_tracks_without_value")]
+    public async Task Generate_NotContainsGenreFilter_ShouldKeepTracksWithoutGenre()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Rock' WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET name = 'Jazz' WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 1 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = 2 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET genreId = NULL WHERE id = 3");
+        PlaylistFilterDto notRock = BuildNameFilter(SmartPlaylistEntity.Genres, SmartPlaylistOperator.NotContains, "Roc");
+
+        // Act + Assert
+        await AssertGenerateAndCountAsync(fixture, [2, 3], notRock);
+    }
+
+    [Fact(DisplayName = "not_equals_number_filter_keeps_tracks_without_value")]
+    public async Task Generate_NotEqualsAlbumYearFilter_ShouldKeepAlbumsWithoutYear()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET year = 2000");
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET year = NULL WHERE id = (SELECT albumId FROM Tracks WHERE id = 3)");
+        long[] expected = (await fixture.Connection.QueryAsync<long>("SELECT id FROM Tracks WHERE albumId = (SELECT albumId FROM Tracks WHERE id = 3) ORDER BY id")).ToArray();
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Albums, SmartPlaylistField.Year, SmartPlaylistFieldType.Int, SmartPlaylistOperator.NotEquals, "2000");
+
+        // Act + Assert
+        Assert.NotEmpty(expected);
+        await AssertGenerateAndCountAsync(fixture, expected, filter);
+    }
+
+    [Fact(DisplayName = "career_start_filter_falls_back_on_the_birth_year_when_the_formed_year_is_missing")]
+    public async Task Generate_FormedYearFilter_ShouldFallBackOnBornYear()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = NULL, bornYear = NULL");
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = 1990, bornYear = 1960 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET formedYear = NULL, bornYear = 1975 WHERE id = 2");
+        long[] expected = (await fixture.Connection.QueryAsync<long>("SELECT id FROM Tracks WHERE artistId = 2 ORDER BY id")).ToArray();
+        PlaylistFilterDto filter = BuildFilter(SmartPlaylistEntity.Artists, SmartPlaylistField.FormedYear, SmartPlaylistFieldType.Int, SmartPlaylistOperator.LessThan, "1980");
+
+        // Act + Assert
+        Assert.NotEmpty(expected);
+        await AssertGenerateAndCountAsync(fixture, expected, filter);
     }
 
     [Fact(DisplayName = "generate_emits_positive_block_then_one_and_clause_per_negative_name_filter")]
@@ -621,8 +668,8 @@ public class PlaylistTrackGenerateRepositoryTests
         string expected = repo.GetSelectQuery()
             + " WHERE 1=1 "
             + " AND ( " + " (Albums.Name = @param0) " + " ) "
-            + " AND (Albums.Name != @param1) "
-            + " AND (Albums.Name NOT LIKE @param2) "
+            + " AND (Albums.Name IS NULL OR Albums.Name != @param1) "
+            + @" AND (Albums.Name IS NULL OR Albums.Name NOT LIKE @param2 ESCAPE '\') "
             + " ORDER BY tracks.listencount DESC, RANDOM() "
             + " LIMIT 7 ";
 
@@ -1232,5 +1279,85 @@ public class PlaylistTrackGenerateRepositoryTests
         Assert.Equal(2, result[0].Id);
         Assert.Equal(3, result[1].Id);
         Assert.Equal(1, result[2].Id);
+    }
+
+    [Theory(DisplayName = "skip_count_rule_on_albums_or_artists_sums_the_skips_of_their_tracks")]
+    [InlineData(SmartPlaylistEntity.Albums)]
+    [InlineData(SmartPlaylistEntity.Artists)]
+    public async Task SkipCountRule_OnAlbumsOrArtists_ShouldSumTrackSkips(SmartPlaylistEntity entity)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET skipCount = 3 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET skipCount = 4 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET skipCount = 1 WHERE id = 3");
+        PlaylistFilterDto filter = new()
+        {
+            Entity = entity,
+            Field = SmartPlaylistField.SkipCount,
+            FieldType = SmartPlaylistFieldType.Int,
+            Operator = SmartPlaylistOperator.GreaterThan,
+            Value = "5"
+        };
+
+        // Act
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+
+        // Assert
+        Assert.Equal([1L, 2L], generated.Select(t => t.Id).Order());
+        Assert.Equal(2, count);
+    }
+
+    [Fact(DisplayName = "between_int_rule_with_reversed_bounds_keeps_the_rows_in_range")]
+    public async Task BetweenIntRule_WithReversedBounds_ShouldKeepRowsInRange()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 10 WHERE id = 1");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 50 WHERE id = 2");
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET score = 90 WHERE id = 3");
+        PlaylistFilterDto filter = new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.Score,
+            FieldType = SmartPlaylistFieldType.Int,
+            Operator = SmartPlaylistOperator.Between,
+            Value = "60",
+            Value2 = "40"
+        };
+
+        // Act
+        int count = await repo.CountMatchingAsync(BuildGroup(filter));
+
+        // Assert
+        Assert.Equal(1, count);
+    }
+
+    [Theory(DisplayName = "contains_rule_treats_like_wildcards_as_literal_characters")]
+    [InlineData("%")]
+    [InlineData("_")]
+    public async Task ContainsRule_ShouldTreatWildcardsAsLiterals(string wildcard)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET title = @title WHERE id = 1", new { title = $"100{wildcard} live" });
+        PlaylistFilterDto filter = new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.Name,
+            FieldType = SmartPlaylistFieldType.String,
+            Operator = SmartPlaylistOperator.Contains,
+            Value = wildcard
+        };
+
+        // Act
+        List<TrackEntity> generated = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(1, Assert.Single(generated).Id);
     }
 }

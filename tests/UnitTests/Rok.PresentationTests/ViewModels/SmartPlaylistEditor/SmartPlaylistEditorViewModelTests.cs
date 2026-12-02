@@ -142,6 +142,7 @@ public sealed class SmartPlaylistEditorViewModelTests : IDisposable
         new SmartPlaylistRuleCatalog(),
         new SmartPlaylistRuleMapper(),
         new SmartPlaylistTemplates(),
+        _messenger,
         _time,
         NullLogger<SmartPlaylistEditorViewModel>.Instance);
 
@@ -453,8 +454,8 @@ public sealed class SmartPlaylistEditorViewModelTests : IDisposable
 
         UpdatePlaylistRequest update = Assert.Single(_mediator.Sent<UpdatePlaylistRequest>());
         Assert.Equal(7, update.Id);
-        Assert.Equal(1234, update.Duration);
-        Assert.Equal(9, update.TrackCount);
+        Assert.Equal(300, update.Duration);
+        Assert.Equal(3, update.TrackCount);
         Assert.Equal("pic", update.Picture);
         Assert.True(update.ShuffleOnPlay);
         Assert.Equal(60, update.TrackMaximum);
@@ -503,6 +504,50 @@ public sealed class SmartPlaylistEditorViewModelTests : IDisposable
         Assert.Empty(_navigation.Calls);
         Assert.Empty(_messages);
         Assert.True(sut.IsDirty);
+    }
+
+    [Fact(DisplayName = "failed_save_tells_the_user")]
+    public async Task Save_WhenRequestFails_SendsAnErrorNotification()
+    {
+        _mediator.Setup<UpdatePlaylistRequest, Result>().Returns(Result.Fail(new OperationError("playlist.update_failed", "no")));
+        SmartPlaylistEditorViewModel sut = await OpenAsync(Seed("year"));
+        List<ShowNotificationMessage> notifications = [];
+        using IDisposable subscription = _messenger.Subscribe<ShowNotificationMessage>(notifications.Add);
+
+        sut.Name = "Renamed";
+        await sut.SaveCommand.ExecuteAsync(null);
+
+        ShowNotificationMessage notification = Assert.Single(notifications);
+        Assert.Equal(SmartPlaylistTextKeys.SaveFailed, notification.Message);
+        Assert.Equal(NotificationType.Error, notification.Type);
+    }
+
+    [Fact(DisplayName = "failed_create_tells_the_user")]
+    public async Task Create_WhenRequestFails_SendsAnErrorNotification()
+    {
+        _mediator.Setup<CreatePlaylistRequest, Result<long>>().Returns(Result<long>.Fail(new OperationError("playlist.create_failed", "no")));
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.TopRated);
+        List<ShowNotificationMessage> notifications = [];
+        using IDisposable subscription = _messenger.Subscribe<ShowNotificationMessage>(notifications.Add);
+
+        await sut.CreateCommand.ExecuteAsync(null);
+
+        ShowNotificationMessage notification = Assert.Single(notifications);
+        Assert.Equal(SmartPlaylistTextKeys.CreateFailed, notification.Message);
+        Assert.Equal(NotificationType.Error, notification.Type);
+    }
+
+    [Fact(DisplayName = "save_stores_the_previewed_tracks_after_a_reroll_without_rule_changes")]
+    public async Task Save_AfterRerollWithoutRuleChange_ReplacesTracksWithThePreview()
+    {
+        SmartPlaylistEditorViewModel sut = await OpenAsync(Seed("year"));
+
+        sut.RerollCommand.Execute(null);
+        await sut.WaitForPreviewAsync();
+        await sut.SaveCommand.ExecuteAsync(null);
+
+        Assert.Single(_mediator.Sent<UpdatePlaylistRequest>());
+        Assert.Single(_mediator.Sent<CreatePlaylistTracksRequest>());
     }
 
     [Fact(DisplayName = "saving_multi_group_playlist_untouched_keeps_groups_json")]

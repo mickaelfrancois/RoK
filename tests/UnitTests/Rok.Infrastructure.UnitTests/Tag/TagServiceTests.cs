@@ -35,6 +35,21 @@ public sealed class TagServiceTests : IDisposable
         AssertMusicPropertiesAreRead(AudioFixtureFormat.Wma);
     }
 
+    [Fact(DisplayName = "fill_music_properties_should_throw_when_the_file_cannot_be_read")]
+    public void FillMusicProperties_ShouldThrow_WhenTheFileCannotBeRead()
+    {
+        // Arrange
+        string path = Path.Combine(_tempDir.FullName, "corrupt.flac");
+        File.WriteAllBytes(path, new byte[64]);
+        TrackFile track = new();
+
+        // Act
+        void Act() => _service.FillMusicProperties(path, track);
+
+        // Assert
+        Assert.ThrowsAny<Exception>(Act);
+    }
+
     private void AssertMusicPropertiesAreRead(AudioFixtureFormat format)
     {
         // Arrange

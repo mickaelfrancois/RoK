@@ -29,6 +29,8 @@ public static class SmartPlaylistTextKeys
     public const string Cancel = "smartEditorCancel";
     public const string Unsaved = "smartEditorUnsaved";
     public const string KeepTotalSuffix = "smartEditorKeepTotalSuffix";
+    public const string CreateFailed = "smartEditorCreateFailed";
+    public const string SaveFailed = "smartEditorSaveFailed";
 
     public const string DurationMinutes = "smartEditorDurationMinutes";
 
@@ -157,7 +159,7 @@ public static class SmartPlaylistTextKeys
             SelectionName, SelectionQuota, RemoveSelection, And, PreviewTitle, PreviewMatching,
             PreviewRetained, PreviewMore, PreviewReroll, Create, Save, Cancel, Unsaved,
             KeepTotalSuffix, DurationMinutes, DurationHours, BackToSimple, BackToSimpleHint, AddSelectionButton, TracksUnit, Collapse, Expand,
-            MixTotal, MixSpread, SortLead, GenericOperator, BoolValue(true), BoolValue(false)
+            MixTotal, MixSpread, SortLead, GenericOperator, BoolValue(true), BoolValue(false), CreateFailed, SaveFailed
         ];
 
         keys.AddRange(catalog.Fields.Select(definition => definition.LabelKey));

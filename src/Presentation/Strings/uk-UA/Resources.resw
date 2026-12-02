@@ -2748,7 +2748,7 @@
     <value>Альбому більше не існує.</value>
   </data>
   <data name="smartEditorTemplatesTitle" xml:space="preserve">
-    <value>Новий розумний плейлист</value>
+    <value>Оберіть, з чого почати</value>
   </data>
   <data name="smartEditorKickerNew" xml:space="preserve">
     <value>НОВИЙ РОЗУМНИЙ ПЛЕЙЛИСТ</value>
@@ -3496,5 +3496,29 @@
   </data>
   <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
     <value>Перед об'єднанням попередній перегляд дає змогу вибрати, яке ім'я залишити.</value>
+  </data>
+  <data name="playlistExportSuccess" xml:space="preserve">
+    <value>Плейлист експортовано</value>
+  </data>
+  <data name="playlistExportFailed" xml:space="preserve">
+    <value>Не вдалося експортувати</value>
+  </data>
+  <data name="playlistRemoveTrackFailed" xml:space="preserve">
+    <value>Не вдалося видалити трек із плейлиста</value>
+  </data>
+  <data name="playlistImportSummary" xml:space="preserve">
+    <value>Імпортовано: {0} — треків: {1}, пропущено: {2}</value>
+  </data>
+  <data name="playlistImportSkipped" xml:space="preserve">
+    <value> — порожніх пропущено: {0}</value>
+  </data>
+  <data name="playlistImportFailed" xml:space="preserve">
+    <value> — з помилкою: {0}</value>
+  </data>
+  <data name="smartEditorCreateFailed" xml:space="preserve">
+    <value>Не вдалося створити розумний плейлист.</value>
+  </data>
+  <data name="smartEditorSaveFailed" xml:space="preserve">
+    <value>Не вдалося зберегти розумний плейлист.</value>
   </data>
 </root>

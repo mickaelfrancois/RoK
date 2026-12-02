@@ -89,4 +89,17 @@ public class TrackScoreRouteHandlerTests
         // Assert
         Assert.Equal(404, result.StatusCode);
     }
+
+    [Fact(DisplayName = "HandleAsync should return BadRequest when the track identifier is missing")]
+    public async Task HandleAsync_ShouldReturnBadRequest_WhenTrackIdIsMissing()
+    {
+        // Arrange
+        TrackScoreRouteHandler sut = BuildHandler();
+
+        // Act
+        WebApiResult result = await sut.HandleAsync("/api/tracks/score/3");
+
+        // Assert
+        Assert.Equal(400, result.StatusCode);
+    }
 }

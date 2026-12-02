@@ -64,7 +64,11 @@ public class FolderImportProcessor(
         if (!MarkReadAndCheckImport(files))
             return;
 
-        _trackFileProcessor.ReadMusicProperties(files);
+        List<string> unreadTagFiles = [];
+
+        _trackFileProcessor.ReadMusicProperties(files, unreadTagFiles);
+        MarkUnreadFilesRead(unreadTagFiles);
+
         PendingTagWriteOverlay.Apply(files, _importTrack);
         _trackFileProcessor.DetectCompilations(files);
 
@@ -277,6 +281,7 @@ public class FolderImportProcessor(
             if (knownAlbum != null)
             {
                 await ReconcileAlbumAsync(knownAlbum, file, artistId, genreId, known).ConfigureAwait(false);
+                await RelocateAlbumAsync(knownAlbum, file).ConfigureAwait(false);
 
                 return knownAlbum;
             }
@@ -284,7 +289,11 @@ public class FolderImportProcessor(
 
         AlbumCacheItem? album = _importAlbum.GetFromCache(file.Album, file.IsCompilation, artistId, Path.GetDirectoryName(file.FullPath));
         if (album != null)
+        {
+            await RelocateAlbumAsync(album, file).ConfigureAwait(false);
+
             return album;
+        }
 
         try
         {
@@ -312,6 +321,31 @@ public class FolderImportProcessor(
         }
 
         return album;
+    }
+
+    private async Task RelocateAlbumAsync(AlbumCacheItem album, TrackFile file)
+    {
+        string? folder = Path.GetDirectoryName(file.FullPath);
+
+        if (string.IsNullOrEmpty(folder) || string.Equals(album.AlbumPath, folder, StringComparison.OrdinalIgnoreCase))
+            return;
+
+        if (!string.IsNullOrEmpty(album.AlbumPath) && Directory.Exists(album.AlbumPath))
+            return;
+
+        string oldPath = album.AlbumPath;
+
+        try
+        {
+            await _importAlbum.UpdateAlbumPathAsync(album, folder).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Failed to move album id {Id} ('{Album}') to folder '{Folder}'", album.Id, album.Name, folder);
+            return;
+        }
+
+        _logger.LogInformation("Album id {Id} ('{Album}') moved from '{OldFolder}' to '{Folder}'", album.Id, album.Name, oldPath, folder);
     }
 
     private async Task ReconcileAlbumAsync(
@@ -372,7 +406,7 @@ public class FolderImportProcessor(
             return HasOtherArtistOutsideFolder(album, artistId, known) ? null : (false, artistId, status.Source);
 
         if (!album.IsCompilation)
-            return AlignArtist(album, artistId, status.Source, sourceChanged);
+            return AlignArtist(album, file.IsMultiArtist ? null : artistId, status.Source, sourceChanged);
 
         return sourceChanged ? (true, album.ArtistId, status.Source) : null;
     }

@@ -81,6 +81,13 @@ public sealed class AudioOutputCoordinator : IDisposable
 
             case EAudioDeviceAction.Reopen:
                 _engine.ReopenOutput();
+
+                if (!_engine.OutputState.IsOpen && _playerService.PlaybackState == EPlaybackState.Playing)
+                {
+                    _logger.LogWarning("Audio output could not be reopened, pausing playback");
+                    _playerService.Pause();
+                }
+
                 break;
         }
     }

@@ -47,6 +47,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void OnMediaChanged(MediaChangedMessage message)
     {
+        if (message.NewTrack == null)
+            return;
+
         DispatcherQueue.TryEnqueue(() =>
         {
             PlayerVisible = true;

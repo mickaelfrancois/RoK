@@ -129,7 +129,17 @@ public static class MenuFlyoutExtensions
         if (e.NewValue is IPlaylistMenuService newService)
         {
             AddMenuFlyoutForService(newService, menuFlyout);
-            await UpdatePlaylistMenuItemsAsync(menuFlyout, newService);
+
+            try
+            {
+                await UpdatePlaylistMenuItemsAsync(menuFlyout, newService);
+            }
+            catch (Exception ex)
+            {
+                App.ServiceProvider.GetRequiredService<ILoggerFactory>()
+                    .CreateLogger(nameof(MenuFlyoutExtensions))
+                    .LogError(ex, "Failed to update the playlist menu items.");
+            }
         }
     }
 
@@ -155,6 +165,8 @@ public static class MenuFlyoutExtensions
 
                 service.PlaylistsChanged += Service_PlaylistsChanged;
             }
+
+            list.RemoveAll(wr => !wr.TryGetTarget(out _));
 
             if (!list.Any(wr => wr.TryGetTarget(out MenuFlyout? mf) && ReferenceEquals(mf, menuFlyout)))
                 list.Add(new WeakReference<MenuFlyout>(menuFlyout));
@@ -197,6 +209,7 @@ public static class MenuFlyoutExtensions
             if (!s_serviceMenus.TryGetValue(service, out list))
                 return;
 
+            list.RemoveAll(wr => !wr.TryGetTarget(out _));
             list = list.ToList();
         }
 

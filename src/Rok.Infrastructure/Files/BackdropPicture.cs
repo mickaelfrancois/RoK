@@ -9,6 +9,8 @@ public class BackdropPicture : IBackdropPicture
 {
     private const string KArtistFolderName = "@Artists";
 
+    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif" };
+
     public string RepositoryArtistPath { get; private set; } = string.Empty;
 
     private readonly ILogger<BackdropPicture> _logger;
@@ -50,7 +52,7 @@ public class BackdropPicture : IBackdropPicture
 
         List<string> backdrops = [];
 
-        string[] files = Directory.GetFiles(picturePath, "backdrop*", SearchOption.TopDirectoryOnly);
+        List<string> files = GetBackdropFiles(picturePath);
 
         foreach (string file in files)
         {
@@ -85,8 +87,14 @@ public class BackdropPicture : IBackdropPicture
             return false;
         }
 
-        string[] files = Directory.GetFiles(picturePath, "backdrop*", SearchOption.TopDirectoryOnly);
-        return files.Length != 0;
+        return GetBackdropFiles(picturePath).Count != 0;
+    }
+
+    private static List<string> GetBackdropFiles(string folder)
+    {
+        return Directory.EnumerateFiles(folder, "backdrop*", SearchOption.TopDirectoryOnly)
+            .Where(file => ImageExtensions.Contains(Path.GetExtension(file)))
+            .ToList();
     }
 
 

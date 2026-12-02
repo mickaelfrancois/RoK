@@ -28,6 +28,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
     private readonly ILogger<PlayerViewModel> _logger;
     private readonly ITelemetryClient _telemetryClient;
     private bool _disposed;
+    private int _mediaChangeGeneration;
 
     private readonly PlayerDataLoader _dataLoader;
     private readonly PlayerLyricsService _lyricsService;
@@ -382,7 +383,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
 
     private void SubscribeToMessages()
     {
-        _subscriptions.Add(_messenger.Subscribe<MediaChangedMessage>(async (message) => await OnMediaChangedAsync(message)));
+        _subscriptions.Add(_messenger.Subscribe<MediaChangedMessage>(message => _ = HandleMediaChangedAsync(message)));
         _subscriptions.Add(_messenger.Subscribe<MediaStateChanged>(OnMediaStateChanged));
         _subscriptions.Add(_messenger.Subscribe<MediaEndedEvent>(OnMediaEnded));
         _subscriptions.Add(_messenger.Subscribe<MediaAboutToEndEvent>(OnMediaAboutToEnd));
@@ -481,7 +482,13 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
         if (_player.CanSeek)
         {
             _player.Position = position;
-            OnPropertyChanged();
+
+            OnPropertyChanged(nameof(ListenDuration));
+            OnPropertyChanged(nameof(ListenDurationStr));
+            OnPropertyChanged(nameof(Progression));
+
+            if (CurrentTrack != null)
+                _stateManager.UpdateLyricsTime(ListenDuration);
         }
     }
 
@@ -548,25 +555,58 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
         });
     }
 
+    private async Task HandleMediaChangedAsync(MediaChangedMessage message)
+    {
+        try
+        {
+            await OnMediaChangedAsync(message);
+        }
+        catch (Exception exception)
+        {
+            _logger.LogError(exception, "Player VM failed to handle media changed: {Message}.", exception.Message);
+        }
+    }
+
+    private bool IsLatestMediaChange(int generation) => Volatile.Read(ref _mediaChangeGeneration) == generation;
+
     private async Task OnMediaChangedAsync(MediaChangedMessage message)
     {
-        _logger.LogDebug("Player VM handle media changed: title {Title}.", message.NewTrack.Title);
+        if (message.QueueEnded)
+        {
+            _stateManager.ExecuteOnUIThread(() => RecordPreviousListenAsync(message),
+                exception => _logger.LogError(exception, "Player VM failed to record the last listen of the queue: {Message}.", exception.Message));
 
-        await _telemetryClient.CaptureEventAsync("Player", "TrackChanged");
+            return;
+        }
 
-        TrackViewModel trackViewModel = _dataLoader.CreateTrackViewModel(message.NewTrack);
+        int generation = Interlocked.Increment(ref _mediaChangeGeneration);
+        TrackDto? newTrack = message.NewTrack;
 
+        _logger.LogDebug("Player VM handle media changed: title {Title}.", newTrack?.Title);
+
+        TrackViewModel? trackViewModel = null;
         AlbumViewModel? albumViewModel = null;
-        if (trackViewModel.Track.AlbumId.HasValue)
-            albumViewModel = await _dataLoader.GetAlbumByIdAsync(trackViewModel.Track.AlbumId.Value);
-
         ArtistViewModel? artistViewModel = null;
-        if (trackViewModel.Track.ArtistId.HasValue)
-            artistViewModel = await _dataLoader.GetArtistByIdAsync(trackViewModel.Track.ArtistId.Value);
+
+        if (newTrack != null)
+        {
+            await _telemetryClient.CaptureEventAsync("Player", "TrackChanged");
+
+            trackViewModel = _dataLoader.CreateTrackViewModel(newTrack);
+
+            if (newTrack.AlbumId.HasValue && IsLatestMediaChange(generation))
+                albumViewModel = await _dataLoader.GetAlbumByIdAsync(newTrack.AlbumId.Value);
+
+            if (newTrack.ArtistId.HasValue && IsLatestMediaChange(generation))
+                artistViewModel = await _dataLoader.GetArtistByIdAsync(newTrack.ArtistId.Value);
+        }
 
         _stateManager.ExecuteOnUIThread(async () =>
         {
-            albumViewModel?.LoadPicture();
+            await RecordPreviousListenAsync(message);
+
+            if (!IsLatestMediaChange(generation))
+                return;
 
             TrackViewModel? previousTrack = CurrentTrack;
             ArtistViewModel? previousArtist = CurrentArtist;
@@ -579,30 +619,35 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
             {
                 previousTrack.Listening = false;
                 previousTrack.Listened = true;
-
-                long duration = message.DurationPlayed ?? 0;
-                await _listenTracker.UpdateListeningEventsAsync(previousTrack.Track.Id,
-                   previousTrack.Track.ArtistId,
-                    previousTrack.Track.AlbumId,
-                    previousTrack.Track.GenreId,
-                    duration,
-                    previousTrack.Track.Duration);
             }
 
-            if (message.NewTrack != null)
+            _stateManager.ResetLyrics();
+
+            if (newTrack != null && trackViewModel != null)
             {
+                albumViewModel?.LoadPicture();
+
                 _stateManager.CurrentTrack = trackViewModel;
                 _stateManager.CurrentAlbum = albumViewModel;
                 _stateManager.CurrentArtist = artistViewModel;
                 OnPropertyChanged(nameof(BarTintColor));
 
                 await UpdateListenCountAsync();
+
+                if (!IsLatestMediaChange(generation))
+                    return;
+
                 trackViewModel.Listening = true;
 
-                _stateManager.ResetLyrics();
                 await LoadLyricsAsync();
 
-                await EqualizerViewModel.ApplyPresetAsync(message.NewTrack);
+                if (!IsLatestMediaChange(generation))
+                    return;
+
+                await EqualizerViewModel.ApplyPresetAsync(newTrack);
+
+                if (!IsLatestMediaChange(generation))
+                    return;
 
                 if (CurrentArtist != null && CurrentArtist != previousArtist)
                     LoadBackdrop();
@@ -614,13 +659,26 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
                 _stateManager.CurrentTrack = null;
                 _stateManager.CurrentArtist = null;
                 _stateManager.CurrentAlbum = null;
-
-                _stateManager.ResetLyrics();
             }
 
             OnPropertyChanged(string.Empty);
         },
         exception => _logger.LogError(exception, "Player VM failed to handle media changed: {Message}.", exception.Message));
+    }
+
+    private Task RecordPreviousListenAsync(MediaChangedMessage message)
+    {
+        TrackDto? previousTrack = message.PreviousTrack;
+
+        if (previousTrack == null)
+            return Task.CompletedTask;
+
+        return _listenTracker.UpdateListeningEventsAsync(previousTrack.Id,
+            previousTrack.ArtistId,
+            previousTrack.AlbumId,
+            previousTrack.GenreId,
+            message.DurationPlayed ?? 0,
+            previousTrack.Duration);
     }
 
     private void OnMediaStateChanged(MediaStateChanged message)

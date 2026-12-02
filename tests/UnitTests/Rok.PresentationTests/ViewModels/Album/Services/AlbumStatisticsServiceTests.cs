@@ -1,4 +1,6 @@
+using CleanArch.DevKit.Mediator.Results;
 using Rok.Application.Dto;
+using Rok.Application.Errors;
 using Rok.Application.Features.Albums.Requests;
 using Rok.ViewModels.Album.Services;
 using Rok.ViewModels.Track;
@@ -7,7 +9,7 @@ namespace Rok.PresentationTests.ViewModels.Album.Services;
 
 public class AlbumStatisticsServiceTests
 {
-    private readonly FakeMediator _mediator = new();
+    private readonly FakeMediator _mediator = SuccessfulWriteMediator.ForAlbums();
 
     private AlbumStatisticsService BuildService() => new(_mediator);
 
@@ -44,5 +46,22 @@ public class AlbumStatisticsServiceTests
         Assert.Equal(1, sent.Id);
         Assert.Equal(0, sent.TrackCount);
         Assert.Equal(0, sent.Duration);
+    }
+
+    [Fact(DisplayName = "update_if_needed_leaves_the_album_unchanged_when_the_command_fails")]
+    public async Task UpdateIfNeededAsync_CommandFails_LeavesAlbumUnchanged()
+    {
+        // Arrange
+        _mediator.Setup<UpdateAlbumStatisticsRequest, Result<bool>>().Returns(Result<bool>.Fail(new OperationError("test.boom", "boom")));
+        AlbumDto album = new() { Id = 1, TrackCount = 5, Duration = 600 };
+        AlbumStatisticsService sut = BuildService();
+
+        // Act
+        bool result = await sut.UpdateIfNeededAsync(album, Array.Empty<TrackViewModel>());
+
+        // Assert
+        Assert.False(result);
+        Assert.Equal(5, album.TrackCount);
+        Assert.Equal(600, album.Duration);
     }
 }

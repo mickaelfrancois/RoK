@@ -547,6 +547,7 @@ public class SettingsFileServiceTests
         Mock<IFolderResolver> resolver = CreateFolderResolverMock();
         resolver.Setup(r => r.GetDisplayNameFromTokenAsync("validToken1")).ReturnsAsync(@"C:\Music");
         resolver.Setup(r => r.GetDisplayNameFromTokenAsync("invalidToken")).ReturnsAsync((string?)null);
+        resolver.Setup(r => r.IsTokenRegistered("invalidToken")).Returns(false);
         resolver.Setup(r => r.GetDisplayNameFromTokenAsync("validToken2")).ReturnsAsync(@"D:\Audio");
         SettingsFileService sut = new(ApplicationPath, resolver.Object, fs.Object);
 
@@ -569,6 +570,7 @@ public class SettingsFileServiceTests
         Mock<IFileSystem> fs = CreateFileSystemMock();
         Mock<IFolderResolver> resolver = CreateFolderResolverMock();
         resolver.Setup(r => r.GetDisplayNameFromTokenAsync(It.IsAny<string>())).ReturnsAsync((string?)null);
+        resolver.Setup(r => r.IsTokenRegistered(It.IsAny<string>())).Returns(false);
         SettingsFileService sut = new(ApplicationPath, resolver.Object, fs.Object);
 
         // Act
@@ -576,6 +578,26 @@ public class SettingsFileServiceTests
 
         // Assert
         Assert.Empty(options.LibraryTokens);
+    }
+
+    [Fact(DisplayName = "registered_token_that_cannot_be_resolved_is_kept")]
+    public async Task RemoveInvalidLibraryTokensAsync_WithRegisteredUnresolvableToken_KeepsIt()
+    {
+        // Arrange
+        AppOptions options = new() { LibraryTokens = ["unplugged", "gone"] };
+
+        Mock<IFileSystem> fs = CreateFileSystemMock();
+        Mock<IFolderResolver> resolver = CreateFolderResolverMock();
+        resolver.Setup(r => r.GetDisplayNameFromTokenAsync(It.IsAny<string>())).ReturnsAsync((string?)null);
+        resolver.Setup(r => r.IsTokenRegistered("unplugged")).Returns(true);
+        resolver.Setup(r => r.IsTokenRegistered("gone")).Returns(false);
+        SettingsFileService sut = new(ApplicationPath, resolver.Object, fs.Object);
+
+        // Act
+        await sut.RemoveInvalidLibraryTokensAsync(options);
+
+        // Assert
+        Assert.Equal(["unplugged"], options.LibraryTokens);
     }
 
     [Fact]

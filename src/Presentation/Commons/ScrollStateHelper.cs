@@ -8,7 +8,23 @@ public static class ScrollStateHelper
     // before giving up, so a one-shot LayoutUpdated handler never stays attached indefinitely.
     private const int KMaxRestoreAttempts = 60;
 
-    private static double _verticalScrollOffset = 0;
+    private static readonly Dictionary<Type, double> VerticalScrollOffsets = [];
+
+    private static Type GetOffsetKey(DependencyObject dependencyObject)
+    {
+        DependencyObject? current = dependencyObject;
+
+        while (current != null)
+        {
+            if (current is Page)
+                return current.GetType();
+
+            current = VisualTreeHelper.GetParent(current);
+        }
+
+        return dependencyObject.GetType();
+    }
+
 
     private static ScrollViewer? GetScrollViewer(DependencyObject dependencyObject)
     {
@@ -30,7 +46,7 @@ public static class ScrollStateHelper
 
     public static void RestoreScrollOffset(DependencyObject dependencyObject)
     {
-        double target = _verticalScrollOffset;
+        double target = VerticalScrollOffsets.GetValueOrDefault(GetOffsetKey(dependencyObject));
 
         if (target <= 0)
             return;
@@ -85,6 +101,6 @@ public static class ScrollStateHelper
         ScrollViewer? scrollViewer = GetScrollViewer(dependencyObject);
 
         if (scrollViewer != null)
-            _verticalScrollOffset = scrollViewer.VerticalOffset;
+            VerticalScrollOffsets[GetOffsetKey(dependencyObject)] = scrollViewer.VerticalOffset;
     }
 }

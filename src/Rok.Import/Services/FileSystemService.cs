@@ -35,7 +35,7 @@ public class FileSystemService(ILogger<FileSystemService> logger)
                         .OrderByDescending(di => di.CreationTime)
                         .Select(c => c.FullName)
                         .ToList();
-        }, [], path);
+        }, path);
     }
 
     /// <summary>
@@ -52,11 +52,17 @@ public class FileSystemService(ILogger<FileSystemService> logger)
         {
             foreach (string file in Directory.EnumerateFiles(path, "*.*", SearchOption.TopDirectoryOnly))
             {
-                if (!IsValidMusicFile(file))
+                if (!AudioFormats.IsSupported(file))
                     continue;
 
                 try
                 {
+                    if (FileHelpers.IsOnline(file))
+                    {
+                        unreadFiles?.Add(file);
+                        continue;
+                    }
+
                     TrackFile trackFile = new();
                     fillBasicProperties(file, trackFile);
                     files.Add(trackFile);
@@ -84,18 +90,7 @@ public class FileSystemService(ILogger<FileSystemService> logger)
         return files;
     }
 
-    private static bool IsValidMusicFile(string filePath)
-    {
-        if (!AudioFormats.IsSupported(filePath))
-            return false;
-
-        if (FileHelpers.IsOnline(filePath))
-            return false;
-
-        return true;
-    }
-
-    private T HandleDirectoryOperation<T>(Func<T> operation, T defaultValue, string path)
+    private T HandleDirectoryOperation<T>(Func<T> operation, string path)
     {
         try
         {
@@ -108,8 +103,7 @@ public class FileSystemService(ILogger<FileSystemService> logger)
                 logger.LogError(aggEx, "An error occurred while accessing folders in {Path}: {ExceptionMessage}", path, ex.Message);
             }
 
-            if (aggEx.InnerExceptions.Any(ex => ex is IOException or UnauthorizedAccessException))
-                throw;
+            throw;
         }
         catch (UnauthorizedAccessException ex)
         {
@@ -121,7 +115,5 @@ public class FileSystemService(ILogger<FileSystemService> logger)
             logger.LogError(ex, "I/O exception while accessing folder: {Path}: {ExceptionMessage}", path, ex.Message);
             throw;
         }
-
-        return defaultValue;
     }
 }

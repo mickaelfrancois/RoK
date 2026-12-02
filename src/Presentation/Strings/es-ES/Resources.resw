@@ -2690,7 +2690,7 @@
     <value>Un álbum ya no existe.</value>
   </data>
   <data name="smartEditorTemplatesTitle" xml:space="preserve">
-    <value>Nueva lista inteligente</value>
+    <value>Elige un punto de partida</value>
   </data>
   <data name="smartEditorKickerNew" xml:space="preserve">
     <value>NUEVA LISTA INTELIGENTE</value>
@@ -3438,5 +3438,29 @@
   </data>
   <data name="LibraryHealthArtistsNote.Text" xml:space="preserve">
     <value>Antes de fusionar, una vista previa te deja elegir el nombre que se conserva.</value>
+  </data>
+  <data name="playlistExportSuccess" xml:space="preserve">
+    <value>Lista de reproducción exportada</value>
+  </data>
+  <data name="playlistExportFailed" xml:space="preserve">
+    <value>Error al exportar</value>
+  </data>
+  <data name="playlistRemoveTrackFailed" xml:space="preserve">
+    <value>No se pudo quitar la pista de la lista de reproducción</value>
+  </data>
+  <data name="playlistImportSummary" xml:space="preserve">
+    <value>{0} importada(s) — {1} pista(s), {2} ignorada(s)</value>
+  </data>
+  <data name="playlistImportSkipped" xml:space="preserve">
+    <value> — {0} vacía(s) omitida(s)</value>
+  </data>
+  <data name="playlistImportFailed" xml:space="preserve">
+    <value> — {0} con error</value>
+  </data>
+  <data name="smartEditorCreateFailed" xml:space="preserve">
+    <value>No se pudo crear la lista inteligente.</value>
+  </data>
+  <data name="smartEditorSaveFailed" xml:space="preserve">
+    <value>No se pudo guardar la lista inteligente.</value>
   </data>
 </root>

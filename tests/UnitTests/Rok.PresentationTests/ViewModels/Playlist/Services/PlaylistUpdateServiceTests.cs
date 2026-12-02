@@ -29,7 +29,7 @@ public class PlaylistUpdateServiceTests
     private PlaylistUpdateService BuildService()
     {
         PlaylistPictureService pictureService = new(_artistPicture.Object, NullLogger<PlaylistPictureService>.Instance);
-        return new PlaylistUpdateService(_mediator, _messenger, pictureService, NullLogger<PlaylistUpdateService>.Instance);
+        return new PlaylistUpdateService(_mediator, _messenger, pictureService, Mock.Of<IStringResourceProvider>(), NullLogger<PlaylistUpdateService>.Instance);
     }
 
     private static PlaylistViewModel BuildPlaylistViewModel() => new(

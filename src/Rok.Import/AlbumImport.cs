@@ -105,6 +105,28 @@ public class AlbumImport(IAlbumRepository _albumRepository, TimeProvider _timePr
 
 
     /// <summary>
+    /// Updates the folder of a cached album, then re-indexes it under its new key.
+    /// </summary>
+    /// <remarks>The previous key is removed only when it points to this album. The new key never replaces another album.</remarks>
+    /// <param name="album">The cached album to update.</param>
+    /// <param name="albumPath">The new album folder.</param>
+    /// <returns>A task that represents the asynchronous operation.</returns>
+    public async Task UpdateAlbumPathAsync(AlbumCacheItem album, string albumPath)
+    {
+        await _albumRepository.UpdateAlbumPathAsync(album.Id, albumPath, RepositoryConnectionKind.Background);
+
+        string oldKey = GetKey(album.Name, album.IsCompilation, album.ArtistId, album.AlbumPath);
+
+        if (_cache.TryGetValue(oldKey, out AlbumCacheItem? indexed) && indexed.Id == album.Id)
+            _cache.Remove(oldKey);
+
+        album.AlbumPath = albumPath;
+
+        _cache.TryAdd(GetKey(album.Name, album.IsCompilation, album.ArtistId, album.AlbumPath), album);
+    }
+
+
+    /// <summary>
     /// Retrieves an album from the cache based on the specified parameters.
     /// </summary>
     /// <param name="albumName">The name of the album to retrieve. Cannot be null or empty.</param>

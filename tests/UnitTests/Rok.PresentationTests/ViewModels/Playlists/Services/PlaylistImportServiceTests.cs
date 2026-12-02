@@ -5,6 +5,7 @@ using Rok.Application.Errors;
 using Rok.Application.Features.Playlists;
 using Rok.Application.Features.Playlists.Requests;
 using Rok.Application.Messages;
+using Rok.Services;
 using Rok.Shared.Enums;
 using Rok.ViewModels.Playlists.Services;
 
@@ -16,8 +17,17 @@ public class PlaylistImportServiceTests
     private readonly Mock<IPlaylistFilePickerService> _picker = new();
     private readonly IMessenger _messenger = new Messenger();
 
+    private readonly Mock<IStringResourceProvider> _strings = new();
+
+    public PlaylistImportServiceTests()
+    {
+        _strings.Setup(s => s.GetString("playlistImportSummary")).Returns("{0} imported, {1} tracks, {2} ignored");
+        _strings.Setup(s => s.GetString("playlistImportSkipped")).Returns(" | {0} skipped");
+        _strings.Setup(s => s.GetString("playlistImportFailed")).Returns(" | {0} failed");
+    }
+
     private PlaylistImportService BuildService()
-        => new(_mediator, _picker.Object, _messenger, NullLogger<PlaylistImportService>.Instance);
+        => new(_mediator, _picker.Object, _messenger, _strings.Object, NullLogger<PlaylistImportService>.Instance);
 
     private static Result<PlaylistImportResult> Imported(int matched, int ignored)
         => Result<PlaylistImportResult>.Ok(new PlaylistImportResult(PlaylistImportStatus.Imported, 1, "Mix", matched, ignored));
@@ -113,7 +123,7 @@ public class PlaylistImportServiceTests
 
             // Assert
             Assert.NotNull(captured);
-            Assert.Contains("vide", captured!.Message);
+            Assert.Contains("| 1 skipped", captured!.Message);
             Assert.Equal(NotificationType.Success, captured.Type);
         }
         finally
@@ -146,7 +156,7 @@ public class PlaylistImportServiceTests
 
             // Assert
             Assert.NotNull(captured);
-            Assert.Contains("échec", captured!.Message);
+            Assert.Contains("1 failed", captured!.Message);
         }
         finally
         {

@@ -33,6 +33,8 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
 
     public bool IsEnable { get; set; } = true;
 
+    private bool IsActive => IsEnable && _appOptions.NovaApiEnabled;
+
     private readonly MemoryCache _artistCache = new(new MemoryCacheOptions());
     private readonly MemoryCache _albumCache = new(new MemoryCacheOptions());
     private readonly MemoryCache _lyricsCache = new(new MemoryCacheOptions());
@@ -61,7 +63,7 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
 
     private void ConfigureHttpClient()
     {
-        if (!_appOptions.NovaApiEnabled || _musicDataApiOptions.BaseAddress is null || _musicDataApiOptions.ApiKey is null)
+        if (_musicDataApiOptions.BaseAddress is null || _musicDataApiOptions.ApiKey is null)
         {
             _logger.LogInformation("RoK Music API is disabled.");
 
@@ -85,16 +87,16 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         return assembly.GetName().Version?.ToString() ?? "0.0.0";
     }
 
-    public async Task<MusicDataArtistDto?> GetArtistAsync(string artistName, string? musicBrainzId)
+    public async Task<(MusicDataArtistDto? Value, bool IsDefinitive)> GetArtistAsync(string artistName, string? musicBrainzId)
     {
-        if (!IsEnable)
-            return null;
+        if (!IsActive)
+            return (null, false);
 
         if (artistName is null)
-            return null;
+            return (null, false);
 
         if (_artistCache.TryGetValue(artistName, out MusicDataArtistDto? cached))
-            return cached;
+            return (cached, true);
 
         string url = string.IsNullOrEmpty(musicBrainzId)
             ? $"v1/artists/byname/{Uri.EscapeDataString(artistName)}"
@@ -105,16 +107,16 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         if (cacheable)
             SaveArtistToCache(artistName, artist);
 
-        return artist;
+        return (artist, cacheable);
     }
 
-    public async Task<MusicDataAlbumDto?> GetAlbumAsync(string albumName, string artistName, string? albumMusicBrainzId, string? artistMusicBrainzId)
+    public async Task<(MusicDataAlbumDto? Value, bool IsDefinitive)> GetAlbumAsync(string albumName, string artistName, string? albumMusicBrainzId, string? artistMusicBrainzId)
     {
-        if (!IsEnable)
-            return null;
+        if (!IsActive)
+            return (null, false);
 
         if (artistName is null || albumName is null)
-            return null;
+            return (null, false);
 
         if (albumMusicBrainzId is not null && artistMusicBrainzId is null)
             albumMusicBrainzId = null;
@@ -125,7 +127,7 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         string key = $"{artistName}_{albumName}";
 
         if (_albumCache.TryGetValue(key, out MusicDataAlbumDto? cached))
-            return cached;
+            return (cached, true);
 
         string url = string.IsNullOrEmpty(albumMusicBrainzId)
             ? $"v1/albums/byname/{Uri.EscapeDataString(artistName)}/{Uri.EscapeDataString(albumName)}"
@@ -136,24 +138,24 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         if (cacheable)
             SaveAlbumToCache(key, album);
 
-        return album;
+        return (album, cacheable);
     }
 
-    public async Task<MusicDataLyricsDto?> GetLyricsAsync(string artistName, string albumName, string title, long duration)
+    public async Task<(MusicDataLyricsDto? Value, bool IsDefinitive)> GetLyricsAsync(string artistName, string albumName, string title, long duration)
     {
-        if (!IsEnable)
-            return null;
+        if (!IsActive)
+            return (null, false);
 
         if (string.IsNullOrEmpty(artistName))
-            return null;
+            return (null, false);
 
         if (string.IsNullOrEmpty(title))
-            return null;
+            return (null, false);
 
         string key = $"{artistName}_{title}";
 
         if (_lyricsCache.TryGetValue(key, out MusicDataLyricsDto? cached))
-            return cached;
+            return (cached, true);
 
         string url = $"v1/lyrics?artistName={Uri.EscapeDataString(artistName)}&albumName={Uri.EscapeDataString(albumName)}&title={Uri.EscapeDataString(title)}&duration={duration}";
 
@@ -162,12 +164,12 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         if (cacheable)
             SaveLyricsToCache(key, lyrics);
 
-        return lyrics;
+        return (lyrics, cacheable);
     }
 
     public async Task DownloadArtistPictureAsync(MusicDataArtistDto artist, string artistFile, CancellationToken cancellationToken)
     {
-        if (!IsEnable)
+        if (!IsActive)
             return;
 
         if (string.IsNullOrEmpty(artist.PictureUrl))
@@ -185,7 +187,7 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
 
     public async Task DownloadArtistBackdropsAsync(MusicDataArtistDto artist, string artistFolder, CancellationToken cancellationToken)
     {
-        if (!IsEnable)
+        if (!IsActive)
             return;
 
         List<string> urls = new();
@@ -220,7 +222,7 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
 
     public async Task DownloadCoverAsync(MusicDataAlbumDto album, string coverFile, CancellationToken cancellationToken)
     {
-        if (!IsEnable)
+        if (!IsActive)
             return;
 
         if (string.IsNullOrEmpty(album.PictureUrl))
@@ -414,12 +416,6 @@ public class MusicDataApiService : IMusicDataApiService, IDisposable
         if (response.StatusCode == System.Net.HttpStatusCode.Forbidden || response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
         {
             _logger.LogInformation("RoK API will be disabled because RoK API response with error 401: unauthorized");
-            IsEnable = false;
-        }
-
-        if (response.StatusCode == System.Net.HttpStatusCode.ServiceUnavailable)
-        {
-            _logger.LogInformation("RoK API will be disabled because RoK API response with error 503: Service unavailable");
             IsEnable = false;
         }
 

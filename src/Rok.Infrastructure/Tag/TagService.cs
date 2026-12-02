@@ -67,14 +67,17 @@ public class TagService(ILogger<TagService> logger) : ITagService
         catch (TagLib.CorruptFileException ex)
         {
             logger.LogWarning(ex, "Corrupt tag data in file: {File}", file);
+            throw;
         }
         catch (TagLib.UnsupportedFormatException ex)
         {
             logger.LogWarning(ex, "Unsupported format for file: {File}", file);
+            throw;
         }
         catch (Exception ex)
         {
             logger.LogError(ex, "Unexpected error reading tags from file: {File}", file);
+            throw;
         }
     }
 

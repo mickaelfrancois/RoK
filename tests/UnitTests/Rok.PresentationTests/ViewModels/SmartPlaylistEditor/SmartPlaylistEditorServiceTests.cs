@@ -166,6 +166,19 @@ public sealed class SmartPlaylistEditorServiceTests : IDisposable
         Assert.Equal(8, Assert.Single(tracks.Tracks).TrackId);
     }
 
+    [Fact(DisplayName = "save_recomputes_the_statistics_from_the_new_tracks")]
+    public async Task SaveAsync_WithTracks_RecomputesStatistics()
+    {
+        _mediator.Setup<UpdatePlaylistRequest, Result>().Returns(Result.Ok());
+        _mediator.Setup<CreatePlaylistTracksRequest, Unit>().Returns(Unit.Value);
+
+        await _sut.SaveAsync(Persisted(), new PlaylistHeaderDto { Name = "x" }, [new TrackDto { Id = 8, Duration = 100 }, new TrackDto { Id = 9, Duration = 50 }]);
+
+        UpdatePlaylistRequest update = Assert.Single(_mediator.Sent<UpdatePlaylistRequest>());
+        Assert.Equal(2, update.TrackCount);
+        Assert.Equal(150, update.Duration);
+    }
+
     [Fact(DisplayName = "save_failure_returns_false_and_keeps_the_tracks")]
     public async Task SaveAsync_WhenFailed_ReturnsFalse()
     {

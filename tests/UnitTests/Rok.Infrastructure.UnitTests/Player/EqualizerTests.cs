@@ -92,9 +92,26 @@ public class EqualizerTests
         Assert.Equal(0, samplesRead);
     }
 
-    private sealed class ArraySampleProvider(float[] samples) : ISampleProvider
+    [Fact(DisplayName = "bands_above_nyquist_keep_the_output_finite_at_a_low_sample_rate")]
+    public void Read_KeepsOutputFiniteAndBounded_WhenBandsExceedNyquist()
     {
-        public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(44100, 1);
+        // Arrange
+        Random random = new(7);
+        float[] input = [.. Enumerable.Range(0, 22050).Select(_ => (float)((random.NextDouble() * 2) - 1) * 0.5f)];
+        Equalizer equalizer = new(new ArraySampleProvider(input, 22050), PlaybackPipeline.CreateBands(1, [0f, 0f, 0f, 0f, 0f, 6f, 0f, 0f, 0f, 0f]));
+        float[] buffer = new float[input.Length];
+
+        // Act
+        int samplesRead = equalizer.Read(buffer);
+
+        // Assert
+        Assert.Equal(input.Length, samplesRead);
+        Assert.All(buffer, sample => Assert.True(float.IsFinite(sample) && Math.Abs(sample) <= 4f));
+    }
+
+    private sealed class ArraySampleProvider(float[] samples, int sampleRate = 44100) : ISampleProvider
+    {
+        public WaveFormat WaveFormat { get; } = WaveFormat.CreateIeeeFloatWaveFormat(sampleRate, 1);
 
         public int Read(Span<float> buffer)
         {

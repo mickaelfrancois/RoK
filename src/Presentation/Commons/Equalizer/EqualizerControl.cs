@@ -31,6 +31,7 @@ public sealed class EqualizerControl : UserControl
         get => _viewModel;
         set
         {
+            Detach();
             _viewModel = value;
             if (_viewModel != null)
                 BindViewModel();
@@ -166,24 +167,33 @@ public sealed class EqualizerControl : UserControl
             _suppressValueChanged[i] = false;
         }
 
-        _viewModel.PropertyChanged += (_, args) =>
-        {
-            for (int i = 0; i < BandCount; i++)
-            {
-                if (args.PropertyName != GetPropertyName(i))
-                    continue;
-
-                _suppressValueChanged[i] = true;
-                _sliders[i].Value = GetBandValue(i);
-                _suppressValueChanged[i] = false;
-
-                UpdateCurve();
-
-                return;
-            }
-        };
+        _viewModel.PropertyChanged += OnViewModelPropertyChanged;
 
         UpdateCurve();
+    }
+
+    /// <summary>Stops listening to the view model, which outlives the window that hosts this control.</summary>
+    public void Detach()
+    {
+        if (_viewModel != null)
+            _viewModel.PropertyChanged -= OnViewModelPropertyChanged;
+    }
+
+    private void OnViewModelPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs args)
+    {
+        for (int i = 0; i < BandCount; i++)
+        {
+            if (args.PropertyName != GetPropertyName(i))
+                continue;
+
+            _suppressValueChanged[i] = true;
+            _sliders[i].Value = GetBandValue(i);
+            _suppressValueChanged[i] = false;
+
+            UpdateCurve();
+
+            return;
+        }
     }
 
     private void OnSliderChanged(int bandIndex)

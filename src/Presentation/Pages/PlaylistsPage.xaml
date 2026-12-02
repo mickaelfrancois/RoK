@@ -81,7 +81,11 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Spacing="{StaticResource SpacingSmall}">
                     <AppBarButton x:Uid="playlistsAdd"
                                   Style="{StaticResource AppBarButtonCompactStyle}" Icon="Add" Command="{x:Bind ViewModel.NewPlaylistCommand}" />
-                    <AppBarButton x:Uid="playlistsSmartAdd" Style="{StaticResource AppBarButtonCompactStyle}" Icon="OutlineStar" Command="{x:Bind ViewModel.NewSmartPlaylistCommand}" />
+                    <AppBarButton x:Uid="playlistsSmartAdd" Style="{StaticResource AppBarButtonCompactStyle}" Command="{x:Bind ViewModel.NewSmartPlaylistCommand}">
+                        <AppBarButton.Icon>
+                            <FontIcon Glyph="&#xE945;" />
+                        </AppBarButton.Icon>
+                    </AppBarButton>
                     <AppBarButton x:Uid="playlistsImport"
                                   Style="{StaticResource AppBarButtonCompactStyle}"
                                   Icon="OpenFile"
@@ -97,10 +101,7 @@
                 <StackPanel>
                     <GridViewHeaderItem FontSize="{StaticResource FontSizeLarge}" FontWeight="Bold" HorizontalAlignment="Left">
                         <GridViewHeaderItem.Content>
-                            <StackPanel Orientation="Horizontal">
-                                <SymbolIcon Symbol="OutlineStar" Margin="4,0,4,0" />
-                                <TextBlock x:Uid="smartPlaylistHeader" />
-                            </StackPanel>
+                            <TextBlock x:Uid="smartPlaylistHeader" />
                         </GridViewHeaderItem.Content>
                     </GridViewHeaderItem>
 
@@ -124,10 +125,7 @@
 
                     <GridViewHeaderItem FontSize="{StaticResource FontSizeLarge}" FontWeight="Bold" HorizontalAlignment="Left">
                         <GridViewHeaderItem.Content>
-                            <StackPanel Orientation="Horizontal">
-                                <FontIcon Glyph="&#xE8FD;" FontFamily="Segoe Fluent Icons" Margin="4,0,4,0" />
-                                <TextBlock x:Uid="playlistHeader" />
-                            </StackPanel>
+                            <TextBlock x:Uid="playlistHeader" />
                         </GridViewHeaderItem.Content>
                     </GridViewHeaderItem>
 

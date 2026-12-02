@@ -1,3 +1,4 @@
+using System.Data;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Rok.Application.Features.Playlists.Requests;
@@ -172,9 +173,9 @@ public class AddTrackToPlaylistRequestHandlerTests
         headerRepository.Setup(r => r.UpdateAsync(header, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(1L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
-        trackLinkRepository.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(99);
+        trackLinkRepository.Setup(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(99);
 
-        AddTrackToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
+        AddTrackToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddTrackToPlaylistRequest { PlaylistId = 1, TrackId = 5 }, CancellationToken.None);
@@ -192,7 +193,7 @@ public class AddTrackToPlaylistRequestHandlerTests
         // Arrange
         Mock<ITrackRepository> trackRepository = new();
         trackRepository.Setup(r => r.GetByIdAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync((TrackEntity?)null);
-        AddTrackToPlaylistRequestHandler handler = new(Mock.Of<IPlaylistTrackRepository>(), Mock.Of<IPlaylistHeaderRepository>(), trackRepository.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
+        AddTrackToPlaylistRequestHandler handler = new(Mock.Of<IPlaylistTrackRepository>(), Mock.Of<IPlaylistHeaderRepository>(), trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddTrackToPlaylistRequest { PlaylistId = 1, TrackId = 5 }, CancellationToken.None);
@@ -210,7 +211,7 @@ public class AddTrackToPlaylistRequestHandlerTests
         Mock<IPlaylistHeaderRepository> headerRepository = new();
         headerRepository.Setup(r => r.GetByIdAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync((PlaylistHeaderEntity?)null);
 
-        AddTrackToPlaylistRequestHandler handler = new(Mock.Of<IPlaylistTrackRepository>(), headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
+        AddTrackToPlaylistRequestHandler handler = new(Mock.Of<IPlaylistTrackRepository>(), headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddTrackToPlaylistRequest { PlaylistId = 1, TrackId = 5 }, CancellationToken.None);
@@ -230,14 +231,14 @@ public class AddTrackToPlaylistRequestHandlerTests
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(1L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(77);
 
-        AddTrackToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
+        AddTrackToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddTrackToPlaylistRequest { PlaylistId = 1, TrackId = 5 }, CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveError<ConflictError>().And.HaveErrorWithCode("playlist.duplicate_track");
-        trackLinkRepository.Verify(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        trackLinkRepository.Verify(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
     }
 
     [Fact(DisplayName = "Handle should return failure when repository throws inside transaction")]
@@ -250,9 +251,9 @@ public class AddTrackToPlaylistRequestHandlerTests
         headerRepository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(new PlaylistHeaderEntity { Id = 1 });
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(1L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
-        trackLinkRepository.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
+        trackLinkRepository.Setup(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
 
-        AddTrackToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
+        AddTrackToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddTrackToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddTrackToPlaylistRequest { PlaylistId = 1, TrackId = 5 }, CancellationToken.None);
@@ -285,9 +286,9 @@ public class AddAlbumToPlaylistRequestHandlerTests
         trackLinkRepository.Setup(r => r.GetAsync(10L, 1L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
         trackLinkRepository.Setup(r => r.GetAsync(10L, 2L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(55);
         trackLinkRepository.Setup(r => r.GetAsync(10L, 3L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
-        trackLinkRepository.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
+        trackLinkRepository.Setup(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
 
-        AddAlbumToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
+        AddAlbumToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddAlbumToPlaylistRequest { PlaylistId = 10, AlbumId = 5 }, CancellationToken.None);
@@ -295,7 +296,7 @@ public class AddAlbumToPlaylistRequestHandlerTests
         // Assert
         result.Should().BeSuccess();
         Assert.Equal(2, result.Value);
-        trackLinkRepository.Verify(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Exactly(2));
+        trackLinkRepository.Verify(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>()), Times.Exactly(2));
         Assert.Equal(2, header.TrackCount);
         Assert.Equal(400, header.Duration);
     }
@@ -309,7 +310,7 @@ public class AddAlbumToPlaylistRequestHandlerTests
         Mock<IPlaylistHeaderRepository> headerRepository = new();
         headerRepository.Setup(r => r.GetByIdAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync((PlaylistHeaderEntity?)null);
 
-        AddAlbumToPlaylistRequestHandler handler = new(Mock.Of<IPlaylistTrackRepository>(), headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
+        AddAlbumToPlaylistRequestHandler handler = new(Mock.Of<IPlaylistTrackRepository>(), headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddAlbumToPlaylistRequest { PlaylistId = 99, AlbumId = 5 }, CancellationToken.None);
@@ -330,7 +331,7 @@ public class AddAlbumToPlaylistRequestHandlerTests
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(77);
 
-        AddAlbumToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
+        AddAlbumToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddAlbumToPlaylistRequest { PlaylistId = 10, AlbumId = 1 }, CancellationToken.None);
@@ -350,9 +351,9 @@ public class AddAlbumToPlaylistRequestHandlerTests
         headerRepository.Setup(r => r.GetByIdAsync(10, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(new PlaylistHeaderEntity { Id = 10 });
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(10L, 1L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
-        trackLinkRepository.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
+        trackLinkRepository.Setup(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
 
-        AddAlbumToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
+        AddAlbumToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddAlbumToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddAlbumToPlaylistRequest { PlaylistId = 10, AlbumId = 5 }, CancellationToken.None);
@@ -382,9 +383,9 @@ public class AddArtistToPlaylistRequestHandlerTests
         headerRepository.Setup(r => r.UpdateAsync(header, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
-        trackLinkRepository.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
+        trackLinkRepository.Setup(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
 
-        AddArtistToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddArtistToPlaylistRequestHandler>>());
+        AddArtistToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddArtistToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddArtistToPlaylistRequest { PlaylistId = 10, ArtistId = 7 }, CancellationToken.None);
@@ -407,9 +408,9 @@ public class AddArtistToPlaylistRequestHandlerTests
         headerRepository.Setup(r => r.GetByIdAsync(10, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(new PlaylistHeaderEntity { Id = 10 });
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(10L, 1L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
-        trackLinkRepository.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
+        trackLinkRepository.Setup(r => r.AppendAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
 
-        AddArtistToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<AddArtistToPlaylistRequestHandler>>());
+        AddArtistToPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<AddArtistToPlaylistRequestHandler>>());
 
         // Act
         Result<long> result = await handler.Handle(new AddArtistToPlaylistRequest { PlaylistId = 10, ArtistId = 7 }, CancellationToken.None);
@@ -437,7 +438,7 @@ public class RemoveTrackFromPlaylistRequestHandlerTests
         trackLinkRepository.Setup(r => r.GetAsync(10L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(77);
         trackLinkRepository.Setup(r => r.DeleteAsync(10L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
 
-        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
+        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
 
         // Act
         Result result = await handler.Handle(new RemoveTrackFromPlaylistRequest { PlaylistId = 10, TrackId = 5 }, CancellationToken.None);
@@ -464,7 +465,7 @@ public class RemoveTrackFromPlaylistRequestHandlerTests
         trackLinkRepository.Setup(r => r.GetAsync(10L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(77);
         trackLinkRepository.Setup(r => r.DeleteAsync(10L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
 
-        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
+        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
 
         // Act
         Result result = await handler.Handle(new RemoveTrackFromPlaylistRequest { PlaylistId = 10, TrackId = 5 }, CancellationToken.None);
@@ -486,7 +487,7 @@ public class RemoveTrackFromPlaylistRequestHandlerTests
         Mock<IPlaylistTrackRepository> trackLinkRepository = new();
         trackLinkRepository.Setup(r => r.GetAsync(It.IsAny<long>(), It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
 
-        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
+        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
 
         // Act
         Result result = await handler.Handle(new RemoveTrackFromPlaylistRequest { PlaylistId = 10, TrackId = 5 }, CancellationToken.None);
@@ -507,7 +508,7 @@ public class RemoveTrackFromPlaylistRequestHandlerTests
         trackLinkRepository.Setup(r => r.GetAsync(10L, 5L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(77);
         trackLinkRepository.Setup(r => r.DeleteAsync(10L, 5L, It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
 
-        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
+        RemoveTrackFromPlaylistRequestHandler handler = new(trackLinkRepository.Object, headerRepository.Object, trackRepository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<RemoveTrackFromPlaylistRequestHandler>>());
 
         // Act
         Result result = await handler.Handle(new RemoveTrackFromPlaylistRequest { PlaylistId = 10, TrackId = 5 }, CancellationToken.None);
@@ -526,7 +527,7 @@ public class CreatePlaylistTracksRequestHandlerTests
         Mock<IPlaylistTrackRepository> repository = new();
         repository.Setup(r => r.DeleteAsync(10L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
         repository.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
-        CreatePlaylistTracksRequestHandler handler = new(repository.Object);
+        CreatePlaylistTracksRequestHandler handler = new(repository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object);
 
         CreatePlaylistTracksRequest command = new()
         {
@@ -563,7 +564,7 @@ public class MovePlaylistTracksRequestHandlerTests
         Mock<IPlaylistTrackRepository> repository = new();
         repository.Setup(r => r.GetAsync(10L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(current);
         repository.Setup(r => r.UpdatePositionAsync(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(1);
-        MovePlaylistTracksRequestHandler handler = new(repository.Object, Mock.Of<ILogger<MovePlaylistTracksRequestHandler>>());
+        MovePlaylistTracksRequestHandler handler = new(repository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<MovePlaylistTracksRequestHandler>>());
 
         MovePlaylistTracksRequest command = new() { PlaylistId = 10, Tracks = new List<long> { 3, 2, 1 } };
 
@@ -589,7 +590,7 @@ public class MovePlaylistTracksRequestHandlerTests
         Mock<IPlaylistTrackRepository> repository = new();
         repository.Setup(r => r.GetAsync(10L, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(current);
         repository.Setup(r => r.UpdatePositionAsync(It.IsAny<long>(), It.IsAny<int>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(0);
-        MovePlaylistTracksRequestHandler handler = new(repository.Object, Mock.Of<ILogger<MovePlaylistTracksRequestHandler>>());
+        MovePlaylistTracksRequestHandler handler = new(repository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<MovePlaylistTracksRequestHandler>>());
 
         // Act
         Result<bool> result = await handler.Handle(new MovePlaylistTracksRequest { PlaylistId = 10, Tracks = new List<long> { 2, 1 } }, CancellationToken.None);
@@ -604,7 +605,7 @@ public class MovePlaylistTracksRequestHandlerTests
         // Arrange
         Mock<IPlaylistTrackRepository> repository = new();
         repository.Setup(r => r.GetAsync(10L, It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("DB error"));
-        MovePlaylistTracksRequestHandler handler = new(repository.Object, Mock.Of<ILogger<MovePlaylistTracksRequestHandler>>());
+        MovePlaylistTracksRequestHandler handler = new(repository.Object, new Mock<IDbConnection> { DefaultValue = DefaultValue.Mock }.Object, Mock.Of<ILogger<MovePlaylistTracksRequestHandler>>());
 
         // Act
         Result<bool> result = await handler.Handle(new MovePlaylistTracksRequest { PlaylistId = 10, Tracks = new List<long> { 1, 2 } }, CancellationToken.None);

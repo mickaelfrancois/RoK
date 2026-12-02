@@ -32,9 +32,12 @@ public static class StringExtensions
     }
 
 
-    public static bool IsDifferent(this string value, string value2)
+    /// <summary>
+    /// Determines whether two strings are different, ignoring case and treating null as an empty string.
+    /// </summary>
+    public static bool IsDifferent(this string? value, string? value2)
     {
-        return string.Compare(value, value2, StringComparison.OrdinalIgnoreCase) != 0;
+        return string.Compare(value ?? "", value2 ?? "", StringComparison.OrdinalIgnoreCase) != 0;
     }
 
 
@@ -57,10 +60,10 @@ public static class StringExtensions
 
     /// <summary>
     /// Normalizes a name used as a case-insensitive index or lookup key.
-    /// Trims surrounding whitespace, applies Unicode NFC composition, folds the
+    /// Applies Unicode NFC composition, folds the
     /// common dash and hyphen variants (U+2010 to U+2015, U+2212, U+FE58, U+FE63, U+FF0D)
-    /// to ASCII '-' (U+002D), and folds non-breaking and zero-width spaces
-    /// (U+00A0, U+202F, U+2007, U+200B) to a regular space.
+    /// to ASCII '-' (U+002D), folds non-breaking and zero-width spaces
+    /// (U+00A0, U+202F, U+2007, U+200B) to a regular space, then trims surrounding whitespace.
     /// Returns the input unchanged if null or empty.
     /// </summary>
     public static string NormalizeIndexedName(this string value)
@@ -68,12 +71,7 @@ public static class StringExtensions
         if (string.IsNullOrEmpty(value))
             return value;
 
-        string trimmed = value.Trim();
-
-        if (trimmed.Length == 0)
-            return trimmed;
-
-        string normalized = trimmed.Normalize(NormalizationForm.FormC);
+        string normalized = value.Normalize(NormalizationForm.FormC);
 
         StringBuilder sb = new(normalized.Length);
 
@@ -88,7 +86,7 @@ public static class StringExtensions
             sb.Append(folded);
         }
 
-        return sb.ToString();
+        return sb.ToString().Trim();
     }
 
     /// <summary>

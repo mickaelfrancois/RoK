@@ -57,7 +57,7 @@ public class SettingsFileService(string applicationPath, IFolderResolver folderR
         foreach (string token in options.LibraryTokens)
         {
             string? path = await folderResolver.GetDisplayNameFromTokenAsync(token);
-            if (path is null)
+            if (path is null && !folderResolver.IsTokenRegistered(token))
                 tokensToRemove.Add(token);
         }
 

@@ -4,8 +4,8 @@ using Microsoft.Extensions.Time.Testing;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Tag;
-using Rok.Domain.Enums;
 using Rok.Domain.Entities;
+using Rok.Domain.Enums;
 using Rok.Infrastructure.Repositories;
 
 namespace Rok.Infrastructure.UnitTests.Repositories;
@@ -1200,5 +1200,40 @@ public class TrackRepositoryTests
         // Assert
         Assert.True(updated);
         Assert.Equal("Renamed Track", Assert.Single(await repo.GetByAlbumIdAsync(albumId)).Title);
+    }
+
+    [Theory(DisplayName = "search_treats_like_wildcards_as_literal_characters")]
+    [InlineData("%")]
+    [InlineData("_")]
+    public async Task Search_ShouldTreatWildcardsAsLiterals(string wildcard)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        TrackRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET title = @title WHERE id = 1", new { title = $"100{wildcard} live" });
+
+        // Act
+        IEnumerable<TrackEntity> result = await repo.SearchAsync(wildcard);
+
+        // Assert
+        Assert.Equal(1, Assert.Single(result).Id);
+    }
+
+    [Fact(DisplayName = "artist_tracks_of_two_albums_of_the_same_year_are_not_interleaved")]
+    public async Task GetByArtistId_ShouldNotInterleaveAlbumsOfSameYear()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        TrackRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET year = 2000 WHERE id IN (1, 2)");
+        await fixture.Connection.ExecuteAsync(@"
+            INSERT INTO Tracks(id, title, duration, size, bitrate, musicFile, fileDate, isLive, score, listenCount, skipCount, creatDate, albumId, artistId, trackNumber)
+            VALUES (4, 't4', 180, 1000, 128, '/f4', @now, 0, 0, 0, 0, @now, 2, 1, 1)", new { now = DateTime.UtcNow });
+
+        // Act
+        IEnumerable<TrackEntity> result = await repo.GetByArtistIdAsync(1);
+
+        // Assert
+        Assert.Equal([2L, 1L, 4L], result.Select(t => t.Id));
     }
 }

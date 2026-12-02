@@ -25,6 +25,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     private readonly TrackEditService _editService;
     private readonly TrackNavigationService _navigationService;
     private readonly IMessenger _messenger;
+    private readonly ILogger<TrackViewModel> _logger;
     private readonly IDisposable _trackScoreUpdateSubscription;
     private LyricsModel? _lyrics;
     private ELyricsType? _lyricsType;
@@ -219,8 +220,9 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         _navigationService = Guard.NotNull(navigationService);
         _appOptions = Guard.NotNull(appOptions);
         _messenger = Guard.NotNull(messenger);
+        _logger = Guard.NotNull(logger);
 
-        _trackScoreUpdateSubscription = _messenger.Subscribe<TrackScoreUpdateMessage>(TrackScoreUpdateMessageHandle);
+        _trackScoreUpdateSubscription = new WeakScoreSubscription(this, _messenger);
     }
 
     public async Task LoadDataAsync(long trackId)
@@ -231,20 +233,24 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
 
         Track = track;
         LoadBackdrop();
-        await InitializeLyricsTypeAsync();
-
-        OnPropertyChanged(string.Empty);
-    }
-
-    private async Task InitializeLyricsTypeAsync()
-    {
         _lyricsType = _lyricsService.CheckLyricsType(Track.MusicFile);
 
-        if (_lyricsType == ELyricsType.None)
-            await GetLyricsFromAPIAsync();
+        OnPropertyChanged(string.Empty);
 
-        OnPropertyChanged(nameof(LyricsType));
-        OnPropertyChanged(nameof(LyricsExists));
+        if (_lyricsType == ELyricsType.None)
+            _ = FetchMissingLyricsAsync();
+    }
+
+    private async Task FetchMissingLyricsAsync()
+    {
+        try
+        {
+            await GetLyricsFromAPIAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Failed to fetch the lyrics of track {TrackId}.", Track.Id);
+        }
     }
 
     public void SetData(TrackDto track)
@@ -408,5 +414,34 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     {
         Dispose(true);
         GC.SuppressFinalize(this);
+    }
+
+    /// <summary>
+    /// Relays score updates without letting the singleton messenger keep the row alive: rows
+    /// that nobody disposes are collected, and their entry is removed at the next message.
+    /// </summary>
+    private sealed class WeakScoreSubscription : IDisposable
+    {
+        private readonly WeakReference<TrackViewModel> _target;
+        private IDisposable? _token;
+
+        public WeakScoreSubscription(TrackViewModel target, IMessenger messenger)
+        {
+            _target = new WeakReference<TrackViewModel>(target);
+            _token = messenger.Subscribe<TrackScoreUpdateMessage>(OnMessage);
+        }
+
+        private void OnMessage(TrackScoreUpdateMessage message)
+        {
+            if (_target.TryGetTarget(out TrackViewModel? target))
+                target.TrackScoreUpdateMessageHandle(message);
+            else
+                Dispose();
+        }
+
+        public void Dispose()
+        {
+            Interlocked.Exchange(ref _token, null)?.Dispose();
+        }
     }
 }

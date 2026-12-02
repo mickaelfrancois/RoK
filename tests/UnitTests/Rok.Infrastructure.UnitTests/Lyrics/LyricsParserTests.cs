@@ -32,9 +32,58 @@ public class LyricsParserTests
         Assert.Equal("Line 1", result.Lyrics[0].Lyric);
         Assert.Equal(TimeSpan.FromSeconds(12), result.Lyrics[0].Time);
         Assert.Equal("Line 2", result.Lyrics[1].Lyric);
-        Assert.Equal(new TimeSpan(0, 0, 17), result.Lyrics[1].Time);
+        Assert.Equal(new TimeSpan(0, 0, 0, 17, 200), result.Lyrics[1].Time);
         Assert.Equal("Line 3", result.Lyrics[2].Lyric);
-        Assert.Equal(new TimeSpan(0, 0, 21), result.Lyrics[2].Time);
+        Assert.Equal(new TimeSpan(0, 0, 0, 21, 100), result.Lyrics[2].Time);
+    }
+
+    [Theory(DisplayName = "timestamp_variants_are_parsed_with_their_fraction")]
+    [InlineData("[01:02.345]Line", 0, 1, 2, 345)]
+    [InlineData("[1:02.34]Line", 0, 1, 2, 340)]
+    [InlineData("[75:10.50]Line", 1, 15, 10, 500)]
+    [InlineData("[00:05:25]Line", 0, 0, 5, 250)]
+    public void Parse_TimestampVariants_AreParsedWithTheirFraction(string lyrics, int hours, int minutes, int seconds, int milliseconds)
+    {
+        // Arrange
+        LyricsParser sut = new();
+
+        // Act
+        SyncLyricsModel result = sut.Parse(lyrics);
+
+        // Assert
+        Assert.Single(result.Lyrics);
+        Assert.Equal(new TimeSpan(0, hours, minutes, seconds, milliseconds), result.Lyrics[0].Time);
+    }
+
+    [Fact(DisplayName = "three_digit_fraction_lines_keep_every_line")]
+    public void Parse_ThreeDigitFractionLines_KeepEveryLine()
+    {
+        // Arrange
+        LyricsParser sut = new();
+        string lyrics = "[00:12.100]Line 1\r\n[00:17.250]Line 2\r\n[00:21.900]Line 3";
+
+        // Act
+        SyncLyricsModel result = sut.Parse(lyrics);
+
+        // Assert
+        Assert.Equal(["Line 1", "Line 2", "Line 3"], result.Lyrics.Select(l => l.Lyric));
+        Assert.Equal(new TimeSpan(0, 0, 0, 17, 250), result.Lyrics[1].Time);
+    }
+
+    [Fact(DisplayName = "two_lines_in_the_same_second_are_both_kept")]
+    public void Parse_TwoLinesInTheSameSecond_AreBothKept()
+    {
+        // Arrange
+        LyricsParser sut = new();
+        string lyrics = "[00:12.10]Line 1\r\n[00:12.80]Line 2";
+
+        // Act
+        SyncLyricsModel result = sut.Parse(lyrics);
+
+        // Assert
+        Assert.Equal(2, result.Lyrics.Count);
+        Assert.Equal("Line 2", result.Lyrics[1].Lyric);
+        Assert.Equal(new TimeSpan(0, 0, 0, 12, 800), result.Lyrics[1].Time);
     }
 
     [Fact]

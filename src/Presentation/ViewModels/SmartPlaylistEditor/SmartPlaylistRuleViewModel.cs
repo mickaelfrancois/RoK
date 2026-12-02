@@ -228,8 +228,11 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         get => AmountOf(_value);
         set
         {
-            if (IsDuration)
-                Value = new SmartPlaylistRelativeDuration(value, DurationUnit).ToStoredValue();
+            if (!IsDuration)
+                return;
+
+            _chosenUnit ??= DurationUnit;
+            Value = new SmartPlaylistRelativeDuration(value, DurationUnit).ToStoredValue();
         }
     }
 
@@ -264,8 +267,11 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
                 return;
             }
 
-            if (IsDurationBetween)
-                Value2 = new SmartPlaylistRelativeDuration((int)Math.Min(value, SmartPlaylistRelativeDuration.MaxAmount), DurationUnit).ToStoredValue();
+            if (!IsDurationBetween)
+                return;
+
+            _chosenUnit ??= DurationUnit;
+            Value2 = new SmartPlaylistRelativeDuration((int)Math.Min(value, SmartPlaylistRelativeDuration.MaxAmount), DurationUnit).ToStoredValue();
         }
     }
 

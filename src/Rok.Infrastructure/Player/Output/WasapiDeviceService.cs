@@ -36,17 +36,8 @@ public sealed class WasapiDeviceService : IAudioDeviceService, IDisposable
         _notifications.DefaultDeviceChanged += Notifications_DefaultDeviceChanged;
     }
 
-    public AudioDeviceSnapshot GetSnapshot()
-    {
-        AudioDeviceSnapshot snapshot = ReadSnapshot();
-
-        lock (_snapshotLock)
-        {
-            _lastSnapshot = snapshot;
-        }
-
-        return snapshot;
-    }
+    /// <summary>Reads the devices now; the last snapshot is left to <see cref="Refresh"/>, so a pending change is still raised.</summary>
+    public AudioDeviceSnapshot GetSnapshot() => ReadSnapshot();
 
     private AudioDeviceSnapshot ReadSnapshot()
     {

@@ -70,7 +70,7 @@ public class PlaylistViewModelTests
             _player.Setup(p => p.LoadPlaylist(It.IsAny<List<TrackDto>>(), It.IsAny<TrackDto?>()))
                 .Callback<List<TrackDto>, TrackDto?>((tracks, _) => _played.Add(tracks.Select(t => t.Id).ToList()));
 
-            PlaylistUpdateService updateService = new(_mediator, new Messenger(), Placeholder<PlaylistPictureService>(), NullLogger<PlaylistUpdateService>.Instance);
+            PlaylistUpdateService updateService = new(_mediator, new Messenger(), Placeholder<PlaylistPictureService>(), Mock.Of<IStringResourceProvider>(), NullLogger<PlaylistUpdateService>.Instance);
             Sut = new PlaylistViewModel(
                 Mock.Of<IBackdropLoader>(),
                 new NavigationService(Mock.Of<ITelemetryClient>()),
@@ -156,6 +156,103 @@ public class PlaylistViewModelTests
         await harness.Sut.ListenCommand.ExecuteAsync(null);
 
         Assert.Equal(displayed, harness.LastPlayed);
+    }
+
+    private sealed class OrderRecordingNavigationService() : NavigationService(Mock.Of<ITelemetryClient>())
+    {
+        public List<string> Calls { get; } = [];
+
+        public override void NavigateToPlaylists() => Calls.Add("NavigateToPlaylists");
+
+        public override void RemoveLastEntry() => Calls.Add("RemoveLastEntry");
+    }
+
+    private static PlaylistViewModel BuildWithMediator(FakeMediator mediator, NavigationService navigation) => new(
+        Mock.Of<IBackdropLoader>(),
+        navigation,
+        Mock.Of<IPlayerService>(),
+        Placeholder<Windows.ApplicationModel.Resources.ResourceLoader>(),
+        Placeholder<PlaylistDataLoader>(),
+        Placeholder<PlaylistPictureService>(),
+        new PlaylistUpdateService(mediator, new Messenger(), Placeholder<PlaylistPictureService>(), Mock.Of<IStringResourceProvider>(), NullLogger<PlaylistUpdateService>.Instance),
+        Placeholder<PlaylistGenerationService>(),
+        Placeholder<PlaylistExportService>(),
+        NullLogger<PlaylistViewModel>.Instance);
+
+    private static FakeMediator BuildSavingMediator()
+    {
+        FakeMediator mediator = new();
+        mediator.Setup<GetPlaylistByIdRequest, Result<PlaylistHeaderDto>>().Returns(Result<PlaylistHeaderDto>.Fail(new OperationError("test.boom", "boom")));
+        mediator.Setup<UpdatePlaylistRequest, Result>().Returns(Result.Ok());
+        return mediator;
+    }
+
+    [Fact(DisplayName = "when_a_playlist_is_deleted_then_navigation_precedes_the_removal_of_the_back_entry")]
+    public async Task DeleteCommand_NavigatesToPlaylistsBeforeRemovingTheLastEntry()
+    {
+        FakeMediator mediator = new();
+        mediator.Setup<DeletePlaylistRequest, Result<bool>>().Returns(Result<bool>.Ok(true));
+        OrderRecordingNavigationService navigation = new();
+        PlaylistViewModel sut = BuildWithMediator(mediator, navigation);
+        sut.SetData(new PlaylistHeaderDto { Id = 9, Name = "Mix" });
+
+        await sut.DeleteCommand.ExecuteAsync(null);
+
+        Assert.Equal(["NavigateToPlaylists", "RemoveLastEntry"], navigation.Calls);
+    }
+
+    [Fact(DisplayName = "when_the_bound_value_is_unchanged_then_the_setters_do_not_save")]
+    public void Setters_WithUnchangedValues_DoNotSave()
+    {
+        FakeMediator mediator = BuildSavingMediator();
+        PlaylistViewModel sut = BuildWithMediator(mediator, new NavigationService(Mock.Of<ITelemetryClient>()));
+        sut.SetData(new PlaylistHeaderDto { Id = 3, Name = "Mix", ShuffleOnPlay = true, RefreshOnPlay = false });
+
+        sut.Name = "Mix";
+        sut.ShuffleOnPlay = true;
+        sut.RefreshOnPlay = false;
+
+        Assert.Empty(mediator.Sent<UpdatePlaylistRequest>());
+    }
+
+    [Fact(DisplayName = "when_the_name_changes_then_the_setter_saves")]
+    public void NameSetter_WithNewValue_Saves()
+    {
+        FakeMediator mediator = BuildSavingMediator();
+        PlaylistViewModel sut = BuildWithMediator(mediator, new NavigationService(Mock.Of<ITelemetryClient>()));
+        sut.SetData(new PlaylistHeaderDto { Id = 3, Name = "Mix" });
+
+        sut.Name = "Road trip";
+
+        UpdatePlaylistRequest sent = Assert.Single(mediator.Sent<UpdatePlaylistRequest>());
+        Assert.Equal("Road trip", sent.Name);
+    }
+
+    [Theory(DisplayName = "when_the_name_is_blank_then_the_setter_keeps_the_previous_name")]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void NameSetter_WithBlankValue_KeepsPreviousName(string blank)
+    {
+        FakeMediator mediator = BuildSavingMediator();
+        PlaylistViewModel sut = BuildWithMediator(mediator, new NavigationService(Mock.Of<ITelemetryClient>()));
+        sut.SetData(new PlaylistHeaderDto { Id = 3, Name = "Mix" });
+
+        sut.Name = blank;
+
+        Assert.Equal("Mix", sut.Name);
+        Assert.Empty(mediator.Sent<UpdatePlaylistRequest>());
+    }
+
+    [Fact(DisplayName = "when_data_is_set_then_all_properties_are_notified")]
+    public void SetData_NotifiesAllProperties()
+    {
+        PlaylistViewModel sut = Build(new NavigationService(Mock.Of<ITelemetryClient>()));
+        List<string?> notified = [];
+        sut.PropertyChanged += (_, e) => notified.Add(e.PropertyName);
+
+        sut.SetData(new PlaylistHeaderDto { Id = 3, Name = "Mix" });
+
+        Assert.Contains(string.Empty, notified);
     }
 
     [Fact(DisplayName = "edit_rules_command_ignores_an_unsaved_playlist")]
