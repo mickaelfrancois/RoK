@@ -181,6 +181,41 @@ public sealed class TagLibTagWriterArtistMp3Tests : IDisposable
         Assert.Equal("AC/DC", ReadId3v2(path).FirstPerformer);
     }
 
+    [MediaFoundationEncoderFact(AudioFixtureFormat.Mp3, DisplayName = "mp3_v23_write_artist_replaces_a_slash_artist_with_one_value")]
+    public async Task WriteAsync_ShouldReplaceASlashArtist_InId3v23_WithOneValue()
+    {
+        // Arrange
+        string path = Mp3TagFixture.CreateWithArtists(MusicFolder, 3, ["AC/DC"], ["AC/DC"]);
+
+        // Act
+        TagWriteResult result = await WriteSingleAsync(path, new TagChanges { Artist = NewArtist });
+
+        // Assert
+        Assert.Equal(ETagWriteOutcome.Succeeded, result.Outcome);
+        Assert.Equal(NewArtist, result.Values!.Artist);
+
+        TagLib.Id3v2.Tag tag = ReadId3v2(path);
+        Assert.Equal([NewArtist], tag.Performers);
+        Assert.Equal(["AC", "DC"], tag.AlbumArtists);
+    }
+
+    [MediaFoundationEncoderTheory(AudioFixtureFormat.Mp3, DisplayName = "mp3_write_artist_keeps_the_guest_part_of_the_performer")]
+    [InlineData((byte)3)]
+    [InlineData((byte)4)]
+    public async Task WriteAsync_ShouldKeepTheGuestPart_OfThePerformer(byte version)
+    {
+        // Arrange
+        string path = Mp3TagFixture.CreateWithArtists(MusicFolder, version, [], [OldArtist + " feat. Guest"]);
+
+        // Act
+        TagWriteResult result = await WriteSingleAsync(path, new TagChanges { Artist = NewArtist });
+
+        // Assert
+        Assert.Equal(ETagWriteOutcome.Succeeded, result.Outcome);
+        Assert.Equal(NewArtist, result.Values!.Artist);
+        Assert.Equal([NewArtist + " feat. Guest"], ReadId3v2(path).Performers);
+    }
+
     private async Task<TagWriteResult> WriteSingleAsync(string path, TagChanges changes)
     {
         IReadOnlyList<TagWriteResult> results = await _sut.WriteAsync([new TagWriteRequest(path, changes)], CancellationToken.None);

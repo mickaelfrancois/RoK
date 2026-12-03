@@ -160,9 +160,9 @@ internal static class TagFormatHelpers
     private static void ApplyArtist(TagLib.Tag tag, string artist, EArtistSource artistSource)
     {
         if (artistSource == EArtistSource.AlbumArtist)
-            tag.AlbumArtists = TagFieldReader.ReplaceFirstArtistValue(tag.AlbumArtists, artist);
+            tag.AlbumArtists = TagFieldReader.ReplaceMainArtist(tag.AlbumArtists, tag.Performers, artist);
         else
-            tag.Performers = TagFieldReader.ReplaceFirstArtistValue(tag.Performers, artist);
+            tag.Performers = TagFieldReader.ReplaceMainArtist(tag.Performers, tag.AlbumArtists, artist);
     }
 
     /// <summary>
