@@ -3339,7 +3339,7 @@
     <value>Трек також є у збірці найкращого, концертному альбомі чи компіляції. Зазвичай так і задумано.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>Ці альбоми показуються без обкладинки. «Додати зображення…» зберігає вибране зображення в теці альбому.</value>
+    <value>Ці альбоми показано без обкладинки. Клацніть на області картки, щоб вибрати зображення, або перетягніть його з браузера чи Провідника: воно зберігається в теці альбому. «Знайти онлайн» шукає його за вас.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
     <value>Без номера треки альбому відтворюються не в тому порядку. Відкрийте трек, щоб це виправити.</value>
@@ -3467,17 +3467,11 @@
   <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Відтворити</value>
   </data>
-  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
-    <value>Альбом</value>
-  </data>
-  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
-    <value>Тека</value>
-  </data>
   <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
     <value>Показати виконавця</value>
   </data>
   <data name="LibraryHealthFooter.Text" xml:space="preserve">
-    <value>Ці дії не змінюють бібліотеку. «Тека» відкриває Провідник на файлі.</value>
+    <value>Ці дії не змінюють бібліотеку. Значок теки відкриває Провідник на файлі.</value>
   </data>
   <data name="libraryHealthPlayAction" xml:space="preserve">
     <value>Відтворити</value>
@@ -3488,8 +3482,152 @@
   <data name="libraryHealthPhotoMissing" xml:space="preserve">
     <value>Фото немає</value>
   </data>
-  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
-    <value>Додати зображення…</value>
+  <data name="libraryHealthCardConsistency" xml:space="preserve">
+    <value>Узгодженість</value>
+  </data>
+  <data name="libraryHealthCardConsistencyHint" xml:space="preserve">
+    <value>база даних і файли</value>
+  </data>
+  <data name="libraryHealthHelpFolders" xml:space="preserve">
+    <value>Теку цих альбомів перейменовано або переміщено поза Rok: їхні треки тепер деінде, і обкладинку неможливо знайти. «Виправити» вказує альбому теку, де лежать його треки.</value>
+  </data>
+  <data name="libraryHealthEmptyFolders" xml:space="preserve">
+    <value>Кожен альбом вказує на теку своїх треків.</value>
+  </data>
+  <data name="libraryHealthFolderNoTarget" xml:space="preserve">
+    <value>Треки в кількох теках: перевірте</value>
+  </data>
+  <data name="libraryHealthFolderFixed" xml:space="preserve">
+    <value>Виправлено. Запустіть аналіз знову, щоб перевірити, чи бракує обкладинки.</value>
+  </data>
+  <data name="libraryHealthFixFailed" xml:space="preserve">
+    <value>Не вдалося застосувати виправлення.</value>
+  </data>
+  <data name="libraryHealthStatusBrowserOpened" xml:space="preserve">
+    <value>Зображення не знайдено автоматично. Перетягніть зображення з браузера на цю картку.</value>
+  </data>
+  <data name="libraryHealthStatusFolderMissing" xml:space="preserve">
+    <value>Теку альбому не знайдено. Виправте її в розділі «Теки альбомів».</value>
+  </data>
+  <data name="libraryHealthStatusDownloadFailed" xml:space="preserve">
+    <value>Не вдалося завантажити зображення. Відкрийте його в повному розмірі в браузері, перш ніж перетягувати.</value>
+  </data>
+  <data name="libraryHealthStatusNotAnImage" xml:space="preserve">
+    <value>Перетягнутий вміст не є зображенням.</value>
+  </data>
+  <data name="libraryHealthStatusNothingDropped" xml:space="preserve">
+    <value>У перетягнутому вмісті немає зображення.</value>
+  </data>
+  <data name="libraryHealthStatusFailed" xml:space="preserve">
+    <value>Не вдалося зберегти зображення.</value>
+  </data>
+  <data name="LibraryHealthFixFolderButton.Content" xml:space="preserve">
+    <value>Виправити</value>
+  </data>
+  <data name="libraryHealthIssueFixed" xml:space="preserve">
+    <value>Виправлено.</value>
+  </data>
+  <data name="libraryHealthPillFolders" xml:space="preserve">
+    <value>Переміщені теки ({0})</value>
+  </data>
+  <data name="libraryHealthPillTrackCounts" xml:space="preserve">
+    <value>Кількість треків ({0})</value>
+  </data>
+  <data name="libraryHealthPillPlaylists" xml:space="preserve">
+    <value>Плейлисти ({0})</value>
+  </data>
+  <data name="libraryHealthPillMissingFiles" xml:space="preserve">
+    <value>Відсутні файли ({0})</value>
+  </data>
+  <data name="libraryHealthHelpTrackCounts" xml:space="preserve">
+    <value>Збережена кількість треків цих альбомів не збігається з їхніми треками: списки й статистика показують неправильний підсумок. «Виправити» перераховує треки та тривалість альбому.</value>
+  </data>
+  <data name="libraryHealthHelpPlaylists" xml:space="preserve">
+    <value>Ці плейлисти містять записи на треки, яких більше немає в бібліотеці: вони не відтворюються, але спотворюють кількість треків плейлиста. «Виправити» прибирає ці записи.</value>
+  </data>
+  <data name="libraryHealthHelpMissingFiles" xml:space="preserve">
+    <value>Файлу цих треків більше немає, хоча їхня музична тека доступна. «Виправити» прибирає їх із бібліотеки разом зі статистикою прослуховувань і місцем у плейлистах; жоден файл не видаляється. Треки з від’єднаного диска тут ніколи не показуються.</value>
+  </data>
+  <data name="libraryHealthEmptyTrackCounts" xml:space="preserve">
+    <value>Кожен альбом показує правильну кількість треків.</value>
+  </data>
+  <data name="libraryHealthEmptyPlaylists" xml:space="preserve">
+    <value>Жоден плейлист не вказує на видалений трек.</value>
+  </data>
+  <data name="libraryHealthEmptyMissingFiles" xml:space="preserve">
+    <value>Кожен трек має свій файл на диску.</value>
+  </data>
+  <data name="libraryHealthLabelOldFolder" xml:space="preserve">
+    <value>Збережена тека</value>
+  </data>
+  <data name="libraryHealthLabelNewFolder" xml:space="preserve">
+    <value>Тека треків</value>
+  </data>
+  <data name="libraryHealthLabelStoredCount" xml:space="preserve">
+    <value>Збережена кількість</value>
+  </data>
+  <data name="libraryHealthLabelActualCount" xml:space="preserve">
+    <value>Знайдено треків</value>
+  </data>
+  <data name="libraryHealthLabelMissingEntries" xml:space="preserve">
+    <value>Осиротілі записи</value>
+  </data>
+  <data name="libraryHealthLabelMissingFile" xml:space="preserve">
+    <value>Файл не знайдено</value>
+  </data>
+  <data name="libraryHealthOpenAlbum" xml:space="preserve">
+    <value>Альбом</value>
+  </data>
+  <data name="libraryHealthOpenPlaylist" xml:space="preserve">
+    <value>Плейлист</value>
+  </data>
+  <data name="libraryHealthOpenTrack" xml:space="preserve">
+    <value>Трек</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveTitle" xml:space="preserve">
+    <value>Прибрати відсутні треки?</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveText" xml:space="preserve">
+    <value>Треків буде прибрано з бібліотеки: {0}. Їхню статистику прослуховувань і місце в плейлистах буде втрачено. Жоден файл не видаляється з диска.</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveButton" xml:space="preserve">
+    <value>Прибрати</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingTitle" xml:space="preserve">
+    <value>Увімкнути запис тегів?</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingText" xml:space="preserve">
+    <value>Rok зможе змінювати теги ваших файлів MP3, FLAC і M4A: об’єднання та перейменування виконавців, редагування альбомів і треків. Спершу спробуйте на копії. Вимкнути можна в налаштуваннях.</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingConfirm" xml:space="preserve">
+    <value>Увімкнути</value>
+  </data>
+  <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
+    <value>Увімкнути запис тегів</value>
+  </data>
+  <data name="libraryHealthAddPictureTip" xml:space="preserve">
+    <value>Вибрати зображення на комп'ютері</value>
+  </data>
+  <data name="libraryHealthOpenAlbumTip" xml:space="preserve">
+    <value>Відкрити альбом</value>
+  </data>
+  <data name="libraryHealthOpenFolderTip" xml:space="preserve">
+    <value>Відкрити теку</value>
+  </data>
+  <data name="libraryHealthOpenArtistTip" xml:space="preserve">
+    <value>Переглянути виконавця</value>
+  </data>
+  <data name="libraryHealthCancelButton" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="LibraryHealthFixAllButton.Content" xml:space="preserve">
+    <value>Виправити все</value>
+  </data>
+  <data name="LibraryHealthDropHint.Text" xml:space="preserve">
+    <value>Клацніть або перетягніть зображення сюди</value>
+  </data>
+  <data name="LibraryHealthSearchPictureButton.Content" xml:space="preserve">
+    <value>Знайти онлайн</value>
   </data>
   <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
     <value>Об'єднати…</value>

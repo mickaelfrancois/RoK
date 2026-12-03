@@ -82,6 +82,56 @@ public sealed record ArtistNameGroup(
     EArtistNameMatch Match,
     IReadOnlyList<ArtistNameEntry> Artists);
 
+/// <summary>Album whose stored folder holds none of its tracks, usually because the folder was renamed or moved.</summary>
+/// <param name="AlbumId">The album.</param>
+/// <param name="Name">The name of the album.</param>
+/// <param name="ArtistName">The name of the artist of the album.</param>
+/// <param name="AlbumPath">The folder stored for the album.</param>
+/// <param name="NewFolder">The folder that holds all its tracks, or <see langword="null"/> when they are spread or the folder is gone.</param>
+public sealed record MovedAlbumFolder(
+    long AlbumId,
+    string Name,
+    string? ArtistName,
+    string AlbumPath,
+    string? NewFolder);
+
+/// <summary>Album whose stored track count differs from the number of its tracks.</summary>
+/// <param name="AlbumId">The album.</param>
+/// <param name="Name">The name of the album.</param>
+/// <param name="ArtistName">The name of the artist of the album.</param>
+/// <param name="StoredCount">The track count stored for the album.</param>
+/// <param name="ActualCount">The number of tracks of the album.</param>
+public sealed record AlbumTrackCountMismatch(
+    long AlbumId,
+    string Name,
+    string? ArtistName,
+    int StoredCount,
+    int ActualCount);
+
+/// <summary>Playlist holding entries whose track no longer exists.</summary>
+/// <param name="PlaylistId">The playlist.</param>
+/// <param name="Name">The name of the playlist.</param>
+/// <param name="MissingCount">The number of such entries.</param>
+public sealed record PlaylistWithMissingTracks(
+    long PlaylistId,
+    string Name,
+    int MissingCount);
+
+/// <summary>Track whose file is gone while the folder it belongs to is reachable.</summary>
+/// <param name="TrackId">The track.</param>
+/// <param name="Title">The title of the track.</param>
+/// <param name="ArtistName">The name of its artist.</param>
+/// <param name="AlbumId">Its album.</param>
+/// <param name="AlbumName">The name of its album.</param>
+/// <param name="Path">The file stored for the track.</param>
+public sealed record MissingTrackFile(
+    long TrackId,
+    string Title,
+    string? ArtistName,
+    long? AlbumId,
+    string? AlbumName,
+    string Path);
+
 /// <summary>Result of the library health analysis.</summary>
 public sealed record LibraryHealthReport(
     DateTimeOffset AnalyzedAt,
@@ -92,4 +142,8 @@ public sealed record LibraryHealthReport(
     IReadOnlyList<MissingCoverAlbum> MissingCovers,
     IReadOnlyList<IncompleteTagItem> IncompleteTags,
     IReadOnlyList<ArtistWithoutPhoto> ArtistsWithoutPhoto,
-    IReadOnlyList<ArtistNameGroup> ArtistNameGroups);
+    IReadOnlyList<ArtistNameGroup> ArtistNameGroups,
+    IReadOnlyList<MovedAlbumFolder> MovedAlbumFolders,
+    IReadOnlyList<AlbumTrackCountMismatch> TrackCountMismatches,
+    IReadOnlyList<PlaylistWithMissingTracks> PlaylistsWithMissingTracks,
+    IReadOnlyList<MissingTrackFile> MissingTrackFiles);

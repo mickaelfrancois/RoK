@@ -180,6 +180,138 @@ public static class LibraryHealthTextKeys
     /// <summary>Accessible name of the placeholder shown for a missing artist photo.</summary>
     public const string PhotoMissing = "libraryHealthPhotoMissing";
 
+    /// <summary>Label of the consistency card.</summary>
+    public const string CardConsistency = "libraryHealthCardConsistency";
+
+    /// <summary>Sub-title of the consistency card.</summary>
+    public const string CardConsistencyHint = "libraryHealthCardConsistencyHint";
+
+    /// <summary>Pill of the moved album folders; {0} is the count.</summary>
+    public const string PillFolders = "libraryHealthPillFolders";
+
+    /// <summary>Pill of the wrong album track counts; {0} is the count.</summary>
+    public const string PillTrackCounts = "libraryHealthPillTrackCounts";
+
+    /// <summary>Pill of the playlists pointing to deleted tracks; {0} is the count.</summary>
+    public const string PillPlaylists = "libraryHealthPillPlaylists";
+
+    /// <summary>Pill of the tracks whose file is gone; {0} is the count.</summary>
+    public const string PillMissingFiles = "libraryHealthPillMissingFiles";
+
+    /// <summary>Help text of the wrong album track counts.</summary>
+    public const string HelpTrackCounts = "libraryHealthHelpTrackCounts";
+
+    /// <summary>Help text of the playlists pointing to deleted tracks.</summary>
+    public const string HelpPlaylists = "libraryHealthHelpPlaylists";
+
+    /// <summary>Help text of the tracks whose file is gone.</summary>
+    public const string HelpMissingFiles = "libraryHealthHelpMissingFiles";
+
+    /// <summary>Sentence of the empty track counts list.</summary>
+    public const string EmptyTrackCounts = "libraryHealthEmptyTrackCounts";
+
+    /// <summary>Sentence of the empty playlists list.</summary>
+    public const string EmptyPlaylists = "libraryHealthEmptyPlaylists";
+
+    /// <summary>Sentence of the empty missing files list.</summary>
+    public const string EmptyMissingFiles = "libraryHealthEmptyMissingFiles";
+
+    /// <summary>Label of the folder stored for an album.</summary>
+    public const string LabelOldFolder = "libraryHealthLabelOldFolder";
+
+    /// <summary>Label of the folder that holds the tracks of an album.</summary>
+    public const string LabelNewFolder = "libraryHealthLabelNewFolder";
+
+    /// <summary>Label of the track count stored for an album.</summary>
+    public const string LabelStoredCount = "libraryHealthLabelStoredCount";
+
+    /// <summary>Label of the number of tracks of an album.</summary>
+    public const string LabelActualCount = "libraryHealthLabelActualCount";
+
+    /// <summary>Label of the number of playlist entries pointing to deleted tracks.</summary>
+    public const string LabelMissingEntries = "libraryHealthLabelMissingEntries";
+
+    /// <summary>Label of the file of a track that is gone.</summary>
+    public const string LabelMissingFile = "libraryHealthLabelMissingFile";
+
+    /// <summary>Text of the button that opens an album.</summary>
+    public const string OpenAlbum = "libraryHealthOpenAlbum";
+
+    /// <summary>Text of the button that opens a playlist.</summary>
+    public const string OpenPlaylist = "libraryHealthOpenPlaylist";
+
+    /// <summary>Text of the button that opens a track.</summary>
+    public const string OpenTrack = "libraryHealthOpenTrack";
+
+    /// <summary>Title of the confirmation before tracks are removed from the library.</summary>
+    public const string ConfirmRemoveTitle = "libraryHealthConfirmRemoveTitle";
+
+    /// <summary>Text of the confirmation before tracks are removed; {0} is the count.</summary>
+    public const string ConfirmRemoveText = "libraryHealthConfirmRemoveText";
+
+    /// <summary>Button that confirms the removal of tracks.</summary>
+    public const string ConfirmRemoveButton = "libraryHealthConfirmRemoveButton";
+
+    /// <summary>Tooltip of the picture area of a card, which opens the file picker.</summary>
+    public const string AddPictureTip = "libraryHealthAddPictureTip";
+
+    /// <summary>Tooltip of the icon button that opens the album page.</summary>
+    public const string OpenAlbumTip = "libraryHealthOpenAlbumTip";
+
+    /// <summary>Tooltip of the icon button that opens the album folder.</summary>
+    public const string OpenFolderTip = "libraryHealthOpenFolderTip";
+
+    /// <summary>Tooltip of the icon button that opens the artist page.</summary>
+    public const string OpenArtistTip = "libraryHealthOpenArtistTip";
+
+    /// <summary>Title of the confirmation before tag writing is turned on.</summary>
+    public const string EnableTagWritingTitle = "libraryHealthEnableTagWritingTitle";
+
+    /// <summary>Text of the confirmation before tag writing is turned on.</summary>
+    public const string EnableTagWritingText = "libraryHealthEnableTagWritingText";
+
+    /// <summary>Button that turns on tag writing.</summary>
+    public const string EnableTagWritingConfirm = "libraryHealthEnableTagWritingConfirm";
+
+    /// <summary>Button that closes a confirmation without doing anything.</summary>
+    public const string CancelButton = "libraryHealthCancelButton";
+
+    /// <summary>Help text of the album folders.</summary>
+    public const string HelpFolders = "libraryHealthHelpFolders";
+
+    /// <summary>Sentence of the empty album folders list.</summary>
+    public const string EmptyFolders = "libraryHealthEmptyFolders";
+
+    /// <summary>Shown in place of the new folder when the tracks are not in one existing folder.</summary>
+    public const string FolderNoTarget = "libraryHealthFolderNoTarget";
+
+    /// <summary>Message once an album points to its new folder.</summary>
+    public const string FolderFixed = "libraryHealthFolderFixed";
+
+    /// <summary>Message once a consistency issue is fixed.</summary>
+    public const string IssueFixed = "libraryHealthIssueFixed";
+
+    /// <summary>Message when a fix could not be applied.</summary>
+    public const string FixFailed = "libraryHealthFixFailed";
+
+    /// <summary>Message when no picture was found automatically and the browser was opened.</summary>
+    public const string StatusBrowserOpened = "libraryHealthStatusBrowserOpened";
+
+    /// <summary>Message when the album folder does not exist.</summary>
+    public const string StatusFolderMissing = "libraryHealthStatusFolderMissing";
+
+    /// <summary>Message when a dropped link could not be downloaded.</summary>
+    public const string StatusDownloadFailed = "libraryHealthStatusDownloadFailed";
+
+    /// <summary>Message when the dropped data is not a picture.</summary>
+    public const string StatusNotAnImage = "libraryHealthStatusNotAnImage";
+
+    /// <summary>Message when a drop held nothing usable.</summary>
+    public const string StatusNothingDropped = "libraryHealthStatusNothingDropped";
+
+    /// <summary>Message when the picture could not be written.</summary>
+    public const string StatusFailed = "libraryHealthStatusFailed";
+
     /// <summary>Gets every key the resource files must hold.</summary>
     public static IReadOnlyCollection<string> AllKeys { get; } =
     [
@@ -241,6 +373,50 @@ public static class LibraryHealthTextKeys
         Error,
         PlayAction,
         CoverMissing,
-        PhotoMissing
+        PhotoMissing,
+        CardConsistency,
+        CardConsistencyHint,
+        PillFolders,
+        PillTrackCounts,
+        PillPlaylists,
+        PillMissingFiles,
+        HelpFolders,
+        HelpTrackCounts,
+        HelpPlaylists,
+        HelpMissingFiles,
+        EmptyFolders,
+        EmptyTrackCounts,
+        EmptyPlaylists,
+        EmptyMissingFiles,
+        LabelOldFolder,
+        LabelNewFolder,
+        LabelStoredCount,
+        LabelActualCount,
+        LabelMissingEntries,
+        LabelMissingFile,
+        OpenAlbum,
+        OpenPlaylist,
+        OpenTrack,
+        ConfirmRemoveTitle,
+        ConfirmRemoveText,
+        ConfirmRemoveButton,
+        AddPictureTip,
+        OpenAlbumTip,
+        OpenFolderTip,
+        OpenArtistTip,
+        EnableTagWritingTitle,
+        EnableTagWritingText,
+        EnableTagWritingConfirm,
+        CancelButton,
+        FolderNoTarget,
+        FolderFixed,
+        IssueFixed,
+        FixFailed,
+        StatusBrowserOpened,
+        StatusFolderMissing,
+        StatusDownloadFailed,
+        StatusNotAnImage,
+        StatusNothingDropped,
+        StatusFailed
     ];
 }

@@ -114,6 +114,7 @@ public static class DependencyInjection
         services.AddScoped<IAlbumEditRepository, AlbumEditRepository>();
         services.AddScoped<IAlbumMergeRepository, AlbumMergeRepository>();
         services.AddScoped<IAlbumCompilationRepository, AlbumCompilationRepository>();
+        services.AddScoped<ILibraryRepairRepository, LibraryRepairRepository>();
         services.AddScoped<IAlbumRepository, AlbumRepository>();
         services.AddScoped<IGenreRepository, GenreRepository>();
         services.AddScoped<ITrackRepository, TrackRepository>();

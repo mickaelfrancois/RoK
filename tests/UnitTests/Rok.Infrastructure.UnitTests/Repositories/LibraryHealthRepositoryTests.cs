@@ -68,6 +68,27 @@ public class LibraryHealthRepositoryTests : IClassFixture<SqliteDatabaseFixture>
         Assert.Null(row.GenreId);
         Assert.Equal(1, row.ArtistId);
         Assert.Equal("Artist A", row.ArtistName);
+        Assert.Equal(1, row.TrackCount);
+    }
+
+    [Fact(DisplayName = "repository_counts_playlist_entries_whose_track_is_gone")]
+    public async Task GetPlaylistsWithMissingTracksAsync_CountsOrphanEntriesPerPlaylist()
+    {
+        // Arrange
+        var now = DateTime.UtcNow;
+        var orphaned = _fixture.Connection.ExecuteScalar<long>("INSERT INTO Playlists(name, type, creatDate, trackCount, duration) VALUES ('Orphaned', 0, @now, 3, 0); SELECT last_insert_rowid();", new { now });
+        var clean = _fixture.Connection.ExecuteScalar<long>("INSERT INTO Playlists(name, type, creatDate, trackCount, duration) VALUES ('Clean', 0, @now, 1, 0); SELECT last_insert_rowid();", new { now });
+        var existingTrack = _fixture.Connection.ExecuteScalar<long>("SELECT MIN(id) FROM Tracks");
+        Execute("INSERT INTO PlaylistTracks(playlistId, trackId, position, listened, creatDate) VALUES (@orphaned, @existingTrack, 0, 0, @now), (@orphaned, 880001, 1, 0, @now), (@orphaned, 880002, 2, 0, @now), (@clean, @existingTrack, 0, 0, @now)", new { orphaned, clean, existingTrack, now });
+
+        // Act
+        var rows = await _repository.GetPlaylistsWithMissingTracksAsync(CancellationToken.None);
+
+        // Assert
+        var row = Assert.Single(rows, r => r.PlaylistId == orphaned);
+        Assert.Equal("Orphaned", row.Name);
+        Assert.Equal(2, row.MissingTrackCount);
+        Assert.DoesNotContain(rows, r => r.PlaylistId == clean);
     }
 
     [Fact(DisplayName = "repository_counts_albums_and_tracks_per_artist")]
@@ -115,6 +136,7 @@ public class LibraryHealthRepositoryTests : IClassFixture<SqliteDatabaseFixture>
         await _repository.GetTracksAsync(CancellationToken.None);
         await _repository.GetAlbumsAsync(CancellationToken.None);
         await _repository.GetArtistsAsync(CancellationToken.None);
+        await _repository.GetPlaylistsWithMissingTracksAsync(CancellationToken.None);
 
         // Assert
         Assert.Equal(before, Counts());
@@ -124,7 +146,7 @@ public class LibraryHealthRepositoryTests : IClassFixture<SqliteDatabaseFixture>
     public void Sql_IsSelectOnly()
     {
         // Arrange
-        string[] statements = [LibraryHealthRepository.TracksSql, LibraryHealthRepository.AlbumsSql, LibraryHealthRepository.ArtistsSql];
+        string[] statements = [LibraryHealthRepository.TracksSql, LibraryHealthRepository.AlbumsSql, LibraryHealthRepository.ArtistsSql, LibraryHealthRepository.PlaylistsWithMissingTracksSql];
 
         // Act & Assert
         Assert.All(statements, sql =>

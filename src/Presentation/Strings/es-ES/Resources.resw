@@ -3281,7 +3281,7 @@
     <value>La canción también aparece en un recopilatorio, un directo o una compilación. Suele ser intencionado.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>Estos álbumes se muestran sin portada. «Añadir una imagen…» guarda la imagen elegida en la carpeta del álbum.</value>
+    <value>Estos álbumes se muestran sin portada. Haga clic en la zona de la tarjeta para elegir una imagen, o arrastre una desde el navegador o el Explorador: se guarda en la carpeta del álbum. «Buscar en línea» la busca por usted.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
     <value>Sin número, las pistas de un álbum no se reproducen en el orden correcto. Abre la pista para corregirlo.</value>
@@ -3409,17 +3409,11 @@
   <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Reproducir</value>
   </data>
-  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
-    <value>Álbum</value>
-  </data>
-  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
-    <value>Carpeta</value>
-  </data>
   <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
     <value>Ver artista</value>
   </data>
   <data name="LibraryHealthFooter.Text" xml:space="preserve">
-    <value>Estas acciones no modifican la biblioteca. «Carpeta» abre el Explorador en el archivo.</value>
+    <value>Estas acciones no modifican la biblioteca. El icono de carpeta abre el Explorador en el archivo.</value>
   </data>
   <data name="libraryHealthPlayAction" xml:space="preserve">
     <value>Reproducir</value>
@@ -3430,8 +3424,152 @@
   <data name="libraryHealthPhotoMissing" xml:space="preserve">
     <value>Foto ausente</value>
   </data>
-  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
-    <value>Añadir una imagen…</value>
+  <data name="libraryHealthCardConsistency" xml:space="preserve">
+    <value>Coherencia</value>
+  </data>
+  <data name="libraryHealthCardConsistencyHint" xml:space="preserve">
+    <value>base de datos y archivos</value>
+  </data>
+  <data name="libraryHealthHelpFolders" xml:space="preserve">
+    <value>La carpeta de estos álbumes se renombró o se movió fuera de Rok: sus pistas están ahora en otro lugar y su portada no se puede encontrar. «Corregir» apunta el álbum a la carpeta que contiene sus pistas.</value>
+  </data>
+  <data name="libraryHealthEmptyFolders" xml:space="preserve">
+    <value>Cada álbum apunta a la carpeta de sus pistas.</value>
+  </data>
+  <data name="libraryHealthFolderNoTarget" xml:space="preserve">
+    <value>Pistas repartidas en varias carpetas: a revisar</value>
+  </data>
+  <data name="libraryHealthFolderFixed" xml:space="preserve">
+    <value>Corregido. Vuelva a ejecutar el análisis para ver si aún falta su portada.</value>
+  </data>
+  <data name="libraryHealthFixFailed" xml:space="preserve">
+    <value>No se pudo aplicar la corrección.</value>
+  </data>
+  <data name="libraryHealthStatusBrowserOpened" xml:space="preserve">
+    <value>No se encontró ninguna imagen automáticamente. Arrastre una imagen del navegador a esta tarjeta.</value>
+  </data>
+  <data name="libraryHealthStatusFolderMissing" xml:space="preserve">
+    <value>No se encuentra la carpeta del álbum. Corríjala en «Carpetas de álbumes».</value>
+  </data>
+  <data name="libraryHealthStatusDownloadFailed" xml:space="preserve">
+    <value>No se pudo descargar la imagen. Ábrala a tamaño completo en el navegador antes de arrastrarla.</value>
+  </data>
+  <data name="libraryHealthStatusNotAnImage" xml:space="preserve">
+    <value>Lo que se soltó no es una imagen.</value>
+  </data>
+  <data name="libraryHealthStatusNothingDropped" xml:space="preserve">
+    <value>No hay ninguna imagen en lo que se soltó.</value>
+  </data>
+  <data name="libraryHealthStatusFailed" xml:space="preserve">
+    <value>No se pudo guardar la imagen.</value>
+  </data>
+  <data name="LibraryHealthFixFolderButton.Content" xml:space="preserve">
+    <value>Corregir</value>
+  </data>
+  <data name="libraryHealthIssueFixed" xml:space="preserve">
+    <value>Corregido.</value>
+  </data>
+  <data name="libraryHealthPillFolders" xml:space="preserve">
+    <value>Carpetas movidas ({0})</value>
+  </data>
+  <data name="libraryHealthPillTrackCounts" xml:space="preserve">
+    <value>Número de pistas ({0})</value>
+  </data>
+  <data name="libraryHealthPillPlaylists" xml:space="preserve">
+    <value>Listas ({0})</value>
+  </data>
+  <data name="libraryHealthPillMissingFiles" xml:space="preserve">
+    <value>Archivos no encontrados ({0})</value>
+  </data>
+  <data name="libraryHealthHelpTrackCounts" xml:space="preserve">
+    <value>El número de pistas guardado para estos álbumes no coincide con sus pistas: las listas y las estadísticas muestran un total erróneo. «Corregir» vuelve a contar las pistas y la duración del álbum.</value>
+  </data>
+  <data name="libraryHealthHelpPlaylists" xml:space="preserve">
+    <value>Estas listas contienen entradas que apuntan a pistas que ya no están en la biblioteca: nunca se reproducen, pero falsean el número de pistas de la lista. «Corregir» quita esas entradas.</value>
+  </data>
+  <data name="libraryHealthHelpMissingFiles" xml:space="preserve">
+    <value>El archivo de estas pistas ya no existe, aunque su carpeta de música es accesible. «Corregir» las quita de la biblioteca, con sus estadísticas de escucha y su lugar en las listas; no se borra ningún archivo. Las pistas de un disco desconectado nunca aparecen aquí.</value>
+  </data>
+  <data name="libraryHealthEmptyTrackCounts" xml:space="preserve">
+    <value>Cada álbum muestra el número correcto de pistas.</value>
+  </data>
+  <data name="libraryHealthEmptyPlaylists" xml:space="preserve">
+    <value>Ninguna lista apunta a una pista eliminada.</value>
+  </data>
+  <data name="libraryHealthEmptyMissingFiles" xml:space="preserve">
+    <value>Cada pista tiene su archivo en el disco.</value>
+  </data>
+  <data name="libraryHealthLabelOldFolder" xml:space="preserve">
+    <value>Carpeta guardada</value>
+  </data>
+  <data name="libraryHealthLabelNewFolder" xml:space="preserve">
+    <value>Carpeta de las pistas</value>
+  </data>
+  <data name="libraryHealthLabelStoredCount" xml:space="preserve">
+    <value>Número guardado</value>
+  </data>
+  <data name="libraryHealthLabelActualCount" xml:space="preserve">
+    <value>Pistas encontradas</value>
+  </data>
+  <data name="libraryHealthLabelMissingEntries" xml:space="preserve">
+    <value>Entradas huérfanas</value>
+  </data>
+  <data name="libraryHealthLabelMissingFile" xml:space="preserve">
+    <value>Archivo no encontrado</value>
+  </data>
+  <data name="libraryHealthOpenAlbum" xml:space="preserve">
+    <value>Álbum</value>
+  </data>
+  <data name="libraryHealthOpenPlaylist" xml:space="preserve">
+    <value>Lista</value>
+  </data>
+  <data name="libraryHealthOpenTrack" xml:space="preserve">
+    <value>Pista</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveTitle" xml:space="preserve">
+    <value>¿Quitar las pistas no encontradas?</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveText" xml:space="preserve">
+    <value>Pistas quitadas de la biblioteca: {0}. Se perderán sus estadísticas de escucha y su lugar en las listas. No se borra ningún archivo del disco.</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveButton" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingTitle" xml:space="preserve">
+    <value>¿Activar la escritura de etiquetas?</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingText" xml:space="preserve">
+    <value>Rok podrá modificar las etiquetas de sus archivos MP3, FLAC y M4A: fusión y cambio de nombre de artistas, edición de álbumes y pistas. Pruébelo primero en una copia. Puede desactivarlo en las opciones.</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingConfirm" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
+    <value>Activar la escritura de etiquetas</value>
+  </data>
+  <data name="libraryHealthAddPictureTip" xml:space="preserve">
+    <value>Elegir una imagen del equipo</value>
+  </data>
+  <data name="libraryHealthOpenAlbumTip" xml:space="preserve">
+    <value>Abrir el álbum</value>
+  </data>
+  <data name="libraryHealthOpenFolderTip" xml:space="preserve">
+    <value>Abrir la carpeta</value>
+  </data>
+  <data name="libraryHealthOpenArtistTip" xml:space="preserve">
+    <value>Ver el artista</value>
+  </data>
+  <data name="libraryHealthCancelButton" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="LibraryHealthFixAllButton.Content" xml:space="preserve">
+    <value>Corregir todo</value>
+  </data>
+  <data name="LibraryHealthDropHint.Text" xml:space="preserve">
+    <value>Haz clic o arrastra una imagen aquí</value>
+  </data>
+  <data name="LibraryHealthSearchPictureButton.Content" xml:space="preserve">
+    <value>Buscar en línea</value>
   </data>
   <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
     <value>Fusionar…</value>

@@ -1,9 +1,16 @@
 using System.IO;
+using System.Net.Http;
+using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Xaml.Controls;
+using Rok.Application.Dto.MusicDataApi;
 using Rok.Application.Features.Artists.Merge;
+using Rok.Application.Features.LibraryHealth.Requests;
 using Rok.Application.Features.Tracks.Requests;
 using Rok.Application.Player;
 using Rok.ViewModels.Album.Services;
 using Rok.ViewModels.Artist.Services;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
 
 namespace Rok.Services;
 
@@ -16,9 +23,19 @@ public class LibraryHealthActions(
     ArtistPictureService artistPictureService,
     ArtistEditService artistEditService,
     ArtistMergeNotifier mergeNotifier,
+    IMusicDataApiService musicDataApiService,
+    IHttpClientFactory httpClientFactory,
+    IAppOptions appOptions,
+    ISettingsFile settingsFile,
     IMessenger messenger,
     ILogger<LibraryHealthActions> logger) : ILibraryHealthActions
 {
+    private const long KMaxDroppedPictureBytes = 20 * 1024 * 1024;
+
+    private const int KMaxPictureSide = 1000;
+
+    private const float KJpegQuality = 0.9f;
+
     public bool CanMerge => artistEditService.CanMerge;
 
     public async Task<bool> PlayTrackAsync(long trackId)
@@ -48,6 +65,8 @@ public class LibraryHealthActions(
     public void OpenAlbum(long albumId) => navigationService.NavigateToAlbum(albumId);
 
     public void OpenArtist(long artistId) => navigationService.NavigateToArtist(artistId);
+
+    public void OpenPlaylist(long playlistId) => navigationService.NavigateToPlaylist(playlistId);
 
     public async Task<bool> OpenAlbumFolderAsync(string albumPath)
     {
@@ -103,28 +122,415 @@ public class LibraryHealthActions(
         }
     }
 
-    public async Task<bool> AddAlbumPictureAsync(long albumId, string albumPath)
+    public async Task<EPictureSaveResult> AddAlbumPictureAsync(long albumId, string albumPath)
     {
+        if (!AlbumFolderExists(albumPath))
+            return EPictureSaveResult.FolderMissing;
+
         BitmapImage? picture = await albumPictureService.SelectAndSavePictureAsync(albumPath);
 
         if (picture is null)
-            return false;
+            return EPictureSaveResult.Cancelled;
 
         messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Picture));
 
-        return true;
+        return EPictureSaveResult.Saved;
     }
 
-    public async Task<bool> AddArtistPictureAsync(long artistId, string artistName)
+    public async Task<EPictureSaveResult> AddArtistPictureAsync(long artistId, string artistName)
     {
         BitmapImage? picture = await artistPictureService.SelectAndSavePictureAsync(artistName);
 
         if (picture is null)
-            return false;
+            return EPictureSaveResult.Cancelled;
 
         messenger.Send(new ArtistUpdateMessage(artistId, ActionType.Picture));
 
+        return EPictureSaveResult.Saved;
+    }
+
+    public async Task<EPictureSaveResult> SearchAlbumPictureAsync(long albumId, string albumPath, string albumName, string? artistName)
+    {
+        if (!AlbumFolderExists(albumPath))
+            return EPictureSaveResult.FolderMissing;
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(artistName) && !albumPictureService.PictureExists(albumPath))
+            {
+                (MusicDataAlbumDto? album, _) = await musicDataApiService.GetAlbumAsync(albumName, artistName, null, null);
+
+                if (album is not null)
+                {
+                    await musicDataApiService.DownloadCoverAsync(album, albumPictureService.GetPictureFilePath(albumPath), CancellationToken.None);
+
+                    if (albumPictureService.PictureExists(albumPath))
+                    {
+                        messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Picture));
+
+                        return EPictureSaveResult.Saved;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to download the cover of album {AlbumId} from the library health screen", albumId);
+        }
+
+        await OpenBrowserAsync(PictureSearchUrl.ForAlbum(albumName, artistName));
+
+        return EPictureSaveResult.BrowserOpened;
+    }
+
+    public async Task<EPictureSaveResult> SearchArtistPictureAsync(long artistId, string artistName)
+    {
+        try
+        {
+            if (!artistPictureService.PictureExists(artistName))
+            {
+                (MusicDataArtistDto? artist, _) = await musicDataApiService.GetArtistAsync(artistName, null);
+
+                if (artist is not null)
+                {
+                    await musicDataApiService.DownloadArtistPictureAsync(artist, artistPictureService.GetPictureFilePath(artistName), CancellationToken.None);
+
+                    if (artistPictureService.PictureExists(artistName))
+                    {
+                        messenger.Send(new ArtistUpdateMessage(artistId, ActionType.Picture));
+
+                        return EPictureSaveResult.Saved;
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to download the photo of artist {ArtistId} from the library health screen", artistId);
+        }
+
+        await OpenBrowserAsync(PictureSearchUrl.ForArtist(artistName));
+
+        return EPictureSaveResult.BrowserOpened;
+    }
+
+    public string GetAlbumPicturePath(string albumPath) => albumPictureService.GetPictureFilePath(albumPath);
+
+    public string GetArtistPicturePath(string artistName) => artistPictureService.GetPictureFilePath(artistName);
+
+    public async Task<EPictureSaveResult> SaveDroppedAlbumPictureAsync(long albumId, string albumPath, DroppedPicture picture)
+    {
+        if (!AlbumFolderExists(albumPath))
+            return EPictureSaveResult.FolderMissing;
+
+        EPictureSaveResult result = await SaveDroppedPictureAsync(picture, albumPictureService.GetPictureFilePath(albumPath));
+
+        if (result == EPictureSaveResult.Saved)
+            messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Picture));
+
+        return result;
+    }
+
+    public async Task<EPictureSaveResult> SaveDroppedArtistPictureAsync(long artistId, string artistName, DroppedPicture picture)
+    {
+        EPictureSaveResult result = await SaveDroppedPictureAsync(picture, artistPictureService.GetPictureFilePath(artistName));
+
+        if (result == EPictureSaveResult.Saved)
+            messenger.Send(new ArtistUpdateMessage(artistId, ActionType.Picture));
+
+        return result;
+    }
+
+    public async Task<bool> RelocateAlbumFolderAsync(long albumId, string folder)
+    {
+        try
+        {
+            Result result = await mediator.Send(new RelocateAlbumFolderRequest(albumId, folder));
+
+            if (result.IsFailure)
+            {
+                logger.LogWarning("Album {AlbumId} could not be moved to {Folder}: {Error}", albumId, folder, result.Errors.FirstOrDefault()?.Message);
+
+                return false;
+            }
+
+            logger.LogInformation("Album {AlbumId} moved to {Folder} from the library health screen", albumId, folder);
+            messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Picture));
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to move album {AlbumId} to {Folder}", albumId, folder);
+
+            return false;
+        }
+    }
+
+    private bool AlbumFolderExists(string albumPath)
+    {
+        if (!string.IsNullOrWhiteSpace(albumPath) && Directory.Exists(albumPath))
+            return true;
+
+        logger.LogWarning("Album folder not found: {AlbumPath}", albumPath);
+
+        return false;
+    }
+
+    private async Task<EPictureSaveResult> SaveDroppedPictureAsync(DroppedPicture picture, string destination)
+    {
+        byte[]? content;
+
+        try
+        {
+            content = picture.Content ?? await DownloadPictureAsync(picture.Url);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to download the picture dropped from {Source} ({Url})", picture.Source, picture.Url);
+
+            return EPictureSaveResult.DownloadFailed;
+        }
+
+        if (content is null || content.Length == 0)
+        {
+            logger.LogWarning("Dropped picture from {Source} is empty or could not be downloaded from {Url}", picture.Source, picture.Url);
+
+            return EPictureSaveResult.DownloadFailed;
+        }
+
+        byte[] jpeg;
+
+        try
+        {
+            jpeg = await ConvertToJpegAsync(content);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Dropped data from {Source} ({Url}) is not a picture", picture.Source, picture.Url);
+
+            return EPictureSaveResult.NotAnImage;
+        }
+
+        try
+        {
+            string? folder = Path.GetDirectoryName(destination);
+
+            if (!string.IsNullOrEmpty(folder))
+                Directory.CreateDirectory(folder);
+
+            string tempFile = destination + "." + Guid.NewGuid().ToString("n") + ".tmp";
+
+            await File.WriteAllBytesAsync(tempFile, jpeg);
+            File.Move(tempFile, destination, overwrite: true);
+
+            logger.LogInformation("Dropped picture from {Source} saved to {Destination}", picture.Source, destination);
+
+            return EPictureSaveResult.Saved;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to save the picture dropped from {Source} to {Destination}", picture.Source, destination);
+
+            return EPictureSaveResult.Failed;
+        }
+    }
+
+    private async Task<byte[]?> DownloadPictureAsync(Uri? url)
+    {
+        if (url is null)
+            return null;
+
+        HttpClient client = httpClientFactory.CreateClient();
+        using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(20));
+        using HttpRequestMessage request = new(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64) Rok");
+
+        using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+
+        if (!response.IsSuccessStatusCode || response.Content.Headers.ContentLength > KMaxDroppedPictureBytes)
+            return null;
+
+        await using Stream input = await response.Content.ReadAsStreamAsync(timeout.Token);
+        using MemoryStream output = new();
+        byte[] buffer = new byte[81920];
+        int read;
+
+        while ((read = await input.ReadAsync(buffer, timeout.Token)) > 0)
+        {
+            if (output.Length + read > KMaxDroppedPictureBytes)
+                return null;
+
+            output.Write(buffer, 0, read);
+        }
+
+        return output.ToArray();
+    }
+
+    private static async Task<byte[]> ConvertToJpegAsync(byte[] content)
+    {
+        using InMemoryRandomAccessStream input = new();
+        await input.WriteAsync(content.AsBuffer());
+        input.Seek(0);
+
+        BitmapDecoder decoder = await BitmapDecoder.CreateAsync(input);
+        double scale = Math.Min(1d, (double)KMaxPictureSide / Math.Max(decoder.OrientedPixelWidth, decoder.OrientedPixelHeight));
+        BitmapTransform transform = new()
+        {
+            ScaledWidth = (uint)Math.Max(1, Math.Round(decoder.PixelWidth * scale)),
+            ScaledHeight = (uint)Math.Max(1, Math.Round(decoder.PixelHeight * scale)),
+            InterpolationMode = BitmapInterpolationMode.Fant
+        };
+
+        using SoftwareBitmap bitmap = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Ignore, transform, ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
+
+        BitmapPropertySet options = new()
+        {
+            { "ImageQuality", new BitmapTypedValue(KJpegQuality, Windows.Foundation.PropertyType.Single) }
+        };
+
+        using InMemoryRandomAccessStream output = new();
+        BitmapEncoder encoder = await BitmapEncoder.CreateAsync(BitmapEncoder.JpegEncoderId, output, options);
+        encoder.SetSoftwareBitmap(bitmap);
+        await encoder.FlushAsync();
+
+        using Stream result = output.AsStreamForRead();
+        result.Position = 0;
+        using MemoryStream bytes = new();
+        await result.CopyToAsync(bytes);
+
+        return bytes.ToArray();
+    }
+
+    public async Task<bool> RecountAlbumTracksAsync(IReadOnlyList<long> albumIds)
+    {
+        if (!await SendRepairAsync(new RecountAlbumTracksRequest(albumIds), "album track count"))
+            return false;
+
+        foreach (long albumId in albumIds)
+        {
+            messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Update));
+        }
+
         return true;
+    }
+
+    public async Task<bool> RemoveMissingPlaylistEntriesAsync(IReadOnlyList<long> playlistIds)
+    {
+        if (!await SendRepairAsync(new RemoveMissingPlaylistEntriesRequest(playlistIds), "playlist entries"))
+            return false;
+
+        foreach (long playlistId in playlistIds)
+        {
+            messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Update));
+        }
+
+        return true;
+    }
+
+    public async Task<int?> RemoveMissingTracksAsync(IReadOnlyList<long> trackIds)
+    {
+        try
+        {
+            Result<int> result = await mediator.Send(new RemoveMissingTracksRequest(trackIds));
+
+            if (result.IsFailure)
+            {
+                logger.LogWarning("Missing tracks could not be removed: {Error}", result.Errors.FirstOrDefault()?.Message);
+
+                return null;
+            }
+
+            logger.LogInformation("{Count} of {Requested} tracks without file removed from the library health screen", result.Value, trackIds.Count);
+
+            if (result.Value > 0)
+            {
+                // Unchanged, not Stop: Stop means an import ended and the start page reacts to it.
+                messenger.Send(new LibraryRefreshMessage
+                {
+                    ProcessState = LibraryRefreshMessage.EState.Unchanged,
+                    Statistics = new ImportStatisticsDto { TracksDeleted = result.Value }
+                });
+            }
+
+            return result.Value;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to remove {Count} tracks without file", trackIds.Count);
+
+            return null;
+        }
+    }
+
+    public async Task<bool> ConfirmAsync(string title, string message, string confirmText, string cancelText)
+    {
+        FrameworkElement? root = App.MainWindow.Content as FrameworkElement;
+
+        ContentDialog dialog = new()
+        {
+            XamlRoot = root?.XamlRoot ?? App.MainWindow.Content.XamlRoot,
+            RequestedTheme = root?.ActualTheme ?? ElementTheme.Default,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+            PrimaryButtonText = confirmText,
+            CloseButtonText = cancelText,
+            DefaultButton = ContentDialogButton.Close
+        };
+
+        return await dialog.ShowAsync() == ContentDialogResult.Primary;
+    }
+
+    public async Task EnableTagWritingAsync()
+    {
+        appOptions.WriteTagsEnabled = true;
+        logger.LogInformation("Tag writing turned on from the library health screen");
+
+        try
+        {
+            await settingsFile.SaveAsync(appOptions);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to save the options after turning on tag writing");
+        }
+    }
+
+    private async Task<bool> SendRepairAsync(IRequest<Result<int>> request, string repair)
+    {
+        try
+        {
+            Result<int> result = await mediator.Send(request);
+
+            if (result.IsFailure)
+            {
+                logger.LogWarning("Repair of {Repair} failed: {Error}", repair, result.Errors.FirstOrDefault()?.Message);
+
+                return false;
+            }
+
+            logger.LogInformation("Repair of {Repair} applied to {Count} rows from the library health screen", repair, result.Value);
+
+            return true;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Repair of {Repair} failed", repair);
+
+            return false;
+        }
+    }
+
+    private async Task OpenBrowserAsync(Uri uri)
+    {
+        try
+        {
+            await Windows.System.Launcher.LaunchUriAsync(uri);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to open the browser on {Uri}", uri);
+        }
     }
 
     public async Task<bool> MergeArtistsAsync(ArtistMergeChoice first, ArtistMergeChoice second, bool anyRenamePending)
