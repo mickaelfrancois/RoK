@@ -99,12 +99,14 @@ public sealed record MovedAlbumFolder(
 /// <param name="AlbumId">The album.</param>
 /// <param name="Name">The name of the album.</param>
 /// <param name="ArtistName">The name of the artist of the album.</param>
+/// <param name="AlbumPath">The folder of the album.</param>
 /// <param name="StoredCount">The track count stored for the album.</param>
 /// <param name="ActualCount">The number of tracks of the album.</param>
 public sealed record AlbumTrackCountMismatch(
     long AlbumId,
     string Name,
     string? ArtistName,
+    string AlbumPath,
     int StoredCount,
     int ActualCount);
 

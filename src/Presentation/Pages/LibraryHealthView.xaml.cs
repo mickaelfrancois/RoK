@@ -37,6 +37,21 @@ public sealed partial class LibraryHealthView : UserControl
         _ = RunAnalysisAsync();
     }
 
+    /// <summary>Captures where the user is on the tab: the section, the pills and the first item visible in the list on screen.</summary>
+    /// <returns>The state.</returns>
+    public LibraryHealthViewState CaptureState()
+    {
+        return ViewModel.CaptureState() with { FirstVisibleIndex = FirstVisibleIndex(VisibleList()) };
+    }
+
+    /// <summary>Brings back a captured state, runs the analysis, then scrolls back to the same item once it ends.</summary>
+    /// <param name="state">The captured state.</param>
+    public void RestoreAndStartAnalysis(LibraryHealthViewState state)
+    {
+        ViewModel.RestoreState(state);
+        _ = RunAnalysisAsync(state.FirstVisibleIndex);
+    }
+
     /// <summary>Cancels the analysis in progress.</summary>
     public void CancelAnalysis()
     {
@@ -113,15 +128,56 @@ public sealed partial class LibraryHealthView : UserControl
         }
     }
 
-    private async Task RunAnalysisAsync()
+    private async Task RunAnalysisAsync(int scrollToIndex = 0)
     {
         try
         {
             await ViewModel.AnalyzeAsync();
+            ScrollToIndex(scrollToIndex);
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Library health analysis could not start");
         }
+    }
+
+    private ListViewBase? VisibleList()
+    {
+        return ViewModel.SelectedSection switch
+        {
+            ELibraryHealthSection.Duplicates => DuplicatesList,
+            ELibraryHealthSection.Covers => CoversGrid,
+            ELibraryHealthSection.Tags => TagsList,
+            ELibraryHealthSection.Artists => ViewModel.ArtistFilter == EArtistFilter.Photo ? ArtistPhotosGrid : ArtistNamesList,
+            ELibraryHealthSection.Consistency => ConsistencyList,
+            _ => null
+        };
+    }
+
+    private static int FirstVisibleIndex(ListViewBase? list)
+    {
+        return list?.ItemsPanelRoot switch
+        {
+            ItemsStackPanel panel => Math.Max(0, panel.FirstVisibleIndex),
+            ItemsWrapGrid panel => Math.Max(0, panel.FirstVisibleIndex),
+            _ => 0
+        };
+    }
+
+    private void ScrollToIndex(int index)
+    {
+        if (index <= 0)
+            return;
+
+        // Low priority: the report is applied by a normal priority item queued when the analysis ended, so the list is filled first.
+        DispatcherQueue.TryEnqueue(DispatcherQueuePriority.Low, () =>
+        {
+            ListViewBase? list = VisibleList();
+
+            if (list is null || list.Items.Count == 0)
+                return;
+
+            list.ScrollIntoView(list.Items[Math.Min(index, list.Items.Count - 1)], ScrollIntoViewAlignment.Leading);
+        });
     }
 }

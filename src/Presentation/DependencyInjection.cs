@@ -155,6 +155,7 @@ public static class DependencyInjection
         // Library health screen actions
         services.AddTransient<ILibraryHealthActions, LibraryHealthActions>();
         services.AddTransient<LibraryHealthViewModel>();
+        services.AddSingleton<OptionsNavigationState>();
 
         // Tracks ViewModel, services and handlers
         services.AddSingleton<TracksViewModel>(CreateTracksViewModel);

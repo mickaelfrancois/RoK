@@ -11,7 +11,7 @@
       x:Name="OptionsView">
 
     <Grid>
-        <Pivot>
+        <Pivot x:Name="OptionsPivot">
             <PivotItem x:Uid="OptionTabOptions">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel Spacing="12" Margin="8,8,16,16">

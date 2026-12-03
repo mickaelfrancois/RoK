@@ -453,7 +453,9 @@ public sealed partial class ConsistencyIssueItem : ObservableObject
     /// <returns>The row.</returns>
     public static ConsistencyIssueItem ForTrackCount(AlbumTrackCountMismatch mismatch, LibraryHealthTexts texts, ILibraryHealthActions actions, Action onFixed)
     {
-        return new ConsistencyIssueItem(EConsistencyFilter.TrackCounts, mismatch.AlbumId, texts, async () => await actions.RecountAlbumTracksAsync([mismatch.AlbumId]), texts.Get(LibraryHealthTextKeys.IssueFixed), () => actions.OpenAlbum(mismatch.AlbumId), null, onFixed)
+        Func<Task>? openFolder = string.IsNullOrWhiteSpace(mismatch.AlbumPath) ? null : async () => _ = await actions.OpenAlbumFolderAsync(mismatch.AlbumPath);
+
+        return new ConsistencyIssueItem(EConsistencyFilter.TrackCounts, mismatch.AlbumId, texts, async () => await actions.RecountAlbumTracksAsync([mismatch.AlbumId]), texts.Get(LibraryHealthTextKeys.IssueFixed), () => actions.OpenAlbum(mismatch.AlbumId), openFolder, onFixed)
         {
             Title = mismatch.Name,
             Subtitle = OrDash(mismatch.ArtistName),

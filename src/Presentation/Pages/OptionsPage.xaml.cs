@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
 using Rok.Application.Player;
 using Rok.Application.Player.Output;
+using Rok.Services;
 using Rok.ViewModels.Statistics;
 using Windows.ApplicationModel;
 using Windows.Storage;
@@ -93,6 +94,7 @@ public sealed partial class OptionsPage : Page
     private readonly ILogger<OptionsPage> _logger;
     private readonly IAudioDeviceService _audioDeviceService;
     private readonly IPlayerEngine _playerEngine;
+    private readonly OptionsNavigationState _navigationState;
     private IDisposable? _outputStateSubscription;
     private bool _isLoadingDevices;
 
@@ -119,6 +121,7 @@ public sealed partial class OptionsPage : Page
         _logger = App.ServiceProvider.GetRequiredService<ILogger<OptionsPage>>();
         _audioDeviceService = App.ServiceProvider.GetRequiredService<IAudioDeviceService>();
         _playerEngine = App.ServiceProvider.GetRequiredService<IPlayerEngine>();
+        _navigationState = App.ServiceProvider.GetRequiredService<OptionsNavigationState>();
 
         StatisticsViewModel = App.ServiceProvider.GetRequiredService<StatisticsViewModel>();
     }
@@ -127,7 +130,16 @@ public sealed partial class OptionsPage : Page
     {
         base.OnNavigatedTo(e);
 
-        HealthView.StartAnalysis();
+        if (e.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back && _navigationState.Health is { } health)
+        {
+            OptionsPivot.SelectedIndex = Math.Clamp(_navigationState.SelectedTab, 0, OptionsPivot.Items.Count - 1);
+            HealthView.RestoreAndStartAnalysis(health);
+        }
+        else
+        {
+            HealthView.StartAnalysis();
+        }
+
         LoadOutputDevices();
         _outputStateSubscription = _messenger.Subscribe<AudioOutputStateChanged>(message =>
             DispatcherQueue.TryEnqueue(() => ShowOutputStatus(message.State, message.IsLive)));
@@ -157,6 +169,8 @@ public sealed partial class OptionsPage : Page
 
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
+        _navigationState.SelectedTab = OptionsPivot.SelectedIndex;
+        _navigationState.Health = HealthView.CaptureState();
         HealthView.CancelAnalysis();
         _outputStateSubscription?.Dispose();
         _outputStateSubscription = null;
