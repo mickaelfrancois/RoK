@@ -60,13 +60,13 @@ public sealed class TagLibTagWriterCheckTests : IDisposable
     public async Task CheckAsync_ShouldReadTheArtistLikeTheImport_OnMp3()
     {
         // Arrange
-        string path = Mp3TagFixture.CreateWithArtists(MusicFolder, 4, ["  Album Artist "], ["Performer"]);
+        string path = Mp3TagFixture.CreateWithArtists(MusicFolder, 4, ["Various Artists"], ["  Performer "]);
 
         // Act
         IReadOnlyList<TagWriteCheck> checks = await _sut.CheckAsync([path], CancellationToken.None);
 
         // Assert
-        Assert.Equal("Album Artist", Assert.Single(checks).CurrentArtist);
+        Assert.Equal("Performer", Assert.Single(checks).CurrentArtist);
     }
 
     [Fact(DisplayName = "check_returns_current_album_year_and_genre_like_the_import")]

@@ -51,9 +51,9 @@ internal sealed record TagFieldSnapshot(
         if (changes.Artist is not null)
         {
             if (ArtistSource == EArtistSource.AlbumArtist)
-                albumArtists = TagFieldReader.ReplaceFirstJoinedArtistValue(AlbumArtists, changes.Artist);
+                albumArtists = TagFieldReader.ReplaceJoinedMainArtist(AlbumArtists, Performers, changes.Artist);
             else
-                performers = TagFieldReader.ReplaceFirstJoinedArtistValue(Performers, changes.Artist);
+                performers = TagFieldReader.ReplaceJoinedMainArtist(Performers, AlbumArtists, changes.Artist);
         }
 
         string genres = changes.Genre is null ? Genres : TagFieldReader.ReplaceFirstJoinedArtistValue(Genres, changes.Genre);

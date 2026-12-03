@@ -43,6 +43,7 @@ public sealed class TagFieldReaderTests : IDisposable
 
     [MediaFoundationEncoderTheory(AudioFixtureFormat.Mp3, DisplayName = "tag_field_reader_reads_the_artist_like_tag_service")]
     [InlineData(true, true)]
+    [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(false, false)]
     public void Read_ShouldReadTheArtistLikeTagService(bool withAlbumArtist, bool withPerformer)
@@ -56,7 +57,7 @@ public sealed class TagFieldReaderTests : IDisposable
         AssertMatchesTagService(path);
 
         using TagLib.File file = TagLib.File.Create(path);
-        string expected = withAlbumArtist ? "Album Artist" : withPerformer ? "Performer-One" : "";
+        string expected = withPerformer ? "Performer-One" : withAlbumArtist ? "Album Artist" : "";
         Assert.Equal(expected, TagFieldReader.Read(file.Tag).Artist);
     }
 
@@ -131,6 +132,69 @@ public sealed class TagFieldReaderTests : IDisposable
         Assert.Equal(expected, result);
     }
 
+    [Theory(DisplayName = "main_artist_joins_split_values_and_drops_the_guests")]
+    [InlineData("", "", "")]
+    [InlineData("AC|DC", "AC|DC", "AC/DC")]
+    [InlineData("AC|DC", "", "AC")]
+    [InlineData("Lordi|Michael Monroe", "Lordi", "Lordi")]
+    [InlineData("While She Sleeps|Mat Welsh|LANDMVRKS", "LANDMVRKS", "LANDMVRKS")]
+    [InlineData("(feat. Someone)", "", "(feat. Someone)")]
+    [InlineData("Tarja feat. Marko Hietala", "", "Tarja")]
+    [InlineData("La Canaille Feat. DJ Pone", "La Canaille", "La Canaille")]
+    [InlineData("Gorillaz featuring Bootie Brown", "", "Gorillaz")]
+    [InlineData("Daft Punk (ft. Pharrell)", "", "Daft Punk")]
+    [InlineData("Serj Tankian; The F.C.C.", "", "Serj Tankian")]
+    [InlineData("Little Feat", "", "Little Feat")]
+    [InlineData("Earth, Wind & Fire", "", "Earth, Wind & Fire")]
+    public void MainArtist_ShouldJoinSplitValuesAndDropTheGuests(string values, string otherValues, string expected)
+    {
+        // Act
+        string result = TagFieldReader.MainArtist(Split(values), Split(otherValues));
+
+        // Assert
+        Assert.Equal(expected, result);
+    }
+
+    [Theory(DisplayName = "replace_main_artist_keeps_the_guest_part_and_the_following_values")]
+    [InlineData("", "", "New", "New")]
+    [InlineData("AC|DC", "AC|DC", "New", "New")]
+    [InlineData("Lordi|Michael Monroe", "Lordi", "New", "New|Michael Monroe")]
+    [InlineData("While She Sleeps|Mat Welsh|LANDMVRKS", "LANDMVRKS", "New", "While She Sleeps|Mat Welsh|New")]
+    [InlineData("Tarja feat. Marko Hietala", "", "New", "New feat. Marko Hietala")]
+    [InlineData("Serj Tankian; The F.C.C.", "", "New", "New; The F.C.C.")]
+    public void ReplaceMainArtist_ShouldKeepTheGuestPartAndTheFollowingValues(string values, string otherValues, string artist, string expected)
+    {
+        // Act
+        string[] result = TagFieldReader.ReplaceMainArtist(Split(values), Split(otherValues), artist);
+
+        // Assert
+        Assert.Equal(Split(expected), result);
+    }
+
+    [Fact(DisplayName = "replace_joined_main_artist_matches_replace_main_artist")]
+    public void ReplaceJoinedMainArtist_ShouldMatchReplaceMainArtist()
+    {
+        // Act
+        string result = TagFieldReader.ReplaceJoinedMainArtist("AC\u001FDC", "AC\u001FDC", "New");
+
+        // Assert
+        Assert.Equal("New", result);
+    }
+
+    [MediaFoundationEncoderFact(AudioFixtureFormat.Mp3, DisplayName = "tag_field_reader_reads_a_slash_artist_from_id3v23_as_one_name")]
+    public void Read_ShouldReadASlashArtist_FromId3v23_AsOneName()
+    {
+        // Arrange
+        string path = Mp3TagFixture.CreateWithArtists(_tempDir.FullName, 3, ["AC/DC"], ["AC/DC"]);
+
+        // Act & Assert
+        AssertMatchesTagService(path);
+
+        using TagLib.File file = TagLib.File.Create(path);
+        Assert.Equal(["AC", "DC"], file.Tag.Performers);
+        Assert.Equal("AC/DC", TagFieldReader.Read(file.Tag).Artist);
+    }
+
     [Theory(DisplayName = "canonical_composers_splits_trims_and_rejoins")]
     [InlineData(null, "")]
     [InlineData("  ", "")]
@@ -143,6 +207,11 @@ public sealed class TagFieldReaderTests : IDisposable
 
         // Assert
         Assert.Equal(expected, result);
+    }
+
+    private static string[] Split(string values)
+    {
+        return values.Length == 0 ? [] : values.Split('|');
     }
 
     private static void SetCompilationFlag(string path, bool flag)

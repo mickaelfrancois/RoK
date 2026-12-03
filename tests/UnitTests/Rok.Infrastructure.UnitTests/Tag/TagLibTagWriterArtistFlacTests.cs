@@ -28,11 +28,11 @@ public sealed class TagLibTagWriterArtistFlacTests : IDisposable
         _tempDir.Delete(recursive: true);
     }
 
-    [Fact(DisplayName = "flac_write_artist_replaces_the_album_artist_when_present")]
-    public async Task WriteAsync_ShouldReplaceTheAlbumArtist_WhenPresent()
+    [Fact(DisplayName = "flac_write_artist_replaces_the_performer_and_keeps_the_various_artists_album_artist")]
+    public async Task WriteAsync_ShouldReplaceThePerformer_AndKeepTheAlbumArtist()
     {
         // Arrange
-        string path = FlacTagFixture.CreateWithArtists(MusicFolder, [OldArtist], [OldArtist]);
+        string path = FlacTagFixture.CreateWithArtists(MusicFolder, ["Various Artists"], [OldArtist]);
 
         // Act
         TagWriteResult result = await WriteSingleAsync(path, new TagChanges { Artist = NewArtist });
@@ -41,8 +41,8 @@ public sealed class TagLibTagWriterArtistFlacTests : IDisposable
         Assert.Equal(ETagWriteOutcome.Succeeded, result.Outcome);
 
         TagLib.Ogg.XiphComment xiph = ReadXiph(path);
-        Assert.Equal([NewArtist], xiph.AlbumArtists);
-        Assert.Equal([OldArtist], xiph.Performers);
+        Assert.Equal(["Various Artists"], xiph.AlbumArtists);
+        Assert.Equal([NewArtist], xiph.Performers);
         Assert.Equal(NewArtist, result.Values!.Artist);
     }
 
@@ -72,7 +72,7 @@ public sealed class TagLibTagWriterArtistFlacTests : IDisposable
     {
         // Arrange
         string[] albumArtists = withAlbumArtist ? [OldArtist, "Guest"] : [];
-        string[] performers = withAlbumArtist ? ["Someone"] : [OldArtist, "Guest"];
+        string[] performers = withAlbumArtist ? [] : [OldArtist, "Guest"];
         string path = FlacTagFixture.CreateWithArtists(MusicFolder, albumArtists, performers);
 
         // Act
@@ -86,7 +86,7 @@ public sealed class TagLibTagWriterArtistFlacTests : IDisposable
         if (withAlbumArtist)
         {
             Assert.Equal([NewArtist, "Guest"], xiph.AlbumArtists);
-            Assert.Equal(["Someone"], xiph.Performers);
+            Assert.Empty(xiph.Performers);
         }
         else
         {
@@ -138,7 +138,7 @@ public sealed class TagLibTagWriterArtistFlacTests : IDisposable
     public async Task WriteAsync_ShouldReplaceTheSpacedAlbumArtistField()
     {
         // Arrange
-        string path = FlacTagFixture.CreateWithArtists(MusicFolder, [], [OldArtist]);
+        string path = FlacTagFixture.CreateWithArtists(MusicFolder, [], []);
 
         using (TagLib.File file = OpenFlac(path))
         {
@@ -154,7 +154,7 @@ public sealed class TagLibTagWriterArtistFlacTests : IDisposable
 
         using TagLib.File reopened = OpenFlac(path);
         Assert.Equal(NewArtist, reopened.Tag.FirstAlbumArtist);
-        Assert.Equal([OldArtist], reopened.Tag.Performers);
+        Assert.Empty(reopened.Tag.Performers);
     }
 
     [Fact(DisplayName = "flac_write_artist_fails_and_keeps_the_original_when_the_artist_does_not_read_back")]

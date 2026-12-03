@@ -611,11 +611,11 @@ public sealed class ArtistMergeRescanTests
             _artistPicture = new ArtistPicture(new DefaultFileSystem(), _options);
 
             // Two albums with the same name by two artists live in two folders: in one folder the import would take them for a compilation.
-            _paths[SourceAlbumArtistFile] = createFile(SourceFolder, SourceAlbumArtistFile, [SourceName], ["Guest performer"], HomonymAlbum);
+            _paths[SourceAlbumArtistFile] = createFile(SourceFolder, SourceAlbumArtistFile, ["Various Artists"], [SourceName], HomonymAlbum);
             _paths[SourcePerformerFile] = createFile(SourceFolder, SourcePerformerFile, [], [SourceName], SourceOwnAlbum);
             _paths[NeighbourFile] = createFile(SourceFolder, NeighbourFile, [], ["Neighbour artist"], NeighbourAlbum);
             _paths[TargetHomonymFile] = createFile(TargetFolder, TargetHomonymFile, [], [TargetName], HomonymAlbumOtherCase);
-            _paths[TargetOwnFile] = createFile(TargetFolder, TargetOwnFile, [TargetName], ["Guest performer"], TargetOwnAlbum);
+            _paths[TargetOwnFile] = createFile(TargetFolder, TargetOwnFile, ["Various Artists"], [TargetName], TargetOwnAlbum);
             _paths[TargetNeighbourFile] = createFile(TargetFolder, TargetNeighbourFile, [], ["Target neighbour artist"], TargetNeighbourAlbum);
         }
 

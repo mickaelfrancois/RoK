@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Rok.Application.Tag;
 using Rok.Shared.Extensions;
 
@@ -6,21 +7,24 @@ namespace Rok.Infrastructure.Tag;
 /// <summary>
 /// Single source of truth for reading the editable tag fields, shared by the import and the tag write verification.
 /// </summary>
-internal static class TagFieldReader
+internal static partial class TagFieldReader
 {
     private const char ArtistValueSeparator = '\u001F';
+
+    private const string SplitArtistSeparator = "/";
 
     private static readonly char[] ComposerSeparators = [';', '/'];
 
     /// <summary>
-    /// Tells which field defines the artist: the album artist when the tag has one, otherwise the performer.
-    /// This is the single rule shared by the import, the tag write and its verification.
+    /// Tells which field defines the artist: the performer when the tag has one, otherwise the album artist.
+    /// The performer comes first because a compilation carries "Various Artists" in its album artist and the real
+    /// artist of each track in its performer. This is the single rule shared by the import, the tag write and its verification.
     /// </summary>
     /// <param name="tag">Combined tag of an open file.</param>
     /// <returns>The field that defines the artist.</returns>
     public static EArtistSource ArtistSource(TagLib.Tag tag)
     {
-        return tag.FirstAlbumArtist is not null ? EArtistSource.AlbumArtist : EArtistSource.Performer;
+        return tag.FirstPerformer is null && tag.FirstAlbumArtist is not null ? EArtistSource.AlbumArtist : EArtistSource.Performer;
     }
 
     /// <summary>
@@ -30,10 +34,106 @@ internal static class TagFieldReader
     /// <returns>The normalized artist, empty when absent.</returns>
     public static string ReadArtist(TagLib.Tag tag)
     {
-        string? artist = ArtistSource(tag) == EArtistSource.AlbumArtist ? tag.FirstAlbumArtist : tag.FirstPerformer;
+        string artist = ArtistSource(tag) == EArtistSource.AlbumArtist
+            ? MainArtist(tag.AlbumArtists, tag.Performers)
+            : MainArtist(tag.Performers, tag.AlbumArtists);
 
-        return (artist?.Trim() ?? "").NormalizeIndexedName();
+        return artist.Trim().NormalizeIndexedName();
     }
+
+    /// <summary>
+    /// Gives the main artist of an artist field: the values that form its name, without the guest part.
+    /// </summary>
+    /// <param name="values">Values of the field that defines the artist.</param>
+    /// <param name="otherValues">Values of the other artist field.</param>
+    /// <returns>The main artist, empty when the field has no value.</returns>
+    public static string MainArtist(string[]? values, string[]? otherValues)
+    {
+        string artist = LeadingArtist(values, otherValues);
+
+        return artist[..GuestStart(artist)];
+    }
+
+    /// <summary>
+    /// Replaces the main artist of an artist field, keeps its guest part and the values that follow.
+    /// This is the write counterpart of <see cref="MainArtist"/>.
+    /// </summary>
+    /// <param name="values">Current values of the field that defines the artist, possibly empty.</param>
+    /// <param name="otherValues">Values of the other artist field.</param>
+    /// <param name="artist">New main artist.</param>
+    /// <returns>The new values.</returns>
+    public static string[] ReplaceMainArtist(string[]? values, string[]? otherValues, string artist)
+    {
+        if (values is null || values.Length == 0)
+            return [artist];
+
+        Range range = ArtistValueRange(values, otherValues);
+        string current = string.Join(SplitArtistSeparator, values[range]);
+        int end = range.End.GetOffset(values.Length);
+
+        return [.. values[..range.Start], artist + current[GuestStart(current)..], .. values[end..]];
+    }
+
+    /// <summary>
+    /// Replaces the main artist of a joined artist field, as <see cref="ReplaceMainArtist"/> does.
+    /// </summary>
+    /// <param name="joined">Values joined by <see cref="JoinArtistValues"/>.</param>
+    /// <param name="otherJoined">Values of the other artist field joined by <see cref="JoinArtistValues"/>.</param>
+    /// <param name="artist">New main artist.</param>
+    /// <returns>The joined new values.</returns>
+    public static string ReplaceJoinedMainArtist(string joined, string otherJoined, string artist)
+    {
+        return JoinArtistValues(ReplaceMainArtist(SplitJoinedValues(joined), SplitJoinedValues(otherJoined), artist));
+    }
+
+    /// <summary>
+    /// Tells which values of a multi-valued artist field form the artist, the other ones being guests.
+    /// TagLib splits an ID3v2.3 artist on "/", so "AC/DC" reads as two values: they are all taken when, joined back
+    /// with "/", they give the other artist field. Otherwise the value equal to the other field is taken when there is
+    /// one, else the first value.
+    /// </summary>
+    private static Range ArtistValueRange(string[] values, string[]? otherValues)
+    {
+        if (values.Length < 2 || otherValues is null || otherValues.Length == 0)
+            return ..1;
+
+        bool joinedBack = string.Equals(
+            string.Join(SplitArtistSeparator, values),
+            string.Join(SplitArtistSeparator, otherValues),
+            StringComparison.OrdinalIgnoreCase);
+
+        if (joinedBack)
+            return ..;
+
+        int index = otherValues.Length == 1
+            ? Array.FindIndex(values, v => string.Equals(v, otherValues[0], StringComparison.OrdinalIgnoreCase))
+            : -1;
+
+        return index < 0 ? ..1 : index..(index + 1);
+    }
+
+    private static string LeadingArtist(string[]? values, string[]? otherValues)
+    {
+        if (values is null || values.Length == 0)
+            return "";
+
+        return string.Join(SplitArtistSeparator, values[ArtistValueRange(values, otherValues)]);
+    }
+
+    private static int GuestStart(string artist)
+    {
+        Match guest = GuestPattern().Match(artist);
+
+        return guest.Success && guest.Index > 0 ? guest.Index : artist.Length;
+    }
+
+    private static string[] SplitJoinedValues(string joined)
+    {
+        return joined.Length == 0 ? [] : joined.Split(ArtistValueSeparator);
+    }
+
+    [GeneratedRegex(@"\s*[(\[]\s*(?:feat\.?|ft\.?|featuring)\s.*$|\s+(?:feat\.?|ft\.?|featuring)\s+\S.*$|\s*;\s*\S.*$", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Singleline)]
+    private static partial Regex GuestPattern();
 
     /// <summary>
     /// Reads the album with the normalization the library import applies.
@@ -100,9 +200,7 @@ internal static class TagFieldReader
     /// <returns>The joined new values.</returns>
     public static string ReplaceFirstJoinedArtistValue(string joined, string first)
     {
-        string[] values = joined.Length == 0 ? [] : joined.Split(ArtistValueSeparator);
-
-        return JoinArtistValues(ReplaceFirstArtistValue(values, first));
+        return JoinArtistValues(ReplaceFirstArtistValue(SplitJoinedValues(joined), first));
     }
 
     /// <summary>
