@@ -35,6 +35,7 @@ public class LibraryConsistencyCheckerTests
         var mismatch = Assert.Single(mismatches);
         Assert.Equal(14, mismatch.StoredCount);
         Assert.Equal(2, mismatch.ActualCount);
+        Assert.Equal("D:\\Music\\Album", mismatch.AlbumPath);
     }
 
     [Fact(DisplayName = "album_left_without_tracks_is_reported_with_zero")]

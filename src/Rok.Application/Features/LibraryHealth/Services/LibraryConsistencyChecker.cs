@@ -24,7 +24,7 @@ public static class LibraryConsistencyChecker
         var mismatches = albums
             .Select(album => (Album: album, Actual: counts.GetValueOrDefault(album.Id)))
             .Where(pair => pair.Album.TrackCount != pair.Actual)
-            .Select(pair => new AlbumTrackCountMismatch(pair.Album.Id, pair.Album.Name, pair.Album.ArtistName, pair.Album.TrackCount, pair.Actual))
+            .Select(pair => new AlbumTrackCountMismatch(pair.Album.Id, pair.Album.Name, pair.Album.ArtistName, pair.Album.AlbumPath, pair.Album.TrackCount, pair.Actual))
             .ToList();
 
         mismatches.Sort((a, b) => StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name));

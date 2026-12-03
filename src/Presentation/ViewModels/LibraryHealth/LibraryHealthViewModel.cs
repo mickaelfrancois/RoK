@@ -223,6 +223,24 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         UpdateView();
     }
 
+    /// <summary>Captures the section and the pills on screen.</summary>
+    /// <returns>The state; its first visible index is left to the view.</returns>
+    public LibraryHealthViewState CaptureState()
+    {
+        return new LibraryHealthViewState(SelectedSection, DuplicateFilter, TagFilter, ArtistFilter, ConsistencyFilter);
+    }
+
+    /// <summary>Brings back the section and the pills of a captured state; the lists follow once the analysis ends.</summary>
+    /// <param name="state">The captured state.</param>
+    public void RestoreState(LibraryHealthViewState state)
+    {
+        DuplicateFilter = state.DuplicateFilter;
+        TagFilter = state.TagFilter;
+        ArtistFilter = state.ArtistFilter;
+        ConsistencyFilter = state.ConsistencyFilter;
+        SelectedSection = state.Section;
+    }
+
     /// <summary>Runs the analysis. A run still pending is superseded: its result is dropped.</summary>
     /// <returns>A task that ends once the result was applied, dropped or failed.</returns>
     public async Task AnalyzeAsync()

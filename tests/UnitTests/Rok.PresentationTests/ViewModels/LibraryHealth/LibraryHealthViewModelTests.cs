@@ -74,7 +74,7 @@ public class LibraryHealthViewModelTests
 
     private static AlbumTrackCountMismatch Mismatch(long id)
     {
-        return new AlbumTrackCountMismatch(id, $"Album {id}", "Artist", 14, 17);
+        return new AlbumTrackCountMismatch(id, $"Album {id}", "Artist", $"D:\\Music\\Album {id}", 14, 17);
     }
 
     private static PlaylistWithMissingTracks Orphans(long id)
@@ -758,7 +758,50 @@ public class LibraryHealthViewModelTests
         Assert.Equal(LibraryHealthTextKeys.LabelStoredCount, row.FromLabel);
         Assert.Equal(LibraryHealthTextKeys.TrackCountMany, row.FromText);
         Assert.Equal(LibraryHealthTextKeys.LabelActualCount, row.ToLabel);
-        Assert.False(row.HasFolder);
+    }
+
+    [Fact(DisplayName = "track_count_row_opens_the_album_folder")]
+    public async Task TrackCountRow_OpensTheAlbumFolder()
+    {
+        // Arrange
+        _actions.Setup(a => a.OpenAlbumFolderAsync(It.IsAny<string>())).ReturnsAsync(true);
+        var viewModel = await AnalyzedAsync(Report(trackCounts: [Mismatch(3)]));
+        viewModel.ConsistencyPills[1].SelectCommand.Execute(null);
+        var row = viewModel.CurrentConsistencyIssues[0];
+
+        // Act
+        await row.OpenFolderCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.True(row.HasFolder);
+        _actions.Verify(a => a.OpenAlbumFolderAsync("D:\\Music\\Album 3"), Times.Once);
+    }
+
+    [Fact(DisplayName = "restored_state_brings_back_the_section_and_the_pills")]
+    public async Task RestoreState_BringsBackTheSectionAndThePills()
+    {
+        // Arrange
+        var source = await AnalyzedAsync(Report(trackCounts: [Mismatch(3)]));
+        source.SelectedSection = ELibraryHealthSection.Consistency;
+        source.ConsistencyFilter = EConsistencyFilter.TrackCounts;
+        source.ArtistFilter = EArtistFilter.Photo;
+        source.TagFilter = EIncompleteTagKind.MissingAlbumYear;
+        source.DuplicateFilter = EDuplicateCategory.OtherAlbums;
+        var state = source.CaptureState();
+        var restored = CreateViewModel();
+
+        // Act
+        restored.RestoreState(state);
+        await restored.AnalyzeAsync();
+
+        // Assert
+        Assert.Equal(ELibraryHealthSection.Consistency, restored.SelectedSection);
+        Assert.Equal(EConsistencyFilter.TrackCounts, restored.ConsistencyFilter);
+        Assert.Equal(EArtistFilter.Photo, restored.ArtistFilter);
+        Assert.Equal(EIncompleteTagKind.MissingAlbumYear, restored.TagFilter);
+        Assert.Equal(EDuplicateCategory.OtherAlbums, restored.DuplicateFilter);
+        Assert.True(restored.ShowConsistency);
+        Assert.Equal(3, Assert.Single(restored.CurrentConsistencyIssues).Id);
     }
 
     [Fact(DisplayName = "successful_merge_triggers_reanalysis")]

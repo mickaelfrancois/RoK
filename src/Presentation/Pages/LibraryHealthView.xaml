@@ -690,7 +690,7 @@
                            TextWrapping="Wrap" />
 
                 <Grid Grid.Row="2">
-                    <ListView ItemsSource="{x:Bind ViewModel.CurrentDuplicates}"
+                    <ListView x:Name="DuplicatesList" ItemsSource="{x:Bind ViewModel.CurrentDuplicates}"
                               ItemTemplate="{StaticResource HealthDuplicateGroupTemplate}"
                               SelectionMode="None"
                               IsItemClickEnabled="False">
@@ -739,7 +739,7 @@
                            TextWrapping="Wrap" />
 
                 <Grid Grid.Row="1">
-                    <GridView ItemsSource="{x:Bind ViewModel.MissingCovers}"
+                    <GridView x:Name="CoversGrid" ItemsSource="{x:Bind ViewModel.MissingCovers}"
                               ItemTemplate="{StaticResource HealthCoverTemplate}"
                               SelectionMode="None"
                               IsItemClickEnabled="False">
@@ -804,7 +804,7 @@
 
                 <Grid Grid.Row="2">
                     <Border Style="{StaticResource HealthCardStyle}" VerticalAlignment="Top">
-                        <ListView ItemsSource="{x:Bind ViewModel.CurrentConsistencyIssues}"
+                        <ListView x:Name="ConsistencyList" ItemsSource="{x:Bind ViewModel.CurrentConsistencyIssues}"
                                   ItemTemplate="{StaticResource HealthIssueRowTemplate}"
                                   SelectionMode="None"
                                   IsItemClickEnabled="False">
@@ -859,7 +859,7 @@
 
                 <Grid Grid.Row="2">
                     <Border Style="{StaticResource HealthCardStyle}" VerticalAlignment="Top">
-                        <ListView ItemsSource="{x:Bind ViewModel.CurrentIncompleteTags}"
+                        <ListView x:Name="TagsList" ItemsSource="{x:Bind ViewModel.CurrentIncompleteTags}"
                               ItemTemplate="{StaticResource HealthTagRowTemplate}"
                               SelectionMode="None"
                               IsItemClickEnabled="False">
@@ -925,7 +925,7 @@
 
                 <Grid Grid.Row="2">
                     <Grid Visibility="{x:Bind ViewModel.ShowArtistPhotos, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <GridView ItemsSource="{x:Bind ViewModel.ArtistsWithoutPhoto}"
+                        <GridView x:Name="ArtistPhotosGrid" ItemsSource="{x:Bind ViewModel.ArtistsWithoutPhoto}"
                               ItemTemplate="{StaticResource HealthArtistPhotoTemplate}"
                               SelectionMode="None"
                               IsItemClickEnabled="False">
@@ -940,7 +940,7 @@
                     </GridView>
                     </Grid>
                     <Grid Visibility="{x:Bind ViewModel.ShowArtistNames, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <ListView ItemsSource="{x:Bind ViewModel.ArtistNameGroups}"
+                        <ListView x:Name="ArtistNamesList" ItemsSource="{x:Bind ViewModel.ArtistNameGroups}"
                               ItemTemplate="{StaticResource HealthArtistNameGroupTemplate}"
                               SelectionMode="None"
                               IsItemClickEnabled="False">
