@@ -3415,7 +3415,7 @@
     <value>Le titre figure aussi sur un best-of, un live ou une compilation. C'est en général voulu.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>Ces albums s'affichent sans pochette. « Ajouter une image… » enregistre l'image choisie dans le dossier de l'album, « Chercher en ligne » la cherche pour vous, et vous pouvez aussi glisser une image depuis le navigateur sur la carte.</value>
+    <value>Ces albums s'affichent sans pochette. Cliquez sur la zone de la carte pour choisir une image, ou glissez-y une image depuis le navigateur ou l'Explorateur : elle est enregistrée dans le dossier de l'album. « Chercher en ligne » la cherche pour vous.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
     <value>Sans numéro, les pistes d'un album ne sont pas lues dans le bon ordre. Ouvrez la piste pour le corriger.</value>
@@ -3543,17 +3543,11 @@
   <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Lire</value>
   </data>
-  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
-    <value>Album</value>
-  </data>
-  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
-    <value>Dossier</value>
-  </data>
   <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
     <value>Voir l'artiste</value>
   </data>
   <data name="LibraryHealthFooter.Text" xml:space="preserve">
-    <value>Ces actions ne modifient pas la bibliothèque. « Dossier » ouvre l'Explorateur sur le fichier.</value>
+    <value>Ces actions ne modifient pas la bibliothèque. L'icône dossier ouvre l'Explorateur sur le fichier.</value>
   </data>
   <data name="libraryHealthPlayAction" xml:space="preserve">
     <value>Lire</value>
@@ -3687,6 +3681,18 @@
   <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
     <value>Activer l'écriture des tags</value>
   </data>
+  <data name="libraryHealthAddPictureTip" xml:space="preserve">
+    <value>Choisir une image sur l'ordinateur</value>
+  </data>
+  <data name="libraryHealthOpenAlbumTip" xml:space="preserve">
+    <value>Ouvrir l'album</value>
+  </data>
+  <data name="libraryHealthOpenFolderTip" xml:space="preserve">
+    <value>Ouvrir le dossier</value>
+  </data>
+  <data name="libraryHealthOpenArtistTip" xml:space="preserve">
+    <value>Voir l'artiste</value>
+  </data>
   <data name="libraryHealthCancelButton" xml:space="preserve">
     <value>Annuler</value>
   </data>
@@ -3694,13 +3700,10 @@
     <value>Tout corriger</value>
   </data>
   <data name="LibraryHealthDropHint.Text" xml:space="preserve">
-    <value>ou glissez une image ici</value>
+    <value>Cliquez ou glissez une image ici</value>
   </data>
   <data name="LibraryHealthSearchPictureButton.Content" xml:space="preserve">
     <value>Chercher en ligne</value>
-  </data>
-  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
-    <value>Ajouter une image…</value>
   </data>
   <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
     <value>Fusionner…</value>

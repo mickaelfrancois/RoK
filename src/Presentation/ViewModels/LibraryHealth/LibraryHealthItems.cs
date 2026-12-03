@@ -77,6 +77,8 @@ public sealed class DuplicateFileItem
         Quality = texts.Quality(file);
         Size = texts.Size(file.Size);
         PlayText = texts.Get(LibraryHealthTextKeys.PlayAction);
+        OpenAlbumText = texts.Get(LibraryHealthTextKeys.OpenAlbumTip);
+        OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
         PlayCommand = new AsyncRelayCommand(async () => _ = await actions.PlayTrackAsync(file.TrackId));
         OpenAlbumCommand = new RelayCommand(() => actions.OpenAlbum(file.AlbumId!.Value), () => file.AlbumId.HasValue);
         OpenFolderCommand = new AsyncRelayCommand(async () => _ = await actions.RevealFileAsync(file.Path));
@@ -105,6 +107,12 @@ public sealed class DuplicateFileItem
 
     /// <summary>Gets the accessible name of the icon-only play button.</summary>
     public string PlayText { get; }
+
+    /// <summary>Gets the tooltip of the icon-only button that opens the album.</summary>
+    public string OpenAlbumText { get; }
+
+    /// <summary>Gets the tooltip of the icon-only button that opens the file folder.</summary>
+    public string OpenFolderText { get; }
 
     public IAsyncRelayCommand PlayCommand { get; }
 
@@ -159,7 +167,11 @@ public abstract partial class PictureCardItem : ObservableObject
         _texts = texts;
         _picturePath = picturePath;
         _onPictureSaved = onPictureSaved;
+        AddPictureText = texts.Get(LibraryHealthTextKeys.AddPictureTip);
     }
+
+    /// <summary>Gets the tooltip of the picture area, which opens the file picker.</summary>
+    public string AddPictureText { get; }
 
     /// <summary>Gets whether a picture was saved from this card.</summary>
     [ObservableProperty]
@@ -244,6 +256,8 @@ public sealed class MissingCoverItem : PictureCardItem
         : base(texts, () => actions.GetAlbumPicturePath(album.AlbumPath), onPictureSaved)
     {
         MissingText = texts.Get(LibraryHealthTextKeys.CoverMissing);
+        OpenAlbumText = texts.Get(LibraryHealthTextKeys.OpenAlbumTip);
+        OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
         AlbumId = album.AlbumId;
         AlbumPath = album.AlbumPath;
         Name = album.Name;
@@ -265,6 +279,12 @@ public sealed class MissingCoverItem : PictureCardItem
 
     /// <summary>Gets the accessible name of the "cover missing" placeholder.</summary>
     public string MissingText { get; }
+
+    /// <summary>Gets the tooltip of the button that opens the album.</summary>
+    public string OpenAlbumText { get; }
+
+    /// <summary>Gets the tooltip of the button that opens the album folder.</summary>
+    public string OpenFolderText { get; }
 
     public IAsyncRelayCommand AddPictureCommand { get; }
 
@@ -293,6 +313,7 @@ public sealed class IncompleteTagRowItem
         Album = string.IsNullOrWhiteSpace(item.AlbumName) ? LibraryHealthTexts.Dash : item.AlbumName;
         Artist = string.IsNullOrWhiteSpace(item.ArtistName) ? LibraryHealthTexts.Dash : item.ArtistName;
         OpenText = texts.Get(item.IsAlbum ? LibraryHealthTextKeys.FixAlbum : LibraryHealthTextKeys.FixTrack);
+        OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
         OpenCommand = new RelayCommand(
             () =>
             {
@@ -321,6 +342,9 @@ public sealed class IncompleteTagRowItem
     /// <summary>Gets the text of the button that opens the track or the album.</summary>
     public string OpenText { get; }
 
+    /// <summary>Gets the tooltip of the icon-only button that opens the folder.</summary>
+    public string OpenFolderText { get; }
+
     public IRelayCommand OpenCommand { get; }
 
     public IAsyncRelayCommand OpenFolderCommand { get; }
@@ -341,6 +365,7 @@ public sealed class ArtistWithoutPhotoItem : PictureCardItem
         Name = artist.Name;
         Info = texts.AlbumCount(artist.AlbumCount);
         MissingText = texts.Get(LibraryHealthTextKeys.PhotoMissing);
+        OpenArtistText = texts.Get(LibraryHealthTextKeys.OpenArtistTip);
         AddPictureCommand = new AsyncRelayCommand(() => RunAsync(() => actions.AddArtistPictureAsync(artist.ArtistId, artist.Name)));
         SearchPictureCommand = new AsyncRelayCommand(() => RunAsync(() => actions.SearchArtistPictureAsync(artist.ArtistId, artist.Name)));
         DropPictureCommand = new CommunityToolkit.Mvvm.Input.AsyncRelayCommand<DroppedPicture>(picture => picture is null ? Task.CompletedTask : RunAsync(() => actions.SaveDroppedArtistPictureAsync(artist.ArtistId, artist.Name, picture)));
@@ -356,6 +381,9 @@ public sealed class ArtistWithoutPhotoItem : PictureCardItem
 
     /// <summary>Gets the accessible name of the "photo missing" placeholder.</summary>
     public string MissingText { get; }
+
+    /// <summary>Gets the tooltip of the button that opens the artist.</summary>
+    public string OpenArtistText { get; }
 
     public IAsyncRelayCommand AddPictureCommand { get; }
 
@@ -387,6 +415,7 @@ public sealed partial class ConsistencyIssueItem : ObservableObject
         _fixedText = fixedText;
         _onFixed = onFixed;
         HasFolder = openFolder is not null;
+        OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
         FixCommand = new AsyncRelayCommand(FixAsync, () => CanFix && !IsFixed);
         OpenCommand = new RelayCommand(open);
         OpenFolderCommand = new AsyncRelayCommand(() => openFolder?.Invoke() ?? Task.CompletedTask, () => HasFolder);
@@ -535,6 +564,9 @@ public sealed partial class ConsistencyIssueItem : ObservableObject
 
     /// <summary>Gets the text of the button that opens the album, the playlist or the track.</summary>
     public string OpenText { get; private init; } = string.Empty;
+
+    /// <summary>Gets the tooltip of the icon-only button that opens the folder.</summary>
+    public string OpenFolderText { get; }
 
     /// <summary>Gets whether the issue has a fix.</summary>
     public bool CanFix => _fix is not null;

@@ -3281,7 +3281,7 @@
     <value>La canción también aparece en un recopilatorio, un directo o una compilación. Suele ser intencionado.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>Estos álbumes se muestran sin portada. «Añadir una imagen…» guarda la imagen elegida en la carpeta del álbum, «Buscar en línea» la busca por usted, y también puede arrastrar una imagen desde el navegador a la tarjeta.</value>
+    <value>Estos álbumes se muestran sin portada. Haga clic en la zona de la tarjeta para elegir una imagen, o arrastre una desde el navegador o el Explorador: se guarda en la carpeta del álbum. «Buscar en línea» la busca por usted.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
     <value>Sin número, las pistas de un álbum no se reproducen en el orden correcto. Abre la pista para corregirlo.</value>
@@ -3409,17 +3409,11 @@
   <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Reproducir</value>
   </data>
-  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
-    <value>Álbum</value>
-  </data>
-  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
-    <value>Carpeta</value>
-  </data>
   <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
     <value>Ver artista</value>
   </data>
   <data name="LibraryHealthFooter.Text" xml:space="preserve">
-    <value>Estas acciones no modifican la biblioteca. «Carpeta» abre el Explorador en el archivo.</value>
+    <value>Estas acciones no modifican la biblioteca. El icono de carpeta abre el Explorador en el archivo.</value>
   </data>
   <data name="libraryHealthPlayAction" xml:space="preserve">
     <value>Reproducir</value>
@@ -3553,6 +3547,18 @@
   <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
     <value>Activar la escritura de etiquetas</value>
   </data>
+  <data name="libraryHealthAddPictureTip" xml:space="preserve">
+    <value>Elegir una imagen del equipo</value>
+  </data>
+  <data name="libraryHealthOpenAlbumTip" xml:space="preserve">
+    <value>Abrir el álbum</value>
+  </data>
+  <data name="libraryHealthOpenFolderTip" xml:space="preserve">
+    <value>Abrir la carpeta</value>
+  </data>
+  <data name="libraryHealthOpenArtistTip" xml:space="preserve">
+    <value>Ver el artista</value>
+  </data>
   <data name="libraryHealthCancelButton" xml:space="preserve">
     <value>Cancelar</value>
   </data>
@@ -3560,13 +3566,10 @@
     <value>Corregir todo</value>
   </data>
   <data name="LibraryHealthDropHint.Text" xml:space="preserve">
-    <value>o arrastra una imagen aquí</value>
+    <value>Haz clic o arrastra una imagen aquí</value>
   </data>
   <data name="LibraryHealthSearchPictureButton.Content" xml:space="preserve">
     <value>Buscar en línea</value>
-  </data>
-  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
-    <value>Añadir una imagen…</value>
   </data>
   <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
     <value>Fusionar…</value>

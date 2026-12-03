@@ -3416,7 +3416,7 @@
     <value>The track also appears on a best-of, a live album or a compilation. This is usually intended.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>These albums show no cover. "Add an image…" saves the chosen image in the album folder, "Find online" looks for one for you, and you can also drag an image from the browser onto the card.</value>
+    <value>These albums show no cover. Click the area of the card to choose an image, or drag one onto it from the browser or Explorer: it is saved in the album folder. "Find online" looks for one for you.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
     <value>Without a number, an album's tracks do not play in the right order. Open the track to fix it.</value>
@@ -3544,17 +3544,11 @@
   <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Play</value>
   </data>
-  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
-    <value>Album</value>
-  </data>
-  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
-    <value>Folder</value>
-  </data>
   <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
     <value>View artist</value>
   </data>
   <data name="LibraryHealthFooter.Text" xml:space="preserve">
-    <value>These actions do not change the library. “Folder” opens Explorer on the file.</value>
+    <value>These actions do not change the library. The folder icon opens Explorer on the file.</value>
   </data>
   <data name="libraryHealthPlayAction" xml:space="preserve">
     <value>Play</value>
@@ -3688,6 +3682,18 @@
   <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
     <value>Turn on tag writing</value>
   </data>
+  <data name="libraryHealthAddPictureTip" xml:space="preserve">
+    <value>Choose an image on this computer</value>
+  </data>
+  <data name="libraryHealthOpenAlbumTip" xml:space="preserve">
+    <value>Open the album</value>
+  </data>
+  <data name="libraryHealthOpenFolderTip" xml:space="preserve">
+    <value>Open the folder</value>
+  </data>
+  <data name="libraryHealthOpenArtistTip" xml:space="preserve">
+    <value>Show the artist</value>
+  </data>
   <data name="libraryHealthCancelButton" xml:space="preserve">
     <value>Cancel</value>
   </data>
@@ -3695,13 +3701,10 @@
     <value>Fix all</value>
   </data>
   <data name="LibraryHealthDropHint.Text" xml:space="preserve">
-    <value>or drop an image here</value>
+    <value>Click or drop an image here</value>
   </data>
   <data name="LibraryHealthSearchPictureButton.Content" xml:space="preserve">
     <value>Find online</value>
-  </data>
-  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
-    <value>Add an image…</value>
   </data>
   <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
     <value>Merge…</value>

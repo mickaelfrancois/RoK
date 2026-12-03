@@ -164,12 +164,22 @@
                                 Command="{x:Bind PlayCommand}">
                             <FontIcon Glyph="&#xE768;" FontSize="14" />
                         </Button>
-                        <Button x:Uid="LibraryHealthAlbumButton"
-                                Style="{StaticResource HealthRowButtonStyle}"
-                                Command="{x:Bind OpenAlbumCommand}" />
-                        <Button x:Uid="LibraryHealthFolderButton"
-                                Style="{StaticResource HealthRowButtonStyle}"
-                                Command="{x:Bind OpenFolderCommand}" />
+                        <Button Style="{StaticResource HealthRowButtonStyle}"
+                                Padding="0"
+                                Width="36"
+                                ToolTipService.ToolTip="{x:Bind OpenAlbumText}"
+                                AutomationProperties.Name="{x:Bind OpenAlbumText}"
+                                Command="{x:Bind OpenAlbumCommand}">
+                            <FontIcon Glyph="&#xE93C;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                        </Button>
+                        <Button Style="{StaticResource HealthRowButtonStyle}"
+                                Padding="0"
+                                Width="36"
+                                ToolTipService.ToolTip="{x:Bind OpenFolderText}"
+                                AutomationProperties.Name="{x:Bind OpenFolderText}"
+                                Command="{x:Bind OpenFolderCommand}">
+                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -212,34 +222,43 @@
                     DragOver="PictureCard_DragOver"
                     Drop="PictureCard_Drop">
                 <StackPanel Spacing="10">
-                    <Grid Width="196" Height="196">
-                        <Rectangle RadiusX="6"
-                                   RadiusY="6"
-                                   Fill="{ThemeResource ControlFillColorSecondaryBrush}"
-                                   Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                   StrokeThickness="1"
-                                   StrokeDashArray="4 3" />
-                        <FontIcon Glyph="&#xE91B;"
-                                  FontSize="40"
-                                  Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                  AutomationProperties.Name="{x:Bind MissingText}" />
-                        <TextBlock x:Uid="LibraryHealthDropHint"
-                                   Style="{StaticResource CaptionTextBlockStyle}"
-                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Bottom"
-                                   Margin="0,0,0,16" />
-                        <Border CornerRadius="6"
-                                Visibility="{x:Bind HasPicture, Mode=OneWay}">
-                            <Image Source="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
-                                   Stretch="UniformToFill" />
-                        </Border>
-                        <Border CornerRadius="6"
-                                Background="{ThemeResource SmokeFillColorDefaultBrush}"
-                                Visibility="{x:Bind IsBusy, Mode=OneWay}">
-                            <ProgressRing Width="36" Height="36" IsActive="{x:Bind IsBusy, Mode=OneWay}" />
-                        </Border>
-                    </Grid>
+                    <Button Padding="0"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            HorizontalAlignment="Center"
+                            CornerRadius="6"
+                            ToolTipService.ToolTip="{x:Bind AddPictureText}"
+                            AutomationProperties.Name="{x:Bind AddPictureText}"
+                            Command="{x:Bind AddPictureCommand}">
+                        <Grid Width="196" Height="196">
+                            <Rectangle RadiusX="6"
+                                       RadiusY="6"
+                                       Fill="{ThemeResource ControlFillColorSecondaryBrush}"
+                                       Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                       StrokeThickness="1"
+                                       StrokeDashArray="4 3" />
+                            <FontIcon Glyph="&#xE91B;"
+                                      FontSize="40"
+                                      Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                      AutomationProperties.Name="{x:Bind MissingText}" />
+                            <TextBlock x:Uid="LibraryHealthDropHint"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Bottom"
+                                       Margin="0,0,0,16" />
+                            <Border CornerRadius="6"
+                                    Visibility="{x:Bind HasPicture, Mode=OneWay}">
+                                <Image Source="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
+                                       Stretch="UniformToFill" />
+                            </Border>
+                            <Border CornerRadius="6"
+                                    Background="{ThemeResource SmokeFillColorDefaultBrush}"
+                                    Visibility="{x:Bind IsBusy, Mode=OneWay}">
+                                <ProgressRing Width="36" Height="36" IsActive="{x:Bind IsBusy, Mode=OneWay}" />
+                            </Border>
+                        </Grid>
+                    </Button>
                     <StackPanel Spacing="2">
                         <TextBlock Text="{x:Bind Name}"
                                    FontWeight="SemiBold"
@@ -255,25 +274,6 @@
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                TextWrapping="Wrap" />
-                    <Button x:Uid="LibraryHealthAddPictureButton"
-                        HorizontalAlignment="Stretch"
-                        Height="36"
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        CornerRadius="{StaticResource CornerRadiusXMediumValue}"
-                        Command="{x:Bind AddPictureCommand}"
-                        Background="{ThemeResource BrandPrimaryBrush}"
-                        BorderBrush="{ThemeResource BrandAccentBrush}"
-                        Foreground="{ThemeResource OnSurfacePrimaryBrush}">
-                        <Button.Resources>
-                            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
-                            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BrandPrimaryPressedBrush" />
-                            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="BrandAccentBrush" />
-                            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="BrandAccentBrush" />
-                            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-                            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
-                        </Button.Resources>
-                    </Button>
                     <Button x:Uid="LibraryHealthSearchPictureButton"
                             Style="{StaticResource HealthRowButtonStyle}"
                             HorizontalAlignment="Stretch"
@@ -283,15 +283,23 @@
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <Button x:Uid="LibraryHealthAlbumButton"
+                        <Button HorizontalAlignment="Stretch"
                                 Style="{StaticResource HealthRowButtonStyle}"
-                                HorizontalAlignment="Stretch"
-                                Command="{x:Bind OpenAlbumCommand}" />
+                                Padding="0"
+                                ToolTipService.ToolTip="{x:Bind OpenAlbumText}"
+                                AutomationProperties.Name="{x:Bind OpenAlbumText}"
+                                Command="{x:Bind OpenAlbumCommand}">
+                            <FontIcon Glyph="&#xE93C;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                        </Button>
                         <Button Grid.Column="1"
-                                x:Uid="LibraryHealthFolderButton"
-                                Style="{StaticResource HealthRowButtonStyle}"
                                 HorizontalAlignment="Stretch"
-                                Command="{x:Bind OpenFolderCommand}" />
+                                Style="{StaticResource HealthRowButtonStyle}"
+                                Padding="0"
+                                ToolTipService.ToolTip="{x:Bind OpenFolderText}"
+                                AutomationProperties.Name="{x:Bind OpenFolderText}"
+                                Command="{x:Bind OpenFolderCommand}">
+                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                        </Button>
                     </Grid>
                 </StackPanel>
             </Border>
@@ -331,9 +339,14 @@
                                 Style="{StaticResource HealthRowButtonStyle}"
                                 Padding="12,0"
                                 Command="{x:Bind OpenCommand}" />
-                        <Button x:Uid="LibraryHealthFolderButton"
-                                Style="{StaticResource HealthRowButtonStyle}"
-                                Command="{x:Bind OpenFolderCommand}" />
+                        <Button Style="{StaticResource HealthRowButtonStyle}"
+                                Padding="0"
+                                Width="36"
+                                ToolTipService.ToolTip="{x:Bind OpenFolderText}"
+                                AutomationProperties.Name="{x:Bind OpenFolderText}"
+                                Command="{x:Bind OpenFolderCommand}">
+                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -347,26 +360,35 @@
                     DragOver="PictureCard_DragOver"
                     Drop="PictureCard_Drop">
                 <StackPanel Spacing="10">
-                    <Grid Width="96" Height="96">
-                        <Ellipse Fill="{ThemeResource ControlFillColorSecondaryBrush}"
-                                 Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
-                                 StrokeThickness="1"
-                                 StrokeDashArray="4 3" />
-                        <FontIcon Glyph="&#xE77B;"
-                                  FontSize="36"
-                                  Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                                  AutomationProperties.Name="{x:Bind MissingText}" />
-                        <Ellipse Visibility="{x:Bind HasPicture, Mode=OneWay}">
-                            <Ellipse.Fill>
-                                <ImageBrush ImageSource="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
-                                            Stretch="UniformToFill" />
-                            </Ellipse.Fill>
-                        </Ellipse>
-                        <Grid Visibility="{x:Bind IsBusy, Mode=OneWay}">
-                            <Ellipse Fill="{ThemeResource SmokeFillColorDefaultBrush}" />
-                            <ProgressRing Width="28" Height="28" IsActive="{x:Bind IsBusy, Mode=OneWay}" />
+                    <Button Padding="0"
+                            BorderThickness="0"
+                            Background="Transparent"
+                            HorizontalAlignment="Center"
+                            CornerRadius="48"
+                            ToolTipService.ToolTip="{x:Bind AddPictureText}"
+                            AutomationProperties.Name="{x:Bind AddPictureText}"
+                            Command="{x:Bind AddPictureCommand}">
+                        <Grid Width="96" Height="96">
+                            <Ellipse Fill="{ThemeResource ControlFillColorSecondaryBrush}"
+                                     Stroke="{ThemeResource ControlStrongStrokeColorDefaultBrush}"
+                                     StrokeThickness="1"
+                                     StrokeDashArray="4 3" />
+                            <FontIcon Glyph="&#xE77B;"
+                                      FontSize="36"
+                                      Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                      AutomationProperties.Name="{x:Bind MissingText}" />
+                            <Ellipse Visibility="{x:Bind HasPicture, Mode=OneWay}">
+                                <Ellipse.Fill>
+                                    <ImageBrush ImageSource="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
+                                                Stretch="UniformToFill" />
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Grid Visibility="{x:Bind IsBusy, Mode=OneWay}">
+                                <Ellipse Fill="{ThemeResource SmokeFillColorDefaultBrush}" />
+                                <ProgressRing Width="28" Height="28" IsActive="{x:Bind IsBusy, Mode=OneWay}" />
+                            </Grid>
                         </Grid>
-                    </Grid>
+                    </Button>
                     <TextBlock Text="{x:Bind Name}"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Center"
@@ -387,33 +409,25 @@
                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                TextAlignment="Center"
                                TextWrapping="Wrap" />
-                    <Button x:Uid="LibraryHealthAddPictureButton"
-                        HorizontalAlignment="Stretch"
-                        Height="36"
-                        FontSize="12"
-                        FontWeight="SemiBold"
-                        CornerRadius="{StaticResource CornerRadiusXMediumValue}"
-                        Command="{x:Bind AddPictureCommand}"
-                        Background="{ThemeResource BrandPrimaryBrush}"
-                        BorderBrush="{ThemeResource BrandAccentBrush}"
-                        Foreground="{ThemeResource OnSurfacePrimaryBrush}">
-                        <Button.Resources>
-                            <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
-                            <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BrandPrimaryPressedBrush" />
-                            <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="BrandAccentBrush" />
-                            <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="BrandAccentBrush" />
-                            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-                            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
-                        </Button.Resources>
-                    </Button>
-                    <Button x:Uid="LibraryHealthSearchPictureButton"
-                            Style="{StaticResource HealthRowButtonStyle}"
-                            HorizontalAlignment="Stretch"
-                            Command="{x:Bind SearchPictureCommand}" />
-                    <Button x:Uid="LibraryHealthArtistButton"
-                            Style="{StaticResource HealthRowButtonStyle}"
-                            HorizontalAlignment="Stretch"
-                            Command="{x:Bind OpenArtistCommand}" />
+                    <Grid ColumnSpacing="6">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button x:Uid="LibraryHealthSearchPictureButton"
+                                Style="{StaticResource HealthRowButtonStyle}"
+                                HorizontalAlignment="Stretch"
+                                Command="{x:Bind SearchPictureCommand}" />
+                        <Button Grid.Column="1"
+                                Style="{StaticResource HealthRowButtonStyle}"
+                                Padding="0"
+                                Width="36"
+                                ToolTipService.ToolTip="{x:Bind OpenArtistText}"
+                                AutomationProperties.Name="{x:Bind OpenArtistText}"
+                                Command="{x:Bind OpenArtistCommand}">
+                            <FontIcon Glyph="&#xE716;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                        </Button>
+                    </Grid>
                 </StackPanel>
             </Border>
         </DataTemplate>
@@ -488,10 +502,15 @@
                         <Button Content="{x:Bind OpenText}"
                                 Style="{StaticResource HealthRowButtonStyle}"
                                 Command="{x:Bind OpenCommand}" />
-                        <Button x:Uid="LibraryHealthFolderButton"
-                                Style="{StaticResource HealthRowButtonStyle}"
+                        <Button Style="{StaticResource HealthRowButtonStyle}"
+                                Padding="0"
+                                Width="36"
+                                ToolTipService.ToolTip="{x:Bind OpenFolderText}"
+                                AutomationProperties.Name="{x:Bind OpenFolderText}"
                                 Visibility="{x:Bind HasFolder}"
-                                Command="{x:Bind OpenFolderCommand}" />
+                                Command="{x:Bind OpenFolderCommand}">
+                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                        </Button>
                     </StackPanel>
                 </Grid>
             </Border>

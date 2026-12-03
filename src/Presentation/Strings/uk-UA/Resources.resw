@@ -3339,7 +3339,7 @@
     <value>Трек також є у збірці найкращого, концертному альбомі чи компіляції. Зазвичай так і задумано.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>Ці альбоми показано без обкладинки. «Додати зображення…» зберігає вибране зображення в теці альбому, «Знайти онлайн» шукає його за вас, а також можна перетягнути зображення з браузера на картку.</value>
+    <value>Ці альбоми показано без обкладинки. Клацніть на області картки, щоб вибрати зображення, або перетягніть його з браузера чи Провідника: воно зберігається в теці альбому. «Знайти онлайн» шукає його за вас.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
     <value>Без номера треки альбому відтворюються не в тому порядку. Відкрийте трек, щоб це виправити.</value>
@@ -3467,17 +3467,11 @@
   <data name="LibraryHealthPlayButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Відтворити</value>
   </data>
-  <data name="LibraryHealthAlbumButton.Content" xml:space="preserve">
-    <value>Альбом</value>
-  </data>
-  <data name="LibraryHealthFolderButton.Content" xml:space="preserve">
-    <value>Тека</value>
-  </data>
   <data name="LibraryHealthArtistButton.Content" xml:space="preserve">
     <value>Показати виконавця</value>
   </data>
   <data name="LibraryHealthFooter.Text" xml:space="preserve">
-    <value>Ці дії не змінюють бібліотеку. «Тека» відкриває Провідник на файлі.</value>
+    <value>Ці дії не змінюють бібліотеку. Значок теки відкриває Провідник на файлі.</value>
   </data>
   <data name="libraryHealthPlayAction" xml:space="preserve">
     <value>Відтворити</value>
@@ -3611,6 +3605,18 @@
   <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
     <value>Увімкнути запис тегів</value>
   </data>
+  <data name="libraryHealthAddPictureTip" xml:space="preserve">
+    <value>Вибрати зображення на комп'ютері</value>
+  </data>
+  <data name="libraryHealthOpenAlbumTip" xml:space="preserve">
+    <value>Відкрити альбом</value>
+  </data>
+  <data name="libraryHealthOpenFolderTip" xml:space="preserve">
+    <value>Відкрити теку</value>
+  </data>
+  <data name="libraryHealthOpenArtistTip" xml:space="preserve">
+    <value>Переглянути виконавця</value>
+  </data>
   <data name="libraryHealthCancelButton" xml:space="preserve">
     <value>Скасувати</value>
   </data>
@@ -3618,13 +3624,10 @@
     <value>Виправити все</value>
   </data>
   <data name="LibraryHealthDropHint.Text" xml:space="preserve">
-    <value>або перетягніть зображення сюди</value>
+    <value>Клацніть або перетягніть зображення сюди</value>
   </data>
   <data name="LibraryHealthSearchPictureButton.Content" xml:space="preserve">
     <value>Знайти онлайн</value>
-  </data>
-  <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
-    <value>Додати зображення…</value>
   </data>
   <data name="LibraryHealthMergeButton.Content" xml:space="preserve">
     <value>Об'єднати…</value>

@@ -252,6 +252,18 @@ public static class LibraryHealthTextKeys
     /// <summary>Button that confirms the removal of tracks.</summary>
     public const string ConfirmRemoveButton = "libraryHealthConfirmRemoveButton";
 
+    /// <summary>Tooltip of the picture area of a card, which opens the file picker.</summary>
+    public const string AddPictureTip = "libraryHealthAddPictureTip";
+
+    /// <summary>Tooltip of the icon button that opens the album page.</summary>
+    public const string OpenAlbumTip = "libraryHealthOpenAlbumTip";
+
+    /// <summary>Tooltip of the icon button that opens the album folder.</summary>
+    public const string OpenFolderTip = "libraryHealthOpenFolderTip";
+
+    /// <summary>Tooltip of the icon button that opens the artist page.</summary>
+    public const string OpenArtistTip = "libraryHealthOpenArtistTip";
+
     /// <summary>Title of the confirmation before tag writing is turned on.</summary>
     public const string EnableTagWritingTitle = "libraryHealthEnableTagWritingTitle";
 
@@ -388,6 +400,10 @@ public static class LibraryHealthTextKeys
         ConfirmRemoveTitle,
         ConfirmRemoveText,
         ConfirmRemoveButton,
+        AddPictureTip,
+        OpenAlbumTip,
+        OpenFolderTip,
+        OpenArtistTip,
         EnableTagWritingTitle,
         EnableTagWritingText,
         EnableTagWritingConfirm,
