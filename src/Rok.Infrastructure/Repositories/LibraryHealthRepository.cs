@@ -24,7 +24,7 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
 
     internal const string AlbumsSql = """
         SELECT al.id AS Id, al.name AS Name, al.albumPath AS AlbumPath, al.year AS Year,
-               al.genreId AS GenreId, al.artistId AS ArtistId, ar.name AS ArtistName
+               al.genreId AS GenreId, al.artistId AS ArtistId, ar.name AS ArtistName, al.trackCount AS TrackCount
         FROM Albums al
         LEFT JOIN Artists ar ON ar.id = al.artistId
         """;
@@ -34,6 +34,14 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
                (SELECT COUNT(*) FROM Tracks t WHERE t.artistId = ar.id) AS TrackCount,
                (SELECT COUNT(*) FROM Albums al WHERE al.artistId = ar.id) AS AlbumCount
         FROM Artists ar
+        """;
+
+    internal const string PlaylistsWithMissingTracksSql = """
+        SELECT p.id AS PlaylistId, p.name AS Name, COUNT(*) AS MissingTrackCount
+        FROM PlaylistTracks pt
+        INNER JOIN Playlists p ON p.id = pt.playlistId
+        WHERE NOT EXISTS (SELECT 1 FROM Tracks t WHERE t.id = pt.trackId)
+        GROUP BY p.id, p.name
         """;
 
     private readonly Func<IDbConnection> _connectionFactory;
@@ -79,7 +87,7 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
         var rows = await QueryAsync<AlbumRow>(AlbumsSql, ct).ConfigureAwait(false);
 
         return rows
-            .Select(r => new HealthAlbumRow(r.Id, r.Name ?? string.Empty, r.AlbumPath ?? string.Empty, r.Year, r.GenreId, r.ArtistId, r.ArtistName))
+            .Select(r => new HealthAlbumRow(r.Id, r.Name ?? string.Empty, r.AlbumPath ?? string.Empty, r.Year, r.GenreId, r.ArtistId, r.ArtistName, r.TrackCount))
             .ToList();
     }
 
@@ -90,6 +98,16 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
 
         return rows
             .Select(r => new HealthArtistRow(r.Id, r.Name ?? string.Empty, r.RenamePendingFrom, r.TrackCount, r.AlbumCount))
+            .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyList<HealthPlaylistRow>> GetPlaylistsWithMissingTracksAsync(CancellationToken ct)
+    {
+        var rows = await QueryAsync<PlaylistRow>(PlaylistsWithMissingTracksSql, ct).ConfigureAwait(false);
+
+        return rows
+            .Select(r => new HealthPlaylistRow(r.PlaylistId, r.Name ?? string.Empty, r.MissingTrackCount))
             .ToList();
     }
 
@@ -157,6 +175,17 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
         public long? ArtistId { get; set; }
 
         public string? ArtistName { get; set; }
+
+        public int TrackCount { get; set; }
+    }
+
+    private sealed class PlaylistRow
+    {
+        public long PlaylistId { get; set; }
+
+        public string? Name { get; set; }
+
+        public int MissingTrackCount { get; set; }
     }
 
     private sealed class ArtistRow

@@ -6,6 +6,8 @@ namespace Rok.Infrastructure.Repositories.Sql;
 /// </summary>
 internal static class LibraryCounterSql
 {
+    internal const string RefreshPlaylistsSql = "UPDATE playlists SET trackCount = (SELECT COUNT(*) FROM playlistTracks pt WHERE pt.playlistId = playlists.id), duration = COALESCE((SELECT SUM(t.duration) FROM playlistTracks pt INNER JOIN tracks t ON t.id = pt.trackId WHERE pt.playlistId = playlists.id), 0) WHERE id IN @ids";
+
     internal const string UpdateAlbumSql = "UPDATE albums SET trackCount = (SELECT COUNT(*) FROM tracks WHERE albumId = @albumId), duration = (SELECT COALESCE(SUM(duration), 0) FROM tracks WHERE albumId = @albumId) WHERE id = @albumId";
 
     internal const string UpdateArtistSql = """

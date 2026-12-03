@@ -4,7 +4,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:CommunityToolkit.WinUI.Controls"
              xmlns:common="using:Rok.Commons"
-             xmlns:health="using:Rok.ViewModels.LibraryHealth">
+             xmlns:health="using:Rok.ViewModels.LibraryHealth"
+             xmlns:pages="using:Rok.Pages">
 
     <UserControl.Resources>
         <Style x:Key="HealthRowButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
@@ -204,7 +205,12 @@
         </DataTemplate>
 
         <DataTemplate x:Key="HealthCoverTemplate" x:DataType="health:MissingCoverItem">
-            <Border Style="{StaticResource HealthCardStyle}" Width="224" Padding="12">
+            <Border Style="{StaticResource HealthCardStyle}"
+                    Width="224"
+                    Padding="12"
+                    AllowDrop="True"
+                    DragOver="PictureCard_DragOver"
+                    Drop="PictureCard_Drop">
                 <StackPanel Spacing="10">
                     <Grid Width="196" Height="196">
                         <Rectangle RadiusX="6"
@@ -217,6 +223,22 @@
                                   FontSize="40"
                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                   AutomationProperties.Name="{x:Bind MissingText}" />
+                        <TextBlock x:Uid="LibraryHealthDropHint"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Bottom"
+                                   Margin="0,0,0,16" />
+                        <Border CornerRadius="6"
+                                Visibility="{x:Bind HasPicture, Mode=OneWay}">
+                            <Image Source="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
+                                   Stretch="UniformToFill" />
+                        </Border>
+                        <Border CornerRadius="6"
+                                Background="{ThemeResource SmokeFillColorDefaultBrush}"
+                                Visibility="{x:Bind IsBusy, Mode=OneWay}">
+                            <ProgressRing Width="36" Height="36" IsActive="{x:Bind IsBusy, Mode=OneWay}" />
+                        </Border>
                     </Grid>
                     <StackPanel Spacing="2">
                         <TextBlock Text="{x:Bind Name}"
@@ -228,6 +250,11 @@
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
+                    <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
+                               Visibility="{x:Bind HasStatus, Mode=OneWay}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                               TextWrapping="Wrap" />
                     <Button x:Uid="LibraryHealthAddPictureButton"
                         HorizontalAlignment="Stretch"
                         Height="36"
@@ -247,6 +274,10 @@
                             <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
                         </Button.Resources>
                     </Button>
+                    <Button x:Uid="LibraryHealthSearchPictureButton"
+                            Style="{StaticResource HealthRowButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind SearchPictureCommand}" />
                     <Grid ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -309,7 +340,12 @@
         </DataTemplate>
 
         <DataTemplate x:Key="HealthArtistPhotoTemplate" x:DataType="health:ArtistWithoutPhotoItem">
-            <Border Style="{StaticResource HealthCardStyle}" Width="204" Padding="14">
+            <Border Style="{StaticResource HealthCardStyle}"
+                    Width="204"
+                    Padding="14"
+                    AllowDrop="True"
+                    DragOver="PictureCard_DragOver"
+                    Drop="PictureCard_Drop">
                 <StackPanel Spacing="10">
                     <Grid Width="96" Height="96">
                         <Ellipse Fill="{ThemeResource ControlFillColorSecondaryBrush}"
@@ -320,6 +356,16 @@
                                   FontSize="36"
                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                   AutomationProperties.Name="{x:Bind MissingText}" />
+                        <Ellipse Visibility="{x:Bind HasPicture, Mode=OneWay}">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
+                                            Stretch="UniformToFill" />
+                            </Ellipse.Fill>
+                        </Ellipse>
+                        <Grid Visibility="{x:Bind IsBusy, Mode=OneWay}">
+                            <Ellipse Fill="{ThemeResource SmokeFillColorDefaultBrush}" />
+                            <ProgressRing Width="28" Height="28" IsActive="{x:Bind IsBusy, Mode=OneWay}" />
+                        </Grid>
                     </Grid>
                     <TextBlock Text="{x:Bind Name}"
                                FontWeight="SemiBold"
@@ -331,6 +377,16 @@
                                Style="{StaticResource CaptionTextBlockStyle}"
                                HorizontalAlignment="Center"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <TextBlock x:Uid="LibraryHealthDropHint"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               HorizontalAlignment="Center"
+                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                    <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
+                               Visibility="{x:Bind HasStatus, Mode=OneWay}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                               TextAlignment="Center"
+                               TextWrapping="Wrap" />
                     <Button x:Uid="LibraryHealthAddPictureButton"
                         HorizontalAlignment="Stretch"
                         Height="36"
@@ -350,11 +406,94 @@
                             <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
                         </Button.Resources>
                     </Button>
+                    <Button x:Uid="LibraryHealthSearchPictureButton"
+                            Style="{StaticResource HealthRowButtonStyle}"
+                            HorizontalAlignment="Stretch"
+                            Command="{x:Bind SearchPictureCommand}" />
                     <Button x:Uid="LibraryHealthArtistButton"
                             Style="{StaticResource HealthRowButtonStyle}"
                             HorizontalAlignment="Stretch"
                             Command="{x:Bind OpenArtistCommand}" />
                 </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="HealthIssueRowTemplate" x:DataType="health:ConsistencyIssueItem">
+            <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
+                    BorderThickness="0,1,0,0"
+                    Padding="16,12">
+                <Grid ColumnSpacing="16" RowSpacing="6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Text="{x:Bind Title}"
+                                   FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{x:Bind Subtitle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="1"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                Visibility="{x:Bind HasFrom}">
+                        <TextBlock Text="{x:Bind FromLabel}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   MinWidth="120" />
+                        <TextBlock Text="{x:Bind FromText}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   TextDecorations="Strikethrough"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{x:Bind FromText}" />
+                    </StackPanel>
+                    <StackPanel Grid.Row="2"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                Visibility="{x:Bind HasTo}">
+                        <TextBlock Text="{x:Bind ToLabel}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   MinWidth="120" />
+                        <TextBlock Text="{x:Bind ToText}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{x:Bind ToText}" />
+                    </StackPanel>
+                    <TextBlock Grid.Row="3"
+                               Text="{x:Bind StatusText, Mode=OneWay}"
+                               Visibility="{x:Bind HasStatus, Mode=OneWay}"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                    <StackPanel Grid.Column="1"
+                                Grid.RowSpan="4"
+                                Orientation="Horizontal"
+                                Spacing="6"
+                                VerticalAlignment="Center">
+                        <Button x:Uid="LibraryHealthFixFolderButton"
+                                Style="{StaticResource HealthRowButtonStyle}"
+                                Padding="12,0"
+                                Visibility="{x:Bind CanFix}"
+                                Command="{x:Bind FixCommand}" />
+                        <Button Content="{x:Bind OpenText}"
+                                Style="{StaticResource HealthRowButtonStyle}"
+                                Command="{x:Bind OpenCommand}" />
+                        <Button x:Uid="LibraryHealthFolderButton"
+                                Style="{StaticResource HealthRowButtonStyle}"
+                                Visibility="{x:Bind HasFolder}"
+                                Command="{x:Bind OpenFolderCommand}" />
+                    </StackPanel>
+                </Grid>
             </Border>
         </DataTemplate>
 
@@ -611,6 +750,72 @@
                 </Grid>
             </Grid>
 
+            <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowConsistency, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <ItemsControl ItemsSource="{x:Bind ViewModel.ConsistencyPills}"
+                                  ItemTemplate="{StaticResource HealthPillTemplate}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <controls:WrapPanel Orientation="Horizontal" HorizontalSpacing="8" VerticalSpacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                    <Button x:Uid="LibraryHealthFixAllButton"
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            Style="{StaticResource AccentButtonStyle}"
+                            Command="{x:Bind ViewModel.FixAllCommand}" />
+                </Grid>
+
+                <TextBlock Grid.Row="1"
+                           Text="{x:Bind ViewModel.HelpText, Mode=OneWay}"
+                           FontSize="13"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextWrapping="Wrap" />
+
+                <Grid Grid.Row="2">
+                    <Border Style="{StaticResource HealthCardStyle}" VerticalAlignment="Top">
+                        <ListView ItemsSource="{x:Bind ViewModel.CurrentConsistencyIssues}"
+                                  ItemTemplate="{StaticResource HealthIssueRowTemplate}"
+                                  SelectionMode="None"
+                                  IsItemClickEnabled="False">
+                            <ListView.ItemContainerStyle>
+                                <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                    <Setter Property="Padding" Value="0" />
+                                    <Setter Property="Margin" Value="0" />
+                                    <Setter Property="MinHeight" Value="0" />
+                                </Style>
+                            </ListView.ItemContainerStyle>
+                        </ListView>
+                    </Border>
+                    <Border Style="{StaticResource HealthCardStyle}"
+                            Padding="32"
+                            VerticalAlignment="Top"
+                            Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="10" HorizontalAlignment="Center">
+                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxWidth="520"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
             <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowTags, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -683,11 +888,21 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
-                <TextBlock Grid.Row="1"
-                           Text="{x:Bind ViewModel.HelpText, Mode=OneWay}"
-                           FontSize="13"
-                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                           TextWrapping="Wrap" />
+                <StackPanel Grid.Row="1" Spacing="12">
+                    <InfoBar IsOpen="{x:Bind ViewModel.ShowMergeDisabled, Mode=OneWay}"
+                             IsClosable="False"
+                             Severity="Informational"
+                             Message="{x:Bind ViewModel.MergeDisabledText}">
+                        <InfoBar.ActionButton>
+                            <Button x:Uid="LibraryHealthEnableTagWritingButton"
+                                    Command="{x:Bind ViewModel.EnableTagWritingCommand}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+                    <TextBlock Text="{x:Bind ViewModel.HelpText, Mode=OneWay}"
+                               FontSize="13"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                               TextWrapping="Wrap" />
+                </StackPanel>
 
                 <Grid Grid.Row="2">
                     <Grid Visibility="{x:Bind ViewModel.ShowArtistPhotos, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">

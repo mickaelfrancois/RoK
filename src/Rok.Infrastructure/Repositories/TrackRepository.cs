@@ -4,6 +4,7 @@ using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Randomizer;
 using Rok.Application.Tag;
+using Rok.Infrastructure.Repositories.Sql;
 
 namespace Rok.Infrastructure.Repositories;
 
@@ -21,7 +22,6 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
     private const string SelectPlaylistsOfTracksSql = "SELECT DISTINCT playlistId FROM playlistTracks WHERE trackId IN @ids";
     private const string DeletePlaylistTracksOfTracksSql = "DELETE FROM playlistTracks WHERE trackId IN @ids";
     private const string DeleteTracksSql = "DELETE FROM tracks WHERE id IN @ids";
-    private const string RefreshPlaylistCountersSql = "UPDATE playlists SET trackCount = (SELECT COUNT(*) FROM playlistTracks pt WHERE pt.playlistId = playlists.id), duration = COALESCE((SELECT SUM(t.duration) FROM playlistTracks pt INNER JOIN tracks t ON t.id = pt.trackId WHERE pt.playlistId = playlists.id), 0) WHERE id IN @ids";
     private const int DeleteChunkSize = 500;
     private const string DefaultGroupBy = " GROUP BY tracks.id ";
     private const string SelectPendingTagWritesSql = "SELECT p.trackId AS TrackId, p.fields AS Fields FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId";
@@ -219,7 +219,7 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
 
             foreach (long[] chunk in playlistIds.Chunk(DeleteChunkSize))
             {
-                await localConnection.ExecuteAsync(RefreshPlaylistCountersSql, new { ids = chunk }, transaction);
+                await localConnection.ExecuteAsync(LibraryCounterSql.RefreshPlaylistsSql, new { ids = chunk }, transaction);
             }
 
             transaction.Commit();

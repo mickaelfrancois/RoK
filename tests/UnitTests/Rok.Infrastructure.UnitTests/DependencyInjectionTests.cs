@@ -105,6 +105,7 @@ public class DependencyInjectionTests
 
         // Assert
         Assert.Contains(services, d => d.ServiceType == typeof(IAlbumCompilationRepository) && d.ImplementationType == typeof(AlbumCompilationRepository));
+        Assert.Contains(services, d => d.ServiceType == typeof(ILibraryRepairRepository) && d.ImplementationType == typeof(LibraryRepairRepository));
     }
 
     [Fact(DisplayName = "album_merge_repository_is_registered")]

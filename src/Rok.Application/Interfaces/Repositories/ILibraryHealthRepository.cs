@@ -22,4 +22,9 @@ public interface ILibraryHealthRepository
     /// <param name="ct">Cancellation token.</param>
     /// <returns>One row per artist.</returns>
     Task<IReadOnlyList<HealthArtistRow>> GetArtistsAsync(CancellationToken ct);
+
+    /// <summary>Gets the playlists holding entries whose track no longer exists.</summary>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>One row per playlist with at least one such entry.</returns>
+    Task<IReadOnlyList<HealthPlaylistRow>> GetPlaylistsWithMissingTracksAsync(CancellationToken ct);
 }

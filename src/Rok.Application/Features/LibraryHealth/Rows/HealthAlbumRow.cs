@@ -8,4 +8,5 @@ public sealed record HealthAlbumRow(
     int? Year,
     long? GenreId,
     long? ArtistId,
-    string? ArtistName);
+    string? ArtistName,
+    int TrackCount = 0);

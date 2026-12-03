@@ -20,8 +20,8 @@ public class LibraryHealthViewModelTests
     {
         _resources.Setup(r => r.GetString(It.IsAny<string>())).Returns<string>(key => key);
         _actions.SetupGet(a => a.CanMerge).Returns(true);
-        _actions.Setup(a => a.AddAlbumPictureAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(true);
-        _actions.Setup(a => a.AddArtistPictureAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(true);
+        _actions.Setup(a => a.AddAlbumPictureAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(EPictureSaveResult.Saved);
+        _actions.Setup(a => a.AddArtistPictureAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(EPictureSaveResult.Saved);
         _actions.Setup(a => a.MergeArtistsAsync(It.IsAny<ArtistMergeChoice>(), It.IsAny<ArtistMergeChoice>(), It.IsAny<bool>())).ReturnsAsync(true);
     }
 
@@ -45,7 +45,11 @@ public class LibraryHealthViewModelTests
         IReadOnlyList<MissingCoverAlbum>? covers = null,
         IReadOnlyList<IncompleteTagItem>? tags = null,
         IReadOnlyList<ArtistWithoutPhoto>? photos = null,
-        IReadOnlyList<ArtistNameGroup>? names = null)
+        IReadOnlyList<ArtistNameGroup>? names = null,
+        IReadOnlyList<MovedAlbumFolder>? folders = null,
+        IReadOnlyList<AlbumTrackCountMismatch>? trackCounts = null,
+        IReadOnlyList<PlaylistWithMissingTracks>? playlists = null,
+        IReadOnlyList<MissingTrackFile>? files = null)
     {
         return new LibraryHealthReport(
             new DateTimeOffset(2026, 12, 2, 9, 58, 0, TimeSpan.Zero),
@@ -56,7 +60,31 @@ public class LibraryHealthViewModelTests
             covers ?? [],
             tags ?? [],
             photos ?? [],
-            names ?? []);
+            names ?? [],
+            folders ?? [],
+            trackCounts ?? [],
+            playlists ?? [],
+            files ?? []);
+    }
+
+    private static MovedAlbumFolder Moved(long id, string? newFolder)
+    {
+        return new MovedAlbumFolder(id, $"Album {id}", "Artist", $"C:\\Music\\Old {id}", newFolder);
+    }
+
+    private static AlbumTrackCountMismatch Mismatch(long id)
+    {
+        return new AlbumTrackCountMismatch(id, $"Album {id}", "Artist", 14, 17);
+    }
+
+    private static PlaylistWithMissingTracks Orphans(long id)
+    {
+        return new PlaylistWithMissingTracks(id, $"Playlist {id}", 3);
+    }
+
+    private static MissingTrackFile Missing(long id)
+    {
+        return new MissingTrackFile(id, $"Track {id}", "Artist", 10, "Album", $"D:\\Music\\{id}.mp3");
     }
 
     private static IncompleteTagItem TrackTag(EIncompleteTagKind kind, long id)
@@ -140,7 +168,7 @@ public class LibraryHealthViewModelTests
         var viewModel = await AnalyzedAsync(report);
 
         // Assert
-        Assert.Equal(["2", "3", "3", "5"], viewModel.Cards.Select(card => card.Count));
+        Assert.Equal(["2", "3", "3", "5", "0"], viewModel.Cards.Select(card => card.Count));
         Assert.Equal(["2", "1", "0"], viewModel.DuplicatePills.Select(pill => pill.Count));
         Assert.Equal(2, viewModel.CurrentDuplicates.Count);
         Assert.Equal(3, viewModel.MissingCovers.Count);
@@ -232,10 +260,11 @@ public class LibraryHealthViewModelTests
         Assert.Equal(LibraryHealthTextKeys.PhotoMissing, viewModel.ArtistsWithoutPhoto[0].MissingText);
     }
 
-    [Fact(DisplayName = "album_leaves_list_after_picture_added")]
-    public async Task PictureAdded_AlbumLeavesTheList()
+    [Fact(DisplayName = "album_stays_in_list_and_shows_picture_after_picture_added")]
+    public async Task PictureAdded_AlbumStaysAndShowsThePicture()
     {
         // Arrange
+        _actions.Setup(a => a.GetAlbumPicturePath(@"C:\Music\Album 1")).Returns(@"C:\Music\Album 1\cover.jpg");
         var viewModel = await AnalyzedAsync(Report(covers: [Cover(1), Cover(2)]));
         var first = viewModel.MissingCovers[0];
 
@@ -243,14 +272,32 @@ public class LibraryHealthViewModelTests
         await first.AddPictureCommand.ExecuteAsync(null);
 
         // Assert
-        Assert.DoesNotContain(first, viewModel.MissingCovers);
-        Assert.Single(viewModel.MissingCovers);
+        Assert.Equal(2, viewModel.MissingCovers.Count);
+        Assert.True(first.HasPicture);
+        Assert.Equal(@"C:\Music\Album 1\cover.jpg", first.PicturePath);
         Assert.Equal("1", viewModel.Cards[1].Count);
         Assert.Single(_mediator.Sent<GetLibraryHealthRequest>());
     }
 
-    [Fact(DisplayName = "artist_leaves_list_after_photo_added")]
-    public async Task PhotoAdded_ArtistLeavesTheList()
+    [Fact(DisplayName = "second_picture_reloads_the_card")]
+    public async Task SecondPicture_ChangesTheVersion()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report(covers: [Cover(1)]));
+        var first = viewModel.MissingCovers[0];
+        await first.AddPictureCommand.ExecuteAsync(null);
+        var version = first.PictureVersion;
+
+        // Act
+        await first.AddPictureCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.NotEqual(version, first.PictureVersion);
+        Assert.Equal("0", viewModel.Cards[1].Count);
+    }
+
+    [Fact(DisplayName = "artist_stays_in_list_and_shows_photo_after_photo_added")]
+    public async Task PhotoAdded_ArtistStaysAndShowsThePhoto()
     {
         // Arrange
         var viewModel = await AnalyzedAsync(Report(photos: [new ArtistWithoutPhoto(1, "A", 2), new ArtistWithoutPhoto(2, "B", 1)]));
@@ -259,7 +306,8 @@ public class LibraryHealthViewModelTests
         await viewModel.ArtistsWithoutPhoto[0].AddPictureCommand.ExecuteAsync(null);
 
         // Assert
-        Assert.Single(viewModel.ArtistsWithoutPhoto);
+        Assert.Equal(2, viewModel.ArtistsWithoutPhoto.Count);
+        Assert.True(viewModel.ArtistsWithoutPhoto[0].HasPicture);
         Assert.Equal("1", viewModel.ArtistPills[1].Count);
         Assert.Single(_mediator.Sent<GetLibraryHealthRequest>());
         _actions.Verify(a => a.AddArtistPictureAsync(1, "A"), Times.Once);
@@ -269,7 +317,7 @@ public class LibraryHealthViewModelTests
     public async Task CancelledPick_KeepsTheAlbum()
     {
         // Arrange
-        _actions.Setup(a => a.AddAlbumPictureAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(false);
+        _actions.Setup(a => a.AddAlbumPictureAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(EPictureSaveResult.Cancelled);
         var viewModel = await AnalyzedAsync(Report(covers: [Cover(1), Cover(2)]));
 
         // Act
@@ -278,6 +326,439 @@ public class LibraryHealthViewModelTests
         // Assert
         Assert.Equal(2, viewModel.MissingCovers.Count);
         Assert.Equal("2", viewModel.Cards[1].Count);
+    }
+
+    [Fact(DisplayName = "cover_shows_picture_after_api_search_downloaded_it")]
+    public async Task ApiSearchDownloaded_CoverShowsThePicture()
+    {
+        // Arrange
+        _actions.Setup(a => a.SearchAlbumPictureAsync(1, "C:\\Music\\Album 1", "Album 1", "Artist")).ReturnsAsync(EPictureSaveResult.Saved);
+        var viewModel = await AnalyzedAsync(Report(covers: [Cover(1), Cover(2)]));
+
+        // Act
+        await viewModel.MissingCovers[0].SearchPictureCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.True(viewModel.MissingCovers[0].HasPicture);
+        Assert.Equal("1", viewModel.Cards[1].Count);
+    }
+
+    [Fact(DisplayName = "cover_stays_in_list_when_api_search_opened_browser")]
+    public async Task ApiSearchOpenedBrowser_CoverStaysInTheList()
+    {
+        // Arrange
+        _actions.Setup(a => a.SearchAlbumPictureAsync(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(EPictureSaveResult.BrowserOpened);
+        var viewModel = await AnalyzedAsync(Report(covers: [Cover(1), Cover(2)]));
+
+        // Act
+        await viewModel.MissingCovers[0].SearchPictureCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.False(viewModel.MissingCovers[0].HasPicture);
+        Assert.Equal("2", viewModel.Cards[1].Count);
+    }
+
+    [Fact(DisplayName = "artist_shows_photo_after_api_search_downloaded_it")]
+    public async Task ApiSearchDownloaded_ArtistShowsThePhoto()
+    {
+        // Arrange
+        _actions.Setup(a => a.SearchArtistPictureAsync(1, "A")).ReturnsAsync(EPictureSaveResult.Saved);
+        var viewModel = await AnalyzedAsync(Report(photos: [new ArtistWithoutPhoto(1, "A", 2), new ArtistWithoutPhoto(2, "B", 1)]));
+
+        // Act
+        await viewModel.ArtistsWithoutPhoto[0].SearchPictureCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.True(viewModel.ArtistsWithoutPhoto[0].HasPicture);
+        Assert.Equal("1", viewModel.ArtistPills[1].Count);
+    }
+
+    [Fact(DisplayName = "browser_opened_shows_a_drag_hint_on_the_card")]
+    public async Task BrowserOpened_ShowsTheHint()
+    {
+        // Arrange
+        _actions.Setup(a => a.SearchAlbumPictureAsync(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>())).ReturnsAsync(EPictureSaveResult.BrowserOpened);
+        var viewModel = await AnalyzedAsync(Report(covers: [Cover(1)]));
+        var card = viewModel.MissingCovers[0];
+
+        // Act
+        await card.SearchPictureCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal(LibraryHealthTextKeys.StatusBrowserOpened, card.StatusText);
+        Assert.True(card.HasStatus);
+        Assert.False(card.IsBusy);
+    }
+
+    [Fact(DisplayName = "missing_album_folder_is_reported_on_the_card")]
+    public async Task FolderMissing_IsReported()
+    {
+        // Arrange
+        _actions.Setup(a => a.SaveDroppedAlbumPictureAsync(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<DroppedPicture>())).ReturnsAsync(EPictureSaveResult.FolderMissing);
+        var viewModel = await AnalyzedAsync(Report(covers: [Cover(1)]));
+        var card = viewModel.MissingCovers[0];
+
+        // Act
+        await card.DropPictureCommand.ExecuteAsync(new DroppedPicture([1], null, "Bitmap"));
+
+        // Assert
+        Assert.Equal(LibraryHealthTextKeys.StatusFolderMissing, card.StatusText);
+        Assert.False(card.HasPicture);
+        Assert.Equal("1", viewModel.Cards[1].Count);
+    }
+
+    [Fact(DisplayName = "card_is_busy_while_the_search_runs")]
+    public async Task Search_SetsBusyWhileRunning()
+    {
+        // Arrange
+        var pending = new TaskCompletionSource<EPictureSaveResult>();
+        _actions.Setup(a => a.SearchArtistPictureAsync(It.IsAny<long>(), It.IsAny<string>())).Returns(pending.Task);
+        var viewModel = await AnalyzedAsync(Report(photos: [new ArtistWithoutPhoto(1, "A", 2)]));
+        var card = viewModel.ArtistsWithoutPhoto[0];
+
+        // Act
+        var running = card.SearchPictureCommand.ExecuteAsync(null);
+        var busyWhileRunning = card.IsBusy;
+        pending.SetResult(EPictureSaveResult.Saved);
+        await running;
+
+        // Assert
+        Assert.True(busyWhileRunning);
+        Assert.False(card.IsBusy);
+        Assert.True(card.HasPicture);
+    }
+
+    [Fact(DisplayName = "empty_drop_is_reported_on_the_card")]
+    public async Task NothingDropped_IsReported()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report(photos: [new ArtistWithoutPhoto(1, "A", 2)]));
+        var card = viewModel.ArtistsWithoutPhoto[0];
+
+        // Act
+        card.ReportNothingDropped();
+
+        // Assert
+        Assert.Equal(LibraryHealthTextKeys.StatusNothingDropped, card.StatusText);
+    }
+
+    [Fact(DisplayName = "consistency_card_sums_every_kind_of_issue")]
+    public async Task ConsistencyCard_SumsEveryKind()
+    {
+        // Act
+        var viewModel = await AnalyzedAsync(Report(
+            folders: [Moved(1, "D:\\New\\1"), Moved(2, null)],
+            trackCounts: [Mismatch(3)],
+            playlists: [Orphans(8)],
+            files: [Missing(20)]));
+
+        // Assert
+        Assert.Equal("5", viewModel.Cards[4].Count);
+        Assert.Equal(["2", "1", "1", "1"], viewModel.ConsistencyPills.Select(pill => pill.Count));
+        Assert.Equal(2, viewModel.CurrentConsistencyIssues.Count);
+        Assert.True(viewModel.CurrentConsistencyIssues[0].CanFix);
+        Assert.False(viewModel.CurrentConsistencyIssues[1].CanFix);
+        Assert.False(viewModel.CurrentConsistencyIssues[1].FixCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "pill_lists_only_its_kind_of_issue")]
+    public async Task ConsistencyPill_ListsItsKind()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report(folders: [Moved(1, "D:\\New\\1")], trackCounts: [Mismatch(3), Mismatch(4)]));
+
+        // Act
+        viewModel.ConsistencyPills[1].SelectCommand.Execute(null);
+
+        // Assert
+        Assert.Equal(EConsistencyFilter.TrackCounts, viewModel.ConsistencyFilter);
+        Assert.Equal([3L, 4L], viewModel.CurrentConsistencyIssues.Select(issue => issue.Id));
+        Assert.True(viewModel.ConsistencyPills[1].IsSelected);
+        Assert.False(viewModel.ConsistencyPills[0].IsSelected);
+    }
+
+    [Fact(DisplayName = "fixed_folder_stays_listed_and_leaves_the_count")]
+    public async Task FixedFolder_StaysAndLeavesTheCount()
+    {
+        // Arrange
+        _actions.Setup(a => a.RelocateAlbumFolderAsync(1, "D:\\New\\1")).ReturnsAsync(true);
+        var viewModel = await AnalyzedAsync(Report(folders: [Moved(1, "D:\\New\\1"), Moved(2, "D:\\New\\2")]));
+        var row = viewModel.CurrentConsistencyIssues[0];
+
+        // Act
+        await row.FixCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.True(row.IsFixed);
+        Assert.Equal(LibraryHealthTextKeys.FolderFixed, row.StatusText);
+        Assert.False(row.FixCommand.CanExecute(null));
+        Assert.Equal(2, viewModel.CurrentConsistencyIssues.Count);
+        Assert.Equal("1", viewModel.Cards[4].Count);
+    }
+
+    [Fact(DisplayName = "failed_fix_is_reported")]
+    public async Task FailedFix_IsReported()
+    {
+        // Arrange
+        _actions.Setup(a => a.RelocateAlbumFolderAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(false);
+        var viewModel = await AnalyzedAsync(Report(folders: [Moved(1, "D:\\New\\1")]));
+        var row = viewModel.CurrentConsistencyIssues[0];
+
+        // Act
+        await row.FixCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.False(row.IsFixed);
+        Assert.Equal(LibraryHealthTextKeys.FixFailed, row.StatusText);
+        Assert.Equal("1", viewModel.Cards[4].Count);
+    }
+
+    [Theory(DisplayName = "consistency_section_help_and_empty_text_follow_the_pill")]
+    [InlineData(0, LibraryHealthTextKeys.HelpFolders, LibraryHealthTextKeys.EmptyFolders)]
+    [InlineData(1, LibraryHealthTextKeys.HelpTrackCounts, LibraryHealthTextKeys.EmptyTrackCounts)]
+    [InlineData(2, LibraryHealthTextKeys.HelpPlaylists, LibraryHealthTextKeys.EmptyPlaylists)]
+    [InlineData(3, LibraryHealthTextKeys.HelpMissingFiles, LibraryHealthTextKeys.EmptyMissingFiles)]
+    public async Task ConsistencySection_TextsFollowThePill(int pill, string help, string empty)
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report());
+
+        // Act
+        viewModel.Cards[4].SelectCommand.Execute(null);
+        viewModel.ConsistencyPills[pill].SelectCommand.Execute(null);
+
+        // Assert
+        Assert.True(viewModel.ShowConsistency);
+        Assert.False(viewModel.ShowArtists);
+        Assert.Equal(help, viewModel.HelpText);
+        Assert.Equal(empty, viewModel.EmptyText);
+        Assert.True(viewModel.IsEmpty);
+    }
+
+    [Fact(DisplayName = "fix_all_recounts_every_album_in_one_request")]
+    public async Task FixAll_RecountsEveryAlbumAtOnce()
+    {
+        // Arrange
+        _actions.Setup(a => a.RecountAlbumTracksAsync(It.IsAny<IReadOnlyList<long>>())).ReturnsAsync(true);
+        var viewModel = await AnalyzedAsync(Report(trackCounts: [Mismatch(3), Mismatch(4)]));
+        viewModel.ConsistencyPills[1].SelectCommand.Execute(null);
+
+        // Act
+        await viewModel.FixAllCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.RecountAlbumTracksAsync(It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new long[] { 3, 4 }))), Times.Once);
+        Assert.All(viewModel.CurrentConsistencyIssues, issue => Assert.True(issue.IsFixed));
+        Assert.Equal("0", viewModel.Cards[4].Count);
+        Assert.False(viewModel.FixAllCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "fix_all_moves_only_the_folders_that_can_be_fixed")]
+    public async Task FixAll_MovesOnlyFixableFolders()
+    {
+        // Arrange
+        _actions.Setup(a => a.RelocateAlbumFolderAsync(It.IsAny<long>(), It.IsAny<string>())).ReturnsAsync(true);
+        var viewModel = await AnalyzedAsync(Report(folders: [Moved(1, "D:\\New\\1"), Moved(2, null), Moved(3, "D:\\New\\3")]));
+
+        // Act
+        await viewModel.FixAllCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.RelocateAlbumFolderAsync(1, "D:\\New\\1"), Times.Once);
+        _actions.Verify(a => a.RelocateAlbumFolderAsync(3, "D:\\New\\3"), Times.Once);
+        _actions.Verify(a => a.RelocateAlbumFolderAsync(2, It.IsAny<string>()), Times.Never);
+        Assert.Equal("1", viewModel.Cards[4].Count);
+    }
+
+    [Fact(DisplayName = "fix_all_cleans_every_playlist_in_one_request")]
+    public async Task FixAll_CleansEveryPlaylistAtOnce()
+    {
+        // Arrange
+        _actions.Setup(a => a.RemoveMissingPlaylistEntriesAsync(It.IsAny<IReadOnlyList<long>>())).ReturnsAsync(true);
+        var viewModel = await AnalyzedAsync(Report(playlists: [Orphans(8), Orphans(9)]));
+        viewModel.ConsistencyPills[2].SelectCommand.Execute(null);
+
+        // Act
+        await viewModel.FixAllCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.RemoveMissingPlaylistEntriesAsync(It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new long[] { 8, 9 }))), Times.Once);
+        Assert.All(viewModel.CurrentConsistencyIssues, issue => Assert.True(issue.IsFixed));
+    }
+
+    [Fact(DisplayName = "cancelled_confirmation_removes_no_track")]
+    public async Task MissingFiles_CancelledConfirmation_RemovesNothing()
+    {
+        // Arrange
+        _actions.Setup(a => a.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(false);
+        var viewModel = await AnalyzedAsync(Report(files: [Missing(20), Missing(21)]));
+        viewModel.ConsistencyPills[3].SelectCommand.Execute(null);
+
+        // Act
+        await viewModel.FixAllCommand.ExecuteAsync(null);
+        await viewModel.CurrentConsistencyIssues[0].FixCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Exactly(2));
+        _actions.Verify(a => a.RemoveMissingTracksAsync(It.IsAny<IReadOnlyList<long>>()), Times.Never);
+        Assert.All(viewModel.CurrentConsistencyIssues, issue =>
+        {
+            Assert.False(issue.IsFixed);
+            Assert.False(issue.HasStatus);
+        });
+        Assert.Equal("2", viewModel.Cards[4].Count);
+    }
+
+    [Fact(DisplayName = "confirmed_removal_fixes_every_missing_file")]
+    public async Task MissingFiles_ConfirmedRemoval_FixesEveryRow()
+    {
+        // Arrange
+        _actions.Setup(a => a.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+        _actions.Setup(a => a.RemoveMissingTracksAsync(It.IsAny<IReadOnlyList<long>>())).ReturnsAsync(2);
+        var viewModel = await AnalyzedAsync(Report(files: [Missing(20), Missing(21)]));
+        viewModel.ConsistencyPills[3].SelectCommand.Execute(null);
+
+        // Act
+        await viewModel.FixAllCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.ConfirmAsync(LibraryHealthTextKeys.ConfirmRemoveTitle, LibraryHealthTextKeys.ConfirmRemoveText, LibraryHealthTextKeys.ConfirmRemoveButton, LibraryHealthTextKeys.CancelButton), Times.Once);
+        _actions.Verify(a => a.RemoveMissingTracksAsync(It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new long[] { 20, 21 }))), Times.Once);
+        Assert.All(viewModel.CurrentConsistencyIssues, issue => Assert.True(issue.IsFixed));
+        Assert.Equal("0", viewModel.Cards[4].Count);
+    }
+
+    [Fact(DisplayName = "partial_removal_runs_the_analysis_again_instead_of_showing_fixed")]
+    public async Task MissingFiles_PartialRemoval_Reanalyzes()
+    {
+        // Arrange
+        _actions.Setup(a => a.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+        _actions.Setup(a => a.RemoveMissingTracksAsync(It.IsAny<IReadOnlyList<long>>())).ReturnsAsync(1);
+        var viewModel = await AnalyzedAsync(Report(files: [Missing(20), Missing(21)]));
+        viewModel.ConsistencyPills[3].SelectCommand.Execute(null);
+        SetupReport(Report(files: [Missing(21)]));
+
+        // Act
+        await viewModel.FixAllCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal(2, _mediator.Sent<GetLibraryHealthRequest>().Count());
+        var row = Assert.Single(viewModel.CurrentConsistencyIssues);
+        Assert.Equal(21, row.Id);
+        Assert.False(row.IsFixed);
+        Assert.False(row.HasStatus);
+    }
+
+    [Fact(DisplayName = "failed_removal_is_reported_on_every_row")]
+    public async Task MissingFiles_FailedRemoval_IsReported()
+    {
+        // Arrange
+        _actions.Setup(a => a.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>())).ReturnsAsync(true);
+        _actions.Setup(a => a.RemoveMissingTracksAsync(It.IsAny<IReadOnlyList<long>>())).ReturnsAsync((int?)null);
+        var viewModel = await AnalyzedAsync(Report(files: [Missing(20), Missing(21)]));
+        viewModel.ConsistencyPills[3].SelectCommand.Execute(null);
+
+        // Act
+        await viewModel.FixAllCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.All(viewModel.CurrentConsistencyIssues, issue =>
+        {
+            Assert.False(issue.IsFixed);
+            Assert.Equal(LibraryHealthTextKeys.FixFailed, issue.StatusText);
+        });
+    }
+
+    [Fact(DisplayName = "merge_notice_shows_on_artist_names_only_when_tag_writing_is_off")]
+    public async Task MergeNotice_ShowsOnlyWhenTagWritingIsOff()
+    {
+        // Arrange
+        _actions.SetupGet(a => a.CanMerge).Returns(false);
+        var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
+
+        // Act
+        viewModel.Cards[3].SelectCommand.Execute(null);
+        var onNames = viewModel.ShowMergeDisabled;
+        viewModel.ArtistPills[1].SelectCommand.Execute(null);
+
+        // Assert
+        Assert.True(onNames);
+        Assert.False(viewModel.ShowMergeDisabled);
+        Assert.Equal(LibraryHealthTextKeys.MergeDisabled, viewModel.MergeDisabledText);
+    }
+
+    [Fact(DisplayName = "confirmed_tag_writing_enables_merge_and_runs_the_analysis_again")]
+    public async Task EnableTagWriting_Confirmed_EnablesMergeAndReanalyzes()
+    {
+        // Arrange
+        var canMerge = false;
+        _actions.SetupGet(a => a.CanMerge).Returns(() => canMerge);
+        _actions.Setup(a => a.ConfirmAsync(LibraryHealthTextKeys.EnableTagWritingTitle, LibraryHealthTextKeys.EnableTagWritingText, LibraryHealthTextKeys.EnableTagWritingConfirm, LibraryHealthTextKeys.CancelButton)).ReturnsAsync(true);
+        _actions.Setup(a => a.EnableTagWritingAsync()).Callback(() => canMerge = true).Returns(Task.CompletedTask);
+        var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
+        viewModel.Cards[3].SelectCommand.Execute(null);
+        Assert.False(viewModel.ArtistNameGroups[0].MergeCommand.CanExecute(null));
+
+        // Act
+        await viewModel.EnableTagWritingCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.EnableTagWritingAsync(), Times.Once);
+        Assert.Equal(2, _mediator.Sent<GetLibraryHealthRequest>().Count());
+        Assert.False(viewModel.ShowMergeDisabled);
+        Assert.True(viewModel.ArtistNameGroups[0].MergeCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "cancelled_tag_writing_changes_nothing")]
+    public async Task EnableTagWriting_Cancelled_ChangesNothing()
+    {
+        // Arrange
+        _actions.SetupGet(a => a.CanMerge).Returns(false);
+        var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
+
+        // Act
+        await viewModel.EnableTagWritingCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.EnableTagWritingAsync(), Times.Never);
+        Assert.Single(_mediator.Sent<GetLibraryHealthRequest>());
+    }
+
+    [Fact(DisplayName = "issue_rows_open_their_album_playlist_or_track")]
+    public async Task IssueRows_OpenTheirTarget()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report(trackCounts: [Mismatch(3)], playlists: [Orphans(8)], files: [Missing(20)]));
+
+        // Act
+        viewModel.ConsistencyPills[1].SelectCommand.Execute(null);
+        viewModel.CurrentConsistencyIssues[0].OpenCommand.Execute(null);
+        viewModel.ConsistencyPills[2].SelectCommand.Execute(null);
+        viewModel.CurrentConsistencyIssues[0].OpenCommand.Execute(null);
+        viewModel.ConsistencyPills[3].SelectCommand.Execute(null);
+        viewModel.CurrentConsistencyIssues[0].OpenCommand.Execute(null);
+
+        // Assert
+        _actions.Verify(a => a.OpenAlbum(3), Times.Once);
+        _actions.Verify(a => a.OpenPlaylist(8), Times.Once);
+        _actions.Verify(a => a.OpenTrack(20), Times.Once);
+    }
+
+    [Fact(DisplayName = "track_count_row_shows_both_counts")]
+    public async Task TrackCountRow_ShowsBothCounts()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report(trackCounts: [Mismatch(3)]));
+
+        // Act
+        viewModel.ConsistencyPills[1].SelectCommand.Execute(null);
+        var row = viewModel.CurrentConsistencyIssues[0];
+
+        // Assert
+        Assert.Equal(LibraryHealthTextKeys.LabelStoredCount, row.FromLabel);
+        Assert.Equal(LibraryHealthTextKeys.TrackCountMany, row.FromText);
+        Assert.Equal(LibraryHealthTextKeys.LabelActualCount, row.ToLabel);
+        Assert.False(row.HasFolder);
     }
 
     [Fact(DisplayName = "successful_merge_triggers_reanalysis")]

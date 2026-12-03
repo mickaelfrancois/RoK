@@ -24,11 +24,13 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     private readonly HealthChoiceItem[] _duplicatePills;
     private readonly HealthChoiceItem[] _tagPills;
     private readonly HealthChoiceItem[] _artistPills;
+    private readonly HealthChoiceItem[] _consistencyPills;
     private CancellationTokenSource? _cts;
     private int _generation;
     private LibraryHealthReport? _report;
     private List<DuplicateGroupItem> _duplicates = [];
     private List<IncompleteTagRowItem> _incompleteTags = [];
+    private List<ConsistencyIssueItem> _consistencyIssues = [];
 
     /// <summary>Creates the view model.</summary>
     /// <param name="mediator">Sends the analysis request.</param>
@@ -51,7 +53,8 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Duplicates),
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Covers),
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Tags),
-            new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Artists)
+            new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Artists),
+            new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Consistency)
         ];
         _duplicatePills =
         [
@@ -70,6 +73,16 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             new HealthChoiceItem(() => ArtistFilter = EArtistFilter.Names),
             new HealthChoiceItem(() => ArtistFilter = EArtistFilter.Photo)
         ];
+        _consistencyPills =
+        [
+            new HealthChoiceItem(() => ConsistencyFilter = EConsistencyFilter.Folders),
+            new HealthChoiceItem(() => ConsistencyFilter = EConsistencyFilter.TrackCounts),
+            new HealthChoiceItem(() => ConsistencyFilter = EConsistencyFilter.Playlists),
+            new HealthChoiceItem(() => ConsistencyFilter = EConsistencyFilter.MissingFiles)
+        ];
+
+        FixAllCommand = new AsyncRelayCommand(FixAllAsync, () => PendingIssues().Count > 0);
+        EnableTagWritingCommand = new AsyncRelayCommand(EnableTagWritingAsync);
 
         RefreshChoices();
         UpdateView();
@@ -78,7 +91,13 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets the command that runs the analysis; disabled while one runs.</summary>
     public IAsyncRelayCommand AnalyzeCommand { get; }
 
-    /// <summary>Gets the four summary cards: duplicates, missing covers, incomplete tags, artists.</summary>
+    /// <summary>Gets the command that fixes every issue of the chosen consistency pill.</summary>
+    public IAsyncRelayCommand FixAllCommand { get; }
+
+    /// <summary>Gets the command that turns on tag writing, after a confirmation, so artists can be merged.</summary>
+    public IAsyncRelayCommand EnableTagWritingCommand { get; }
+
+    /// <summary>Gets the five summary cards: duplicates, missing covers, incomplete tags, artists, consistency.</summary>
     public IReadOnlyList<HealthChoiceItem> Cards => _cards;
 
     /// <summary>Gets the pills of the duplicates section.</summary>
@@ -89,6 +108,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
 
     /// <summary>Gets the pills of the artists section.</summary>
     public IReadOnlyList<HealthChoiceItem> ArtistPills => _artistPills;
+
+    /// <summary>Gets the pills of the consistency section.</summary>
+    public IReadOnlyList<HealthChoiceItem> ConsistencyPills => _consistencyPills;
 
     /// <summary>Gets the duplicate groups of the chosen pill.</summary>
     public RangeObservableCollection<DuplicateGroupItem> CurrentDuplicates { get; } = [];
@@ -105,6 +127,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets the groups of close artist names.</summary>
     public RangeObservableCollection<ArtistNameGroupItem> ArtistNameGroups { get; } = [];
 
+    /// <summary>Gets the consistency issues of the chosen pill.</summary>
+    public RangeObservableCollection<ConsistencyIssueItem> CurrentConsistencyIssues { get; } = [];
+
     /// <summary>Gets whether the merge of artists is available.</summary>
     public bool CanMerge => _actions.CanMerge;
 
@@ -120,8 +145,17 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets whether the artists section is shown.</summary>
     public bool ShowArtists => SelectedSection == ELibraryHealthSection.Artists;
 
+    /// <summary>Gets whether the consistency section is shown.</summary>
+    public bool ShowConsistency => SelectedSection == ELibraryHealthSection.Consistency;
+
     /// <summary>Gets whether the close names list is shown.</summary>
     public bool ShowArtistNames => ShowArtists && ArtistFilter == EArtistFilter.Names;
+
+    /// <summary>Gets whether the notice explaining why merging is unavailable is shown.</summary>
+    public bool ShowMergeDisabled => ShowArtistNames && !CanMerge;
+
+    /// <summary>Gets why merging is unavailable.</summary>
+    public string MergeDisabledText => _texts.Get(LibraryHealthTextKeys.MergeDisabled);
 
     /// <summary>Gets whether the artists without photo list is shown.</summary>
     public bool ShowArtistPhotos => ShowArtists && ArtistFilter == EArtistFilter.Photo;
@@ -154,6 +188,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     public partial EArtistFilter ArtistFilter { get; set; } = EArtistFilter.Names;
 
     [ObservableProperty]
+    public partial EConsistencyFilter ConsistencyFilter { get; set; } = EConsistencyFilter.Folders;
+
+    [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
     [ObservableProperty]
@@ -179,6 +216,12 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     }
 
     partial void OnArtistFilterChanged(EArtistFilter value) => UpdateView();
+
+    partial void OnConsistencyFilterChanged(EConsistencyFilter value)
+    {
+        ApplyConsistencyFilter();
+        UpdateView();
+    }
 
     /// <summary>Runs the analysis. A run still pending is superseded: its result is dropped.</summary>
     /// <returns>A task that ends once the result was applied, dropped or failed.</returns>
@@ -250,11 +293,19 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         _duplicates = [.. report.Duplicates.Select(group => new DuplicateGroupItem(group, _texts, _actions))];
         _incompleteTags = [.. report.IncompleteTags.Select(item => new IncompleteTagRowItem(item, _texts, _actions))];
 
-        MissingCovers.InitWithAddRange(report.MissingCovers.Select(album => new MissingCoverItem(album, _texts, _actions, RemoveCover)));
-        ArtistsWithoutPhoto.InitWithAddRange(report.ArtistsWithoutPhoto.Select(artist => new ArtistWithoutPhotoItem(artist, _texts, _actions, RemovePhoto)));
+        MissingCovers.InitWithAddRange(report.MissingCovers.Select(album => new MissingCoverItem(album, _texts, _actions, OnPictureSaved)));
+        ArtistsWithoutPhoto.InitWithAddRange(report.ArtistsWithoutPhoto.Select(artist => new ArtistWithoutPhotoItem(artist, _texts, _actions, OnPictureSaved)));
         ArtistNameGroups.InitWithAddRange(report.ArtistNameGroups.Select(group => new ArtistNameGroupItem(group, _texts, _actions, AnalyzeAsync)));
+        _consistencyIssues =
+        [
+            .. report.MovedAlbumFolders.Select(folder => ConsistencyIssueItem.ForMovedFolder(folder, _texts, _actions, OnIssueFixed)),
+            .. report.TrackCountMismatches.Select(mismatch => ConsistencyIssueItem.ForTrackCount(mismatch, _texts, _actions, OnIssueFixed)),
+            .. report.PlaylistsWithMissingTracks.Select(playlist => ConsistencyIssueItem.ForPlaylist(playlist, _texts, _actions, OnIssueFixed)),
+            .. report.MissingTrackFiles.Select(file => ConsistencyIssueItem.ForMissingFile(file, _texts, _actions, OnIssueFixed, AnalyzeAsync))
+        ];
         ApplyDuplicateFilter();
         ApplyTagFilter();
+        ApplyConsistencyFilter();
 
         IsBusy = false;
         RefreshLastRunText();
@@ -281,18 +332,84 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         CurrentIncompleteTags.InitWithAddRange(_incompleteTags.Where(row => row.Kind == TagFilter));
     }
 
-    private void RemoveCover(MissingCoverItem item)
+    /// <summary>
+    /// Asks for a confirmation, turns on tag writing, then runs the analysis again so the merge buttons are enabled.
+    /// </summary>
+    /// <returns>A task that ends once the analysis ran, or at once when the user cancelled.</returns>
+    public async Task EnableTagWritingAsync()
     {
-        MissingCovers.Remove(item);
+        var confirmed = await _actions.ConfirmAsync(
+            _texts.Get(LibraryHealthTextKeys.EnableTagWritingTitle),
+            _texts.Get(LibraryHealthTextKeys.EnableTagWritingText),
+            _texts.Get(LibraryHealthTextKeys.EnableTagWritingConfirm),
+            _texts.Get(LibraryHealthTextKeys.CancelButton));
+
+        if (!confirmed)
+            return;
+
+        await _actions.EnableTagWritingAsync();
+
+        OnPropertyChanged(nameof(CanMerge));
+        OnPropertyChanged(nameof(ShowMergeDisabled));
+
+        await AnalyzeAsync();
+    }
+
+    private void ApplyConsistencyFilter()
+    {
+        CurrentConsistencyIssues.InitWithAddRange(_consistencyIssues.Where(issue => issue.Kind == ConsistencyFilter));
+    }
+
+    private void OnPictureSaved()
+    {
         RefreshChoices();
         UpdateView();
     }
 
-    private void RemovePhoto(ArtistWithoutPhotoItem item)
+    private void OnIssueFixed()
     {
-        ArtistsWithoutPhoto.Remove(item);
         RefreshChoices();
         UpdateView();
+    }
+
+    private List<ConsistencyIssueItem> PendingIssues()
+    {
+        return [.. CurrentConsistencyIssues.Where(issue => issue.CanFix && !issue.IsFixed)];
+    }
+
+    private int CountIssues(EConsistencyFilter kind) => _consistencyIssues.Count(issue => issue.Kind == kind && !issue.IsFixed);
+
+    /// <summary>
+    /// Fixes every pending issue of the chosen pill. Folders are moved one by one; the other kinds are sent in one
+    /// request. Removing tracks asks for a confirmation first.
+    /// </summary>
+    /// <returns>A task that ends once every outcome is shown.</returns>
+    public async Task FixAllAsync()
+    {
+        var pending = PendingIssues();
+
+        if (pending.Count == 0)
+            return;
+
+        if (ConsistencyFilter == EConsistencyFilter.Folders)
+        {
+            foreach (var issue in pending)
+                await issue.FixCommand.ExecuteAsync(null);
+
+            return;
+        }
+
+        List<long> ids = [.. pending.Select(issue => issue.Id)];
+
+        bool? outcome = ConsistencyFilter switch
+        {
+            EConsistencyFilter.TrackCounts => await _actions.RecountAlbumTracksAsync(ids),
+            EConsistencyFilter.Playlists => await _actions.RemoveMissingPlaylistEntriesAsync(ids),
+            _ => await ConsistencyIssueItem.RemoveTracksAsync(ids, _texts, _actions, AnalyzeAsync)
+        };
+
+        foreach (var issue in pending)
+            issue.ShowOutcome(outcome);
     }
 
     private int CountDuplicates(EDuplicateCategory category) => _duplicates.Count(group => group.Category == category);
@@ -310,11 +427,19 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         var probable = ArtistNameGroups.Count(group => group.IsProbable);
         var toCheck = ArtistNameGroups.Count - probable;
         var number = LibraryHealthTexts.Number;
+        var covers = MissingCovers.Count(item => !item.HasPicture);
+        var photos = ArtistsWithoutPhoto.Count(item => !item.HasPicture);
+        var folders = CountIssues(EConsistencyFilter.Folders);
+        var trackCounts = CountIssues(EConsistencyFilter.TrackCounts);
+        var playlists = CountIssues(EConsistencyFilter.Playlists);
+        var missingFiles = CountIssues(EConsistencyFilter.MissingFiles);
 
         SetChoice(_cards[0], _texts.Get(LibraryHealthTextKeys.CardDuplicates), number(sameAlbum), _texts.Format(LibraryHealthTextKeys.CardDuplicatesHint, number(otherAlbums + bestOf)));
-        SetChoice(_cards[1], _texts.Get(LibraryHealthTextKeys.CardCovers), number(MissingCovers.Count), _texts.Get(LibraryHealthTextKeys.CardCoversHint));
+        SetChoice(_cards[1], _texts.Get(LibraryHealthTextKeys.CardCovers), number(covers), _texts.Get(LibraryHealthTextKeys.CardCoversHint));
         SetChoice(_cards[2], _texts.Get(LibraryHealthTextKeys.CardTags), number(numbers + years + genres), _texts.Format(LibraryHealthTextKeys.CardTagsHint, number(numbers), number(years), number(genres)));
-        SetChoice(_cards[3], _texts.Get(LibraryHealthTextKeys.CardArtists), number(ArtistsWithoutPhoto.Count + ArtistNameGroups.Count), _texts.Format(LibraryHealthTextKeys.CardArtistsHint, number(ArtistsWithoutPhoto.Count), number(ArtistNameGroups.Count)));
+        SetChoice(_cards[3], _texts.Get(LibraryHealthTextKeys.CardArtists), number(photos + ArtistNameGroups.Count), _texts.Format(LibraryHealthTextKeys.CardArtistsHint, number(photos), number(ArtistNameGroups.Count)));
+
+        SetChoice(_cards[4], _texts.Get(LibraryHealthTextKeys.CardConsistency), number(folders + trackCounts + playlists + missingFiles), _texts.Get(LibraryHealthTextKeys.CardConsistencyHint));
 
         SetPill(_duplicatePills[0], _texts.Format(LibraryHealthTextKeys.PillSameAlbum, number(sameAlbum)), number(sameAlbum));
         SetPill(_duplicatePills[1], _texts.Format(LibraryHealthTextKeys.PillOtherAlbums, number(otherAlbums)), number(otherAlbums));
@@ -323,7 +448,11 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         SetPill(_tagPills[1], _texts.Format(LibraryHealthTextKeys.PillYear, number(years)), number(years));
         SetPill(_tagPills[2], _texts.Format(LibraryHealthTextKeys.PillGenre, number(genres)), number(genres));
         SetPill(_artistPills[0], _texts.Format(LibraryHealthTextKeys.PillNames, number(probable), number(toCheck)), number(ArtistNameGroups.Count));
-        SetPill(_artistPills[1], _texts.Format(LibraryHealthTextKeys.PillPhoto, number(ArtistsWithoutPhoto.Count)), number(ArtistsWithoutPhoto.Count));
+        SetPill(_artistPills[1], _texts.Format(LibraryHealthTextKeys.PillPhoto, number(photos)), number(photos));
+        SetPill(_consistencyPills[0], _texts.Format(LibraryHealthTextKeys.PillFolders, number(folders)), number(folders));
+        SetPill(_consistencyPills[1], _texts.Format(LibraryHealthTextKeys.PillTrackCounts, number(trackCounts)), number(trackCounts));
+        SetPill(_consistencyPills[2], _texts.Format(LibraryHealthTextKeys.PillPlaylists, number(playlists)), number(playlists));
+        SetPill(_consistencyPills[3], _texts.Format(LibraryHealthTextKeys.PillMissingFiles, number(missingFiles)), number(missingFiles));
     }
 
     private static void SetChoice(HealthChoiceItem item, string label, string count, string hint)
@@ -353,12 +482,19 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         _artistPills[0].IsSelected = ArtistFilter == EArtistFilter.Names;
         _artistPills[1].IsSelected = ArtistFilter == EArtistFilter.Photo;
 
+        for (var index = 0; index < _consistencyPills.Length; index++)
+            _consistencyPills[index].IsSelected = index == (int)ConsistencyFilter;
+
+        FixAllCommand.NotifyCanExecuteChanged();
+
         OnPropertyChanged(nameof(ShowDuplicates));
         OnPropertyChanged(nameof(ShowCovers));
         OnPropertyChanged(nameof(ShowTags));
         OnPropertyChanged(nameof(ShowArtists));
+        OnPropertyChanged(nameof(ShowConsistency));
         OnPropertyChanged(nameof(ShowArtistNames));
         OnPropertyChanged(nameof(ShowArtistPhotos));
+        OnPropertyChanged(nameof(ShowMergeDisabled));
         OnPropertyChanged(nameof(IsEmpty));
         OnPropertyChanged(nameof(EmptyText));
         OnPropertyChanged(nameof(HelpText));
@@ -371,6 +507,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             ELibraryHealthSection.Duplicates => CurrentDuplicates.Count,
             ELibraryHealthSection.Covers => MissingCovers.Count,
             ELibraryHealthSection.Tags => CurrentIncompleteTags.Count,
+            ELibraryHealthSection.Consistency => CurrentConsistencyIssues.Count,
             _ => ArtistFilter == EArtistFilter.Names ? ArtistNameGroups.Count : ArtistsWithoutPhoto.Count
         };
     }
@@ -386,6 +523,13 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
                 EIncompleteTagKind.MissingTrackNumber => LibraryHealthTextKeys.EmptyNumber,
                 EIncompleteTagKind.MissingAlbumYear => LibraryHealthTextKeys.EmptyYear,
                 _ => LibraryHealthTextKeys.EmptyGenre
+            },
+            ELibraryHealthSection.Consistency => ConsistencyFilter switch
+            {
+                EConsistencyFilter.Folders => LibraryHealthTextKeys.EmptyFolders,
+                EConsistencyFilter.TrackCounts => LibraryHealthTextKeys.EmptyTrackCounts,
+                EConsistencyFilter.Playlists => LibraryHealthTextKeys.EmptyPlaylists,
+                _ => LibraryHealthTextKeys.EmptyMissingFiles
             },
             _ => ArtistFilter == EArtistFilter.Names ? LibraryHealthTextKeys.EmptyNames : LibraryHealthTextKeys.EmptyPhoto
         };
@@ -408,6 +552,13 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
                 EIncompleteTagKind.MissingAlbumYear => _texts.Format(LibraryHealthTextKeys.HelpYear, LibraryHealthTexts.Number(CountTags(TagFilter))),
                 _ => _texts.Format(LibraryHealthTextKeys.HelpGenre, LibraryHealthTexts.Number(CountTags(TagFilter)))
             },
+            ELibraryHealthSection.Consistency => _texts.Get(ConsistencyFilter switch
+            {
+                EConsistencyFilter.Folders => LibraryHealthTextKeys.HelpFolders,
+                EConsistencyFilter.TrackCounts => LibraryHealthTextKeys.HelpTrackCounts,
+                EConsistencyFilter.Playlists => LibraryHealthTextKeys.HelpPlaylists,
+                _ => LibraryHealthTextKeys.HelpMissingFiles
+            }),
             _ => _texts.Get(ArtistFilter == EArtistFilter.Names ? LibraryHealthTextKeys.HelpNames : LibraryHealthTextKeys.HelpPhoto)
         };
     }

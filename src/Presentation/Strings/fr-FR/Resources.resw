@@ -3415,7 +3415,7 @@
     <value>Le titre figure aussi sur un best-of, un live ou une compilation. C'est en général voulu.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
-    <value>Ces albums s'affichent sans pochette. « Ajouter une image… » enregistre l'image choisie dans le dossier de l'album.</value>
+    <value>Ces albums s'affichent sans pochette. « Ajouter une image… » enregistre l'image choisie dans le dossier de l'album, « Chercher en ligne » la cherche pour vous, et vous pouvez aussi glisser une image depuis le navigateur sur la carte.</value>
   </data>
   <data name="libraryHealthHelpNumber" xml:space="preserve">
     <value>Sans numéro, les pistes d'un album ne sont pas lues dans le bon ordre. Ouvrez la piste pour le corriger.</value>
@@ -3563,6 +3563,141 @@
   </data>
   <data name="libraryHealthPhotoMissing" xml:space="preserve">
     <value>Photo absente</value>
+  </data>
+  <data name="libraryHealthCardConsistency" xml:space="preserve">
+    <value>Cohérence</value>
+  </data>
+  <data name="libraryHealthCardConsistencyHint" xml:space="preserve">
+    <value>base et fichiers</value>
+  </data>
+  <data name="libraryHealthHelpFolders" xml:space="preserve">
+    <value>Le dossier de ces albums a été renommé ou déplacé en dehors de Rok : leurs pistes sont maintenant ailleurs, et leur pochette ne peut pas être trouvée. « Corriger » fait pointer l'album vers le dossier qui contient ses pistes.</value>
+  </data>
+  <data name="libraryHealthEmptyFolders" xml:space="preserve">
+    <value>Chaque album pointe vers le dossier de ses pistes.</value>
+  </data>
+  <data name="libraryHealthFolderNoTarget" xml:space="preserve">
+    <value>Pistes réparties dans plusieurs dossiers : à vérifier</value>
+  </data>
+  <data name="libraryHealthFolderFixed" xml:space="preserve">
+    <value>Corrigé. Relancez l'analyse pour voir si sa pochette manque encore.</value>
+  </data>
+  <data name="libraryHealthFixFailed" xml:space="preserve">
+    <value>La correction n'a pas pu être appliquée.</value>
+  </data>
+  <data name="libraryHealthStatusBrowserOpened" xml:space="preserve">
+    <value>Aucune image trouvée automatiquement. Glissez une image du navigateur sur cette carte.</value>
+  </data>
+  <data name="libraryHealthStatusFolderMissing" xml:space="preserve">
+    <value>Le dossier de l'album est introuvable. Corrigez-le dans « Dossiers d'albums ».</value>
+  </data>
+  <data name="libraryHealthStatusDownloadFailed" xml:space="preserve">
+    <value>L'image n'a pas pu être téléchargée. Ouvrez-la en grand dans le navigateur avant de la glisser.</value>
+  </data>
+  <data name="libraryHealthStatusNotAnImage" xml:space="preserve">
+    <value>Ce qui a été déposé n'est pas une image.</value>
+  </data>
+  <data name="libraryHealthStatusNothingDropped" xml:space="preserve">
+    <value>Aucune image dans ce qui a été déposé.</value>
+  </data>
+  <data name="libraryHealthStatusFailed" xml:space="preserve">
+    <value>L'image n'a pas pu être enregistrée.</value>
+  </data>
+  <data name="LibraryHealthFixFolderButton.Content" xml:space="preserve">
+    <value>Corriger</value>
+  </data>
+  <data name="libraryHealthIssueFixed" xml:space="preserve">
+    <value>Corrigé.</value>
+  </data>
+  <data name="libraryHealthPillFolders" xml:space="preserve">
+    <value>Dossiers déplacés ({0})</value>
+  </data>
+  <data name="libraryHealthPillTrackCounts" xml:space="preserve">
+    <value>Nombre de pistes ({0})</value>
+  </data>
+  <data name="libraryHealthPillPlaylists" xml:space="preserve">
+    <value>Playlists ({0})</value>
+  </data>
+  <data name="libraryHealthPillMissingFiles" xml:space="preserve">
+    <value>Fichiers introuvables ({0})</value>
+  </data>
+  <data name="libraryHealthHelpTrackCounts" xml:space="preserve">
+    <value>Le nombre de pistes enregistré pour ces albums ne correspond pas à leurs pistes : les listes et les statistiques affichent un mauvais total. « Corriger » recompte les pistes et la durée de l'album.</value>
+  </data>
+  <data name="libraryHealthHelpPlaylists" xml:space="preserve">
+    <value>Ces playlists contiennent des entrées vers des pistes qui ne sont plus dans la bibliothèque : elles ne sont pas jouées mais faussent le nombre de pistes de la playlist. « Corriger » retire ces entrées.</value>
+  </data>
+  <data name="libraryHealthHelpMissingFiles" xml:space="preserve">
+    <value>Le fichier de ces pistes n'existe plus, alors que leur dossier de musique est accessible. « Corriger » les retire de la bibliothèque, avec leurs statistiques d'écoute et leur place dans les playlists ; aucun fichier n'est supprimé. Les pistes d'un disque débranché ne sont jamais listées ici.</value>
+  </data>
+  <data name="libraryHealthEmptyTrackCounts" xml:space="preserve">
+    <value>Chaque album affiche le bon nombre de pistes.</value>
+  </data>
+  <data name="libraryHealthEmptyPlaylists" xml:space="preserve">
+    <value>Aucune playlist ne pointe vers une piste supprimée.</value>
+  </data>
+  <data name="libraryHealthEmptyMissingFiles" xml:space="preserve">
+    <value>Chaque piste a son fichier sur le disque.</value>
+  </data>
+  <data name="libraryHealthLabelOldFolder" xml:space="preserve">
+    <value>Dossier enregistré</value>
+  </data>
+  <data name="libraryHealthLabelNewFolder" xml:space="preserve">
+    <value>Dossier des pistes</value>
+  </data>
+  <data name="libraryHealthLabelStoredCount" xml:space="preserve">
+    <value>Nombre enregistré</value>
+  </data>
+  <data name="libraryHealthLabelActualCount" xml:space="preserve">
+    <value>Pistes trouvées</value>
+  </data>
+  <data name="libraryHealthLabelMissingEntries" xml:space="preserve">
+    <value>Entrées orphelines</value>
+  </data>
+  <data name="libraryHealthLabelMissingFile" xml:space="preserve">
+    <value>Fichier introuvable</value>
+  </data>
+  <data name="libraryHealthOpenAlbum" xml:space="preserve">
+    <value>Album</value>
+  </data>
+  <data name="libraryHealthOpenPlaylist" xml:space="preserve">
+    <value>Playlist</value>
+  </data>
+  <data name="libraryHealthOpenTrack" xml:space="preserve">
+    <value>Piste</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveTitle" xml:space="preserve">
+    <value>Retirer les pistes introuvables ?</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveText" xml:space="preserve">
+    <value>Pistes retirées de la bibliothèque : {0}. Leurs statistiques d'écoute et leur place dans les playlists seront perdues. Aucun fichier n'est supprimé du disque.</value>
+  </data>
+  <data name="libraryHealthConfirmRemoveButton" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingTitle" xml:space="preserve">
+    <value>Activer l'écriture des tags ?</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingText" xml:space="preserve">
+    <value>Rok pourra modifier les tags de vos fichiers MP3, FLAC et M4A : fusion et renommage d'artistes, édition d'albums et de pistes. Testez d'abord sur une copie. Le réglage se désactive dans les options.</value>
+  </data>
+  <data name="libraryHealthEnableTagWritingConfirm" xml:space="preserve">
+    <value>Activer</value>
+  </data>
+  <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
+    <value>Activer l'écriture des tags</value>
+  </data>
+  <data name="libraryHealthCancelButton" xml:space="preserve">
+    <value>Annuler</value>
+  </data>
+  <data name="LibraryHealthFixAllButton.Content" xml:space="preserve">
+    <value>Tout corriger</value>
+  </data>
+  <data name="LibraryHealthDropHint.Text" xml:space="preserve">
+    <value>ou glissez une image ici</value>
+  </data>
+  <data name="LibraryHealthSearchPictureButton.Content" xml:space="preserve">
+    <value>Chercher en ligne</value>
   </data>
   <data name="LibraryHealthAddPictureButton.Content" xml:space="preserve">
     <value>Ajouter une image…</value>

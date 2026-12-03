@@ -20,6 +20,10 @@ public interface ILibraryHealthActions
     /// <param name="artistId">The artist to show.</param>
     void OpenArtist(long artistId);
 
+    /// <summary>Opens the playlist page.</summary>
+    /// <param name="playlistId">The playlist to show.</param>
+    void OpenPlaylist(long playlistId);
+
     /// <summary>Opens the folder of an album in the file explorer.</summary>
     /// <param name="albumPath">The folder of the album.</param>
     /// <returns><see langword="true"/> when the folder was opened.</returns>
@@ -33,14 +37,85 @@ public interface ILibraryHealthActions
     /// <summary>Lets the user pick a cover, saves it in the album folder and tells the app.</summary>
     /// <param name="albumId">The album that gets the cover.</param>
     /// <param name="albumPath">The folder of the album.</param>
-    /// <returns><see langword="true"/> when a cover was saved; <see langword="false"/> when the user cancelled or the save failed.</returns>
-    Task<bool> AddAlbumPictureAsync(long albumId, string albumPath);
+    /// <returns>What happened; <see cref="EPictureSaveResult.Cancelled"/> covers both a cancelled pick and a failed copy.</returns>
+    Task<EPictureSaveResult> AddAlbumPictureAsync(long albumId, string albumPath);
 
     /// <summary>Lets the user pick a photo, saves it for the artist and tells the app.</summary>
     /// <param name="artistId">The artist that gets the photo.</param>
     /// <param name="artistName">The name of the artist.</param>
-    /// <returns><see langword="true"/> when a photo was saved; <see langword="false"/> when the user cancelled or the save failed.</returns>
-    Task<bool> AddArtistPictureAsync(long artistId, string artistName);
+    /// <returns>What happened; <see cref="EPictureSaveResult.Cancelled"/> covers both a cancelled pick and a failed copy.</returns>
+    Task<EPictureSaveResult> AddArtistPictureAsync(long artistId, string artistName);
+
+    /// <summary>Tries to download the cover of an album from the music data API; when it has none, opens a web image search in the browser.</summary>
+    /// <param name="albumId">The album that gets the cover.</param>
+    /// <param name="albumPath">The folder of the album.</param>
+    /// <param name="albumName">The name of the album.</param>
+    /// <param name="artistName">The name of the artist, when known.</param>
+    /// <returns><see cref="EPictureSaveResult.Saved"/>, <see cref="EPictureSaveResult.BrowserOpened"/> or <see cref="EPictureSaveResult.FolderMissing"/>.</returns>
+    Task<EPictureSaveResult> SearchAlbumPictureAsync(long albumId, string albumPath, string albumName, string? artistName);
+
+    /// <summary>Tries to download the photo of an artist from the music data API; when it has none, opens a web image search in the browser.</summary>
+    /// <param name="artistId">The artist that gets the photo.</param>
+    /// <param name="artistName">The name of the artist.</param>
+    /// <returns><see cref="EPictureSaveResult.Saved"/> or <see cref="EPictureSaveResult.BrowserOpened"/>.</returns>
+    Task<EPictureSaveResult> SearchArtistPictureAsync(long artistId, string artistName);
+
+    /// <summary>Gets the path of the cover file of an album.</summary>
+    /// <param name="albumPath">The folder of the album.</param>
+    /// <returns>The path of the cover file.</returns>
+    string GetAlbumPicturePath(string albumPath);
+
+    /// <summary>Gets the path of the photo file of an artist.</summary>
+    /// <param name="artistName">The name of the artist.</param>
+    /// <returns>The path of the photo file.</returns>
+    string GetArtistPicturePath(string artistName);
+
+    /// <summary>Saves a picture dropped on an album card as its cover and tells the app.</summary>
+    /// <param name="albumId">The album that gets the cover.</param>
+    /// <param name="albumPath">The folder of the album.</param>
+    /// <param name="picture">The dropped picture.</param>
+    /// <returns>What happened.</returns>
+    Task<EPictureSaveResult> SaveDroppedAlbumPictureAsync(long albumId, string albumPath, DroppedPicture picture);
+
+    /// <summary>Saves a picture dropped on an artist card as its photo and tells the app.</summary>
+    /// <param name="artistId">The artist that gets the photo.</param>
+    /// <param name="artistName">The name of the artist.</param>
+    /// <param name="picture">The dropped picture.</param>
+    /// <returns>What happened.</returns>
+    Task<EPictureSaveResult> SaveDroppedArtistPictureAsync(long artistId, string artistName, DroppedPicture picture);
+
+    /// <summary>Points an album to the folder its tracks are in now and tells the app.</summary>
+    /// <param name="albumId">The album.</param>
+    /// <param name="folder">The folder that holds its tracks.</param>
+    /// <returns><see langword="true"/> when the album was updated.</returns>
+    Task<bool> RelocateAlbumFolderAsync(long albumId, string folder);
+
+    /// <summary>Recomputes the track count and the duration of albums and tells the app.</summary>
+    /// <param name="albumIds">The albums.</param>
+    /// <returns><see langword="true"/> when the albums were updated.</returns>
+    Task<bool> RecountAlbumTracksAsync(IReadOnlyList<long> albumIds);
+
+    /// <summary>Removes from playlists the entries whose track no longer exists and tells the app.</summary>
+    /// <param name="playlistIds">The playlists.</param>
+    /// <returns><see langword="true"/> when the playlists were cleaned.</returns>
+    Task<bool> RemoveMissingPlaylistEntriesAsync(IReadOnlyList<long> playlistIds);
+
+    /// <summary>Removes from the library the tracks whose file is gone and tells the app.</summary>
+    /// <param name="trackIds">The tracks.</param>
+    /// <returns>The number of tracks removed, lower when a file is back or unreachable; <see langword="null"/> when the removal failed.</returns>
+    Task<int?> RemoveMissingTracksAsync(IReadOnlyList<long> trackIds);
+
+    /// <summary>Asks the user to confirm an action.</summary>
+    /// <param name="title">The title of the question.</param>
+    /// <param name="message">What the action does.</param>
+    /// <param name="confirmText">The text of the button that confirms.</param>
+    /// <param name="cancelText">The text of the button that cancels.</param>
+    /// <returns><see langword="true"/> when the user confirmed.</returns>
+    Task<bool> ConfirmAsync(string title, string message, string confirmText, string cancelText);
+
+    /// <summary>Turns on the writing of tags into the audio files and saves the options.</summary>
+    /// <returns>A task that ends once the options are saved.</returns>
+    Task EnableTagWritingAsync();
 
     /// <summary>Gets whether the merge of two artists is available (writing tags is on).</summary>
     bool CanMerge { get; }

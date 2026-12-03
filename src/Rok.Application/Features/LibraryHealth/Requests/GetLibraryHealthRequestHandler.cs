@@ -1,5 +1,6 @@
 using Rok.Application.Features.LibraryHealth.Rows;
 using Rok.Application.Features.LibraryHealth.Services;
+using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Interfaces.Repositories;
 
@@ -10,6 +11,7 @@ public sealed class GetLibraryHealthRequestHandler(
     ILibraryHealthRepository repository,
     IAlbumPicture albumPicture,
     IArtistPicture artistPicture,
+    IFileSystem fileSystem,
     TimeProvider timeProvider) : IRequestHandler<GetLibraryHealthRequest, LibraryHealthReport>
 {
     public async Task<LibraryHealthReport> Handle(GetLibraryHealthRequest request, CancellationToken cancellationToken)
@@ -19,12 +21,14 @@ public sealed class GetLibraryHealthRequestHandler(
         var tracksTask = repository.GetTracksAsync(cancellationToken);
         var albumsTask = repository.GetAlbumsAsync(cancellationToken);
         var artistsTask = repository.GetArtistsAsync(cancellationToken);
+        var playlistsTask = repository.GetPlaylistsWithMissingTracksAsync(cancellationToken);
 
-        await Task.WhenAll(tracksTask, albumsTask, artistsTask).ConfigureAwait(false);
+        await Task.WhenAll(tracksTask, albumsTask, artistsTask, playlistsTask).ConfigureAwait(false);
 
         var tracks = await tracksTask.ConfigureAwait(false);
         var albums = await albumsTask.ConfigureAwait(false);
         var artists = await artistsTask.ConfigureAwait(false);
+        var playlists = await playlistsTask.ConfigureAwait(false);
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -40,8 +44,22 @@ public sealed class GetLibraryHealthRequestHandler(
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var (missingCovers, artistsWithoutPhoto) = await Task.Run(
-            () => CheckPictures(albums, artists, cancellationToken),
+        var trackCountMismatches = LibraryConsistencyChecker.FindTrackCountMismatches(albums, tracks);
+        var playlistsWithMissingTracks = playlists
+            .Select(playlist => new PlaylistWithMissingTracks(playlist.PlaylistId, playlist.Name, playlist.MissingTrackCount))
+            .OrderBy(playlist => playlist.Name, StringComparer.OrdinalIgnoreCase)
+            .ToList();
+
+        var (missingCovers, artistsWithoutPhoto, movedFolders, missingFiles) = await Task.Run(
+            () =>
+            {
+                var moved = MovedAlbumFolderFinder.Find(albums, tracks, fileSystem.DirectoryExists);
+                var movedIds = moved.Select(m => m.AlbumId).ToHashSet();
+                var (covers, photos) = CheckPictures(albums.Where(a => !movedIds.Contains(a.Id)).ToList(), artists, cancellationToken);
+                var files = LibraryConsistencyChecker.FindMissingFiles(tracks, fileSystem.FileExists, fileSystem.DirectoryExists, cancellationToken);
+
+                return (covers, photos, moved, files);
+            },
             cancellationToken).ConfigureAwait(false);
 
         return new LibraryHealthReport(
@@ -53,7 +71,11 @@ public sealed class GetLibraryHealthRequestHandler(
             missingCovers,
             incompleteTags,
             artistsWithoutPhoto,
-            nameGroups);
+            nameGroups,
+            movedFolders,
+            trackCountMismatches,
+            playlistsWithMissingTracks,
+            missingFiles);
     }
 
     private (List<MissingCoverAlbum> MissingCovers, List<ArtistWithoutPhoto> ArtistsWithoutPhoto) CheckPictures(

@@ -57,7 +57,7 @@ public class LibraryHealthTextsTests
     {
         // Arrange
         var now = new DateTimeOffset(2026, 12, 2, 10, 0, 0, TimeSpan.Zero);
-        var report = new LibraryHealthReport(now.AddMinutes(-2), TimeSpan.FromSeconds(0.6), 100, 10, [], [], [], [], []);
+        var report = new LibraryHealthReport(now.AddMinutes(-2), TimeSpan.FromSeconds(0.6), 100, 10, [], [], [], [], [], [], [], [], []);
 
         // Act
         var size = InFrench(() => _texts.Size(8_493_466));

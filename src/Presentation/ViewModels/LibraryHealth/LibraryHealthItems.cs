@@ -6,13 +6,23 @@ using RelayCommand = CommunityToolkit.Mvvm.Input.RelayCommand;
 
 namespace Rok.ViewModels.LibraryHealth;
 
-/// <summary>The four lists of the library health screen.</summary>
+/// <summary>The five lists of the library health screen.</summary>
 public enum ELibraryHealthSection
 {
     Duplicates,
     Covers,
     Tags,
-    Artists
+    Artists,
+    Consistency
+}
+
+/// <summary>The four lists of the consistency section.</summary>
+public enum EConsistencyFilter
+{
+    Folders,
+    TrackCounts,
+    Playlists,
+    MissingFiles
 }
 
 /// <summary>The two lists of the artists section.</summary>
@@ -133,26 +143,114 @@ public sealed class DuplicateGroupItem
     public IRelayCommand OpenArtistCommand { get; }
 }
 
+//// <summary>A card that gives a picture to an album or an artist: it shows the saved picture, a busy state and the outcome of the last attempt.</summary>
+public abstract partial class PictureCardItem : ObservableObject
+{
+    private readonly LibraryHealthTexts _texts;
+    private readonly Func<string> _picturePath;
+    private readonly Action _onPictureSaved;
+
+    /// <summary>Creates the card.</summary>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="picturePath">Gives the path of the picture file once saved.</param>
+    /// <param name="onPictureSaved">Runs each time a picture was saved.</param>
+    protected PictureCardItem(LibraryHealthTexts texts, Func<string> picturePath, Action onPictureSaved)
+    {
+        _texts = texts;
+        _picturePath = picturePath;
+        _onPictureSaved = onPictureSaved;
+    }
+
+    /// <summary>Gets whether a picture was saved from this card.</summary>
+    [ObservableProperty]
+    public partial bool HasPicture { get; set; }
+
+    /// <summary>Gets the path of the saved picture.</summary>
+    [ObservableProperty]
+    public partial string? PicturePath { get; set; }
+
+    /// <summary>Gets a number that changes each time a picture is saved, so the card reloads the file.</summary>
+    [ObservableProperty]
+    public partial int PictureVersion { get; set; }
+
+    /// <summary>Gets whether a search, a download or a save is running.</summary>
+    [ObservableProperty]
+    public partial bool IsBusy { get; set; }
+
+    /// <summary>Gets the message of the last attempt, empty when there is nothing to say.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    public partial string StatusText { get; set; } = string.Empty;
+
+    /// <summary>Gets whether a message is shown.</summary>
+    public bool HasStatus => StatusText.Length > 0;
+
+    /// <summary>Shows that a drop held nothing a picture can be read from.</summary>
+    public void ReportNothingDropped() => Show(EPictureSaveResult.NothingDropped);
+
+    /// <summary>Runs an attempt with the busy state on, then shows its outcome.</summary>
+    /// <param name="attempt">The attempt.</param>
+    /// <returns>A task that ends with the attempt.</returns>
+    protected async Task RunAsync(Func<Task<EPictureSaveResult>> attempt)
+    {
+        IsBusy = true;
+        StatusText = string.Empty;
+
+        try
+        {
+            Show(await attempt());
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+    }
+
+    private void Show(EPictureSaveResult result)
+    {
+        if (result == EPictureSaveResult.Saved)
+        {
+            PicturePath = _picturePath();
+            PictureVersion++;
+            HasPicture = true;
+            StatusText = string.Empty;
+            _onPictureSaved();
+
+            return;
+        }
+
+        StatusText = result switch
+        {
+            EPictureSaveResult.BrowserOpened => _texts.Get(LibraryHealthTextKeys.StatusBrowserOpened),
+            EPictureSaveResult.FolderMissing => _texts.Get(LibraryHealthTextKeys.StatusFolderMissing),
+            EPictureSaveResult.DownloadFailed => _texts.Get(LibraryHealthTextKeys.StatusDownloadFailed),
+            EPictureSaveResult.NotAnImage => _texts.Get(LibraryHealthTextKeys.StatusNotAnImage),
+            EPictureSaveResult.NothingDropped => _texts.Get(LibraryHealthTextKeys.StatusNothingDropped),
+            EPictureSaveResult.Failed => _texts.Get(LibraryHealthTextKeys.StatusFailed),
+            _ => string.Empty
+        };
+    }
+}
+
 /// <summary>An album whose folder has no cover.</summary>
-public sealed class MissingCoverItem
+public sealed class MissingCoverItem : PictureCardItem
 {
     /// <summary>Creates the item.</summary>
     /// <param name="album">The album.</param>
     /// <param name="texts">Builds the texts.</param>
     /// <param name="actions">The actions of the card.</param>
-    /// <param name="onPictureAdded">Runs once a cover was saved.</param>
-    public MissingCoverItem(MissingCoverAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Action<MissingCoverItem> onPictureAdded)
+    /// <param name="onPictureSaved">Runs each time a cover was saved.</param>
+    public MissingCoverItem(MissingCoverAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Action onPictureSaved)
+        : base(texts, () => actions.GetAlbumPicturePath(album.AlbumPath), onPictureSaved)
     {
         MissingText = texts.Get(LibraryHealthTextKeys.CoverMissing);
         AlbumId = album.AlbumId;
         AlbumPath = album.AlbumPath;
         Name = album.Name;
         ArtistName = string.IsNullOrWhiteSpace(album.ArtistName) ? LibraryHealthTexts.Dash : album.ArtistName;
-        AddPictureCommand = new AsyncRelayCommand(async () =>
-        {
-            if (await actions.AddAlbumPictureAsync(album.AlbumId, album.AlbumPath))
-                onPictureAdded(this);
-        });
+        AddPictureCommand = new AsyncRelayCommand(() => RunAsync(() => actions.AddAlbumPictureAsync(album.AlbumId, album.AlbumPath)));
+        SearchPictureCommand = new AsyncRelayCommand(() => RunAsync(() => actions.SearchAlbumPictureAsync(album.AlbumId, album.AlbumPath, album.Name, album.ArtistName)));
+        DropPictureCommand = new CommunityToolkit.Mvvm.Input.AsyncRelayCommand<DroppedPicture>(picture => picture is null ? Task.CompletedTask : RunAsync(() => actions.SaveDroppedAlbumPictureAsync(album.AlbumId, album.AlbumPath, picture)));
         OpenAlbumCommand = new RelayCommand(() => actions.OpenAlbum(album.AlbumId));
         OpenFolderCommand = new AsyncRelayCommand(async () => _ = await actions.OpenAlbumFolderAsync(album.AlbumPath));
     }
@@ -170,12 +268,17 @@ public sealed class MissingCoverItem
 
     public IAsyncRelayCommand AddPictureCommand { get; }
 
+    public IAsyncRelayCommand SearchPictureCommand { get; }
+
+    /// <summary>Gets the command that saves a picture dropped on the card.</summary>
+    public IAsyncRelayCommand<DroppedPicture> DropPictureCommand { get; }
+
     public IRelayCommand OpenAlbumCommand { get; }
 
     public IAsyncRelayCommand OpenFolderCommand { get; }
 }
 
-/// <summary>A track or an album with a missing tag.</summary>
+// <summary>A track or an album with a missing tag.</summary>
 public sealed class IncompleteTagRowItem
 {
     /// <summary>Creates the item.</summary>
@@ -223,25 +326,24 @@ public sealed class IncompleteTagRowItem
     public IAsyncRelayCommand OpenFolderCommand { get; }
 }
 
-/// <summary>An artist with albums but no photo.</summary>
-public sealed class ArtistWithoutPhotoItem
+//// <summary>An artist with albums but no photo.</summary>
+public sealed class ArtistWithoutPhotoItem : PictureCardItem
 {
     /// <summary>Creates the item.</summary>
     /// <param name="artist">The artist.</param>
     /// <param name="texts">Builds the texts.</param>
     /// <param name="actions">The actions of the card.</param>
-    /// <param name="onPictureAdded">Runs once a photo was saved.</param>
-    public ArtistWithoutPhotoItem(ArtistWithoutPhoto artist, LibraryHealthTexts texts, ILibraryHealthActions actions, Action<ArtistWithoutPhotoItem> onPictureAdded)
+    /// <param name="onPictureSaved">Runs each time a photo was saved.</param>
+    public ArtistWithoutPhotoItem(ArtistWithoutPhoto artist, LibraryHealthTexts texts, ILibraryHealthActions actions, Action onPictureSaved)
+        : base(texts, () => actions.GetArtistPicturePath(artist.Name), onPictureSaved)
     {
         ArtistId = artist.ArtistId;
         Name = artist.Name;
         Info = texts.AlbumCount(artist.AlbumCount);
         MissingText = texts.Get(LibraryHealthTextKeys.PhotoMissing);
-        AddPictureCommand = new AsyncRelayCommand(async () =>
-        {
-            if (await actions.AddArtistPictureAsync(artist.ArtistId, artist.Name))
-                onPictureAdded(this);
-        });
+        AddPictureCommand = new AsyncRelayCommand(() => RunAsync(() => actions.AddArtistPictureAsync(artist.ArtistId, artist.Name)));
+        SearchPictureCommand = new AsyncRelayCommand(() => RunAsync(() => actions.SearchArtistPictureAsync(artist.ArtistId, artist.Name)));
+        DropPictureCommand = new CommunityToolkit.Mvvm.Input.AsyncRelayCommand<DroppedPicture>(picture => picture is null ? Task.CompletedTask : RunAsync(() => actions.SaveDroppedArtistPictureAsync(artist.ArtistId, artist.Name, picture)));
         OpenArtistCommand = new RelayCommand(() => actions.OpenArtist(artist.ArtistId));
     }
 
@@ -257,7 +359,237 @@ public sealed class ArtistWithoutPhotoItem
 
     public IAsyncRelayCommand AddPictureCommand { get; }
 
+    public IAsyncRelayCommand SearchPictureCommand { get; }
+
+    /// <summary>Gets the command that saves a picture dropped on the card.</summary>
+    public IAsyncRelayCommand<DroppedPicture> DropPictureCommand { get; }
+
     public IRelayCommand OpenArtistCommand { get; }
+}
+
+/// <summary>
+/// One consistency issue between the library database and the files: a moved album folder, a wrong album track count,
+/// a playlist pointing to deleted tracks or a track whose file is gone.
+/// </summary>
+public sealed partial class ConsistencyIssueItem : ObservableObject
+{
+    private readonly LibraryHealthTexts _texts;
+    private readonly Func<Task<bool?>>? _fix;
+    private readonly string _fixedText;
+    private readonly Action _onFixed;
+
+    private ConsistencyIssueItem(EConsistencyFilter kind, long id, LibraryHealthTexts texts, Func<Task<bool?>>? fix, string fixedText, Action open, Func<Task>? openFolder, Action onFixed)
+    {
+        Kind = kind;
+        Id = id;
+        _texts = texts;
+        _fix = fix;
+        _fixedText = fixedText;
+        _onFixed = onFixed;
+        HasFolder = openFolder is not null;
+        FixCommand = new AsyncRelayCommand(FixAsync, () => CanFix && !IsFixed);
+        OpenCommand = new RelayCommand(open);
+        OpenFolderCommand = new AsyncRelayCommand(() => openFolder?.Invoke() ?? Task.CompletedTask, () => HasFolder);
+    }
+
+    /// <summary>Creates the row of an album whose stored folder holds none of its tracks.</summary>
+    /// <param name="folder">The album and the folder of its tracks.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions of the row.</param>
+    /// <param name="onFixed">Runs once the issue is fixed.</param>
+    /// <returns>The row.</returns>
+    public static ConsistencyIssueItem ForMovedFolder(MovedAlbumFolder folder, LibraryHealthTexts texts, ILibraryHealthActions actions, Action onFixed)
+    {
+        var newFolder = folder.NewFolder;
+        Func<Task<bool?>>? fix = newFolder is null ? null : async () => await actions.RelocateAlbumFolderAsync(folder.AlbumId, newFolder);
+        Func<Task>? openFolder = newFolder is null ? null : async () => _ = await actions.OpenAlbumFolderAsync(newFolder);
+
+        return new ConsistencyIssueItem(EConsistencyFilter.Folders, folder.AlbumId, texts, fix, texts.Get(LibraryHealthTextKeys.FolderFixed), () => actions.OpenAlbum(folder.AlbumId), openFolder, onFixed)
+        {
+            Title = folder.Name,
+            Subtitle = OrDash(folder.ArtistName),
+            FromLabel = texts.Get(LibraryHealthTextKeys.LabelOldFolder),
+            FromText = OrDash(folder.AlbumPath),
+            ToLabel = texts.Get(LibraryHealthTextKeys.LabelNewFolder),
+            ToText = newFolder ?? texts.Get(LibraryHealthTextKeys.FolderNoTarget),
+            OpenText = texts.Get(LibraryHealthTextKeys.OpenAlbum)
+        };
+    }
+
+    /// <summary>Creates the row of an album whose stored track count is wrong.</summary>
+    /// <param name="mismatch">The album and its counts.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions of the row.</param>
+    /// <param name="onFixed">Runs once the issue is fixed.</param>
+    /// <returns>The row.</returns>
+    public static ConsistencyIssueItem ForTrackCount(AlbumTrackCountMismatch mismatch, LibraryHealthTexts texts, ILibraryHealthActions actions, Action onFixed)
+    {
+        return new ConsistencyIssueItem(EConsistencyFilter.TrackCounts, mismatch.AlbumId, texts, async () => await actions.RecountAlbumTracksAsync([mismatch.AlbumId]), texts.Get(LibraryHealthTextKeys.IssueFixed), () => actions.OpenAlbum(mismatch.AlbumId), null, onFixed)
+        {
+            Title = mismatch.Name,
+            Subtitle = OrDash(mismatch.ArtistName),
+            FromLabel = texts.Get(LibraryHealthTextKeys.LabelStoredCount),
+            FromText = texts.TrackCount(mismatch.StoredCount),
+            ToLabel = texts.Get(LibraryHealthTextKeys.LabelActualCount),
+            ToText = texts.TrackCount(mismatch.ActualCount),
+            OpenText = texts.Get(LibraryHealthTextKeys.OpenAlbum)
+        };
+    }
+
+    /// <summary>Creates the row of a playlist holding entries whose track no longer exists.</summary>
+    /// <param name="playlist">The playlist and its count of such entries.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions of the row.</param>
+    /// <param name="onFixed">Runs once the issue is fixed.</param>
+    /// <returns>The row.</returns>
+    public static ConsistencyIssueItem ForPlaylist(PlaylistWithMissingTracks playlist, LibraryHealthTexts texts, ILibraryHealthActions actions, Action onFixed)
+    {
+        return new ConsistencyIssueItem(EConsistencyFilter.Playlists, playlist.PlaylistId, texts, async () => await actions.RemoveMissingPlaylistEntriesAsync([playlist.PlaylistId]), texts.Get(LibraryHealthTextKeys.IssueFixed), () => actions.OpenPlaylist(playlist.PlaylistId), null, onFixed)
+        {
+            Title = playlist.Name,
+            ToLabel = texts.Get(LibraryHealthTextKeys.LabelMissingEntries),
+            ToText = LibraryHealthTexts.Number(playlist.MissingCount),
+            OpenText = texts.Get(LibraryHealthTextKeys.OpenPlaylist)
+        };
+    }
+
+    /// <summary>Creates the row of a track whose file is gone. Its fix asks for a confirmation first.</summary>
+    /// <param name="file">The track and its file.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions of the row.</param>
+    /// <param name="onFixed">Runs once the issue is fixed.</param>
+    /// <param name="reanalyze">Runs the analysis again when the track was kept.</param>
+    /// <returns>The row.</returns>
+    public static ConsistencyIssueItem ForMissingFile(MissingTrackFile file, LibraryHealthTexts texts, ILibraryHealthActions actions, Action onFixed, Func<Task> reanalyze)
+    {
+        return new ConsistencyIssueItem(EConsistencyFilter.MissingFiles, file.TrackId, texts, () => RemoveTracksAsync([file.TrackId], texts, actions, reanalyze), texts.Get(LibraryHealthTextKeys.IssueFixed), () => actions.OpenTrack(file.TrackId), null, onFixed)
+        {
+            Title = file.Title,
+            Subtitle = string.Join(" · ", new[] { file.ArtistName, file.AlbumName }.Where(part => !string.IsNullOrWhiteSpace(part))),
+            FromLabel = texts.Get(LibraryHealthTextKeys.LabelMissingFile),
+            FromText = file.Path,
+            OpenText = texts.Get(LibraryHealthTextKeys.OpenTrack)
+        };
+    }
+
+    /// <summary>
+    /// Asks for a confirmation, then removes tracks whose file is gone. When some tracks were kept, because their file
+    /// is back or their drive is gone, the analysis runs again so the list shows what is left.
+    /// </summary>
+    /// <param name="trackIds">The tracks.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions.</param>
+    /// <param name="reanalyze">Runs the analysis again.</param>
+    /// <returns>
+    /// <see langword="null"/> when the user cancelled or the list is rebuilt, otherwise whether every track was removed.
+    /// </returns>
+    public static async Task<bool?> RemoveTracksAsync(IReadOnlyList<long> trackIds, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> reanalyze)
+    {
+        var confirmed = await actions.ConfirmAsync(
+            texts.Get(LibraryHealthTextKeys.ConfirmRemoveTitle),
+            texts.Format(LibraryHealthTextKeys.ConfirmRemoveText, LibraryHealthTexts.Number(trackIds.Count)),
+            texts.Get(LibraryHealthTextKeys.ConfirmRemoveButton),
+            texts.Get(LibraryHealthTextKeys.CancelButton));
+
+        if (!confirmed)
+            return null;
+
+        var removed = await actions.RemoveMissingTracksAsync(trackIds);
+
+        if (removed is null)
+            return false;
+
+        if (removed.Value < trackIds.Count)
+        {
+            await reanalyze();
+            return null;
+        }
+
+        return true;
+    }
+
+    public EConsistencyFilter Kind { get; }
+
+    /// <summary>Gets the id of the album, the playlist or the track of the issue.</summary>
+    public long Id { get; }
+
+    public string Title { get; private init; } = string.Empty;
+
+    public string Subtitle { get; private init; } = string.Empty;
+
+    /// <summary>Gets the label of the value the database holds now.</summary>
+    public string FromLabel { get; private init; } = string.Empty;
+
+    /// <summary>Gets the value the database holds now, shown struck through; empty when there is none.</summary>
+    public string FromText { get; private init; } = string.Empty;
+
+    public bool HasFrom => FromText.Length > 0;
+
+    /// <summary>Gets the label of the value found on disk or in the tracks.</summary>
+    public string ToLabel { get; private init; } = string.Empty;
+
+    /// <summary>Gets the value found on disk or in the tracks; empty when there is none.</summary>
+    public string ToText { get; private init; } = string.Empty;
+
+    public bool HasTo => ToText.Length > 0;
+
+    /// <summary>Gets the text of the button that opens the album, the playlist or the track.</summary>
+    public string OpenText { get; private init; } = string.Empty;
+
+    /// <summary>Gets whether the issue has a fix.</summary>
+    public bool CanFix => _fix is not null;
+
+    /// <summary>Gets whether the row has a folder to open.</summary>
+    public bool HasFolder { get; }
+
+    /// <summary>Gets whether the issue was fixed.</summary>
+    [ObservableProperty]
+    public partial bool IsFixed { get; set; }
+
+    /// <summary>Gets the message of the last fix, empty before any.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasStatus))]
+    public partial string StatusText { get; set; } = string.Empty;
+
+    /// <summary>Gets whether a message is shown.</summary>
+    public bool HasStatus => StatusText.Length > 0;
+
+    public IAsyncRelayCommand FixCommand { get; }
+
+    public IRelayCommand OpenCommand { get; }
+
+    public IAsyncRelayCommand OpenFolderCommand { get; }
+
+    /// <summary>Shows the outcome of a fix applied to this row, alone or with others.</summary>
+    /// <param name="outcome"><see langword="null"/> when the user cancelled, otherwise whether the fix was applied.</param>
+    public void ShowOutcome(bool? outcome)
+    {
+        if (outcome is null)
+            return;
+
+        if (outcome.Value)
+        {
+            IsFixed = true;
+            StatusText = _fixedText;
+            _onFixed();
+        }
+        else
+        {
+            StatusText = _texts.Get(LibraryHealthTextKeys.FixFailed);
+        }
+    }
+
+    partial void OnIsFixedChanged(bool value) => FixCommand.NotifyCanExecuteChanged();
+
+    private async Task FixAsync()
+    {
+        if (_fix is null || IsFixed)
+            return;
+
+        ShowOutcome(await _fix());
+    }
+
+    private static string OrDash(string? text) => string.IsNullOrWhiteSpace(text) ? LibraryHealthTexts.Dash : text;
 }
 
 /// <summary>One name of a group of close artist names.</summary>
