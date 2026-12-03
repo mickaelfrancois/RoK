@@ -13,14 +13,15 @@ internal static class TagFieldReader
     private static readonly char[] ComposerSeparators = [';', '/'];
 
     /// <summary>
-    /// Tells which field defines the artist: the album artist when the tag has one, otherwise the performer.
-    /// This is the single rule shared by the import, the tag write and its verification.
+    /// Tells which field defines the artist: the performer when the tag has one, otherwise the album artist.
+    /// The performer comes first because a compilation carries "Various Artists" in its album artist and the real
+    /// artist of each track in its performer. This is the single rule shared by the import, the tag write and its verification.
     /// </summary>
     /// <param name="tag">Combined tag of an open file.</param>
     /// <returns>The field that defines the artist.</returns>
     public static EArtistSource ArtistSource(TagLib.Tag tag)
     {
-        return tag.FirstAlbumArtist is not null ? EArtistSource.AlbumArtist : EArtistSource.Performer;
+        return tag.FirstPerformer is null && tag.FirstAlbumArtist is not null ? EArtistSource.AlbumArtist : EArtistSource.Performer;
     }
 
     /// <summary>

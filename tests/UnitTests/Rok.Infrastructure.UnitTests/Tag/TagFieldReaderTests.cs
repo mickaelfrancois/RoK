@@ -43,6 +43,7 @@ public sealed class TagFieldReaderTests : IDisposable
 
     [MediaFoundationEncoderTheory(AudioFixtureFormat.Mp3, DisplayName = "tag_field_reader_reads_the_artist_like_tag_service")]
     [InlineData(true, true)]
+    [InlineData(true, false)]
     [InlineData(false, true)]
     [InlineData(false, false)]
     public void Read_ShouldReadTheArtistLikeTagService(bool withAlbumArtist, bool withPerformer)
@@ -56,7 +57,7 @@ public sealed class TagFieldReaderTests : IDisposable
         AssertMatchesTagService(path);
 
         using TagLib.File file = TagLib.File.Create(path);
-        string expected = withAlbumArtist ? "Album Artist" : withPerformer ? "Performer-One" : "";
+        string expected = withPerformer ? "Performer-One" : withAlbumArtist ? "Album Artist" : "";
         Assert.Equal(expected, TagFieldReader.Read(file.Tag).Artist);
     }
 

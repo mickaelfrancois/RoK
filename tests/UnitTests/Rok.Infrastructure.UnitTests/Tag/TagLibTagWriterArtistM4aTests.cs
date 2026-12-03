@@ -28,11 +28,11 @@ public sealed class TagLibTagWriterArtistM4aTests : IDisposable
         _tempDir.Delete(recursive: true);
     }
 
-    [MediaFoundationEncoderFact(AudioFixtureFormat.M4a, DisplayName = "m4a_write_artist_replaces_the_album_artist_when_present")]
-    public async Task WriteAsync_ShouldReplaceTheAlbumArtist_WhenPresent()
+    [MediaFoundationEncoderFact(AudioFixtureFormat.M4a, DisplayName = "m4a_write_artist_replaces_the_performer_and_keeps_the_various_artists_album_artist")]
+    public async Task WriteAsync_ShouldReplaceThePerformer_AndKeepTheAlbumArtist()
     {
         // Arrange
-        string path = M4aTagFixture.CreateWithArtists(MusicFolder, EMp4Layout.MoovAfterMdat, [OldArtist], [OldArtist]);
+        string path = M4aTagFixture.CreateWithArtists(MusicFolder, EMp4Layout.MoovAfterMdat, ["Various Artists"], [OldArtist]);
 
         // Act
         TagWriteResult result = await WriteSingleAsync(path, new TagChanges { Artist = NewArtist });
@@ -41,8 +41,8 @@ public sealed class TagLibTagWriterArtistM4aTests : IDisposable
         Assert.Equal(ETagWriteOutcome.Succeeded, result.Outcome);
 
         using TagLib.File file = OpenM4a(path);
-        Assert.Equal([NewArtist], file.Tag.AlbumArtists);
-        Assert.Equal([OldArtist], file.Tag.Performers);
+        Assert.Equal(["Various Artists"], file.Tag.AlbumArtists);
+        Assert.Equal([NewArtist], file.Tag.Performers);
         Assert.Equal(NewArtist, result.Values!.Artist);
     }
 
@@ -72,7 +72,7 @@ public sealed class TagLibTagWriterArtistM4aTests : IDisposable
     {
         // Arrange
         string[] albumArtists = withAlbumArtist ? [OldArtist, "Guest"] : [];
-        string[] performers = withAlbumArtist ? ["Someone"] : [OldArtist, "Guest"];
+        string[] performers = withAlbumArtist ? [] : [OldArtist, "Guest"];
         string path = M4aTagFixture.CreateWithArtists(MusicFolder, EMp4Layout.MoovAfterMdat, albumArtists, performers);
 
         // Act
@@ -86,7 +86,7 @@ public sealed class TagLibTagWriterArtistM4aTests : IDisposable
         if (withAlbumArtist)
         {
             Assert.Equal([NewArtist, "Guest"], file.Tag.AlbumArtists);
-            Assert.Equal(["Someone"], file.Tag.Performers);
+            Assert.Empty(file.Tag.Performers);
         }
         else
         {

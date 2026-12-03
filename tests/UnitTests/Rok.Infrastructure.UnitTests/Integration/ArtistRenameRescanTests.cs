@@ -522,7 +522,7 @@ public sealed class ArtistRenameRescanTests
             _tagWriter = new FailingTagWriter(new TagLibTagWriter(Path.Combine(_root.FullName, "journal"), NullLogger<TagLibTagWriter>.Instance));
             _artistPicture = new ArtistPicture(new DefaultFileSystem(), _options);
 
-            _paths[AlbumArtistFile] = createFile(LibraryFolder, AlbumArtistFile, [oldName], ["Guest performer"]);
+            _paths[AlbumArtistFile] = createFile(LibraryFolder, AlbumArtistFile, ["Various Artists"], [oldName]);
             _paths[PerformerFile] = createFile(LibraryFolder, PerformerFile, [], [oldName]);
             _paths[neighbourName] = createFile(LibraryFolder, neighbourName, [], ["Neighbour artist"]);
         }

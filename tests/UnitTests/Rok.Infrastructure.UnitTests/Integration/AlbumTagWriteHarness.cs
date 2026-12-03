@@ -268,7 +268,7 @@ internal sealed class AlbumTagWriteHarness : IDisposable
 
     public void AddFile(string folderName, string name, string album, string artist, string genre, int year, uint disc = 0, uint trackNumber = 0)
     {
-        _paths[name] = _createFile(Path.Combine(LibraryFolder, folderName), name, album, [artist], ["Guest performer"], genre, (uint)year);
+        _paths[name] = _createFile(Path.Combine(LibraryFolder, folderName), name, album, ["Various Artists"], [artist], genre, (uint)year);
 
         if (disc != 0 || trackNumber != 0)
             SetNumbers(name, disc, trackNumber);
