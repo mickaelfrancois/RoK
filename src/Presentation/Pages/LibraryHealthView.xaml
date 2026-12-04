@@ -56,8 +56,9 @@
         <DataTemplate x:Key="HealthCardTemplate" x:DataType="health:HealthChoiceItem">
             <Button Command="{x:Bind SelectCommand}"
                     HorizontalAlignment="Stretch"
-                    HorizontalContentAlignment="Left"
-                    VerticalContentAlignment="Top"
+                    VerticalAlignment="Stretch"
+                    HorizontalContentAlignment="Stretch"
+                    VerticalContentAlignment="Stretch"
                     Padding="0"
                     MinHeight="44"
                     CornerRadius="8"
@@ -287,7 +288,17 @@
                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                                        HorizontalAlignment="Center"
                                        VerticalAlignment="Bottom"
-                                       Margin="0,0,0,16" />
+                                       Margin="0,0,0,16"
+                                       Visibility="{x:Bind HasStatus, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" />
+                            <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
+                                       Visibility="{x:Bind HasStatus, Mode=OneWay}"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Bottom"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       Margin="12,0,12,12" />
                             <Border CornerRadius="6"
                                     Visibility="{x:Bind HasPicture, Mode=OneWay}">
                                 <Image Source="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
@@ -310,11 +321,6 @@
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    TextTrimming="CharacterEllipsis" />
                     </StackPanel>
-                    <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
-                               Visibility="{x:Bind HasStatus, Mode=OneWay}"
-                               Style="{StaticResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                               TextWrapping="Wrap" />
                     <Button x:Uid="LibraryHealthSearchPictureButton"
                             Style="{StaticResource HealthRowButtonStyle}"
                             HorizontalAlignment="Stretch"
@@ -440,16 +446,22 @@
                                Style="{StaticResource CaptionTextBlockStyle}"
                                HorizontalAlignment="Center"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <TextBlock x:Uid="LibraryHealthDropHint"
-                               Style="{StaticResource CaptionTextBlockStyle}"
-                               HorizontalAlignment="Center"
-                               Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
-                    <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
-                               Visibility="{x:Bind HasStatus, Mode=OneWay}"
-                               Style="{StaticResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                               TextAlignment="Center"
-                               TextWrapping="Wrap" />
+                    <Grid Height="64">
+                        <TextBlock x:Uid="LibraryHealthDropHint"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   HorizontalAlignment="Center"
+                                   Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                   Visibility="{x:Bind HasStatus, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" />
+                        <TextBlock Text="{x:Bind StatusText, Mode=OneWay}"
+                                   Visibility="{x:Bind HasStatus, Mode=OneWay}"
+                                   Style="{StaticResource CaptionTextBlockStyle}"
+                                   Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                   TextAlignment="Center"
+                                   TextWrapping="Wrap"
+                                   MaxLines="4"
+                                   TextTrimming="CharacterEllipsis"
+                                   ToolTipService.ToolTip="{x:Bind StatusText, Mode=OneWay}" />
+                    </Grid>
                     <Grid ColumnSpacing="6">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
