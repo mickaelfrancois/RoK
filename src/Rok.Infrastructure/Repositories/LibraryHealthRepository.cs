@@ -12,8 +12,6 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
     internal const string TracksSql = """
         SELECT t.id AS Id, t.title AS Title, t.artistId AS ArtistId, ar.name AS ArtistName,
                t.albumId AS AlbumId, al.name AS AlbumName,
-               COALESCE(al.isBestof, 0) AS AlbumIsBestOf, COALESCE(al.isLive, 0) AS AlbumIsLive,
-               COALESCE(al.isCompilation, 0) AS AlbumIsCompilation, t.isLive AS IsLive,
                t.duration AS Duration, t.musicFile AS MusicFile, t.bitrate AS Bitrate, t.size AS Size,
                t.sampleRate AS SampleRate, t.bitsPerSample AS BitsPerSample,
                t.trackNumber AS TrackNumber, t.genreId AS GenreId
@@ -66,10 +64,6 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
                 r.ArtistName,
                 r.AlbumId,
                 r.AlbumName,
-                r.AlbumIsBestOf,
-                r.AlbumIsLive,
-                r.AlbumIsCompilation,
-                r.IsLive,
                 r.Duration,
                 r.MusicFile ?? string.Empty,
                 r.Bitrate,
@@ -134,14 +128,6 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
         public long? AlbumId { get; set; }
 
         public string? AlbumName { get; set; }
-
-        public bool AlbumIsBestOf { get; set; }
-
-        public bool AlbumIsLive { get; set; }
-
-        public bool AlbumIsCompilation { get; set; }
-
-        public bool IsLive { get; set; }
 
         public long Duration { get; set; }
 

@@ -6,10 +6,11 @@ using RelayCommand = CommunityToolkit.Mvvm.Input.RelayCommand;
 
 namespace Rok.ViewModels.LibraryHealth;
 
-/// <summary>The five lists of the library health screen.</summary>
+/// <summary>The six lists of the library health screen, in the order of their cards.</summary>
 public enum ELibraryHealthSection
 {
     Duplicates,
+    Quality,
     Covers,
     Tags,
     Artists,
@@ -121,6 +122,58 @@ public sealed class DuplicateFileItem
     public IAsyncRelayCommand OpenFolderCommand { get; }
 }
 
+/// <summary>An album holding files of poor quality.</summary>
+public sealed class LowQualityAlbumItem
+{
+    /// <summary>Creates the item.</summary>
+    /// <param name="album">The report row.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions of the row.</param>
+    public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions)
+    {
+        Kind = album.Kind;
+        AlbumId = album.AlbumId;
+        Title = string.IsNullOrWhiteSpace(album.AlbumName) ? texts.Get(LibraryHealthTextKeys.NoAlbum) : album.AlbumName;
+        Subtitle = texts.QualitySubtitle(album.IsCompilation ? texts.Get(LibraryHealthTextKeys.Compilation) : album.ArtistName, album.AffectedCount, album.TrackCount, album.MinKbps, album.MaxKbps);
+        OpenAlbumText = texts.Get(album.AlbumId.HasValue ? LibraryHealthTextKeys.OpenAlbumTip : LibraryHealthTextKeys.OpenArtistTip);
+        OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
+
+        var firstPath = album.Tracks.Count > 0 ? album.Tracks[0].Path : null;
+
+        OpenAlbumCommand = new RelayCommand(
+            () =>
+            {
+                if (album.AlbumId is { } albumId)
+                    actions.OpenAlbum(albumId);
+                else if (album.ArtistId is { } artistId)
+                    actions.OpenArtist(artistId);
+            },
+            () => album.AlbumId.HasValue || album.ArtistId.HasValue);
+        OpenFolderCommand = new AsyncRelayCommand(
+            async () => _ = await actions.RevealFileAsync(firstPath!),
+            () => !string.IsNullOrWhiteSpace(firstPath));
+    }
+
+    public EQualityIssueKind Kind { get; }
+
+    public long? AlbumId { get; }
+
+    /// <summary>Gets the album name, or the "without album" text.</summary>
+    public string Title { get; }
+
+    public string Subtitle { get; }
+
+    /// <summary>Gets the tooltip of the icon-only button that opens the album.</summary>
+    public string OpenAlbumText { get; }
+
+    /// <summary>Gets the tooltip of the icon-only button that opens the folder of the first affected file.</summary>
+    public string OpenFolderText { get; }
+
+    public IRelayCommand OpenAlbumCommand { get; }
+
+    public IAsyncRelayCommand OpenFolderCommand { get; }
+}
+
 /// <summary>A duplicate group: tracks with the same artist, title and duration.</summary>
 public sealed class DuplicateGroupItem
 {
@@ -131,9 +184,8 @@ public sealed class DuplicateGroupItem
     public DuplicateGroupItem(DuplicateGroup group, LibraryHealthTexts texts, ILibraryHealthActions actions)
     {
         Title = group.Title;
-        Category = group.Category;
         ArtistId = group.ArtistId;
-        Subtitle = texts.GroupSubtitle(group.ArtistName, group.Files.Count, group.Category);
+        Subtitle = texts.GroupSubtitle(group.ArtistName, group.Files.Count);
         Files = [.. group.Files.Select(file => new DuplicateFileItem(file, texts, actions))];
         OpenArtistCommand = new RelayCommand(() => actions.OpenArtist(group.ArtistId));
     }
@@ -141,8 +193,6 @@ public sealed class DuplicateGroupItem
     public string Title { get; }
 
     public string Subtitle { get; }
-
-    public EDuplicateCategory Category { get; }
 
     public long ArtistId { get; }
 

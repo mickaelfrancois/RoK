@@ -22,7 +22,7 @@ public class GetLibraryHealthRequestHandlerTests
 
     private static HealthTrackRow Track(long id = 1, int? trackNumber = 1, long? genreId = 1, long? albumId = 1, string file = "C:\\music\\album\\a.mp3")
     {
-        return new HealthTrackRow(id, "Title", 1, "Artist", albumId, "Album", false, false, false, false, 200, file, 320, 1000, 44100, 16, trackNumber, genreId);
+        return new HealthTrackRow(id, "Title", 1, "Artist", albumId, "Album", 200, file, 320_000, 1000, 44100, 16, trackNumber, genreId);
     }
 
     private static HealthAlbumRow Album(long id = 1, string path = "C:\\music\\album", int? year = 2000, long? genreId = 1, int trackCount = 1)
@@ -278,5 +278,25 @@ public class GetLibraryHealthRequestHandlerTests
 
         // Assert
         Assert.Equal(2, report.TotalTracks);
+    }
+
+    [Fact(DisplayName = "handler_reports_albums_with_low_quality_files")]
+    public async Task Handle_LowBitrateTracks_AreReportedByAlbum()
+    {
+        // Arrange
+        var low = new HealthTrackRow(1, "Low", 1, "Artist", 1, "Album", 200, "a.mp3", 96_000, 1000, 0, 0, 1, 1);
+        var good = new HealthTrackRow(2, "Good", 1, "Artist", 1, "Album", 200, "b.mp3", 320_000, 1000, 0, 0, 2, 1);
+        var handler = CreateHandler(tracks: [low, good]);
+
+        // Act
+        var report = await handler.Handle(new GetLibraryHealthRequest(), CancellationToken.None);
+
+        // Assert
+        var album = Assert.Single(report.LowQualityAlbums);
+        Assert.Equal(EQualityIssueKind.Low, album.Kind);
+        Assert.Equal(1, album.AlbumId);
+        Assert.Equal(2, album.TrackCount);
+        Assert.Equal(96, album.MinKbps);
+        Assert.Equal(1, Assert.Single(album.Tracks).TrackId);
     }
 }

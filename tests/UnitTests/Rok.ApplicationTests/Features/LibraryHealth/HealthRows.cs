@@ -10,12 +10,8 @@ internal static class HealthRows
         string title = "Song",
         long duration = 200,
         long? albumId = null,
-        bool albumIsBestOf = false,
-        bool albumIsLive = false,
-        bool albumIsCompilation = false,
-        bool isLive = false,
         string file = "a.mp3",
-        int bitrate = 320,
+        int bitrate = 320_000,
         long size = 8_000_000)
     {
         return new HealthTrackRow(
@@ -25,10 +21,6 @@ internal static class HealthRows
             "Artist",
             albumId,
             albumId.HasValue ? $"Album {albumId}" : null,
-            albumIsBestOf,
-            albumIsLive,
-            albumIsCompilation,
-            isLive,
             duration,
             file,
             bitrate,

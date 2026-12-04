@@ -33,6 +33,7 @@ public sealed class GetLibraryHealthRequestHandler(
         cancellationToken.ThrowIfCancellationRequested();
 
         var duplicates = DuplicateTrackGrouper.Group(tracks);
+        var lowQualityAlbums = TrackQualityClassifier.FindAlbums(tracks, albums);
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -75,7 +76,8 @@ public sealed class GetLibraryHealthRequestHandler(
             movedFolders,
             trackCountMismatches,
             playlistsWithMissingTracks,
-            missingFiles);
+            missingFiles,
+            lowQualityAlbums);
     }
 
     private (List<MissingCoverAlbum> MissingCovers, List<ArtistWithoutPhoto> ArtistsWithoutPhoto) CheckPictures(

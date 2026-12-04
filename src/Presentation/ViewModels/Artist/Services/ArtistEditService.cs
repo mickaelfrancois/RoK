@@ -1,11 +1,12 @@
 ﻿using System.Globalization;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
+using Rok.Application.Interfaces.Pictures;
 
 namespace Rok.ViewModels.Artist.Services;
 
 /// <summary>Edits an artist: its fields, its name through the rename dialogs, and its merge with another artist.</summary>
-public class ArtistEditService(IMediator mediator, IDialogService dialogService, IAppOptions appOptions, IStringResourceProvider strings, ILogger<ArtistEditService> logger)
+public class ArtistEditService(IMediator mediator, IDialogService dialogService, IAppOptions appOptions, IStringResourceProvider strings, IArtistPictureService artistPictures, ILogger<ArtistEditService> logger)
 {
     private const int MaxSuggestions = 8;
     private const int MinYear = 1000;
@@ -240,7 +241,39 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         return new ArtistMergeDialogActions(
             PreviewMergeAsync,
             (sourceId, targetId, progress) => TryMergeAsync(sourceId, targetId, session, progress),
-            text => SearchArtistsAsync(session, displayedArtistId, text));
+            text => SearchArtistsAsync(session, displayedArtistId, text),
+            PicturePath,
+            OfficialNameAsync);
+    }
+
+    private string? PicturePath(string artistName)
+    {
+        try
+        {
+            return artistPictures.PictureExists(artistName) ? artistPictures.GetPictureFilePath(artistName) : null;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to find the picture of artist {ArtistName}", artistName);
+
+            return null;
+        }
+    }
+
+    private async Task<string?> OfficialNameAsync(string musicBrainzId)
+    {
+        try
+        {
+            Result<string> result = await mediator.Send(new GetArtistOfficialNameRequest(musicBrainzId));
+
+            return result.IsSuccess ? result.Value : null;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to get the official name of artist {MusicBrainzId}", musicBrainzId);
+
+            return null;
+        }
     }
 
     private async Task<ArtistMergePreviewAttempt> PreviewMergeAsync(long sourceId, long targetId)

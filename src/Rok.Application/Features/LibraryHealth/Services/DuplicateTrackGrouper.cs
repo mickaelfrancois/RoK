@@ -2,7 +2,10 @@ using Rok.Application.Features.LibraryHealth.Rows;
 
 namespace Rok.Application.Features.LibraryHealth.Services;
 
-/// <summary>Groups tracks sharing an artist, a title and a duration within two seconds.</summary>
+/// <summary>
+/// Groups tracks sharing an artist, a title and a duration within two seconds, keeping only the groups
+/// where at least two files belong to the same album.
+/// </summary>
 public static class DuplicateTrackGrouper
 {
     private const long MaxDurationGap = 2;
@@ -41,7 +44,7 @@ public static class DuplicateTrackGrouper
 
             foreach (var members in SplitByDuration(bucket))
             {
-                if (members.Count >= 2)
+                if (members.Count >= 2 && HasTwoFilesInSameAlbum(members))
                 {
                     groups.Add(BuildGroup(members));
                 }
@@ -97,23 +100,14 @@ public static class DuplicateTrackGrouper
                 bestId == t.Id))
             .ToList();
 
-        return new DuplicateGroup(first.Title.Trim(), first.ArtistId!.Value, first.ArtistName, Classify(members), files);
+        return new DuplicateGroup(first.Title.Trim(), first.ArtistId!.Value, first.ArtistName, files);
     }
 
-    private static EDuplicateCategory Classify(List<HealthTrackRow> members)
+    private static bool HasTwoFilesInSameAlbum(List<HealthTrackRow> members)
     {
-        var sameAlbum = members
+        return members
             .Where(t => t.AlbumId.HasValue)
             .GroupBy(t => t.AlbumId)
             .Any(g => g.Count() >= 2);
-
-        if (sameAlbum)
-        {
-            return EDuplicateCategory.SameAlbum;
-        }
-
-        var special = members.Any(t => t.AlbumIsBestOf || t.AlbumIsLive || t.AlbumIsCompilation || t.IsLive);
-
-        return special ? EDuplicateCategory.BestOfLiveCompilation : EDuplicateCategory.OtherAlbums;
     }
 }

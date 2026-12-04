@@ -7,7 +7,7 @@ public class MovedAlbumFolderFinderTests
 {
     private static HealthTrackRow Track(long albumId, string file)
     {
-        return new HealthTrackRow(1, "Title", 1, "Artist", albumId, "Album", false, false, false, false, 200, file, 320, 1000, 44100, 16, 1, 1);
+        return new HealthTrackRow(1, "Title", 1, "Artist", albumId, "Album", 200, file, 320_000, 1000, 44100, 16, 1, 1);
     }
 
     private static HealthAlbumRow Album(long id, string path)

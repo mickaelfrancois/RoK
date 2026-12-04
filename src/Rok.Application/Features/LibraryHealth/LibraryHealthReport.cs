@@ -1,19 +1,24 @@
 namespace Rok.Application.Features.LibraryHealth;
 
-/// <summary>Why the tracks of a duplicate group coexist.</summary>
-public enum EDuplicateCategory
-{
-    SameAlbum,
-    OtherAlbums,
-    BestOfLiveCompilation
-}
-
 /// <summary>Kind of missing tag reported by <see cref="IncompleteTagItem"/>.</summary>
 public enum EIncompleteTagKind
 {
     MissingTrackNumber,
     MissingAlbumYear,
     MissingGenre
+}
+
+/// <summary>Kind of poor quality reported by <see cref="LowQualityAlbum"/>.</summary>
+public enum EQualityIssueKind
+{
+    /// <summary>Lossy file under 128 kb/s.</summary>
+    Low,
+
+    /// <summary>Lossy file at exactly 128 kb/s.</summary>
+    Medium,
+
+    /// <summary>Lossless file under 200 kb/s.</summary>
+    SuspectLossless
 }
 
 /// <summary>Confidence of an artist name match.</summary>
@@ -37,13 +42,54 @@ public sealed record DuplicateFile(
     int BitsPerSample,
     bool IsBest);
 
-/// <summary>Tracks sharing an artist, a title and a duration within two seconds.</summary>
+/// <summary>
+/// Tracks sharing an artist, a title and a duration within two seconds, at least two of them in the same album.
+/// Files of the group found in other albums are listed too.
+/// </summary>
 public sealed record DuplicateGroup(
     string Title,
     long ArtistId,
     string? ArtistName,
-    EDuplicateCategory Category,
     IReadOnlyList<DuplicateFile> Files);
+
+/// <summary>Track of a <see cref="LowQualityAlbum"/> whose file has the quality issue of the album row.</summary>
+/// <param name="TrackId">The track.</param>
+/// <param name="Title">The title of the track.</param>
+/// <param name="Path">The file of the track.</param>
+/// <param name="Kbps">The bitrate of the file, in kilobits per second.</param>
+public sealed record LowQualityTrack(
+    long TrackId,
+    string Title,
+    string Path,
+    int Kbps);
+
+/// <summary>Album holding files of poor quality. Tracks without album are gathered in one row without album.</summary>
+/// <param name="Kind">The quality issue of the row.</param>
+/// <param name="AlbumId">The album, or <see langword="null"/> for the tracks without album.</param>
+/// <param name="AlbumName">The name of the album.</param>
+/// <param name="ArtistId">The artist of the album; for the tracks without album, the artist of most of them.</param>
+/// <param name="ArtistName">The name of that artist.</param>
+/// <param name="IsCompilation">Whether the album is a compilation, an album without an artist of its own.</param>
+/// <param name="TrackCount">The number of analysed tracks of the album.</param>
+/// <param name="AffectedCount">The number of its tracks with the issue.</param>
+/// <param name="MinKbps">The lowest bitrate among those tracks, in kilobits per second.</param>
+/// <param name="MaxKbps">
+/// The highest bitrate among the album tracks of the same kind of file (lossy or lossless), in kilobits per second.
+/// A variable bitrate file counts with its average bitrate.
+/// </param>
+/// <param name="Tracks">The tracks with the issue.</param>
+public sealed record LowQualityAlbum(
+    EQualityIssueKind Kind,
+    long? AlbumId,
+    string? AlbumName,
+    long? ArtistId,
+    string? ArtistName,
+    bool IsCompilation,
+    int TrackCount,
+    int AffectedCount,
+    int MinKbps,
+    int MaxKbps,
+    IReadOnlyList<LowQualityTrack> Tracks);
 
 /// <summary>Album whose folder has no cover file.</summary>
 public sealed record MissingCoverAlbum(
@@ -148,4 +194,5 @@ public sealed record LibraryHealthReport(
     IReadOnlyList<MovedAlbumFolder> MovedAlbumFolders,
     IReadOnlyList<AlbumTrackCountMismatch> TrackCountMismatches,
     IReadOnlyList<PlaylistWithMissingTracks> PlaylistsWithMissingTracks,
-    IReadOnlyList<MissingTrackFile> MissingTrackFiles);
+    IReadOnlyList<MissingTrackFile> MissingTrackFiles,
+    IReadOnlyList<LowQualityAlbum> LowQualityAlbums);

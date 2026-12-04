@@ -16,6 +16,10 @@ namespace Rok.Application.Features.Artists.Merge;
 /// <param name="Blockers">Reasons the merge cannot start. Empty when it can.</param>
 /// <param name="Playlists">Smart playlists whose result can change.</param>
 /// <param name="Picture">Which artist picture survives.</param>
+/// <param name="SourceCard">The artist that disappears, as shown side by side.</param>
+/// <param name="TargetCard">The artist that stays, as shown side by side.</param>
+/// <param name="Evidence">What hints that the two artists are the same one.</param>
+/// <param name="UpdatedAlbums">Albums whose files are rewritten, by name.</param>
 public sealed record ArtistMergePreview(
     long SourceId,
     string SourceName,
@@ -27,4 +31,8 @@ public sealed record ArtistMergePreview(
     IReadOnlyList<ArtistMergeFieldConflict> Conflicts,
     IReadOnlyList<ArtistRenameBlocker> Blockers,
     IReadOnlyList<SmartPlaylistMergeImpact> Playlists,
-    EArtistMergePicture Picture);
+    EArtistMergePicture Picture,
+    ArtistMergeCard SourceCard,
+    ArtistMergeCard TargetCard,
+    ArtistMergeEvidence Evidence,
+    IReadOnlyList<ArtistMergeUpdatedAlbum> UpdatedAlbums);

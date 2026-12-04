@@ -7,7 +7,7 @@ public class LibraryConsistencyCheckerTests
 {
     private static HealthTrackRow Track(long id, long? albumId, string file = "D:\\Music\\Album\\01.mp3")
     {
-        return new HealthTrackRow(id, "Title " + id, 1, "Artist", albumId, "Album", false, false, false, false, 200, file, 320, 1000, 44100, 16, 1, 1);
+        return new HealthTrackRow(id, "Title " + id, 1, "Artist", albumId, "Album", 200, file, 320_000, 1000, 44100, 16, 1, 1);
     }
 
     private static HealthAlbumRow Album(long id, int trackCount, string name = "Album")

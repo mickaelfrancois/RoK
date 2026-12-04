@@ -1,0 +1,89 @@
+<UserControl x:Class="Rok.Dialogs.ArtistMergeCardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Spacing="4">
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <Grid x:Name="PictureFrame"
+                  Width="72"
+                  Height="72"
+                  VerticalAlignment="Top"
+                  CornerRadius="8"
+                  Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
+                <FontIcon x:Name="PicturePlaceholder"
+                          Glyph="&#xE77B;"
+                          FontSize="32"
+                          Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
+                <Image x:Name="PictureImage"
+                       Stretch="UniformToFill"
+                       Visibility="Collapsed" />
+            </Grid>
+
+            <StackPanel Grid.Column="1"
+                        Spacing="2">
+                <TextBlock x:Name="NameText"
+                           Style="{StaticResource BodyStrongTextBlockStyle}"
+                           TextWrapping="Wrap"
+                           IsTextSelectionEnabled="True" />
+
+                <StackPanel x:Name="OfficialNamePanel"
+                            Orientation="Horizontal"
+                            Spacing="6"
+                            Visibility="Collapsed">
+                    <TextBlock x:Name="OfficialNameText"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               TextWrapping="Wrap"
+                               IsTextSelectionEnabled="True" />
+                    <FontIcon x:Name="OfficialNameWarning"
+                              Glyph="&#xE7BA;"
+                              FontSize="14"
+                              Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                              Visibility="Collapsed" />
+                </StackPanel>
+
+                <TextBlock x:Name="CountsText"
+                           TextWrapping="Wrap" />
+
+                <TextBlock x:Name="AlbumsText"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Name="GenreText"
+                   TextWrapping="Wrap" />
+
+        <TextBlock x:Name="CountryText"
+                   TextWrapping="Wrap" />
+
+        <TextBlock x:Name="FormedYearText"
+                   TextWrapping="Wrap" />
+
+        <TextBlock x:Name="LifeYearsText"
+                   TextWrapping="Wrap" />
+
+        <TextBlock x:Name="BiographyText"
+                   Style="{StaticResource CaptionTextBlockStyle}"
+                   TextWrapping="Wrap"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis" />
+
+        <HyperlinkButton x:Name="MusicBrainzLink"
+                         Padding="0"
+                         FontSize="12"
+                         Visibility="Collapsed" />
+
+        <TextBlock x:Name="NotEnrichedText"
+                   Style="{StaticResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                   Visibility="Collapsed" />
+    </StackPanel>
+</UserControl>

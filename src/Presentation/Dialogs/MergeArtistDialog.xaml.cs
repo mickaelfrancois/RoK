@@ -1,4 +1,5 @@
 using System.Globalization;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
@@ -11,6 +12,7 @@ public sealed partial class MergeArtistDialog : ContentDialog
     private readonly ResourceLoader _resourceLoader;
     private readonly ArtistMergeDialogActions _actions;
     private readonly ArtistMergeChoice _first;
+    private readonly Dictionary<string, Task<string?>> _officialNames = new(StringComparer.OrdinalIgnoreCase);
 
     private ArtistMergeChoice? _second;
     private bool _keepFirst;
@@ -52,8 +54,8 @@ public sealed partial class MergeArtistDialog : ContentDialog
             OtherBox.Visibility = Visibility.Visible;
         }
 
-        KeepHeader.Text = Localize(ArtistMergeTextKeys.KeepHeader);
-        KeepFirstButton.Content = _first.Name;
+        KeepFirstButton.Content = Localize(ArtistMergeTextKeys.KeepThis);
+        KeepSecondButton.Content = Localize(ArtistMergeTextKeys.KeepThis);
         ShowKeepChoice();
     }
 
@@ -148,16 +150,16 @@ public sealed partial class MergeArtistDialog : ContentDialog
     {
         if (_second is null)
         {
-            KeepPanel.Visibility = Visibility.Collapsed;
+            ColumnsGrid.Visibility = Visibility.Collapsed;
             return;
         }
 
         _isUpdatingChoice = true;
 
-        KeepSecondButton.Content = _second.Name;
         KeepFirstButton.IsChecked = _keepFirst;
         KeepSecondButton.IsChecked = !_keepFirst;
-        KeepPanel.Visibility = Visibility.Visible;
+        ColumnsGrid.Visibility = Visibility.Visible;
+        ResetColumns();
 
         _isUpdatingChoice = false;
     }
@@ -237,30 +239,179 @@ public sealed partial class MergeArtistDialog : ContentDialog
 
         ShowPreview(attempt.Preview);
         IsPrimaryButtonEnabled = attempt.Preview.Blockers.Count == 0;
+
+        await ShowOfficialNamesAsync(attempt.Preview, version);
     }
 
     private void ShowPreview(ArtistMergePreview preview)
     {
         SummaryText.Text = ArtistMergeTexts.Summary(preview, Localize);
         CountsText.Text = ArtistMergeTexts.Counts(preview, Localize);
+        ShowUpdatedAlbums(preview.UpdatedAlbums);
 
         ShowSection(ArtistMergeTextKeys.BlockersHeader, ArtistRenameTexts.BlockerLines(preview.Blockers, Localize), clear: true);
-        ShowSection(ArtistMergeTextKeys.AlbumsHeader, ArtistMergeTexts.AlbumLines(preview, Localize), clear: false);
-        ShowSection(ArtistMergeTextKeys.ConflictsHeader, ArtistMergeTexts.ConflictLines(preview, Localize), clear: false);
         ShowSection(ArtistMergeTextKeys.PlaylistsHeader, ArtistMergeTexts.PlaylistLines(preview, Localize), clear: false);
 
-        string? picture = ArtistMergeTexts.PictureLine(preview, Localize);
+        ShowEvidence(preview.Evidence);
+        ShowColumns(preview);
+    }
 
-        if (picture is not null)
-            AddLine(picture, isHeader: false);
+    private void ShowUpdatedAlbums(IReadOnlyList<ArtistMergeUpdatedAlbum> albums)
+    {
+        ChangesHeaderText.Text = Localize(ArtistMergeTextKeys.ChangesHeader);
+        UpdatedAlbumsPanel.Children.Clear();
+
+        foreach (ArtistMergeUpdatedAlbum album in albums)
+            UpdatedAlbumsPanel.Children.Add(UpdatedAlbumRow(album));
+
+        ChangesBorder.Visibility = Visibility.Visible;
+    }
+
+    private Grid UpdatedAlbumRow(ArtistMergeUpdatedAlbum album)
+    {
+        Grid row = new() { ColumnSpacing = 8 };
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+        FontIcon icon = new() { Glyph = "", FontSize = 14, VerticalAlignment = VerticalAlignment.Center };
+        TextBlock name = new()
+        {
+            Text = ArtistMergeTexts.UpdatedAlbumName(album, Localize),
+            TextTrimming = TextTrimming.CharacterEllipsis,
+            VerticalAlignment = VerticalAlignment.Center,
+            FontStyle = album.Name is null ? Windows.UI.Text.FontStyle.Italic : Windows.UI.Text.FontStyle.Normal
+        };
+        TextBlock tracks = new()
+        {
+            Text = ArtistMergeTexts.UpdatedAlbumTracks(album, Localize),
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["TextFillColorSecondaryBrush"]
+        };
+
+        Grid.SetColumn(name, 1);
+        Grid.SetColumn(tracks, 3);
+        row.Children.Add(icon);
+        row.Children.Add(name);
+        row.Children.Add(tracks);
+
+        if (album.JoinsExistingAlbum)
+        {
+            Border badge = new()
+            {
+                Padding = new Thickness(6, 1, 6, 1),
+                CornerRadius = new CornerRadius(4),
+                VerticalAlignment = VerticalAlignment.Center,
+                Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["AccentFillColorDefaultBrush"],
+                Child = new TextBlock
+                {
+                    Text = Localize(ArtistMergeTextKeys.JoinsAlbum),
+                    Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["CaptionTextBlockStyle"],
+                    Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"]
+                }
+            };
+
+            Grid.SetColumn(badge, 2);
+            row.Children.Add(badge);
+        }
+
+        return row;
+    }
+
+    private void ShowEvidence(ArtistMergeEvidence evidence)
+    {
+        string? message = ArtistMergeTexts.Evidence(evidence, Localize);
+
+        if (message is null)
+        {
+            EvidenceBar.IsOpen = false;
+            return;
+        }
+
+        EvidenceBar.Severity = evidence.Likeness == EArtistMergeLikeness.Probable ? InfoBarSeverity.Success : InfoBarSeverity.Informational;
+        EvidenceBar.Message = message;
+        EvidenceBar.IsOpen = true;
+    }
+
+    private void ShowColumns(ArtistMergePreview preview)
+    {
+        ArtistMergeCard firstCard = preview.SourceCard.Id == _first.Id ? preview.SourceCard : preview.TargetCard;
+        ArtistMergeCard secondCard = preview.SourceCard.Id == _first.Id ? preview.TargetCard : preview.SourceCard;
+        string? firstPicture = _actions.PicturePath(firstCard.Name);
+        string? secondPicture = _actions.PicturePath(secondCard.Name);
+
+        (ArtistMergeColumn first, ArtistMergeColumn second) = ArtistMergeComparison.Columns(preview, _first.Id, firstPicture is not null, secondPicture is not null);
+
+        FirstCard.Show(first, firstPicture, Localize);
+        SecondCard.Show(second, secondPicture, Localize);
+        HighlightKept(first.IsKept);
+    }
+
+    private async Task ShowOfficialNamesAsync(ArtistMergePreview preview, int version)
+    {
+        List<(ArtistMergeCard Card, Task<string?> OfficialName)> requests = [];
+
+        foreach (ArtistMergeCard card in new[] { preview.SourceCard, preview.TargetCard })
+        {
+            if (string.IsNullOrWhiteSpace(card.MusicBrainzId))
+                continue;
+
+            string musicBrainzId = card.MusicBrainzId.Trim();
+
+            if (!_officialNames.TryGetValue(musicBrainzId, out Task<string?>? officialName))
+            {
+                officialName = _actions.OfficialNameAsync(musicBrainzId);
+                _officialNames[musicBrainzId] = officialName;
+            }
+
+            requests.Add((card, officialName));
+        }
+
+        foreach ((ArtistMergeCard card, Task<string?> officialName) in requests)
+        {
+            string? name = await officialName;
+
+            if (version != _previewVersion)
+                return;
+
+            ArtistMergeCardView view = card.Id == _first.Id ? FirstCard : SecondCard;
+            view.ShowOfficialName(card.Name, name, Localize);
+        }
+    }
+
+    private void HighlightKept(bool isFirstKept)
+    {
+        Style column = (Style)Resources["MergeColumnStyle"];
+        Style kept = (Style)Resources["KeptMergeColumnStyle"];
+
+        FirstColumnBorder.Style = isFirstKept ? kept : column;
+        SecondColumnBorder.Style = isFirstKept ? column : kept;
+    }
+
+    private void ResetColumns()
+    {
+        string keepThis = Localize(ArtistMergeTextKeys.KeepThis);
+
+        FirstCard.Reset(_first.Name);
+        SecondCard.Reset(_second?.Name ?? string.Empty);
+        AutomationProperties.SetName(KeepFirstButton, $"{keepThis} {_first.Name}");
+        AutomationProperties.SetName(KeepSecondButton, $"{keepThis} {_second?.Name}");
+        HighlightKept(_keepFirst);
     }
 
     private void ClearDetails()
     {
         SummaryText.Text = string.Empty;
         CountsText.Text = string.Empty;
+        UpdatedAlbumsPanel.Children.Clear();
+        ChangesBorder.Visibility = Visibility.Collapsed;
         DetailPanel.Children.Clear();
         DetailScroll.Visibility = Visibility.Collapsed;
+        EvidenceBar.IsOpen = false;
+
+        if (_second is not null)
+            ResetColumns();
     }
 
     private void ShowSection(string headerKey, IReadOnlyList<string> lines, bool clear)

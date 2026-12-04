@@ -3,6 +3,7 @@ using Moq;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Pictures;
 using Rok.Services;
 using Rok.ViewModels.Artist.Services;
 
@@ -14,6 +15,7 @@ public class ArtistEditServiceMergePairTests
     private readonly Mock<IDialogService> _dialogService = new();
     private readonly Mock<IAppOptions> _appOptions = new();
     private readonly Mock<IStringResourceProvider> _strings = new();
+    private readonly Mock<IArtistPictureService> _artistPictures = new();
 
     private readonly ArtistMergeChoice _first = new(7, "Lavillier");
     private readonly ArtistMergeChoice _second = new(9, "Lavilliers");
@@ -23,7 +25,7 @@ public class ArtistEditServiceMergePairTests
         _appOptions.SetupGet(options => options.WriteTagsEnabled).Returns(writeTagsEnabled);
         _strings.Setup(strings => strings.GetString(It.IsAny<string>())).Returns<string>(key => key);
 
-        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, NullLogger<ArtistEditService>.Instance);
+        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, NullLogger<ArtistEditService>.Instance);
     }
 
     private void VerifyNoDialog()

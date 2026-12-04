@@ -214,6 +214,47 @@
             </Border>
         </DataTemplate>
 
+        <DataTemplate x:Key="HealthQualityAlbumTemplate" x:DataType="health:LowQualityAlbumItem">
+            <Border Style="{StaticResource HealthCardStyle}">
+                <StackPanel>
+                    <Grid Padding="16,14" ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{x:Bind Title}"
+                                       FontSize="15"
+                                       FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind Subtitle}"
+                                       Style="{StaticResource CaptionTextBlockStyle}"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                            <Button Style="{StaticResource HealthRowButtonStyle}"
+                                    Padding="0"
+                                    Width="36"
+                                    ToolTipService.ToolTip="{x:Bind OpenAlbumText}"
+                                    AutomationProperties.Name="{x:Bind OpenAlbumText}"
+                                    Command="{x:Bind OpenAlbumCommand}">
+                                <FontIcon Glyph="&#xE93C;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            </Button>
+                            <Button Style="{StaticResource HealthRowButtonStyle}"
+                                    Padding="0"
+                                    Width="36"
+                                    ToolTipService.ToolTip="{x:Bind OpenFolderText}"
+                                    AutomationProperties.Name="{x:Bind OpenFolderText}"
+                                    Command="{x:Bind OpenFolderCommand}">
+                                <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
         <DataTemplate x:Key="HealthCoverTemplate" x:DataType="health:MissingCoverItem">
             <Border Style="{StaticResource HealthCardStyle}"
                     Width="224"
@@ -663,25 +704,9 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
 
-                <Grid ColumnSpacing="12">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <ItemsControl ItemsSource="{x:Bind ViewModel.DuplicatePills}"
-                                  ItemTemplate="{StaticResource HealthPillTemplate}">
-                        <ItemsControl.ItemsPanel>
-                            <ItemsPanelTemplate>
-                                <controls:WrapPanel Orientation="Horizontal" HorizontalSpacing="8" VerticalSpacing="8" />
-                            </ItemsPanelTemplate>
-                        </ItemsControl.ItemsPanel>
-                    </ItemsControl>
-                    <TextBlock Grid.Column="1"
-                               x:Uid="LibraryHealthDuplicatesRule"
-                               Style="{StaticResource CaptionTextBlockStyle}"
-                               Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                               VerticalAlignment="Center" />
-                </Grid>
+                <TextBlock x:Uid="LibraryHealthDuplicatesRule"
+                           Style="{StaticResource CaptionTextBlockStyle}"
+                           Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 
                 <TextBlock Grid.Row="1"
                            Text="{x:Bind ViewModel.HelpText, Mode=OneWay}"
@@ -725,6 +750,60 @@
                            Style="{StaticResource CaptionTextBlockStyle}"
                            Foreground="{ThemeResource TextFillColorTertiaryBrush}"
                            TextWrapping="Wrap" />
+            </Grid>
+
+            <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowQuality, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <ItemsControl ItemsSource="{x:Bind ViewModel.QualityPills}"
+                              ItemTemplate="{StaticResource HealthPillTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <controls:WrapPanel Orientation="Horizontal" HorizontalSpacing="8" VerticalSpacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <TextBlock Grid.Row="1"
+                           Text="{x:Bind ViewModel.HelpText, Mode=OneWay}"
+                           FontSize="13"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           TextWrapping="Wrap" />
+
+                <Grid Grid.Row="2">
+                    <ListView x:Name="QualityList" ItemsSource="{x:Bind ViewModel.CurrentLowQualityAlbums}"
+                              ItemTemplate="{StaticResource HealthQualityAlbumTemplate}"
+                              SelectionMode="None"
+                              IsItemClickEnabled="False">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                <Setter Property="Padding" Value="0" />
+                                <Setter Property="Margin" Value="0,0,0,12" />
+                                <Setter Property="MinHeight" Value="0" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+                    </ListView>
+
+                    <Border Style="{StaticResource HealthCardStyle}"
+                            Padding="32"
+                            VerticalAlignment="Top"
+                            Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="10" HorizontalAlignment="Center">
+                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
+                                       HorizontalAlignment="Center"
+                                       TextAlignment="Center"
+                                       TextWrapping="Wrap"
+                                       MaxWidth="520"
+                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
             </Grid>
 
             <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowCovers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">

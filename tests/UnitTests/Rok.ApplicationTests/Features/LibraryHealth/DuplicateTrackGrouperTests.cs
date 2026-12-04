@@ -12,8 +12,8 @@ public class DuplicateTrackGrouperTests
     {
         var tracks = new[]
         {
-            HealthRows.Track(1, title: "Hello ", duration: 200),
-            HealthRows.Track(2, title: "hello", duration: 202)
+            HealthRows.Track(1, title: "Hello ", duration: 200, albumId: 10),
+            HealthRows.Track(2, title: "hello", duration: 202, albumId: 10)
         };
 
         var groups = DuplicateTrackGrouper.Group(tracks);
@@ -27,8 +27,8 @@ public class DuplicateTrackGrouperTests
     {
         var tracks = new[]
         {
-            HealthRows.Track(1, duration: 200),
-            HealthRows.Track(2, duration: 203)
+            HealthRows.Track(1, duration: 200, albumId: 10),
+            HealthRows.Track(2, duration: 203, albumId: 10)
         };
 
         var groups = DuplicateTrackGrouper.Group(tracks);
@@ -41,9 +41,9 @@ public class DuplicateTrackGrouperTests
     {
         var tracks = new[]
         {
-            HealthRows.Track(1, duration: 100),
-            HealthRows.Track(2, duration: 102),
-            HealthRows.Track(3, duration: 104)
+            HealthRows.Track(1, duration: 100, albumId: 10),
+            HealthRows.Track(2, duration: 102, albumId: 10),
+            HealthRows.Track(3, duration: 104, albumId: 10)
         };
 
         var groups = DuplicateTrackGrouper.Group(tracks);
@@ -57,8 +57,8 @@ public class DuplicateTrackGrouperTests
     {
         var tracks = new[]
         {
-            HealthRows.Track(1, artistId: 1),
-            HealthRows.Track(2, artistId: 2)
+            HealthRows.Track(1, artistId: 1, albumId: 10),
+            HealthRows.Track(2, artistId: 2, albumId: 10)
         };
 
         var groups = DuplicateTrackGrouper.Group(tracks);
@@ -82,55 +82,49 @@ public class DuplicateTrackGrouperTests
         Assert.Empty(groups);
     }
 
-    [Fact(DisplayName = "two_members_in_same_album_classify_as_same_album")]
-    public void Group_TwoMembersInSameAlbum_ClassifiesAsSameAlbum()
+    [Fact(DisplayName = "two_files_in_same_album_report_the_whole_group")]
+    public void Group_TwoFilesInSameAlbumAndOneElsewhere_ReportsAllThreeFiles()
     {
         var tracks = new[]
         {
             HealthRows.Track(1, albumId: 10),
             HealthRows.Track(2, albumId: 10),
-            HealthRows.Track(3, albumId: 11, albumIsBestOf: true)
+            HealthRows.Track(3, albumId: 11)
         };
 
         var groups = DuplicateTrackGrouper.Group(tracks);
 
-        Assert.Equal(EDuplicateCategory.SameAlbum, Assert.Single(groups).Category);
+        var group = Assert.Single(groups);
+        Assert.Equal([1L, 2L, 3L], group.Files.Select(file => file.TrackId).Order());
     }
 
-    [Theory(DisplayName = "best_of_live_or_compilation_album_classifies_as_best_of")]
-    [InlineData(true, false, false, false)]
-    [InlineData(false, true, false, false)]
-    [InlineData(false, false, true, false)]
-    [InlineData(false, false, false, true)]
-    public void Group_SpecialAlbumOrLiveTrack_ClassifiesAsBestOfLiveCompilation(
-        bool bestOf,
-        bool live,
-        bool compilation,
-        bool trackLive)
+    [Fact(DisplayName = "a_group_spread_over_different_albums_is_not_reported")]
+    public void Group_EachFileInADifferentAlbum_ReturnsNoGroup()
     {
         var tracks = new[]
         {
             HealthRows.Track(1, albumId: 10),
-            HealthRows.Track(2, albumId: 11, albumIsBestOf: bestOf, albumIsLive: live, albumIsCompilation: compilation, isLive: trackLive)
+            HealthRows.Track(2, albumId: 11),
+            HealthRows.Track(3, albumId: 12)
         };
 
         var groups = DuplicateTrackGrouper.Group(tracks);
 
-        Assert.Equal(EDuplicateCategory.BestOfLiveCompilation, Assert.Single(groups).Category);
+        Assert.Empty(groups);
     }
 
-    [Fact(DisplayName = "two_regular_albums_classify_as_other_albums")]
-    public void Group_TwoRegularAlbums_ClassifiesAsOtherAlbums()
+    [Fact(DisplayName = "files_without_album_are_not_reported")]
+    public void Group_FilesWithoutAlbum_ReturnsNoGroup()
     {
         var tracks = new[]
         {
-            HealthRows.Track(1, albumId: 10),
-            HealthRows.Track(2, albumId: 11)
+            HealthRows.Track(1),
+            HealthRows.Track(2)
         };
 
         var groups = DuplicateTrackGrouper.Group(tracks);
 
-        Assert.Equal(EDuplicateCategory.OtherAlbums, Assert.Single(groups).Category);
+        Assert.Empty(groups);
     }
 
     [Fact(DisplayName = "grouping_and_matching_scale_to_library_size")]
@@ -140,7 +134,7 @@ public class DuplicateTrackGrouperTests
 
         for (var i = 0; i < 45_000; i++)
         {
-            tracks.Add(HealthRows.Track(i, artistId: i % 1500, title: $"Title {i % 15_000}", duration: 180 + (i % 7)));
+            tracks.Add(HealthRows.Track(i, artistId: i % 1500, title: $"Title {i % 15_000}", duration: 180 + (i % 7), albumId: i % 1500));
         }
 
         var stopwatch = Stopwatch.StartNew();

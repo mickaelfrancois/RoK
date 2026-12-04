@@ -146,6 +146,7 @@ public sealed partial class LibraryHealthView : UserControl
         return ViewModel.SelectedSection switch
         {
             ELibraryHealthSection.Duplicates => DuplicatesList,
+            ELibraryHealthSection.Quality => QualityList,
             ELibraryHealthSection.Covers => CoversGrid,
             ELibraryHealthSection.Tags => TagsList,
             ELibraryHealthSection.Artists => ViewModel.ArtistFilter == EArtistFilter.Photo ? ArtistPhotosGrid : ArtistNamesList,

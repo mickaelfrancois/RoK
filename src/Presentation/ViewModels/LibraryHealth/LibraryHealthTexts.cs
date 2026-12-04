@@ -8,6 +8,7 @@ namespace Rok.ViewModels.LibraryHealth;
 public sealed class LibraryHealthTexts(IStringResourceProvider resources)
 {
     private const double BytesPerMegabyte = 1024d * 1024d;
+    private const double BitsPerKilobit = 1000d;
 
     /// <summary>Gives the text shown when a value does not apply.</summary>
     public const string Dash = "—";
@@ -37,7 +38,7 @@ public sealed class LibraryHealthTexts(IStringResourceProvider resources)
             return Format(LibraryHealthTextKeys.QualityLossless, file.BitsPerSample, kilohertz);
         }
 
-        return file.Bitrate > 0 ? Format(LibraryHealthTextKeys.QualityLossy, file.Bitrate) : string.Empty;
+        return file.Bitrate > 0 ? Format(LibraryHealthTextKeys.QualityLossy, (int)Math.Round(file.Bitrate / BitsPerKilobit)) : string.Empty;
     }
 
     /// <summary>Formats the line that tells when and on what the last analysis ran.</summary>
@@ -74,18 +75,25 @@ public sealed class LibraryHealthTexts(IStringResourceProvider resources)
     /// <summary>Formats the sub-title of a duplicate group.</summary>
     /// <param name="artist">The artist name.</param>
     /// <param name="fileCount">The number of files in the group.</param>
-    /// <param name="category">Why the files coexist.</param>
     /// <returns>For example "Miossec · 2 fichiers · même album".</returns>
-    public string GroupSubtitle(string? artist, int fileCount, EDuplicateCategory category)
+    public string GroupSubtitle(string? artist, int fileCount)
     {
-        var why = category switch
-        {
-            EDuplicateCategory.SameAlbum => LibraryHealthTextKeys.WhySameAlbum,
-            EDuplicateCategory.BestOfLiveCompilation => LibraryHealthTextKeys.WhyBestOf,
-            _ => LibraryHealthTextKeys.WhyOtherAlbums
-        };
+        return Format(LibraryHealthTextKeys.GroupSubtitle, string.IsNullOrWhiteSpace(artist) ? Dash : artist, fileCount, resources.GetString(LibraryHealthTextKeys.WhySameAlbum));
+    }
 
-        return Format(LibraryHealthTextKeys.GroupSubtitle, string.IsNullOrWhiteSpace(artist) ? Dash : artist, fileCount, resources.GetString(why));
+    /// <summary>Formats the sub-title of a low quality album.</summary>
+    /// <param name="artist">The artist name.</param>
+    /// <param name="affected">The number of tracks with the issue.</param>
+    /// <param name="total">The number of tracks of the album.</param>
+    /// <param name="minKbps">The lowest bitrate among the affected tracks.</param>
+    /// <returns>For example "Miossec · 3/12 pistes · min 96 kb/s".</returns>
+    public string QualitySubtitle(string? artist, int affected, int total, int minKbps, int maxKbps)
+    {
+        var bitrate = maxKbps > minKbps
+            ? string.Create(CultureInfo.CurrentCulture, $"{minKbps}–{maxKbps}")
+            : minKbps.ToString(CultureInfo.CurrentCulture);
+
+        return Format(LibraryHealthTextKeys.QualitySubtitle, string.IsNullOrWhiteSpace(artist) ? Dash : artist, affected, total, bitrate);
     }
 
     /// <summary>Formats a number of albums.</summary>

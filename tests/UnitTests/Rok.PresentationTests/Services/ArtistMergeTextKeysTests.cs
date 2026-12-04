@@ -86,10 +86,19 @@ public class ArtistMergeTextKeysTests
             (ArtistMergeTextKeys.Collision, 3),
             (ArtistMergeTextKeys.Summary, 2),
             (ArtistMergeTextKeys.Counts, 2),
-            (ArtistMergeTextKeys.AlbumLine, 2),
-            (ArtistMergeTextKeys.ConflictLine, 3),
-            (ArtistMergeTextKeys.PictureTarget, 1),
-            (ArtistMergeTextKeys.PictureSource, 1)
+            (ArtistMergeTextKeys.CountsOne, 2),
+            (ArtistMergeTextKeys.FilesOne, 1),
+            (ArtistMergeTextKeys.FilesMany, 1),
+            (ArtistMergeTextKeys.TracksOne, 1),
+            (ArtistMergeTextKeys.TracksMany, 1),
+            (ArtistMergeTextKeys.AlbumsOne, 1),
+            (ArtistMergeTextKeys.AlbumsMany, 1),
+            (ArtistMergeTextKeys.Genre, 1),
+            (ArtistMergeTextKeys.Country, 1),
+            (ArtistMergeTextKeys.FormedYear, 1),
+            (ArtistMergeTextKeys.OfficialName, 1),
+            (ArtistMergeTextKeys.EvidenceProbableOne, 1),
+            (ArtistMergeTextKeys.EvidenceProbableMany, 2)
         ];
 
         foreach (string language in Languages)
@@ -119,7 +128,7 @@ public class ArtistMergeTextKeysTests
         Assert.All(keys, key => Assert.Contains(key, ArtistRenameTextKeys.AllKeys));
     }
 
-    [Fact(DisplayName = "the_preview_lines_name_the_albums_conflicts_playlists_and_picture")]
+    [Fact(DisplayName = "the_preview_lines_name_the_albums_and_playlists")]
     public void Texts_BuildThePreviewLines()
     {
         // Arrange
@@ -134,46 +143,47 @@ public class ArtistMergeTextKeysTests
             [new ArtistMergeFieldConflict("Biography", new string('a', 100), "short\nbio")],
             [],
             [new SmartPlaylistMergeImpact(1, "Rock", true), new SmartPlaylistMergeImpact(2, "Mix", false)],
-            EArtistMergePicture.Source);
+            EArtistMergePicture.Source,
+            new ArtistMergeCard(7, "Source", null, null, null, null, null, null, null, 0, 0, [], false),
+            new ArtistMergeCard(9, "Target", null, null, null, null, null, null, null, 0, 0, [], false),
+            new ArtistMergeEvidence(EArtistMergeLikeness.None, []),
+            []);
         Func<string, string> localize = key => key switch
         {
             ArtistMergeTextKeys.Summary => "{0} into {1}",
-            ArtistMergeTextKeys.Counts => "{0} files, {1} albums",
-            ArtistMergeTextKeys.AlbumLine => "{0} x{1}",
-            ArtistMergeTextKeys.ConflictLine => "{0}: {1} / {2}",
+            ArtistMergeTextKeys.Counts => "{0}, {1}",
+            ArtistMergeTextKeys.FilesMany => "{0} files",
+            ArtistMergeTextKeys.AlbumsMany => "{0} albums",
             ArtistMergeTextKeys.PlaylistRewritten => "rewritten",
-            ArtistMergeTextKeys.PictureSource => "picture of {0}",
             _ => key
         };
 
         // Act
         string summary = ArtistMergeTexts.Summary(preview, localize);
         string counts = ArtistMergeTexts.Counts(preview, localize);
-        IReadOnlyList<string> albums = ArtistMergeTexts.AlbumLines(preview, localize);
-        IReadOnlyList<string> conflicts = ArtistMergeTexts.ConflictLines(preview, localize);
         IReadOnlyList<string> playlists = ArtistMergeTexts.PlaylistLines(preview, localize);
-        string? picture = ArtistMergeTexts.PictureLine(preview, localize);
 
         // Assert
         Assert.Equal("Source into Target", summary);
         Assert.Equal("12 files, 3 albums", counts);
-        Assert.Equal(["Back in Black x2"], albums);
-        Assert.Equal([$"Biography: {new string('a', 60)}… / short bio"], conflicts);
         Assert.Equal(["Rock (rewritten)", "Mix"], playlists);
-        Assert.Equal("picture of Source", picture);
     }
 
-    [Fact(DisplayName = "no_picture_line_is_given_when_neither_artist_has_a_picture")]
-    public void PictureLine_NoPicture_ReturnsNull()
+    [Theory(DisplayName = "an_updated_album_shows_its_name_or_the_no_album_text_and_its_track_count")]
+    [InlineData("Help", 1, "Help", "1 track")]
+    [InlineData(null, 3, "NO_ALBUM", "3 tracks")]
+    public void UpdatedAlbum_GivesTheNameAndTheTracks(string? name, int tracks, string expectedName, string expectedTracks)
     {
         // Arrange
-        ArtistMergePreview preview = new(7, "Source", 9, "Target", 1, 1, [], [], [], [], EArtistMergePicture.None);
+        ArtistMergeUpdatedAlbum album = new(name, tracks, false);
 
         // Act
-        string? picture = ArtistMergeTexts.PictureLine(preview, key => key);
+        string shownName = ArtistMergeTexts.UpdatedAlbumName(album, key => key == ArtistMergeTextKeys.NoAlbum ? "NO_ALBUM" : Plurals(key));
+        string shownTracks = ArtistMergeTexts.UpdatedAlbumTracks(album, Plurals);
 
         // Assert
-        Assert.Null(picture);
+        Assert.Equal(expectedName, shownName);
+        Assert.Equal(expectedTracks, shownTracks);
     }
 
     [Fact(DisplayName = "an_unknown_merge_code_or_an_empty_text_falls_back_to_the_generic_message")]
@@ -194,5 +204,128 @@ public class ArtistMergeTextKeysTests
 
         // Assert
         Assert.Equal("Taken|2|14", intro);
+    }
+
+    private static ArtistMergeCard Card(int? formed = null, int? born = null, int? died = null)
+        => new(1, "Artist", null, null, null, formed, born, died, null, 124, 9, [], false);
+
+    [Theory(DisplayName = "the_formed_year_line_gives_the_year_the_band_was_formed")]
+    [InlineData(1990, "formed 1990")]
+    [InlineData(null, null)]
+    public void FormedYear_FormatsTheYear(int? formed, string? expected)
+    {
+        // Act
+        string? line = ArtistMergeTexts.FormedYear(Card(formed, 1970, 2000), key => key == ArtistMergeTextKeys.FormedYear ? "formed {0}" : key);
+
+        // Assert
+        Assert.Equal(expected, line);
+    }
+
+    [Theory(DisplayName = "the_life_years_line_gives_the_birth_and_death_years")]
+    [InlineData(1974, 2017, "1974 – 2017")]
+    [InlineData(1974, null, "1974 –")]
+    [InlineData(null, 2017, "– 2017")]
+    [InlineData(null, null, null)]
+    public void LifeYears_FormatsTheKnownYears(int? born, int? died, string? expected)
+    {
+        // Act
+        string? line = ArtistMergeTexts.LifeYears(Card(1990, born, died));
+
+        // Assert
+        Assert.Equal(expected, line);
+    }
+
+    [Theory(DisplayName = "the_card_counts_use_the_singular_for_one_track_or_one_album")]
+    [InlineData(124, 9, "124 tracks · 9 albums")]
+    [InlineData(1, 1, "1 track · 1 album")]
+    public void CardCounts_AgreesWithTheNumbers(int tracks, int albums, string expected)
+    {
+        // Arrange
+        ArtistMergeCard card = new(1, "Artist", null, null, null, null, null, null, null, tracks, albums, [], false);
+
+        // Act
+        string counts = ArtistMergeTexts.CardCounts(card, Plurals);
+
+        // Assert
+        Assert.Equal(expected, counts);
+    }
+
+    [Theory(DisplayName = "the_counts_line_agrees_with_one_file_or_several")]
+    [InlineData(1, 1, "one: 1 file / 1 album")]
+    [InlineData(12, 3, "many: 12 files / 3 albums")]
+    public void Counts_AgreesWithTheFileCount(int files, int albums, string expected)
+    {
+        // Arrange
+        ArtistMergePreview preview = new(
+            7, "Source", 9, "Target", files, albums, [], [], [], [], EArtistMergePicture.None,
+            new ArtistMergeCard(7, "Source", null, null, null, null, null, null, null, 0, 0, [], false),
+            new ArtistMergeCard(9, "Target", null, null, null, null, null, null, null, 0, 0, [], false),
+            new ArtistMergeEvidence(EArtistMergeLikeness.None, []),
+            []);
+
+        // Act
+        string counts = ArtistMergeTexts.Counts(preview, Plurals);
+
+        // Assert
+        Assert.Equal(expected, counts);
+    }
+
+    private static string Plurals(string key) => key switch
+    {
+        ArtistMergeTextKeys.Counts => "many: {0} / {1}",
+        ArtistMergeTextKeys.CountsOne => "one: {0} / {1}",
+        ArtistMergeTextKeys.FilesOne => "{0} file",
+        ArtistMergeTextKeys.FilesMany => "{0} files",
+        ArtistMergeTextKeys.TracksOne => "{0} track",
+        ArtistMergeTextKeys.TracksMany => "{0} tracks",
+        ArtistMergeTextKeys.AlbumsOne => "{0} album",
+        ArtistMergeTextKeys.AlbumsMany => "{0} albums",
+        _ => key
+    };
+
+    [Fact(DisplayName = "a_probable_match_with_one_title_names_it_with_both_durations_in_minutes_and_seconds")]
+    public void Evidence_ProbableWithOneTitle_NamesItWithBothDurations()
+    {
+        // Arrange
+        ArtistMergeEvidence evidence = new(EArtistMergeLikeness.Probable, [new ArtistMergeCommonTitle("Touch me", 221, 226)]);
+
+        // Act
+        string? text = ArtistMergeTexts.Evidence(evidence, key => key == ArtistMergeTextKeys.EvidenceProbableOne ? "one: {0}" : key);
+
+        // Assert
+        Assert.Equal("one: Touch me (3:41 / 3:46)", text);
+    }
+
+    [Fact(DisplayName = "a_probable_match_with_several_titles_gives_the_count_and_the_titles")]
+    public void Evidence_ProbableWithSeveralTitles_GivesTheCountAndTheTitles()
+    {
+        // Arrange
+        ArtistMergeEvidence evidence = new(EArtistMergeLikeness.Probable, [new ArtistMergeCommonTitle("Firestarter", 280, 279), new ArtistMergeCommonTitle("Breathe", 335, 605)]);
+
+        // Act
+        string? text = ArtistMergeTexts.Evidence(evidence, key => key == ArtistMergeTextKeys.EvidenceProbableMany ? "{0}: {1}" : key);
+
+        // Assert
+        Assert.Equal("2: Firestarter (4:40 / 4:39), Breathe (5:35 / 10:05)", text);
+    }
+
+    [Fact(DisplayName = "a_possible_match_says_the_names_are_close")]
+    public void Evidence_Possible_SaysTheNamesAreClose()
+    {
+        // Act
+        string? text = ArtistMergeTexts.Evidence(new ArtistMergeEvidence(EArtistMergeLikeness.Possible, []), key => key);
+
+        // Assert
+        Assert.Equal(ArtistMergeTextKeys.EvidencePossible, text);
+    }
+
+    [Fact(DisplayName = "no_evidence_gives_no_banner")]
+    public void Evidence_None_ReturnsNull()
+    {
+        // Act
+        string? text = ArtistMergeTexts.Evidence(new ArtistMergeEvidence(EArtistMergeLikeness.None, []), key => key);
+
+        // Assert
+        Assert.Null(text);
     }
 }

@@ -2572,19 +2572,7 @@
     <value>{0} sera fusionné dans {1}.</value>
   </data>
   <data name="artistMergeCounts" xml:space="preserve">
-    <value>{0} fichiers de {1} albums seront mis à jour.</value>
-  </data>
-  <data name="artistMergeAlbumsHeader" xml:space="preserve">
-    <value>Albums qui n'en feront qu'un :</value>
-  </data>
-  <data name="artistMergeAlbumLine" xml:space="preserve">
-    <value>{0} ({1} albums)</value>
-  </data>
-  <data name="artistMergeConflictsHeader" xml:space="preserve">
-    <value>Valeurs différentes (la valeur de l'artiste conservé est utilisée) :</value>
-  </data>
-  <data name="artistMergeConflictLine" xml:space="preserve">
-    <value>{0} : {1} (conservée) / {2} (perdue)</value>
+    <value>{0} de {1} seront mis à jour.</value>
   </data>
   <data name="artistMergePlaylistsHeader" xml:space="preserve">
     <value>Playlists intelligentes dont le résultat peut changer :</value>
@@ -2592,20 +2580,41 @@
   <data name="artistMergePlaylistRewritten" xml:space="preserve">
     <value>critères mis à jour</value>
   </data>
-  <data name="artistMergePictureTarget" xml:space="preserve">
-    <value>L'image de {0} est conservée.</value>
-  </data>
-  <data name="artistMergePictureSource" xml:space="preserve">
-    <value>L'image de {0} sera utilisée.</value>
-  </data>
   <data name="artistMergeBlockersHeader" xml:space="preserve">
     <value>La fusion ne peut pas démarrer :</value>
   </data>
   <data name="artistMergeFailuresHeader" xml:space="preserve">
     <value>Ces fichiers n'ont pas pu être mis à jour :</value>
   </data>
-  <data name="artistMergeKeepHeader" xml:space="preserve">
-    <value>Artiste à conserver</value>
+  <data name="artistMergeKeepThis" xml:space="preserve">
+    <value>Garder cet artiste</value>
+  </data>
+  <data name="artistMergeGenre" xml:space="preserve">
+    <value>Genre : {0}</value>
+  </data>
+  <data name="artistMergeCountry" xml:space="preserve">
+    <value>Pays : {0}</value>
+  </data>
+  <data name="artistMergeFormedYear" xml:space="preserve">
+    <value>formé en {0}</value>
+  </data>
+  <data name="artistMergeOfficialName" xml:space="preserve">
+    <value>Nom officiel : {0}</value>
+  </data>
+  <data name="artistMergeOfficialNameDiffers" xml:space="preserve">
+    <value>Le nom officiel diffère du nom en bibliothèque</value>
+  </data>
+  <data name="artistMergeNotEnriched" xml:space="preserve">
+    <value>Fiche non enrichie</value>
+  </data>
+  <data name="artistMergeEvidenceProbableOne" xml:space="preserve">
+    <value>Probablement le même artiste : 1 titre en commun — {0}</value>
+  </data>
+  <data name="artistMergeEvidenceProbableMany" xml:space="preserve">
+    <value>Probablement le même artiste : {0} titres en commun — {1}</value>
+  </data>
+  <data name="artistMergeEvidencePossible" xml:space="preserve">
+    <value>Noms proches, aucun titre en commun.</value>
   </data>
   <data name="artistMergeOtherPlaceholder" xml:space="preserve">
     <value>Rechercher l'artiste à fusionner</value>
@@ -3370,7 +3379,7 @@
     <value>Artistes</value>
   </data>
   <data name="libraryHealthCardDuplicatesHint" xml:space="preserve">
-    <value>groupes dans un même album · {0} autres versions</value>
+    <value>groupes dans un même album</value>
   </data>
   <data name="libraryHealthCardCoversHint" xml:space="preserve">
     <value>albums sans image de pochette</value>
@@ -3380,15 +3389,6 @@
   </data>
   <data name="libraryHealthCardArtistsHint" xml:space="preserve">
     <value>{0} sans photo · {1} noms proches</value>
-  </data>
-  <data name="libraryHealthPillSameAlbum" xml:space="preserve">
-    <value>Même album ({0})</value>
-  </data>
-  <data name="libraryHealthPillOtherAlbums" xml:space="preserve">
-    <value>Albums différents ({0})</value>
-  </data>
-  <data name="libraryHealthPillBestOf" xml:space="preserve">
-    <value>Best-of, live, compilations ({0})</value>
   </data>
   <data name="libraryHealthPillNumber" xml:space="preserve">
     <value>Sans numéro ({0})</value>
@@ -3407,12 +3407,6 @@
   </data>
   <data name="libraryHealthHelpSameAlbum" xml:space="preserve">
     <value>Le même titre apparaît deux fois dans un album : c'est souvent une copie en trop. Gardez la version de meilleure qualité.</value>
-  </data>
-  <data name="libraryHealthHelpOtherAlbums" xml:space="preserve">
-    <value>Le même titre figure sur deux albums : souvent une réédition ou un single. Vérifiez avant de supprimer un fichier.</value>
-  </data>
-  <data name="libraryHealthHelpBestOf" xml:space="preserve">
-    <value>Le titre figure aussi sur un best-of, un live ou une compilation. C'est en général voulu.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
     <value>Ces albums s'affichent sans pochette. Cliquez sur la zone de la carte pour choisir une image, ou glissez-y une image depuis le navigateur ou l'Explorateur : elle est enregistrée dans le dossier de l'album. « Chercher en ligne » la cherche pour vous.</value>
@@ -3458,12 +3452,6 @@
   </data>
   <data name="libraryHealthWhySameAlbum" xml:space="preserve">
     <value>même album</value>
-  </data>
-  <data name="libraryHealthWhyOtherAlbums" xml:space="preserve">
-    <value>albums différents</value>
-  </data>
-  <data name="libraryHealthWhyBestOf" xml:space="preserve">
-    <value>best-of, live ou compilation</value>
   </data>
   <data name="libraryHealthGroupSubtitle" xml:space="preserve">
     <value>{0} · {1} fichiers · {2}</value>
@@ -3734,5 +3722,77 @@
   </data>
   <data name="smartEditorSaveFailed" xml:space="preserve">
     <value>La playlist intelligente n'a pas pu être enregistrée.</value>
+  </data>
+  <data name="artistMergeCountsOne" xml:space="preserve">
+    <value>{0} de {1} sera mis à jour.</value>
+  </data>
+  <data name="artistMergeFilesOne" xml:space="preserve">
+    <value>{0} fichier</value>
+  </data>
+  <data name="artistMergeFilesMany" xml:space="preserve">
+    <value>{0} fichiers</value>
+  </data>
+  <data name="artistMergeTracksOne" xml:space="preserve">
+    <value>{0} piste</value>
+  </data>
+  <data name="artistMergeTracksMany" xml:space="preserve">
+    <value>{0} pistes</value>
+  </data>
+  <data name="artistMergeAlbumsOne" xml:space="preserve">
+    <value>{0} album</value>
+  </data>
+  <data name="artistMergeAlbumsMany" xml:space="preserve">
+    <value>{0} albums</value>
+  </data>
+  <data name="artistMergeChangesHeader" xml:space="preserve">
+    <value>Ce qui va changer</value>
+  </data>
+  <data name="artistMergeNoAlbum" xml:space="preserve">
+    <value>Sans album</value>
+  </data>
+  <data name="artistMergeJoinsAlbum" xml:space="preserve">
+    <value>rejoint l'album existant</value>
+  </data>
+  <data name="libraryHealthCardQuality" xml:space="preserve">
+    <value>Qualité</value>
+  </data>
+  <data name="libraryHealthCardQualityHint" xml:space="preserve">
+    <value>{0} albums à 128 kb/s · {1} FLAC suspects</value>
+  </data>
+  <data name="libraryHealthPillQualityLow" xml:space="preserve">
+    <value>Débit faible ({0})</value>
+  </data>
+  <data name="libraryHealthPillQualityMedium" xml:space="preserve">
+    <value>128 kb/s ({0})</value>
+  </data>
+  <data name="libraryHealthPillQualitySuspect" xml:space="preserve">
+    <value>FLAC suspects ({0})</value>
+  </data>
+  <data name="libraryHealthHelpQualityLow" xml:space="preserve">
+    <value>MP3 sous 128 kb/s : le son est nettement dégradé. Remplacez ces albums en priorité.</value>
+  </data>
+  <data name="libraryHealthHelpQualityMedium" xml:space="preserve">
+    <value>MP3 à 128 kb/s : correct en écoute courante, perfectible sur un bon casque.</value>
+  </data>
+  <data name="libraryHealthHelpQualitySuspect" xml:space="preserve">
+    <value>FLAC au débit anormalement bas : fichier mono, silencieux ou abîmé. À vérifier.</value>
+  </data>
+  <data name="libraryHealthEmptyQualityLow" xml:space="preserve">
+    <value>Aucun album ne contient de fichier sous 128 kb/s.</value>
+  </data>
+  <data name="libraryHealthEmptyQualityMedium" xml:space="preserve">
+    <value>Aucun album ne contient de fichier à 128 kb/s.</value>
+  </data>
+  <data name="libraryHealthEmptyQualitySuspect" xml:space="preserve">
+    <value>Aucun FLAC n'a un débit anormalement bas.</value>
+  </data>
+  <data name="libraryHealthQualitySubtitle" xml:space="preserve">
+    <value>{0} · {1}/{2} pistes · {3} kb/s</value>
+  </data>
+  <data name="libraryHealthNoAlbum" xml:space="preserve">
+    <value>Sans album</value>
+  </data>
+  <data name="libraryHealthCompilation" xml:space="preserve">
+    <value>Compilation</value>
   </data>
 </root>
