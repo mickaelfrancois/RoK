@@ -17,8 +17,8 @@ public class LibraryHealthRepositoryTests : IClassFixture<SqliteDatabaseFixture>
 
     private void Execute(string sql, object? param = null) => _fixture.Connection.Execute(sql, param);
 
-    [Fact(DisplayName = "repository_reads_tracks_with_album_flags_and_artist_name")]
-    public async Task GetTracksAsync_ReadsTracksWithAlbumFlagsAndArtistName()
+    [Fact(DisplayName = "repository_reads_tracks_with_album_and_artist_name")]
+    public async Task GetTracksAsync_ReadsTracksWithAlbumAndArtistName()
     {
         // Arrange
         var now = DateTime.UtcNow;
@@ -36,10 +36,6 @@ public class LibraryHealthRepositoryTests : IClassFixture<SqliteDatabaseFixture>
         Assert.Equal("Health Artist", row.ArtistName);
         Assert.Equal(1001, row.AlbumId);
         Assert.Equal("Health Album", row.AlbumName);
-        Assert.True(row.AlbumIsBestOf);
-        Assert.True(row.AlbumIsLive);
-        Assert.False(row.AlbumIsCompilation);
-        Assert.True(row.IsLive);
         Assert.Equal(215, row.Duration);
         Assert.Equal("/music/h.mp3", row.MusicFile);
         Assert.Equal(320, row.Bitrate);

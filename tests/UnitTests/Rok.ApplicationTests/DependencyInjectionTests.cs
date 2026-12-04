@@ -111,6 +111,7 @@ public class DependencyInjectionTests
         // Assert
         Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<MergeArtistsRequest, Result<ArtistMergeOutcome>>));
         Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetArtistMergePreviewRequest, Result<ArtistMergePreview>>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetArtistOfficialNameRequest, Result<string>>));
     }
 
     [Fact(DisplayName = "album_edit_service_is_registered")]

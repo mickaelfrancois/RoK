@@ -21,16 +21,17 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     private readonly ILogger<LibraryHealthViewModel> _logger;
     private readonly ListDispatcher _dispatcher = ListDispatcher.ForCurrentThread();
     private readonly HealthChoiceItem[] _cards;
-    private readonly HealthChoiceItem[] _duplicatePills;
     private readonly HealthChoiceItem[] _tagPills;
     private readonly HealthChoiceItem[] _artistPills;
     private readonly HealthChoiceItem[] _consistencyPills;
+    private readonly HealthChoiceItem[] _qualityPills;
     private CancellationTokenSource? _cts;
     private int _generation;
     private LibraryHealthReport? _report;
     private List<DuplicateGroupItem> _duplicates = [];
     private List<IncompleteTagRowItem> _incompleteTags = [];
     private List<ConsistencyIssueItem> _consistencyIssues = [];
+    private List<LowQualityAlbumItem> _lowQualityAlbums = [];
 
     /// <summary>Creates the view model.</summary>
     /// <param name="mediator">Sends the analysis request.</param>
@@ -51,16 +52,11 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         _cards =
         [
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Duplicates),
+            new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Quality),
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Covers),
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Tags),
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Artists),
             new HealthChoiceItem(() => SelectedSection = ELibraryHealthSection.Consistency)
-        ];
-        _duplicatePills =
-        [
-            new HealthChoiceItem(() => DuplicateFilter = EDuplicateCategory.SameAlbum),
-            new HealthChoiceItem(() => DuplicateFilter = EDuplicateCategory.OtherAlbums),
-            new HealthChoiceItem(() => DuplicateFilter = EDuplicateCategory.BestOfLiveCompilation)
         ];
         _tagPills =
         [
@@ -80,6 +76,12 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             new HealthChoiceItem(() => ConsistencyFilter = EConsistencyFilter.Playlists),
             new HealthChoiceItem(() => ConsistencyFilter = EConsistencyFilter.MissingFiles)
         ];
+        _qualityPills =
+        [
+            new HealthChoiceItem(() => QualityFilter = EQualityIssueKind.Low),
+            new HealthChoiceItem(() => QualityFilter = EQualityIssueKind.Medium),
+            new HealthChoiceItem(() => QualityFilter = EQualityIssueKind.SuspectLossless)
+        ];
 
         FixAllCommand = new AsyncRelayCommand(FixAllAsync, () => PendingIssues().Count > 0);
         EnableTagWritingCommand = new AsyncRelayCommand(EnableTagWritingAsync);
@@ -97,11 +99,17 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets the command that turns on tag writing, after a confirmation, so artists can be merged.</summary>
     public IAsyncRelayCommand EnableTagWritingCommand { get; }
 
-    /// <summary>Gets the five summary cards: duplicates, missing covers, incomplete tags, artists, consistency.</summary>
+    /// <summary>Gets the six summary cards: duplicates, quality, missing covers, incomplete tags, artists, consistency.</summary>
     public IReadOnlyList<HealthChoiceItem> Cards => _cards;
 
-    /// <summary>Gets the pills of the duplicates section.</summary>
-    public IReadOnlyList<HealthChoiceItem> DuplicatePills => _duplicatePills;
+    /// <summary>Gets the pills of the quality section.</summary>
+    public IReadOnlyList<HealthChoiceItem> QualityPills => _qualityPills;
+
+    /// <summary>Gets the low quality albums of the chosen pill.</summary>
+    public RangeObservableCollection<LowQualityAlbumItem> CurrentLowQualityAlbums { get; } = [];
+
+    /// <summary>Gets whether the quality section is shown.</summary>
+    public bool ShowQuality => SelectedSection == ELibraryHealthSection.Quality;
 
     /// <summary>Gets the pills of the tags section.</summary>
     public IReadOnlyList<HealthChoiceItem> TagPills => _tagPills;
@@ -179,9 +187,6 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     public partial ELibraryHealthSection SelectedSection { get; set; } = ELibraryHealthSection.Duplicates;
 
     [ObservableProperty]
-    public partial EDuplicateCategory DuplicateFilter { get; set; } = EDuplicateCategory.SameAlbum;
-
-    [ObservableProperty]
     public partial EIncompleteTagKind TagFilter { get; set; } = EIncompleteTagKind.MissingTrackNumber;
 
     [ObservableProperty]
@@ -189,6 +194,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
 
     [ObservableProperty]
     public partial EConsistencyFilter ConsistencyFilter { get; set; } = EConsistencyFilter.Folders;
+
+    [ObservableProperty]
+    public partial EQualityIssueKind QualityFilter { get; set; } = EQualityIssueKind.Low;
 
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
@@ -202,12 +210,6 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     partial void OnIsBusyChanged(bool value) => AnalyzeCommand.NotifyCanExecuteChanged();
 
     partial void OnSelectedSectionChanged(ELibraryHealthSection value) => UpdateView();
-
-    partial void OnDuplicateFilterChanged(EDuplicateCategory value)
-    {
-        ApplyDuplicateFilter();
-        UpdateView();
-    }
 
     partial void OnTagFilterChanged(EIncompleteTagKind value)
     {
@@ -223,21 +225,27 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         UpdateView();
     }
 
+    partial void OnQualityFilterChanged(EQualityIssueKind value)
+    {
+        ApplyQualityFilter();
+        UpdateView();
+    }
+
     /// <summary>Captures the section and the pills on screen.</summary>
     /// <returns>The state; its first visible index is left to the view.</returns>
     public LibraryHealthViewState CaptureState()
     {
-        return new LibraryHealthViewState(SelectedSection, DuplicateFilter, TagFilter, ArtistFilter, ConsistencyFilter);
+        return new LibraryHealthViewState(SelectedSection, TagFilter, ArtistFilter, ConsistencyFilter, QualityFilter);
     }
 
     /// <summary>Brings back the section and the pills of a captured state; the lists follow once the analysis ends.</summary>
     /// <param name="state">The captured state.</param>
     public void RestoreState(LibraryHealthViewState state)
     {
-        DuplicateFilter = state.DuplicateFilter;
         TagFilter = state.TagFilter;
         ArtistFilter = state.ArtistFilter;
         ConsistencyFilter = state.ConsistencyFilter;
+        QualityFilter = state.QualityFilter;
         SelectedSection = state.Section;
     }
 
@@ -321,9 +329,11 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             .. report.PlaylistsWithMissingTracks.Select(playlist => ConsistencyIssueItem.ForPlaylist(playlist, _texts, _actions, OnIssueFixed)),
             .. report.MissingTrackFiles.Select(file => ConsistencyIssueItem.ForMissingFile(file, _texts, _actions, OnIssueFixed, AnalyzeAsync))
         ];
-        ApplyDuplicateFilter();
+        _lowQualityAlbums = [.. report.LowQualityAlbums.Select(album => new LowQualityAlbumItem(album, _texts, _actions))];
+        CurrentDuplicates.InitWithAddRange(_duplicates);
         ApplyTagFilter();
         ApplyConsistencyFilter();
+        ApplyQualityFilter();
 
         IsBusy = false;
         RefreshLastRunText();
@@ -338,11 +348,6 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
 
         IsBusy = false;
         HasError = failed;
-    }
-
-    private void ApplyDuplicateFilter()
-    {
-        CurrentDuplicates.InitWithAddRange(_duplicates.Where(group => group.Category == DuplicateFilter));
     }
 
     private void ApplyTagFilter()
@@ -377,6 +382,13 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     {
         CurrentConsistencyIssues.InitWithAddRange(_consistencyIssues.Where(issue => issue.Kind == ConsistencyFilter));
     }
+
+    private void ApplyQualityFilter()
+    {
+        CurrentLowQualityAlbums.InitWithAddRange(_lowQualityAlbums.Where(album => album.Kind == QualityFilter));
+    }
+
+    private int CountQuality(EQualityIssueKind kind) => _lowQualityAlbums.Count(album => album.Kind == kind);
 
     private void OnPictureSaved()
     {
@@ -430,15 +442,10 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             issue.ShowOutcome(outcome);
     }
 
-    private int CountDuplicates(EDuplicateCategory category) => _duplicates.Count(group => group.Category == category);
-
     private int CountTags(EIncompleteTagKind kind) => _incompleteTags.Count(row => row.Kind == kind);
 
     private void RefreshChoices()
     {
-        var sameAlbum = CountDuplicates(EDuplicateCategory.SameAlbum);
-        var otherAlbums = CountDuplicates(EDuplicateCategory.OtherAlbums);
-        var bestOf = CountDuplicates(EDuplicateCategory.BestOfLiveCompilation);
         var numbers = CountTags(EIncompleteTagKind.MissingTrackNumber);
         var years = CountTags(EIncompleteTagKind.MissingAlbumYear);
         var genres = CountTags(EIncompleteTagKind.MissingGenre);
@@ -451,17 +458,22 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         var trackCounts = CountIssues(EConsistencyFilter.TrackCounts);
         var playlists = CountIssues(EConsistencyFilter.Playlists);
         var missingFiles = CountIssues(EConsistencyFilter.MissingFiles);
+        var lowQuality = CountQuality(EQualityIssueKind.Low);
+        var mediumQuality = CountQuality(EQualityIssueKind.Medium);
+        var suspectLossless = CountQuality(EQualityIssueKind.SuspectLossless);
 
-        SetChoice(_cards[0], _texts.Get(LibraryHealthTextKeys.CardDuplicates), number(sameAlbum), _texts.Format(LibraryHealthTextKeys.CardDuplicatesHint, number(otherAlbums + bestOf)));
-        SetChoice(_cards[1], _texts.Get(LibraryHealthTextKeys.CardCovers), number(covers), _texts.Get(LibraryHealthTextKeys.CardCoversHint));
-        SetChoice(_cards[2], _texts.Get(LibraryHealthTextKeys.CardTags), number(numbers + years + genres), _texts.Format(LibraryHealthTextKeys.CardTagsHint, number(numbers), number(years), number(genres)));
-        SetChoice(_cards[3], _texts.Get(LibraryHealthTextKeys.CardArtists), number(photos + ArtistNameGroups.Count), _texts.Format(LibraryHealthTextKeys.CardArtistsHint, number(photos), number(ArtistNameGroups.Count)));
+        SetChoice(_cards[0], _texts.Get(LibraryHealthTextKeys.CardDuplicates), number(_duplicates.Count), _texts.Get(LibraryHealthTextKeys.CardDuplicatesHint));
+        SetChoice(_cards[1], _texts.Get(LibraryHealthTextKeys.CardQuality), number(lowQuality), _texts.Format(LibraryHealthTextKeys.CardQualityHint, number(mediumQuality), number(suspectLossless)));
+        SetChoice(_cards[2], _texts.Get(LibraryHealthTextKeys.CardCovers), number(covers), _texts.Get(LibraryHealthTextKeys.CardCoversHint));
+        SetChoice(_cards[3], _texts.Get(LibraryHealthTextKeys.CardTags), number(numbers + years + genres), _texts.Format(LibraryHealthTextKeys.CardTagsHint, number(numbers), number(years), number(genres)));
+        SetChoice(_cards[4], _texts.Get(LibraryHealthTextKeys.CardArtists), number(photos + ArtistNameGroups.Count), _texts.Format(LibraryHealthTextKeys.CardArtistsHint, number(photos), number(ArtistNameGroups.Count)));
 
-        SetChoice(_cards[4], _texts.Get(LibraryHealthTextKeys.CardConsistency), number(folders + trackCounts + playlists + missingFiles), _texts.Get(LibraryHealthTextKeys.CardConsistencyHint));
+        SetChoice(_cards[5], _texts.Get(LibraryHealthTextKeys.CardConsistency), number(folders + trackCounts + playlists + missingFiles), _texts.Get(LibraryHealthTextKeys.CardConsistencyHint));
 
-        SetPill(_duplicatePills[0], _texts.Format(LibraryHealthTextKeys.PillSameAlbum, number(sameAlbum)), number(sameAlbum));
-        SetPill(_duplicatePills[1], _texts.Format(LibraryHealthTextKeys.PillOtherAlbums, number(otherAlbums)), number(otherAlbums));
-        SetPill(_duplicatePills[2], _texts.Format(LibraryHealthTextKeys.PillBestOf, number(bestOf)), number(bestOf));
+        SetPill(_qualityPills[0], _texts.Format(LibraryHealthTextKeys.PillQualityLow, number(lowQuality)), number(lowQuality));
+        SetPill(_qualityPills[1], _texts.Format(LibraryHealthTextKeys.PillQualityMedium, number(mediumQuality)), number(mediumQuality));
+        SetPill(_qualityPills[2], _texts.Format(LibraryHealthTextKeys.PillQualitySuspect, number(suspectLossless)), number(suspectLossless));
+
         SetPill(_tagPills[0], _texts.Format(LibraryHealthTextKeys.PillNumber, number(numbers)), number(numbers));
         SetPill(_tagPills[1], _texts.Format(LibraryHealthTextKeys.PillYear, number(years)), number(years));
         SetPill(_tagPills[2], _texts.Format(LibraryHealthTextKeys.PillGenre, number(genres)), number(genres));
@@ -491,9 +503,6 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         for (var index = 0; index < _cards.Length; index++)
             _cards[index].IsSelected = index == (int)SelectedSection;
 
-        _duplicatePills[0].IsSelected = DuplicateFilter == EDuplicateCategory.SameAlbum;
-        _duplicatePills[1].IsSelected = DuplicateFilter == EDuplicateCategory.OtherAlbums;
-        _duplicatePills[2].IsSelected = DuplicateFilter == EDuplicateCategory.BestOfLiveCompilation;
         _tagPills[0].IsSelected = TagFilter == EIncompleteTagKind.MissingTrackNumber;
         _tagPills[1].IsSelected = TagFilter == EIncompleteTagKind.MissingAlbumYear;
         _tagPills[2].IsSelected = TagFilter == EIncompleteTagKind.MissingGenre;
@@ -503,9 +512,13 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         for (var index = 0; index < _consistencyPills.Length; index++)
             _consistencyPills[index].IsSelected = index == (int)ConsistencyFilter;
 
+        for (var index = 0; index < _qualityPills.Length; index++)
+            _qualityPills[index].IsSelected = index == (int)QualityFilter;
+
         FixAllCommand.NotifyCanExecuteChanged();
 
         OnPropertyChanged(nameof(ShowDuplicates));
+        OnPropertyChanged(nameof(ShowQuality));
         OnPropertyChanged(nameof(ShowCovers));
         OnPropertyChanged(nameof(ShowTags));
         OnPropertyChanged(nameof(ShowArtists));
@@ -523,6 +536,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         return SelectedSection switch
         {
             ELibraryHealthSection.Duplicates => CurrentDuplicates.Count,
+            ELibraryHealthSection.Quality => CurrentLowQualityAlbums.Count,
             ELibraryHealthSection.Covers => MissingCovers.Count,
             ELibraryHealthSection.Tags => CurrentIncompleteTags.Count,
             ELibraryHealthSection.Consistency => CurrentConsistencyIssues.Count,
@@ -535,6 +549,12 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         return SelectedSection switch
         {
             ELibraryHealthSection.Duplicates => LibraryHealthTextKeys.EmptyDuplicates,
+            ELibraryHealthSection.Quality => QualityFilter switch
+            {
+                EQualityIssueKind.Low => LibraryHealthTextKeys.EmptyQualityLow,
+                EQualityIssueKind.Medium => LibraryHealthTextKeys.EmptyQualityMedium,
+                _ => LibraryHealthTextKeys.EmptyQualitySuspect
+            },
             ELibraryHealthSection.Covers => LibraryHealthTextKeys.EmptyCovers,
             ELibraryHealthSection.Tags => TagFilter switch
             {
@@ -557,11 +577,12 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     {
         return SelectedSection switch
         {
-            ELibraryHealthSection.Duplicates => _texts.Get(DuplicateFilter switch
+            ELibraryHealthSection.Duplicates => _texts.Get(LibraryHealthTextKeys.HelpSameAlbum),
+            ELibraryHealthSection.Quality => _texts.Get(QualityFilter switch
             {
-                EDuplicateCategory.SameAlbum => LibraryHealthTextKeys.HelpSameAlbum,
-                EDuplicateCategory.OtherAlbums => LibraryHealthTextKeys.HelpOtherAlbums,
-                _ => LibraryHealthTextKeys.HelpBestOf
+                EQualityIssueKind.Low => LibraryHealthTextKeys.HelpQualityLow,
+                EQualityIssueKind.Medium => LibraryHealthTextKeys.HelpQualityMedium,
+                _ => LibraryHealthTextKeys.HelpQualitySuspect
             }),
             ELibraryHealthSection.Covers => _texts.Get(LibraryHealthTextKeys.HelpCovers),
             ELibraryHealthSection.Tags => TagFilter switch

@@ -7,6 +7,7 @@ using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Pictures;
 using Rok.Services;
 using Rok.ViewModels.Artist.Services;
 
@@ -18,20 +19,21 @@ public class ArtistEditServiceMergeTests
     private readonly Mock<IDialogService> _dialogService = new();
     private readonly Mock<IAppOptions> _appOptions = new();
     private readonly Mock<IStringResourceProvider> _strings = new();
+    private readonly Mock<IArtistPictureService> _artistPictures = new();
 
     private ArtistEditService BuildService(bool writeTagsEnabled = true)
     {
         _appOptions.SetupGet(options => options.WriteTagsEnabled).Returns(writeTagsEnabled);
         _strings.Setup(strings => strings.GetString(It.IsAny<string>())).Returns<string>(key => key);
 
-        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, NullLogger<ArtistEditService>.Instance);
+        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, NullLogger<ArtistEditService>.Instance);
     }
 
     private static ArtistMergeOutcome Outcome(EArtistRenameState state, params long[] playlists)
         => new(state, 9, "Target", [], [], playlists, 7, [], []);
 
     private static ArtistMergePreview Preview()
-        => new(7, "Source", 9, "Target", 3, 1, [], [], [], [], EArtistMergePicture.Target);
+        => new(7, "Source", 9, "Target", 3, 1, [], [], [], [], EArtistMergePicture.Target, new ArtistMergeCard(7, "Source", null, null, null, null, null, null, null, 0, 0, [], false), new ArtistMergeCard(9, "Target", null, null, null, null, null, null, null, 0, 0, [], false), new ArtistMergeEvidence(EArtistMergeLikeness.None, []), []);
 
     private async Task<(ArtistMergeDialogRequest Request, ArtistMergeDialogActions Actions)> OpenMergeAsync(ArtistDto artist, ArtistMergeOutcome? returned = null)
     {
@@ -223,5 +225,51 @@ public class ArtistEditServiceMergeTests
         Assert.Equal([new ArtistMergeChoice(9, "ACDC"), new ArtistMergeChoice(10, "Acid Drinkers")], found);
         Assert.Empty(none);
         Assert.Single(_mediator.Sent<GetAllArtistsRequest>());
+    }
+
+    [Fact(DisplayName = "the_dialog_gets_the_picture_path_only_when_the_artist_has_a_picture")]
+    public async Task PicturePath_GivesThePathOnlyWhenThePictureExists()
+    {
+        // Arrange
+        _artistPictures.Setup(x => x.PictureExists("Prodigy")).Returns(true);
+        _artistPictures.Setup(x => x.GetPictureFilePath("Prodigy")).Returns(@"C:\pictures\Prodigy.jpg");
+        (_, ArtistMergeDialogActions actions) = await OpenMergeAsync(new ArtistDto { Id = 7, Name = "Prodigy" });
+
+        // Act
+        string? found = actions.PicturePath("Prodigy");
+        string? missing = actions.PicturePath("The 49ers");
+
+        // Assert
+        Assert.Equal(@"C:\pictures\Prodigy.jpg", found);
+        Assert.Null(missing);
+    }
+
+    [Fact(DisplayName = "the_dialog_gets_the_official_name_from_its_musicbrainz_id")]
+    public async Task OfficialNameAsync_Success_GivesTheName()
+    {
+        // Arrange
+        _mediator.Setup<GetArtistOfficialNameRequest, Result<string>>().Returns(Result<string>.Ok("The Prodigy"));
+        (_, ArtistMergeDialogActions actions) = await OpenMergeAsync(new ArtistDto { Id = 7, Name = "Prodigy" });
+
+        // Act
+        string? name = await actions.OfficialNameAsync("4a4ee089");
+
+        // Assert
+        Assert.Equal("The Prodigy", name);
+        Assert.Equal("4a4ee089", Assert.Single(_mediator.Sent<GetArtistOfficialNameRequest>()).MusicBrainzId);
+    }
+
+    [Fact(DisplayName = "an_unknown_official_name_gives_null")]
+    public async Task OfficialNameAsync_Failure_GivesNull()
+    {
+        // Arrange
+        _mediator.Setup<GetArtistOfficialNameRequest, Result<string>>().Returns(Result<string>.Fail(new NotFoundError("artist.not_found", "unknown")));
+        (_, ArtistMergeDialogActions actions) = await OpenMergeAsync(new ArtistDto { Id = 7, Name = "Prodigy" });
+
+        // Act
+        string? name = await actions.OfficialNameAsync("4a4ee089");
+
+        // Assert
+        Assert.Null(name);
     }
 }

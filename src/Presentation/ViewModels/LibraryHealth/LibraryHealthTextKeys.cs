@@ -15,7 +15,49 @@ public static class LibraryHealthTextKeys
     /// <summary>Label of the artists card.</summary>
     public const string CardArtists = "libraryHealthCardArtists";
 
-    /// <summary>Sub-title of the duplicates card. Takes the number of other duplicate groups.</summary>
+    /// <summary>Label of the quality card.</summary>
+    public const string CardQuality = "libraryHealthCardQuality";
+
+    /// <summary>Sub-title of the quality card. Takes the albums at 128 kb/s and the suspect lossless albums.</summary>
+    public const string CardQualityHint = "libraryHealthCardQualityHint";
+
+    /// <summary>Pill of the albums with lossy files under 128 kb/s. Takes the count.</summary>
+    public const string PillQualityLow = "libraryHealthPillQualityLow";
+
+    /// <summary>Pill of the albums with lossy files at 128 kb/s. Takes the count.</summary>
+    public const string PillQualityMedium = "libraryHealthPillQualityMedium";
+
+    /// <summary>Pill of the albums with suspect lossless files. Takes the count.</summary>
+    public const string PillQualitySuspect = "libraryHealthPillQualitySuspect";
+
+    /// <summary>Help of the low bitrate list.</summary>
+    public const string HelpQualityLow = "libraryHealthHelpQualityLow";
+
+    /// <summary>Help of the 128 kb/s list.</summary>
+    public const string HelpQualityMedium = "libraryHealthHelpQualityMedium";
+
+    /// <summary>Help of the suspect lossless list.</summary>
+    public const string HelpQualitySuspect = "libraryHealthHelpQualitySuspect";
+
+    /// <summary>Empty state of the low bitrate list.</summary>
+    public const string EmptyQualityLow = "libraryHealthEmptyQualityLow";
+
+    /// <summary>Empty state of the 128 kb/s list.</summary>
+    public const string EmptyQualityMedium = "libraryHealthEmptyQualityMedium";
+
+    /// <summary>Empty state of the suspect lossless list.</summary>
+    public const string EmptyQualitySuspect = "libraryHealthEmptyQualitySuspect";
+
+    /// <summary>Sub-title of a low quality album. Takes the artist, the affected tracks, the album tracks and the lowest bitrate.</summary>
+    public const string QualitySubtitle = "libraryHealthQualitySubtitle";
+
+    /// <summary>Title of the row of the tracks without album.</summary>
+    public const string NoAlbum = "libraryHealthNoAlbum";
+
+    /// <summary>Text shown in place of the artist of a compilation.</summary>
+    public const string Compilation = "libraryHealthCompilation";
+
+    /// <summary>Sub-title of the duplicates card.</summary>
     public const string CardDuplicatesHint = "libraryHealthCardDuplicatesHint";
 
     /// <summary>Sub-title of the missing covers card.</summary>
@@ -26,15 +68,6 @@ public static class LibraryHealthTextKeys
 
     /// <summary>Sub-title of the artists card. Takes the artists without photo and the close names.</summary>
     public const string CardArtistsHint = "libraryHealthCardArtistsHint";
-
-    /// <summary>Pill of the duplicates inside one album. Takes the count.</summary>
-    public const string PillSameAlbum = "libraryHealthPillSameAlbum";
-
-    /// <summary>Pill of the duplicates across albums. Takes the count.</summary>
-    public const string PillOtherAlbums = "libraryHealthPillOtherAlbums";
-
-    /// <summary>Pill of the duplicates involving a best-of, a live or a compilation. Takes the count.</summary>
-    public const string PillBestOf = "libraryHealthPillBestOf";
 
     /// <summary>Pill of the tracks without number. Takes the count.</summary>
     public const string PillNumber = "libraryHealthPillNumber";
@@ -53,12 +86,6 @@ public static class LibraryHealthTextKeys
 
     /// <summary>Help text of the duplicates inside one album.</summary>
     public const string HelpSameAlbum = "libraryHealthHelpSameAlbum";
-
-    /// <summary>Help text of the duplicates across albums.</summary>
-    public const string HelpOtherAlbums = "libraryHealthHelpOtherAlbums";
-
-    /// <summary>Help text of the duplicates involving a best-of, a live or a compilation.</summary>
-    public const string HelpBestOf = "libraryHealthHelpBestOf";
 
     /// <summary>Help text of the missing covers.</summary>
     public const string HelpCovers = "libraryHealthHelpCovers";
@@ -104,12 +131,6 @@ public static class LibraryHealthTextKeys
 
     /// <summary>Reason of a duplicate group inside one album.</summary>
     public const string WhySameAlbum = "libraryHealthWhySameAlbum";
-
-    /// <summary>Reason of a duplicate group across albums.</summary>
-    public const string WhyOtherAlbums = "libraryHealthWhyOtherAlbums";
-
-    /// <summary>Reason of a duplicate group involving a best-of, a live or a compilation.</summary>
-    public const string WhyBestOf = "libraryHealthWhyBestOf";
 
     /// <summary>Sub-title of a duplicate group. Takes the artist, the file count and the reason.</summary>
     public const string GroupSubtitle = "libraryHealthGroupSubtitle";
@@ -316,6 +337,20 @@ public static class LibraryHealthTextKeys
     public static IReadOnlyCollection<string> AllKeys { get; } =
     [
         CardDuplicates,
+        CardQuality,
+        CardQualityHint,
+        PillQualityLow,
+        PillQualityMedium,
+        PillQualitySuspect,
+        HelpQualityLow,
+        HelpQualityMedium,
+        HelpQualitySuspect,
+        EmptyQualityLow,
+        EmptyQualityMedium,
+        EmptyQualitySuspect,
+        QualitySubtitle,
+        NoAlbum,
+        Compilation,
         CardCovers,
         CardTags,
         CardArtists,
@@ -323,17 +358,12 @@ public static class LibraryHealthTextKeys
         CardCoversHint,
         CardTagsHint,
         CardArtistsHint,
-        PillSameAlbum,
-        PillOtherAlbums,
-        PillBestOf,
         PillNumber,
         PillYear,
         PillGenre,
         PillNames,
         PillPhoto,
         HelpSameAlbum,
-        HelpOtherAlbums,
-        HelpBestOf,
         HelpCovers,
         HelpNumber,
         HelpYear,
@@ -349,8 +379,6 @@ public static class LibraryHealthTextKeys
         EmptyNames,
         EmptyPhoto,
         WhySameAlbum,
-        WhyOtherAlbums,
-        WhyBestOf,
         GroupSubtitle,
         SizeMb,
         QualityLossy,

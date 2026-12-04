@@ -5,6 +5,7 @@ using Rok.Application.Dto;
 using Rok.Application.Errors;
 using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Pictures;
 using Rok.Services;
 using Rok.ViewModels.Artist.Services;
 
@@ -19,12 +20,13 @@ public class ArtistEditServiceTests
     private readonly Mock<IAppOptions> _appOptions = new();
 
     private readonly Mock<IStringResourceProvider> _strings = new();
+    private readonly Mock<IArtistPictureService> _artistPictures = new();
 
     private ArtistEditService BuildService()
     {
         _strings.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(key => key);
 
-        return new(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, NullLogger<ArtistEditService>.Instance);
+        return new(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, NullLogger<ArtistEditService>.Instance);
     }
 
     [Fact(DisplayName = "UpdateFavoriteAsync should send the favorite command and update the artist state")]

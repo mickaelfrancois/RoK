@@ -2463,19 +2463,7 @@
     <value>{0} буде об'єднано з {1}.</value>
   </data>
   <data name="artistMergeCounts" xml:space="preserve">
-    <value>Буде оновлено {0} файлів у {1} альбомах.</value>
-  </data>
-  <data name="artistMergeAlbumsHeader" xml:space="preserve">
-    <value>Альбоми, які стануть одним:</value>
-  </data>
-  <data name="artistMergeAlbumLine" xml:space="preserve">
-    <value>{0} ({1} альбомів)</value>
-  </data>
-  <data name="artistMergeConflictsHeader" xml:space="preserve">
-    <value>Різні значення (використовується значення збереженого виконавця):</value>
-  </data>
-  <data name="artistMergeConflictLine" xml:space="preserve">
-    <value>{0}: {1} (збережено) / {2} (втрачено)</value>
+    <value>Буде оновлено ({0}; {1}).</value>
   </data>
   <data name="artistMergePlaylistsHeader" xml:space="preserve">
     <value>Розумні плейлисти, результат яких може змінитися:</value>
@@ -2483,20 +2471,41 @@
   <data name="artistMergePlaylistRewritten" xml:space="preserve">
     <value>критерії оновлено</value>
   </data>
-  <data name="artistMergePictureTarget" xml:space="preserve">
-    <value>Зображення {0} зберігається.</value>
-  </data>
-  <data name="artistMergePictureSource" xml:space="preserve">
-    <value>Буде використано зображення {0}.</value>
-  </data>
   <data name="artistMergeBlockersHeader" xml:space="preserve">
     <value>Об'єднання не може початися:</value>
   </data>
   <data name="artistMergeFailuresHeader" xml:space="preserve">
     <value>Ці файли не вдалося оновити:</value>
   </data>
-  <data name="artistMergeKeepHeader" xml:space="preserve">
-    <value>Виконавець, якого зберегти</value>
+  <data name="artistMergeKeepThis" xml:space="preserve">
+    <value>Зберегти цього виконавця</value>
+  </data>
+  <data name="artistMergeGenre" xml:space="preserve">
+    <value>Жанр: {0}</value>
+  </data>
+  <data name="artistMergeCountry" xml:space="preserve">
+    <value>Країна: {0}</value>
+  </data>
+  <data name="artistMergeFormedYear" xml:space="preserve">
+    <value>засновано в {0}</value>
+  </data>
+  <data name="artistMergeOfficialName" xml:space="preserve">
+    <value>Офіційна назва: {0}</value>
+  </data>
+  <data name="artistMergeOfficialNameDiffers" xml:space="preserve">
+    <value>Офіційна назва відрізняється від назви в бібліотеці</value>
+  </data>
+  <data name="artistMergeNotEnriched" xml:space="preserve">
+    <value>Картку не доповнено</value>
+  </data>
+  <data name="artistMergeEvidenceProbableOne" xml:space="preserve">
+    <value>Імовірно, той самий виконавець: 1 спільний трек — {0}</value>
+  </data>
+  <data name="artistMergeEvidenceProbableMany" xml:space="preserve">
+    <value>Імовірно, той самий виконавець: спільних треків — {0}: {1}</value>
+  </data>
+  <data name="artistMergeEvidencePossible" xml:space="preserve">
+    <value>Схожі назви, спільних треків немає.</value>
   </data>
   <data name="artistMergeOtherPlaceholder" xml:space="preserve">
     <value>Знайдіть виконавця для об'єднання</value>
@@ -3294,7 +3303,7 @@
     <value>Виконавці</value>
   </data>
   <data name="libraryHealthCardDuplicatesHint" xml:space="preserve">
-    <value>груп в одному альбомі · {0} інших версій</value>
+    <value>груп в одному альбомі</value>
   </data>
   <data name="libraryHealthCardCoversHint" xml:space="preserve">
     <value>альбоми без обкладинки</value>
@@ -3304,15 +3313,6 @@
   </data>
   <data name="libraryHealthCardArtistsHint" xml:space="preserve">
     <value>{0} без фото · {1} схожих імен</value>
-  </data>
-  <data name="libraryHealthPillSameAlbum" xml:space="preserve">
-    <value>Той самий альбом ({0})</value>
-  </data>
-  <data name="libraryHealthPillOtherAlbums" xml:space="preserve">
-    <value>Різні альбоми ({0})</value>
-  </data>
-  <data name="libraryHealthPillBestOf" xml:space="preserve">
-    <value>Збірки, концертні записи ({0})</value>
   </data>
   <data name="libraryHealthPillNumber" xml:space="preserve">
     <value>Без номера ({0})</value>
@@ -3331,12 +3331,6 @@
   </data>
   <data name="libraryHealthHelpSameAlbum" xml:space="preserve">
     <value>Той самий трек двічі в одному альбомі — зазвичай це зайва копія. Залиште версію найкращої якості.</value>
-  </data>
-  <data name="libraryHealthHelpOtherAlbums" xml:space="preserve">
-    <value>Той самий трек є у двох альбомах — часто це перевидання або сингл. Перевірте, перш ніж видаляти файл.</value>
-  </data>
-  <data name="libraryHealthHelpBestOf" xml:space="preserve">
-    <value>Трек також є у збірці найкращого, концертному альбомі чи компіляції. Зазвичай так і задумано.</value>
   </data>
   <data name="libraryHealthHelpCovers" xml:space="preserve">
     <value>Ці альбоми показано без обкладинки. Клацніть на області картки, щоб вибрати зображення, або перетягніть його з браузера чи Провідника: воно зберігається в теці альбому. «Знайти онлайн» шукає його за вас.</value>
@@ -3382,12 +3376,6 @@
   </data>
   <data name="libraryHealthWhySameAlbum" xml:space="preserve">
     <value>той самий альбом</value>
-  </data>
-  <data name="libraryHealthWhyOtherAlbums" xml:space="preserve">
-    <value>різні альбоми</value>
-  </data>
-  <data name="libraryHealthWhyBestOf" xml:space="preserve">
-    <value>збірка або концертний запис</value>
   </data>
   <data name="libraryHealthGroupSubtitle" xml:space="preserve">
     <value>{0} · файлів: {1} · {2}</value>
@@ -3658,5 +3646,77 @@
   </data>
   <data name="smartEditorSaveFailed" xml:space="preserve">
     <value>Не вдалося зберегти розумний плейлист.</value>
+  </data>
+  <data name="artistMergeCountsOne" xml:space="preserve">
+    <value>Буде оновлено ({0}; {1}).</value>
+  </data>
+  <data name="artistMergeFilesOne" xml:space="preserve">
+    <value>файлів: {0}</value>
+  </data>
+  <data name="artistMergeFilesMany" xml:space="preserve">
+    <value>файлів: {0}</value>
+  </data>
+  <data name="artistMergeTracksOne" xml:space="preserve">
+    <value>треків: {0}</value>
+  </data>
+  <data name="artistMergeTracksMany" xml:space="preserve">
+    <value>треків: {0}</value>
+  </data>
+  <data name="artistMergeAlbumsOne" xml:space="preserve">
+    <value>альбомів: {0}</value>
+  </data>
+  <data name="artistMergeAlbumsMany" xml:space="preserve">
+    <value>альбомів: {0}</value>
+  </data>
+  <data name="artistMergeChangesHeader" xml:space="preserve">
+    <value>Що зміниться</value>
+  </data>
+  <data name="artistMergeNoAlbum" xml:space="preserve">
+    <value>Без альбому</value>
+  </data>
+  <data name="artistMergeJoinsAlbum" xml:space="preserve">
+    <value>приєднується до наявного альбому</value>
+  </data>
+  <data name="libraryHealthCardQuality" xml:space="preserve">
+    <value>Якість</value>
+  </data>
+  <data name="libraryHealthCardQualityHint" xml:space="preserve">
+    <value>Альбомів у 128 кбіт/с: {0} · підозрілих FLAC: {1}</value>
+  </data>
+  <data name="libraryHealthPillQualityLow" xml:space="preserve">
+    <value>Низький бітрейт ({0})</value>
+  </data>
+  <data name="libraryHealthPillQualityMedium" xml:space="preserve">
+    <value>128 кбіт/с ({0})</value>
+  </data>
+  <data name="libraryHealthPillQualitySuspect" xml:space="preserve">
+    <value>Підозрілі FLAC ({0})</value>
+  </data>
+  <data name="libraryHealthHelpQualityLow" xml:space="preserve">
+    <value>MP3 нижче 128 кбіт/с: звук помітно погіршений. Замініть ці альбоми насамперед.</value>
+  </data>
+  <data name="libraryHealthHelpQualityMedium" xml:space="preserve">
+    <value>MP3 у 128 кбіт/с: прийнятно для звичайного прослуховування, але на хороших навушниках можна краще.</value>
+  </data>
+  <data name="libraryHealthHelpQualitySuspect" xml:space="preserve">
+    <value>FLAC з аномально низьким бітрейтом: моно, тиша або пошкоджений файл. Варто перевірити.</value>
+  </data>
+  <data name="libraryHealthEmptyQualityLow" xml:space="preserve">
+    <value>Жоден альбом не містить файлів нижче 128 кбіт/с.</value>
+  </data>
+  <data name="libraryHealthEmptyQualityMedium" xml:space="preserve">
+    <value>Жоден альбом не містить файлів у 128 кбіт/с.</value>
+  </data>
+  <data name="libraryHealthEmptyQualitySuspect" xml:space="preserve">
+    <value>Жоден FLAC не має аномально низького бітрейту.</value>
+  </data>
+  <data name="libraryHealthQualitySubtitle" xml:space="preserve">
+    <value>{0} · треків: {1}/{2} · {3} кбіт/с</value>
+  </data>
+  <data name="libraryHealthNoAlbum" xml:space="preserve">
+    <value>Без альбому</value>
+  </data>
+  <data name="libraryHealthCompilation" xml:space="preserve">
+    <value>Збірка</value>
   </data>
 </root>

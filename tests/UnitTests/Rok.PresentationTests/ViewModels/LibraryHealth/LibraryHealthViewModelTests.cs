@@ -35,9 +35,9 @@ public class LibraryHealthViewModelTests
         return new DuplicateFile(id, $"C:\\Music\\{id}.mp3", albumId, "Album", "MP3", false, 320, 8_000_000, 0, 0, best);
     }
 
-    private static DuplicateGroup Group(string title, EDuplicateCategory category)
+    private static DuplicateGroup Group(string title)
     {
-        return new DuplicateGroup(title, 3, "Artist", category, [DuplicateFile(1, 10, true), DuplicateFile(2, 10, false)]);
+        return new DuplicateGroup(title, 3, "Artist", [DuplicateFile(1, 10, true), DuplicateFile(2, 10, false)]);
     }
 
     private static LibraryHealthReport Report(
@@ -49,7 +49,8 @@ public class LibraryHealthViewModelTests
         IReadOnlyList<MovedAlbumFolder>? folders = null,
         IReadOnlyList<AlbumTrackCountMismatch>? trackCounts = null,
         IReadOnlyList<PlaylistWithMissingTracks>? playlists = null,
-        IReadOnlyList<MissingTrackFile>? files = null)
+        IReadOnlyList<MissingTrackFile>? files = null,
+        IReadOnlyList<LowQualityAlbum>? quality = null)
     {
         return new LibraryHealthReport(
             new DateTimeOffset(2026, 12, 2, 9, 58, 0, TimeSpan.Zero),
@@ -64,7 +65,8 @@ public class LibraryHealthViewModelTests
             folders ?? [],
             trackCounts ?? [],
             playlists ?? [],
-            files ?? []);
+            files ?? [],
+            quality ?? []);
     }
 
     private static MovedAlbumFolder Moved(long id, string? newFolder)
@@ -138,15 +140,14 @@ public class LibraryHealthViewModelTests
         Assert.False(viewModel.HasError);
     }
 
-    [Fact(DisplayName = "default_view_is_duplicates_same_album")]
-    public void Default_IsDuplicatesSameAlbum()
+    [Fact(DisplayName = "default_view_is_duplicates")]
+    public void Default_IsDuplicates()
     {
         // Act
         var viewModel = CreateViewModel();
 
         // Assert
         Assert.Equal(ELibraryHealthSection.Duplicates, viewModel.SelectedSection);
-        Assert.Equal(EDuplicateCategory.SameAlbum, viewModel.DuplicateFilter);
         Assert.Equal(EIncompleteTagKind.MissingTrackNumber, viewModel.TagFilter);
         Assert.Equal(EArtistFilter.Names, viewModel.ArtistFilter);
         Assert.True(viewModel.ShowDuplicates);
@@ -158,7 +159,7 @@ public class LibraryHealthViewModelTests
     {
         // Arrange
         var report = Report(
-            duplicates: [Group("A", EDuplicateCategory.SameAlbum), Group("B", EDuplicateCategory.SameAlbum), Group("C", EDuplicateCategory.OtherAlbums)],
+            duplicates: [Group("A"), Group("B"), Group("C")],
             covers: [Cover(1), Cover(2), Cover(3)],
             tags: [TrackTag(EIncompleteTagKind.MissingTrackNumber, 1), TrackTag(EIncompleteTagKind.MissingTrackNumber, 2), AlbumTag(EIncompleteTagKind.MissingAlbumYear, 3)],
             photos: [new ArtistWithoutPhoto(1, "A", 2), new ArtistWithoutPhoto(2, "B", 1)],
@@ -168,9 +169,9 @@ public class LibraryHealthViewModelTests
         var viewModel = await AnalyzedAsync(report);
 
         // Assert
-        Assert.Equal(["2", "3", "3", "5", "0"], viewModel.Cards.Select(card => card.Count));
-        Assert.Equal(["2", "1", "0"], viewModel.DuplicatePills.Select(pill => pill.Count));
-        Assert.Equal(2, viewModel.CurrentDuplicates.Count);
+        Assert.Equal(["3", "0", "3", "3", "5", "0"], viewModel.Cards.Select(card => card.Count));
+        Assert.Equal(LibraryHealthTextKeys.CardDuplicatesHint, viewModel.Cards[0].Hint);
+        Assert.Equal(["A", "B", "C"], viewModel.CurrentDuplicates.Select(group => group.Title));
         Assert.Equal(3, viewModel.MissingCovers.Count);
     }
 
@@ -195,13 +196,13 @@ public class LibraryHealthViewModelTests
         var viewModel = await AnalyzedAsync(Report(covers: [Cover(1)]));
 
         // Act
-        viewModel.Cards[1].SelectCommand.Execute(null);
+        viewModel.Cards[2].SelectCommand.Execute(null);
 
         // Assert
         Assert.Equal(ELibraryHealthSection.Covers, viewModel.SelectedSection);
         Assert.True(viewModel.ShowCovers);
         Assert.False(viewModel.ShowDuplicates);
-        Assert.True(viewModel.Cards[1].IsSelected);
+        Assert.True(viewModel.Cards[2].IsSelected);
         Assert.False(viewModel.Cards[0].IsSelected);
     }
 
@@ -210,20 +211,17 @@ public class LibraryHealthViewModelTests
     {
         // Arrange
         var report = Report(
-            duplicates: [Group("A", EDuplicateCategory.SameAlbum), Group("B", EDuplicateCategory.BestOfLiveCompilation), Group("C", EDuplicateCategory.BestOfLiveCompilation)],
             tags: [TrackTag(EIncompleteTagKind.MissingTrackNumber, 1), AlbumTag(EIncompleteTagKind.MissingAlbumYear, 2), AlbumTag(EIncompleteTagKind.MissingAlbumYear, 3)]);
         var viewModel = await AnalyzedAsync(report);
 
         // Act
-        viewModel.DuplicatePills[2].SelectCommand.Execute(null);
         viewModel.TagPills[1].SelectCommand.Execute(null);
 
         // Assert
-        Assert.Equal(["B", "C"], viewModel.CurrentDuplicates.Select(group => group.Title));
         Assert.Equal(["Album 2", "Album 3"], viewModel.CurrentIncompleteTags.Select(row => row.Album));
         Assert.All(viewModel.CurrentIncompleteTags, row => Assert.Equal(EIncompleteTagKind.MissingAlbumYear, row.Kind));
-        Assert.True(viewModel.DuplicatePills[2].IsSelected);
-        Assert.False(viewModel.DuplicatePills[0].IsSelected);
+        Assert.True(viewModel.TagPills[1].IsSelected);
+        Assert.False(viewModel.TagPills[0].IsSelected);
     }
 
     [Fact(DisplayName = "empty_list_exposes_empty_state")]
@@ -233,7 +231,7 @@ public class LibraryHealthViewModelTests
         var viewModel = await AnalyzedAsync(Report(tags: [TrackTag(EIncompleteTagKind.MissingTrackNumber, 1)]));
 
         // Act
-        viewModel.Cards[2].SelectCommand.Execute(null);
+        viewModel.Cards[3].SelectCommand.Execute(null);
         viewModel.TagPills[2].SelectCommand.Execute(null);
 
         // Assert
@@ -247,7 +245,7 @@ public class LibraryHealthViewModelTests
     {
         // Arrange
         var report = Report(
-            duplicates: [Group("Title", EDuplicateCategory.SameAlbum)],
+            duplicates: [Group("Title")],
             covers: [Cover(1)],
             photos: [new ArtistWithoutPhoto(1, "A", 2)]);
 
@@ -275,7 +273,7 @@ public class LibraryHealthViewModelTests
         Assert.Equal(2, viewModel.MissingCovers.Count);
         Assert.True(first.HasPicture);
         Assert.Equal(@"C:\Music\Album 1\cover.jpg", first.PicturePath);
-        Assert.Equal("1", viewModel.Cards[1].Count);
+        Assert.Equal("1", viewModel.Cards[2].Count);
         Assert.Single(_mediator.Sent<GetLibraryHealthRequest>());
     }
 
@@ -293,7 +291,7 @@ public class LibraryHealthViewModelTests
 
         // Assert
         Assert.NotEqual(version, first.PictureVersion);
-        Assert.Equal("0", viewModel.Cards[1].Count);
+        Assert.Equal("0", viewModel.Cards[2].Count);
     }
 
     [Fact(DisplayName = "artist_stays_in_list_and_shows_photo_after_photo_added")]
@@ -325,7 +323,7 @@ public class LibraryHealthViewModelTests
 
         // Assert
         Assert.Equal(2, viewModel.MissingCovers.Count);
-        Assert.Equal("2", viewModel.Cards[1].Count);
+        Assert.Equal("2", viewModel.Cards[2].Count);
     }
 
     [Fact(DisplayName = "cover_shows_picture_after_api_search_downloaded_it")]
@@ -340,7 +338,7 @@ public class LibraryHealthViewModelTests
 
         // Assert
         Assert.True(viewModel.MissingCovers[0].HasPicture);
-        Assert.Equal("1", viewModel.Cards[1].Count);
+        Assert.Equal("1", viewModel.Cards[2].Count);
     }
 
     [Fact(DisplayName = "cover_stays_in_list_when_api_search_opened_browser")]
@@ -355,7 +353,7 @@ public class LibraryHealthViewModelTests
 
         // Assert
         Assert.False(viewModel.MissingCovers[0].HasPicture);
-        Assert.Equal("2", viewModel.Cards[1].Count);
+        Assert.Equal("2", viewModel.Cards[2].Count);
     }
 
     [Fact(DisplayName = "artist_shows_photo_after_api_search_downloaded_it")]
@@ -404,7 +402,7 @@ public class LibraryHealthViewModelTests
         // Assert
         Assert.Equal(LibraryHealthTextKeys.StatusFolderMissing, card.StatusText);
         Assert.False(card.HasPicture);
-        Assert.Equal("1", viewModel.Cards[1].Count);
+        Assert.Equal("1", viewModel.Cards[2].Count);
     }
 
     [Fact(DisplayName = "card_is_busy_while_the_search_runs")]
@@ -453,7 +451,7 @@ public class LibraryHealthViewModelTests
             files: [Missing(20)]));
 
         // Assert
-        Assert.Equal("5", viewModel.Cards[4].Count);
+        Assert.Equal("5", viewModel.Cards[5].Count);
         Assert.Equal(["2", "1", "1", "1"], viewModel.ConsistencyPills.Select(pill => pill.Count));
         Assert.Equal(2, viewModel.CurrentConsistencyIssues.Count);
         Assert.True(viewModel.CurrentConsistencyIssues[0].CanFix);
@@ -493,7 +491,7 @@ public class LibraryHealthViewModelTests
         Assert.Equal(LibraryHealthTextKeys.FolderFixed, row.StatusText);
         Assert.False(row.FixCommand.CanExecute(null));
         Assert.Equal(2, viewModel.CurrentConsistencyIssues.Count);
-        Assert.Equal("1", viewModel.Cards[4].Count);
+        Assert.Equal("1", viewModel.Cards[5].Count);
     }
 
     [Fact(DisplayName = "failed_fix_is_reported")]
@@ -510,7 +508,7 @@ public class LibraryHealthViewModelTests
         // Assert
         Assert.False(row.IsFixed);
         Assert.Equal(LibraryHealthTextKeys.FixFailed, row.StatusText);
-        Assert.Equal("1", viewModel.Cards[4].Count);
+        Assert.Equal("1", viewModel.Cards[5].Count);
     }
 
     [Theory(DisplayName = "consistency_section_help_and_empty_text_follow_the_pill")]
@@ -524,7 +522,7 @@ public class LibraryHealthViewModelTests
         var viewModel = await AnalyzedAsync(Report());
 
         // Act
-        viewModel.Cards[4].SelectCommand.Execute(null);
+        viewModel.Cards[5].SelectCommand.Execute(null);
         viewModel.ConsistencyPills[pill].SelectCommand.Execute(null);
 
         // Assert
@@ -549,7 +547,7 @@ public class LibraryHealthViewModelTests
         // Assert
         _actions.Verify(a => a.RecountAlbumTracksAsync(It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new long[] { 3, 4 }))), Times.Once);
         Assert.All(viewModel.CurrentConsistencyIssues, issue => Assert.True(issue.IsFixed));
-        Assert.Equal("0", viewModel.Cards[4].Count);
+        Assert.Equal("0", viewModel.Cards[5].Count);
         Assert.False(viewModel.FixAllCommand.CanExecute(null));
     }
 
@@ -567,7 +565,7 @@ public class LibraryHealthViewModelTests
         _actions.Verify(a => a.RelocateAlbumFolderAsync(1, "D:\\New\\1"), Times.Once);
         _actions.Verify(a => a.RelocateAlbumFolderAsync(3, "D:\\New\\3"), Times.Once);
         _actions.Verify(a => a.RelocateAlbumFolderAsync(2, It.IsAny<string>()), Times.Never);
-        Assert.Equal("1", viewModel.Cards[4].Count);
+        Assert.Equal("1", viewModel.Cards[5].Count);
     }
 
     [Fact(DisplayName = "fix_all_cleans_every_playlist_in_one_request")]
@@ -606,7 +604,7 @@ public class LibraryHealthViewModelTests
             Assert.False(issue.IsFixed);
             Assert.False(issue.HasStatus);
         });
-        Assert.Equal("2", viewModel.Cards[4].Count);
+        Assert.Equal("2", viewModel.Cards[5].Count);
     }
 
     [Fact(DisplayName = "confirmed_removal_fixes_every_missing_file")]
@@ -625,7 +623,7 @@ public class LibraryHealthViewModelTests
         _actions.Verify(a => a.ConfirmAsync(LibraryHealthTextKeys.ConfirmRemoveTitle, LibraryHealthTextKeys.ConfirmRemoveText, LibraryHealthTextKeys.ConfirmRemoveButton, LibraryHealthTextKeys.CancelButton), Times.Once);
         _actions.Verify(a => a.RemoveMissingTracksAsync(It.Is<IReadOnlyList<long>>(ids => ids.SequenceEqual(new long[] { 20, 21 }))), Times.Once);
         Assert.All(viewModel.CurrentConsistencyIssues, issue => Assert.True(issue.IsFixed));
-        Assert.Equal("0", viewModel.Cards[4].Count);
+        Assert.Equal("0", viewModel.Cards[5].Count);
     }
 
     [Fact(DisplayName = "partial_removal_runs_the_analysis_again_instead_of_showing_fixed")]
@@ -677,7 +675,7 @@ public class LibraryHealthViewModelTests
         var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
 
         // Act
-        viewModel.Cards[3].SelectCommand.Execute(null);
+        viewModel.Cards[4].SelectCommand.Execute(null);
         var onNames = viewModel.ShowMergeDisabled;
         viewModel.ArtistPills[1].SelectCommand.Execute(null);
 
@@ -696,7 +694,7 @@ public class LibraryHealthViewModelTests
         _actions.Setup(a => a.ConfirmAsync(LibraryHealthTextKeys.EnableTagWritingTitle, LibraryHealthTextKeys.EnableTagWritingText, LibraryHealthTextKeys.EnableTagWritingConfirm, LibraryHealthTextKeys.CancelButton)).ReturnsAsync(true);
         _actions.Setup(a => a.EnableTagWritingAsync()).Callback(() => canMerge = true).Returns(Task.CompletedTask);
         var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
-        viewModel.Cards[3].SelectCommand.Execute(null);
+        viewModel.Cards[4].SelectCommand.Execute(null);
         Assert.False(viewModel.ArtistNameGroups[0].MergeCommand.CanExecute(null));
 
         // Act
@@ -786,7 +784,6 @@ public class LibraryHealthViewModelTests
         source.ConsistencyFilter = EConsistencyFilter.TrackCounts;
         source.ArtistFilter = EArtistFilter.Photo;
         source.TagFilter = EIncompleteTagKind.MissingAlbumYear;
-        source.DuplicateFilter = EDuplicateCategory.OtherAlbums;
         var state = source.CaptureState();
         var restored = CreateViewModel();
 
@@ -799,7 +796,6 @@ public class LibraryHealthViewModelTests
         Assert.Equal(EConsistencyFilter.TrackCounts, restored.ConsistencyFilter);
         Assert.Equal(EArtistFilter.Photo, restored.ArtistFilter);
         Assert.Equal(EIncompleteTagKind.MissingAlbumYear, restored.TagFilter);
-        Assert.Equal(EDuplicateCategory.OtherAlbums, restored.DuplicateFilter);
         Assert.True(restored.ShowConsistency);
         Assert.Equal(3, Assert.Single(restored.CurrentConsistencyIssues).Id);
     }
@@ -1034,7 +1030,7 @@ public class LibraryHealthViewModelTests
         _actions.Setup(a => a.RevealFileAsync(It.IsAny<string>())).ReturnsAsync(true);
         _actions.Setup(a => a.OpenAlbumFolderAsync(It.IsAny<string>())).ReturnsAsync(true);
         var report = Report(
-            duplicates: [Group("A", EDuplicateCategory.SameAlbum)],
+            duplicates: [Group("A")],
             covers: [Cover(7)],
             tags: [TrackTag(EIncompleteTagKind.MissingTrackNumber, 5), AlbumTag(EIncompleteTagKind.MissingAlbumYear, 8)],
             photos: [new ArtistWithoutPhoto(4, "Solo", 2)],
@@ -1080,5 +1076,156 @@ public class LibraryHealthViewModelTests
         release.Wait(TimeSpan.FromSeconds(10));
 
         return report;
+    }
+
+    private static LowQualityAlbum QualityAlbum(EQualityIssueKind kind, long? albumId, int affected = 2, int total = 2, bool compilation = false)
+    {
+        LowQualityTrack[] tracks = [.. Enumerable.Range(1, affected).Select(i => new LowQualityTrack(i, $"Track {i}", $"D:\\Music\\{albumId}\\{i}.mp3", 96))];
+
+        return new LowQualityAlbum(kind, albumId, albumId.HasValue ? $"Album {albumId}" : null, 3, "Artist", compilation, total, affected, 96, 96, tracks);
+    }
+
+    [Fact(DisplayName = "quality_card_shows_low_albums_and_hints_the_others")]
+    public async Task QualityCard_ShowsLowAlbumsAndHintsTheOthers()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString(LibraryHealthTextKeys.CardQualityHint)).Returns("{0} medium · {1} suspect");
+        var report = Report(quality:
+        [
+            QualityAlbum(EQualityIssueKind.Low, 1),
+            QualityAlbum(EQualityIssueKind.Low, 2),
+            QualityAlbum(EQualityIssueKind.Medium, 3),
+            QualityAlbum(EQualityIssueKind.Medium, 4),
+            QualityAlbum(EQualityIssueKind.Medium, 5),
+            QualityAlbum(EQualityIssueKind.SuspectLossless, 6)
+        ]);
+
+        // Act
+        var viewModel = await AnalyzedAsync(report);
+
+        // Assert
+        Assert.Equal(LibraryHealthTextKeys.CardQuality, viewModel.Cards[1].Label);
+        Assert.Equal("2", viewModel.Cards[1].Count);
+        Assert.Equal("3 medium · 1 suspect", viewModel.Cards[1].Hint);
+        Assert.Equal(["2", "3", "1"], viewModel.QualityPills.Select(pill => pill.Count));
+        Assert.Equal(LibraryHealthTextKeys.PillQualityLow, viewModel.QualityPills[0].Label);
+    }
+
+    [Fact(DisplayName = "quality_pill_switches_the_listed_albums")]
+    public async Task QualityPill_SwitchesTheListedAlbums()
+    {
+        // Arrange
+        var report = Report(quality:
+        [
+            QualityAlbum(EQualityIssueKind.Low, 1),
+            QualityAlbum(EQualityIssueKind.Medium, 2),
+            QualityAlbum(EQualityIssueKind.SuspectLossless, 3)
+        ]);
+        var viewModel = await AnalyzedAsync(report);
+        viewModel.Cards[1].SelectCommand.Execute(null);
+        var defaultAlbums = viewModel.CurrentLowQualityAlbums.Select(album => album.AlbumId).ToList();
+        var defaultHelp = viewModel.HelpText;
+
+        // Act
+        viewModel.QualityPills[2].SelectCommand.Execute(null);
+
+        // Assert
+        Assert.True(viewModel.ShowQuality);
+        Assert.False(viewModel.ShowDuplicates);
+        Assert.Equal([1L], defaultAlbums.Select(id => id!.Value));
+        Assert.Equal(LibraryHealthTextKeys.HelpQualityLow, defaultHelp);
+        Assert.Equal(EQualityIssueKind.SuspectLossless, viewModel.QualityFilter);
+        Assert.Equal(3, Assert.Single(viewModel.CurrentLowQualityAlbums).AlbumId);
+        Assert.Equal(LibraryHealthTextKeys.HelpQualitySuspect, viewModel.HelpText);
+        Assert.True(viewModel.QualityPills[2].IsSelected);
+        Assert.False(viewModel.QualityPills[0].IsSelected);
+    }
+
+    [Fact(DisplayName = "empty_quality_pill_shows_its_empty_state")]
+    public async Task EmptyQualityPill_ShowsItsEmptyState()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report(quality: [QualityAlbum(EQualityIssueKind.Low, 1)]));
+        viewModel.SelectedSection = ELibraryHealthSection.Quality;
+
+        // Act
+        viewModel.QualityFilter = EQualityIssueKind.Medium;
+
+        // Assert
+        Assert.True(viewModel.IsEmpty);
+        Assert.Equal(LibraryHealthTextKeys.EmptyQualityMedium, viewModel.EmptyText);
+        Assert.Equal(LibraryHealthTextKeys.HelpQualityMedium, viewModel.HelpText);
+    }
+
+    [Fact(DisplayName = "a_compilation_shows_the_compilation_text_in_place_of_the_artist")]
+    public async Task QualityCompilation_ShowsTheCompilationText()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString(LibraryHealthTextKeys.QualitySubtitle)).Returns("{0}|{1}/{2}|{3}");
+        _resources.Setup(r => r.GetString(LibraryHealthTextKeys.Compilation)).Returns("Compilation");
+        var report = Report(quality: [QualityAlbum(EQualityIssueKind.Low, 1, compilation: true), QualityAlbum(EQualityIssueKind.Low, 2)]);
+
+        // Act
+        var viewModel = await AnalyzedAsync(report);
+
+        // Assert
+        Assert.Equal("Compilation|2/2|96", viewModel.CurrentLowQualityAlbums.Single(album => album.AlbumId == 1).Subtitle);
+        Assert.Equal("Artist|2/2|96", viewModel.CurrentLowQualityAlbums.Single(album => album.AlbumId == 2).Subtitle);
+    }
+
+    [Fact(DisplayName = "quality_album_buttons_open_the_album_and_reveal_the_first_file")]
+    public async Task QualityAlbum_ButtonsOpenTheAlbumAndRevealTheFirstFile()
+    {
+        // Arrange
+        _actions.Setup(a => a.RevealFileAsync(It.IsAny<string>())).ReturnsAsync(true);
+        var viewModel = await AnalyzedAsync(Report(quality: [QualityAlbum(EQualityIssueKind.Low, 7)]));
+        var album = Assert.Single(viewModel.CurrentLowQualityAlbums);
+
+        // Act
+        album.OpenAlbumCommand.Execute(null);
+        await album.OpenFolderCommand.ExecuteAsync(null);
+
+        // Assert
+        _actions.Verify(a => a.OpenAlbum(7), Times.Once);
+        _actions.Verify(a => a.RevealFileAsync("D:\\Music\\7\\1.mp3"), Times.Once);
+    }
+
+    [Fact(DisplayName = "tracks_without_album_open_the_artist")]
+    public async Task QualityRowWithoutAlbum_OpensTheArtist()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report(quality: [QualityAlbum(EQualityIssueKind.Low, null)]));
+        var album = Assert.Single(viewModel.CurrentLowQualityAlbums);
+
+        // Act
+        album.OpenAlbumCommand.Execute(null);
+
+        // Assert
+        Assert.Equal(LibraryHealthTextKeys.NoAlbum, album.Title);
+        _actions.Verify(a => a.OpenArtist(3), Times.Once);
+        _actions.Verify(a => a.OpenAlbum(It.IsAny<long>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "restored_state_brings_back_the_quality_pill")]
+    public async Task RestoreState_BringsBackTheQualityPill()
+    {
+        // Arrange
+        var report = Report(quality: [QualityAlbum(EQualityIssueKind.Low, 1), QualityAlbum(EQualityIssueKind.Medium, 2)]);
+        var source = await AnalyzedAsync(report);
+        source.SelectedSection = ELibraryHealthSection.Quality;
+        source.QualityFilter = EQualityIssueKind.Medium;
+        var state = source.CaptureState();
+        var restored = CreateViewModel();
+
+        // Act
+        restored.RestoreState(state);
+        await restored.AnalyzeAsync();
+
+        // Assert
+        Assert.Equal(EQualityIssueKind.Medium, state.QualityFilter);
+        Assert.Equal(ELibraryHealthSection.Quality, restored.SelectedSection);
+        Assert.Equal(EQualityIssueKind.Medium, restored.QualityFilter);
+        Assert.True(restored.ShowQuality);
+        Assert.Equal(2, Assert.Single(restored.CurrentLowQualityAlbums).AlbumId);
     }
 }

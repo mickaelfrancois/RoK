@@ -67,7 +67,7 @@ public class ArtistViewModelTests
             _apiService.Object,
             new ArtistStatisticsService(_mediator),
             _dominantColor.Object,
-            new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, NullLogger<ArtistEditService>.Instance),
+            new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, new ArtistPictureService(_artistPicture.Object, NullLogger<ArtistPictureService>.Instance), NullLogger<ArtistEditService>.Instance),
             new BackdropPicture(_appOptions.Object, NullLogger<BackdropPicture>.Instance),
             _appOptions.Object,
             _playlistMenu.Object,

@@ -31,6 +31,8 @@ public class ArtistMergeService(
     IAppOptions appOptions,
     ILogger<ArtistMergeService> logger)
 {
+    private const int MaxCardAlbumNames = 3;
+
     /// <summary>
     /// Tells what a merge would do, without changing anything.
     /// </summary>
@@ -59,7 +61,63 @@ public class ArtistMergeService(
             plan.Merge.Conflicts,
             context.Blockers,
             plan.Impacts,
-            plan.Picture));
+            plan.Picture,
+            BuildCard(context.Source, context.SourceTracks),
+            BuildCard(context.Target, context.TargetTracks),
+            ArtistMergeEvidenceRules.Evaluate(
+                context.Source.Name,
+                context.Target.Name,
+                context.SourceTracks.Select(t => (t.Title, t.Duration)).ToList(),
+                context.TargetTracks.Select(t => (t.Title, t.Duration)).ToList()),
+            BuildUpdatedAlbums(context.Files.Tracks, plan.AlbumGroups)));
+    }
+
+    private static List<ArtistMergeUpdatedAlbum> BuildUpdatedAlbums(IReadOnlyList<TrackEntity> tracks, IReadOnlyList<AlbumMergeGroup> albumGroups)
+    {
+        HashSet<long> joiningIds = [.. albumGroups.SelectMany(g => g.MergedIds)];
+
+        return tracks
+            .GroupBy(t => t.AlbumId)
+            .Select(g => new ArtistMergeUpdatedAlbum(
+                g.Key is null ? null : NullIfBlank(g.First().AlbumName),
+                g.Count(),
+                g.Key is not null && joiningIds.Contains(g.Key.Value)))
+            .OrderBy(a => a.Name is null)
+            .ThenBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+    }
+
+    private static ArtistMergeCard BuildCard(ArtistEntity artist, IReadOnlyList<TrackEntity> tracks)
+    {
+        List<string> albumNames = tracks
+            .Where(t => t.AlbumId is not null && !string.IsNullOrWhiteSpace(t.AlbumName))
+            .GroupBy(t => t.AlbumId)
+            .Select(g => (Name: g.First().AlbumName, Count: g.Count()))
+            .OrderByDescending(a => a.Count)
+            .ThenBy(a => a.Name, StringComparer.OrdinalIgnoreCase)
+            .Take(MaxCardAlbumNames)
+            .Select(a => a.Name)
+            .ToList();
+
+        return new ArtistMergeCard(
+            artist.Id,
+            artist.Name,
+            NullIfBlank(artist.MusicBrainzID),
+            NullIfBlank(artist.GenreName),
+            NullIfBlank(artist.CountryName),
+            artist.FormedYear,
+            artist.BornYear,
+            artist.DiedYear,
+            NullIfBlank(artist.Biography),
+            tracks.Count,
+            tracks.Where(t => t.AlbumId is not null).Select(t => t.AlbumId).Distinct().Count(),
+            albumNames,
+            !string.IsNullOrWhiteSpace(artist.MusicBrainzID) || !string.IsNullOrWhiteSpace(artist.Biography));
+    }
+
+    private static string? NullIfBlank(string? value)
+    {
+        return string.IsNullOrWhiteSpace(value) ? null : value;
     }
 
     /// <summary>
@@ -300,7 +358,7 @@ public class ArtistMergeService(
 
         HashSet<long> convertible = await FindConvertibleCompilationsAsync(sourceId, targetId, sourceAlbums.Concat(targetAlbums));
 
-        return Resolution.Ok(new Context(source, target, artists, sourceAlbums, targetAlbums, playlists, files, blockers, convertible));
+        return Resolution.Ok(new Context(source, target, artists, sourceTracks, targetTracks, sourceAlbums, targetAlbums, playlists, files, blockers, convertible));
     }
 
     private async Task<HashSet<long>> FindConvertibleCompilationsAsync(long sourceId, long targetId, IEnumerable<AlbumEntity> albums)
@@ -327,6 +385,8 @@ public class ArtistMergeService(
         ArtistEntity Source,
         ArtistEntity Target,
         IReadOnlyList<ArtistEntity> Artists,
+        IReadOnlyList<TrackEntity> SourceTracks,
+        IReadOnlyList<TrackEntity> TargetTracks,
         IReadOnlyList<AlbumEntity> SourceAlbums,
         IReadOnlyList<AlbumEntity> TargetAlbums,
         IReadOnlyList<PlaylistHeaderEntity> Playlists,

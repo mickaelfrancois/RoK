@@ -233,6 +233,109 @@ public class ArtistMergeServiceTests
         VerifyNothingChanged();
     }
 
+    [Fact(DisplayName = "preview_describes_both_artists_side_by_side")]
+    public async Task PreviewAsync_FillsBothCards()
+    {
+        // Arrange
+        ArtistEntity source = Artists.Single(a => a.Id == SourceId);
+        source.MusicBrainzID = "mbid-source";
+        source.GenreName = "Rock";
+        source.CountryName = "United Kingdom";
+        source.FormedYear = 1960;
+        source.Biography = "Source biography";
+        source.TrackCount = 99;
+        ArtistEntity target = Artists.Single(a => a.Id == TargetId);
+        target.BornYear = 1940;
+        target.DiedYear = 1980;
+        target.CountryName = "";
+        _sourceTracks[0].AlbumName = "Abbey Road";
+        _sourceTracks[1].AlbumName = "Abbey Road";
+        _sourceTracks[2].AlbumName = "Help";
+        _sourceTracks.Add(new TrackEntity { Id = 13, AlbumId = 102, AlbumName = "Anthology", ArtistId = SourceId, MusicFile = @"C:\music\d.mp3" });
+        _sourceTracks.Add(new TrackEntity { Id = 14, AlbumId = 103, AlbumName = "Yellow Submarine", ArtistId = SourceId, MusicFile = @"C:\music\e.mp3" });
+        TargetTracks[0].AlbumName = "abbey road";
+
+        // Act
+        Result<ArtistMergePreview> result = await _sut.PreviewAsync(SourceId, TargetId, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        ArtistMergeCard sourceCard = result.Value.SourceCard;
+        Assert.Equal(SourceId, sourceCard.Id);
+        Assert.Equal(SourceName, sourceCard.Name);
+        Assert.Equal("mbid-source", sourceCard.MusicBrainzId);
+        Assert.Equal("Rock", sourceCard.Style);
+        Assert.Equal("United Kingdom", sourceCard.Country);
+        Assert.Equal(1960, sourceCard.FormedYear);
+        Assert.Equal("Source biography", sourceCard.Biography);
+        Assert.Equal(5, sourceCard.TrackCount);
+        Assert.Equal(4, sourceCard.AlbumCount);
+        Assert.Equal(["Abbey Road", "Anthology", "Help"], sourceCard.AlbumNames);
+        Assert.True(sourceCard.IsEnriched);
+        ArtistMergeCard targetCard = result.Value.TargetCard;
+        Assert.Equal(TargetId, targetCard.Id);
+        Assert.Equal(TargetName, targetCard.Name);
+        Assert.Null(targetCard.MusicBrainzId);
+        Assert.Null(targetCard.Style);
+        Assert.Null(targetCard.Country);
+        Assert.Equal(1940, targetCard.BornYear);
+        Assert.Equal(1980, targetCard.DiedYear);
+        Assert.Equal(1, targetCard.TrackCount);
+        Assert.Equal(1, targetCard.AlbumCount);
+        Assert.Equal(["abbey road"], targetCard.AlbumNames);
+        Assert.False(targetCard.IsEnriched);
+    }
+
+    [Fact(DisplayName = "preview_lists_the_albums_whose_files_are_rewritten_and_those_that_join_an_existing_album")]
+    public async Task PreviewAsync_ListsTheUpdatedAlbums()
+    {
+        // Arrange
+        _sourceTracks[0].AlbumName = "Abbey Road";
+        _sourceTracks[1].AlbumName = "Abbey Road";
+        _sourceTracks[2].AlbumName = "Help";
+        _sourceTracks.Add(new TrackEntity { Id = 13, AlbumId = null, ArtistId = SourceId, MusicFile = @"C:\music\d.mp3" });
+        SetupChecks(path => new TagWriteCheck(path, ETagWriteReason.None, SourceName) { FileDateModified = FileDate, Size = 1 });
+
+        // Act
+        Result<ArtistMergePreview> result = await _sut.PreviewAsync(SourceId, TargetId, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(
+            [new ArtistMergeUpdatedAlbum("Abbey Road", 2, true), new ArtistMergeUpdatedAlbum("Help", 1, false), new ArtistMergeUpdatedAlbum(null, 1, false)],
+            result.Value.UpdatedAlbums);
+    }
+
+    [Fact(DisplayName = "preview_tells_the_merge_is_probable_when_a_title_is_shared")]
+    public async Task PreviewAsync_SharedTitle_EvidenceIsProbable()
+    {
+        // Arrange
+        _sourceTracks[0].Title = "Touch Me";
+        _sourceTracks[0].Duration = 226;
+        TargetTracks[0].Title = "Touch me";
+        TargetTracks[0].Duration = 221;
+
+        // Act
+        Result<ArtistMergePreview> result = await _sut.PreviewAsync(SourceId, TargetId, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(EArtistMergeLikeness.Probable, result.Value.Evidence.Likeness);
+        Assert.Equal(new ArtistMergeCommonTitle("Touch Me", 226, 221), Assert.Single(result.Value.Evidence.CommonTitles));
+    }
+
+    [Fact(DisplayName = "preview_tells_the_merge_is_possible_when_only_the_names_are_close")]
+    public async Task PreviewAsync_CloseNames_EvidenceIsPossible()
+    {
+        // Act
+        Result<ArtistMergePreview> result = await _sut.PreviewAsync(SourceId, TargetId, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(EArtistMergeLikeness.Possible, result.Value.Evidence.Likeness);
+        Assert.Empty(result.Value.Evidence.CommonTitles);
+    }
+
     [Fact(DisplayName = "merge_with_a_blocker_changes_nothing")]
     public async Task MergeAsync_WithBlocker_ChangesNothing()
     {

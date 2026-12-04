@@ -7,6 +7,7 @@ using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Pictures;
 using Rok.Services;
 using Rok.ViewModels.Artist.Services;
 
@@ -18,13 +19,14 @@ public class ArtistEditServiceRenameTests
     private readonly Mock<IDialogService> _dialogService = new();
     private readonly Mock<IAppOptions> _appOptions = new();
     private readonly Mock<IStringResourceProvider> _strings = new();
+    private readonly Mock<IArtistPictureService> _artistPictures = new();
 
     private ArtistEditService BuildService(bool writeTagsEnabled = true)
     {
         _appOptions.SetupGet(options => options.WriteTagsEnabled).Returns(writeTagsEnabled);
         _strings.Setup(strings => strings.GetString(It.IsAny<string>())).Returns<string>(key => key);
 
-        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, NullLogger<ArtistEditService>.Instance);
+        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, NullLogger<ArtistEditService>.Instance);
     }
 
     private static ArtistRenamePreview Preview(string oldName = "Old", string newName = "New", ArtistRenameCollision? collision = null, bool isResume = false)
