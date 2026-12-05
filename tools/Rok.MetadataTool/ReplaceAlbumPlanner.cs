@@ -69,6 +69,15 @@ internal sealed record ReplaceAlbumPlan(
     /// <summary>Whether the library album name changes beyond letter case, so the kept files need the new album tag.</summary>
     public bool AlbumKeyChanges => Album is not null && Album.Name.ToIndexKey() != NewAlbumName.ToIndexKey();
 
+    /// <summary>Whether the rip names the album differently from the library, so the user must choose the name to keep.</summary>
+    public bool AlbumNameDiffers => Album is not null && !string.Equals(Album.Name, RipAlbumName, StringComparison.Ordinal);
+
+    /// <summary>Album name the rip carries.</summary>
+    public string RipAlbumName { get; init; } = NewAlbumName;
+
+    /// <summary>The same plan with the album name the user chose; the ripped files then get this name in their tag.</summary>
+    public ReplaceAlbumPlan WithAlbumName(string name) => this with { NewAlbumName = name };
+
     /// <summary>Whether the plan can be applied.</summary>
     public bool CanApply => Blockers.Count == 0 && Album is not null;
 }

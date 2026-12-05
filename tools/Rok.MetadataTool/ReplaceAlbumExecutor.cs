@@ -100,8 +100,9 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
             string expectedGenre = (genre ?? string.Empty).NormalizeIndexedName();
             bool artistDiffers = !string.Equals(before.Artist, artist.NormalizeIndexedName(), StringComparison.Ordinal);
             bool genreDiffers = !string.Equals(before.Genre, expectedGenre, StringComparison.Ordinal);
+            bool albumDiffers = !string.Equals(before.Album, plan.NewAlbumName.Trim().NormalizeIndexedName(), StringComparison.Ordinal);
 
-            if (artistDiffers || genreDiffers)
+            if (artistDiffers || genreDiffers || albumDiffers)
             {
                 using TagLib.File file = TagLib.File.Create(tempPath);
 
@@ -115,6 +116,9 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
 
                 if (genreDiffers)
                     file.Tag.Genres = genre is null ? [] : [genre];
+
+                if (albumDiffers)
+                    file.Tag.Album = plan.NewAlbumName;
 
                 file.Save();
             }

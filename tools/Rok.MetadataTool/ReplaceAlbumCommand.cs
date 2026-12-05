@@ -33,6 +33,13 @@ internal static class ReplaceAlbumCommand
         bool apply = args.Contains("--apply");
         bool allowLower = args.Contains("--allow-lower");
         long? albumId = ReadAlbumId(args);
+        string? albumNameChoice = ReadOption(args, "--album-name");
+
+        if (albumNameChoice is not null and not "library" and not "rip")
+        {
+            Console.Error.WriteLine("--album-name expects 'library' or 'rip'.");
+            return ExitError;
+        }
 
         if (!File.Exists(databasePath))
         {
@@ -113,6 +120,22 @@ internal static class ReplaceAlbumCommand
             if (!apply)
                 continue;
 
+            if (plan.AlbumNameDiffers)
+            {
+                string? chosen = ChooseAlbumName(plan, albumNameChoice);
+
+                if (chosen is null)
+                {
+                    Console.WriteLine("   SKIPPED: the album name was not chosen (answer 1 or 2, or pass --album-name library|rip)");
+                    Console.WriteLine();
+                    blocked++;
+                    continue;
+                }
+
+                plan = plan.WithAlbumName(chosen);
+                Console.WriteLine($"   Album name applied: '{chosen}'{(plan.AlbumKeyChanges ? " (kept files get the new album tag)" : string.Empty)}");
+            }
+
             if (!backupDone)
             {
                 string backup = ToolDatabase.CreateBackup(databasePath, DateTime.Now);
@@ -157,9 +180,39 @@ internal static class ReplaceAlbumCommand
 
     private static long? ReadAlbumId(string[] args)
     {
-        int index = Array.IndexOf(args, "--album-id");
+        return long.TryParse(ReadOption(args, "--album-id"), out long id) ? id : null;
+    }
 
-        return index >= 0 && index + 1 < args.Length && long.TryParse(args[index + 1], out long id) ? id : null;
+    private static string? ReadOption(string[] args, string name)
+    {
+        int index = Array.IndexOf(args, name);
+
+        return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
+    }
+
+    /// <summary>The album name to apply: from <c>--album-name</c>, otherwise asked on the console; <c>null</c> when no answer can be had.</summary>
+    private static string? ChooseAlbumName(ReplaceAlbumPlan plan, string? choice)
+    {
+        string library = plan.Album!.Name;
+        string rip = plan.RipAlbumName;
+
+        if (choice is not null)
+            return choice == "library" ? library : rip;
+
+        if (Console.IsInputRedirected)
+            return null;
+
+        Console.WriteLine("   The album names differ. Which one to apply?");
+        Console.WriteLine($"     1) library : '{library}'");
+        Console.WriteLine($"     2) rip     : '{rip}'");
+        Console.Write("   Choice [1/2]: ");
+
+        return Console.ReadLine()?.Trim() switch
+        {
+            "1" => library,
+            "2" => rip,
+            _ => null,
+        };
     }
 
     private static List<string> FindAlbumFolders(string root)
@@ -209,9 +262,9 @@ internal static class ReplaceAlbumCommand
             return;
         }
 
-        string rename = string.Equals(plan.Album.Name, plan.NewAlbumName, StringComparison.Ordinal)
-            ? $"'{plan.Album.Name}' (unchanged)"
-            : $"'{plan.Album.Name}' -> '{plan.NewAlbumName}'{(plan.AlbumKeyChanges ? "  [kept files get the new album tag]" : string.Empty)}";
+        string rename = plan.AlbumNameDiffers
+            ? $"names differ: library '{plan.Album.Name}' / rip '{plan.RipAlbumName}' (choice asked at --apply, or --album-name library|rip)"
+            : $"'{plan.Album.Name}' (unchanged)";
 
         Console.WriteLine($"   Album #{plan.Album.Id} {rename}");
         Console.WriteLine($"   Artist '{plan.Album.ArtistName}' | genre '{plan.Album.GenreName}' (kept){(first is not null && first.Artist != plan.Album.ArtistName ? $" | rip artist '{first.Artist}' rewritten" : string.Empty)}");
@@ -239,7 +292,7 @@ internal static class ReplaceAlbumCommand
 
     private static void PrintUsage()
     {
-        Console.WriteLine("Usage: Rok.MetadataTool replace-album <database.sqlite> <rips folder> [--apply] [--allow-lower] [--album-id N]");
+        Console.WriteLine("Usage: Rok.MetadataTool replace-album <database.sqlite> <rips folder> [--apply] [--allow-lower] [--album-id N] [--album-name library|rip]");
         Console.WriteLine();
         Console.WriteLine("  Replaces the files of library albums by a new rip. Each folder of audio files under");
         Console.WriteLine("  <rips folder> is one album. The rip is matched to the library album of the same artist");
@@ -247,12 +300,14 @@ internal static class ReplaceAlbumCommand
         Console.WriteLine();
         Console.WriteLine("  Kept: album and track identifiers, listens, scores, playlists, the artist and the genre");
         Console.WriteLine("  (rewritten in the new files when they differ). Taken from the rip: file names, title,");
-        Console.WriteLine("  track number, album name and every other tag. The old files go to the Recycle Bin.");
+        Console.WriteLine("  track number and every other tag. When the album names differ, --apply asks which one");
+        Console.WriteLine("  to keep. The old files go to the Recycle Bin.");
         Console.WriteLine();
         Console.WriteLine("  Without --apply nothing is written. --apply needs Rok closed and backs the database up first.");
         Console.WriteLine("  Run a library scan in Rok afterwards.");
         Console.WriteLine();
         Console.WriteLine("  --allow-lower   Also replace a track when the new file has a lower bitrate.");
         Console.WriteLine("  --album-id N    Library album to replace, when the rip folder matches none or several.");
+        Console.WriteLine("  --album-name X  Album name to keep when the names differ: library or rip (no question asked).");
     }
 }

@@ -223,6 +223,36 @@ public class ReplaceAlbumPlannerTests
         Assert.Equal(ripAlbum, plan.NewAlbumName);
     }
 
+    [Fact(DisplayName = "keeping_the_library_album_name_needs_no_tag_on_kept_files")]
+    public void WithAlbumName_Library_NoKeyChange()
+    {
+        // Arrange
+        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: "Album [Explicit]")];
+        ReplaceAlbumPlan plan = Plan(rips, Album(Track(1, "01 - a.mp3", "A", 1, 100)));
+
+        // Act
+        ReplaceAlbumPlan chosen = plan.WithAlbumName("album");
+
+        // Assert
+        Assert.True(plan.AlbumNameDiffers);
+        Assert.Equal("album", chosen.NewAlbumName);
+        Assert.Equal("Album [Explicit]", chosen.RipAlbumName);
+        Assert.False(chosen.AlbumKeyChanges);
+    }
+
+    [Fact(DisplayName = "same_album_name_needs_no_choice")]
+    public void Plan_SameAlbumName_NoChoice()
+    {
+        // Arrange
+        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: "album")];
+
+        // Act
+        ReplaceAlbumPlan plan = Plan(rips, Album(Track(1, "01 - a.mp3", "A", 1, 100)));
+
+        // Assert
+        Assert.False(plan.AlbumNameDiffers);
+    }
+
     [Fact(DisplayName = "pending_artist_rename_blocks_the_album")]
     public void Plan_PendingArtistRename_Blocks()
     {
