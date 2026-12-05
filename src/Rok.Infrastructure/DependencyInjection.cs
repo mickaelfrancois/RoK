@@ -58,6 +58,7 @@ public static class DependencyInjection
         services.AddSingleton<IPowerStateProvider, WindowsPowerStateProvider>();
 
         services.AddSingleton<IFileSystem, DefaultFileSystem>();
+        services.AddSingleton<IRecycleBin, ShellRecycleBin>();
         services.AddSingleton<ISettingsFile>(c => new SettingsFileService(applicationLocalPath, c.GetRequiredService<IFolderResolver>(), c.GetRequiredService<IFileSystem>()));
         services.AddSingleton(c => new TagLibTagWriter(applicationLocalPath, c.GetRequiredService<ILogger<TagLibTagWriter>>()));
         services.AddSingleton<ITagWriter>(c => c.GetRequiredService<TagLibTagWriter>());

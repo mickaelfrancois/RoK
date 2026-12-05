@@ -24,6 +24,13 @@ public class DefaultFileSystem : IFileSystem
 
     public bool DirectoryExists(string path) => Directory.Exists(path);
 
+    public long GetFileLength(string path)
+    {
+        var info = new FileInfo(path);
+
+        return info.Exists ? info.Length : 0;
+    }
+
     public void DirectoryCreate(string path) => Directory.CreateDirectory(path);
 
     public Task<byte[]> ReadAllBytesAsync(string path, CancellationToken cancellationToken = default)

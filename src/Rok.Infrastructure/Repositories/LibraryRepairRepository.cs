@@ -9,6 +9,8 @@ public class LibraryRepairRepository(IDbConnection connection, ILogger<LibraryRe
 {
     internal const string RemoveMissingPlaylistEntriesSql = "DELETE FROM playlistTracks WHERE playlistId IN @ids AND NOT EXISTS (SELECT 1 FROM tracks t WHERE t.id = playlistTracks.trackId)";
 
+    private const string SelectPlaylistsOfTracksSql = "SELECT DISTINCT playlistId FROM playlistTracks WHERE trackId IN @ids";
+
     private const string SelectAlbumOwnersSql = "SELECT artistId AS ArtistId, genreId AS GenreId FROM albums WHERE id IN @ids";
 
     private const string DeleteEmptyAlbumsSql = "DELETE FROM albums WHERE id IN @ids AND NOT EXISTS (SELECT 1 FROM tracks t WHERE t.albumId = albums.id)";
@@ -56,6 +58,30 @@ public class LibraryRepairRepository(IDbConnection connection, ILogger<LibraryRe
 
             return removed;
         });
+    }
+
+    /// <inheritdoc />
+    public async Task<int> CountPlaylistsOfTracksAsync(IReadOnlyCollection<long> trackIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(trackIds);
+
+        if (trackIds.Count == 0)
+            return 0;
+
+        if (connection.State == ConnectionState.Closed)
+            connection.Open();
+
+        HashSet<long> playlists = [];
+
+        foreach (long[] chunk in trackIds.Chunk(ChunkSize))
+        {
+            foreach (long playlistId in await connection.QueryAsync<long>(new CommandDefinition(SelectPlaylistsOfTracksSql, new { ids = chunk }, cancellationToken: cancellationToken)))
+            {
+                playlists.Add(playlistId);
+            }
+        }
+
+        return playlists.Count;
     }
 
     /// <inheritdoc />

@@ -11,6 +11,8 @@ public class LibraryRepairRepositoryTests
 
     private static LibraryRepairRepository CreateRepository(SqliteDatabaseFixture fixture) => new(fixture.Connection, NullLogger<LibraryRepairRepository>.Instance);
 
+    private static TrackRepository CreateTrackRepository(SqliteDatabaseFixture fixture) => new(fixture.Connection, fixture.Connection, NullLogger<TrackRepository>.Instance, TimeProvider.System);
+
     private static void Execute(SqliteDatabaseFixture fixture, string sql, object? param = null) => fixture.Connection.Execute(sql, param);
 
     private static void AddGenre(SqliteDatabaseFixture fixture, long id)
@@ -139,5 +141,109 @@ public class LibraryRepairRepositoryTests
 
         // Assert
         Assert.Equal(1, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Albums WHERE id = 3001"));
+    }
+
+    [Fact(DisplayName = "count_playlists_of_tracks_counts_distinct_playlists")]
+    public async Task CountPlaylistsOfTracksAsync_CountsDistinctPlaylists()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        AddGenre(fixture, 3001);
+        AddArtist(fixture, 3001);
+        AddAlbum(fixture, 3001, 3001, 3001, trackCount: 3);
+        AddTrack(fixture, 3001, 3001, 3001, 3001);
+        AddTrack(fixture, 3002, 3001, 3001, 3001);
+        AddTrack(fixture, 3003, 3001, 3001, 3001);
+        AddPlaylist(fixture, "Both", 3001, 3002);
+        AddPlaylist(fixture, "One", 3002);
+        AddPlaylist(fixture, "Other", 3003);
+
+        // Act
+        int count = await CreateRepository(fixture).CountPlaylistsOfTracksAsync([3001, 3002]);
+
+        // Assert
+        Assert.Equal(2, count);
+    }
+
+    [Fact(DisplayName = "count_playlists_of_no_track_is_zero")]
+    public async Task CountPlaylistsOfTracksAsync_NoTrack_ReturnsZero()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+
+        // Act
+        int count = await CreateRepository(fixture).CountPlaylistsOfTracksAsync([]);
+
+        // Assert
+        Assert.Equal(0, count);
+    }
+
+    [Fact(DisplayName = "deleting_whole_album_removes_album_tracks_orphan_artist_and_genre")]
+    public async Task DeleteWholeAlbum_RemovesAlbumTracksOrphanArtistAndGenre()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        AddGenre(fixture, 3001);
+        AddArtist(fixture, 3001, genreId: 3001);
+        AddAlbum(fixture, 3001, 3001, 3001, trackCount: 2);
+        AddTrack(fixture, 3001, 3001, 3001, 3001);
+        AddTrack(fixture, 3002, 3001, 3001, 3001);
+        long playlistId = AddPlaylist(fixture, "Mix", 3001, 3002);
+
+        // Act
+        await CreateTrackRepository(fixture).DeleteTracksAsync([3001, 3002]);
+        await CreateRepository(fixture).RefreshAfterTrackRemovalAsync([3001], [3001], [3001]);
+
+        // Assert
+        Assert.Equal(0, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Tracks WHERE albumId = 3001"));
+        Assert.Equal(0, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Albums WHERE id = 3001"));
+        Assert.Equal(0, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Artists WHERE id = 3001"));
+        Assert.Equal(0, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Genres WHERE id = 3001"));
+        Assert.Equal(0, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM PlaylistTracks WHERE playlistId = @playlistId", new { playlistId }));
+    }
+
+    [Fact(DisplayName = "artist_with_another_album_is_kept")]
+    public async Task DeleteWholeAlbum_ArtistWithAnotherAlbum_IsKeptAndRecounted()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        AddGenre(fixture, 3001);
+        AddArtist(fixture, 3001, genreId: 3001);
+        AddAlbum(fixture, 3001, 3001, 3001, trackCount: 1);
+        AddAlbum(fixture, 3002, 3001, 3001, trackCount: 1);
+        AddTrack(fixture, 3001, 3001, 3001, 3001);
+        AddTrack(fixture, 3002, 3002, 3001, 3001);
+
+        // Act
+        await CreateTrackRepository(fixture).DeleteTracksAsync([3001]);
+        await CreateRepository(fixture).RefreshAfterTrackRemovalAsync([3001], [3001], [3001]);
+
+        // Assert
+        Assert.Equal(0, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Albums WHERE id = 3001"));
+        var artist = fixture.Connection.QuerySingle<(long TrackCount, long AlbumCount)>("SELECT trackCount, albumCount FROM Artists WHERE id = 3001");
+        Assert.Equal((1L, 1L), artist);
+        Assert.Equal(1, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Genres WHERE id = 3001"));
+    }
+
+    [Fact(DisplayName = "partial_removal_keeps_album_and_recounts_it")]
+    public async Task DeleteAlbumTracks_PartialRemoval_KeepsAlbumAndRecountsIt()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        AddGenre(fixture, 3001);
+        AddArtist(fixture, 3001, genreId: 3001);
+        AddAlbum(fixture, 3001, 3001, 3001, trackCount: 2);
+        AddTrack(fixture, 3001, 3001, 3001, 3001, duration: 100);
+        AddTrack(fixture, 3002, 3001, 3001, 3001, duration: 250);
+
+        // Act
+        await CreateTrackRepository(fixture).DeleteTracksAsync([3001]);
+        await CreateRepository(fixture).RefreshAfterTrackRemovalAsync([3001], [3001], [3001]);
+
+        // Assert
+        var album = fixture.Connection.QuerySingle<(long TrackCount, long Duration)>("SELECT trackCount, duration FROM Albums WHERE id = 3001");
+        Assert.Equal((1L, 250L), album);
+        Assert.Equal(1, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Artists WHERE id = 3001"));
+        Assert.Equal(1, fixture.Connection.ExecuteScalar<long>("SELECT COUNT(*) FROM Genres WHERE id = 3001"));
     }
 }

@@ -9,6 +9,9 @@ public interface IFileSystem
     bool FileExists(string path);
     bool DirectoryExists(string path);
 
+    /// <summary>Returns the size in bytes of a file on disk, or 0 when it does not exist.</summary>
+    long GetFileLength(string path);
+
     void DirectoryCreate(string path);
 
     Task<byte[]> ReadAllBytesAsync(string path, CancellationToken cancellationToken = default);
