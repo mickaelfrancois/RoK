@@ -101,8 +101,10 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
             bool artistDiffers = !string.Equals(before.Artist, artist.NormalizeIndexedName(), StringComparison.Ordinal);
             bool genreDiffers = !string.Equals(before.Genre, expectedGenre, StringComparison.Ordinal);
             bool albumDiffers = !string.Equals(before.Album, plan.NewAlbumName.Trim().NormalizeIndexedName(), StringComparison.Ordinal);
+            string cleanTitle = TitleMatcher.CleanTitle(before.Title);
+            bool titleDiffers = !string.Equals(before.Title, cleanTitle, StringComparison.Ordinal);
 
-            if (artistDiffers || genreDiffers || albumDiffers)
+            if (artistDiffers || genreDiffers || albumDiffers || titleDiffers)
             {
                 using TagLib.File file = TagLib.File.Create(tempPath);
 
@@ -120,6 +122,9 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
                 if (albumDiffers)
                     file.Tag.Album = plan.NewAlbumName;
 
+                if (titleDiffers)
+                    file.Tag.Title = cleanTitle;
+
                 file.Save();
             }
 
@@ -133,6 +138,9 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
 
             if (after.Album.ToIndexKey() != plan.NewAlbumName.ToIndexKey())
                 throw new InvalidOperationException($"'{Path.GetFileName(rip.Path)}': album reads '{after.Album}', expected '{plan.NewAlbumName}'");
+
+            if (!string.Equals(after.Title, cleanTitle, StringComparison.Ordinal))
+                throw new InvalidOperationException($"'{Path.GetFileName(rip.Path)}': title reads '{after.Title}', expected '{cleanTitle}'");
 
             return prepared;
         }

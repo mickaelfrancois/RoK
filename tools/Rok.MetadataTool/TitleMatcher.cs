@@ -22,6 +22,17 @@ internal static partial class TitleMatcher
         return Simplify(text);
     }
 
+    /// <summary>
+    /// The title to write in the tag: the ripper markers "(Live)", "[Explicit]", "(Clean)", "[Bonus Track]" are dropped,
+    /// the rest of the title is kept as is.
+    /// </summary>
+    public static string CleanTitle(string title)
+    {
+        string cleaned = MarkerRegex().Replace(title, string.Empty);
+
+        return SpacesRegex().Replace(cleaned, " ").Trim();
+    }
+
     /// <summary>Like <see cref="NormalizeTitle"/>, but also drops every trailing bracketed part ("(Deluxe Edition)", "(Live in Europe)").</summary>
     public static string NormalizeAlbum(string? album)
     {
@@ -118,6 +129,12 @@ internal static partial class TitleMatcher
 
     [GeneratedRegex(@"(\bno\.\s*|#\s*)(?=\d)", RegexOptions.IgnoreCase)]
     private static partial Regex NumberSignRegex();
+
+    [GeneratedRegex(@"\s*[\(\[]\s*(live|explicit|clean|bonus track)\s*[\)\]]", RegexOptions.IgnoreCase)]
+    private static partial Regex MarkerRegex();
+
+    [GeneratedRegex(@"\s{2,}")]
+    private static partial Regex SpacesRegex();
 
     [GeneratedRegex(@"\s*[\(\[][^\(\)\[\]]*[\)\]]\s*$")]
     private static partial Regex TrailingBracketRegex();

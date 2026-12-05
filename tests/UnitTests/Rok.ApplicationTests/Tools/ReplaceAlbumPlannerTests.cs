@@ -35,6 +35,23 @@ public class ReplaceAlbumPlannerTests
         Assert.Equal(expected, normalized);
     }
 
+    [Theory(DisplayName = "clean_title_drops_ripper_markers_only")]
+    [InlineData("Shades of Grey (Live)", "Shades of Grey")]
+    [InlineData("Victory (Reprise) [Live]", "Victory (Reprise)")]
+    [InlineData("Resist [Explicit]", "Resist")]
+    [InlineData("New World Disorder [feat. Sticky Fingaz] [Explicit]", "New World Disorder [feat. Sticky Fingaz]")]
+    [InlineData("6 In Tha Morning - 2020 [Bonus Track] (Unreleased Demo)", "6 In Tha Morning - 2020 (Unreleased Demo)")]
+    [InlineData("Live Wire", "Live Wire")]
+    [InlineData("Alive (Remastered)", "Alive (Remastered)")]
+    public void CleanTitle_DropsMarkersOnly(string title, string expected)
+    {
+        // Act
+        string cleaned = TitleMatcher.CleanTitle(title);
+
+        // Assert
+        Assert.Equal(expected, cleaned);
+    }
+
     [Theory(DisplayName = "album_normalization_drops_trailing_editions")]
     [InlineData("No Holds Barred (Live in Europe)", "no holds barred")]
     [InlineData("Anywhere but Here (Deluxe Edition)", "anywhere but here")]
