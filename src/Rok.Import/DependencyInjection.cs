@@ -9,7 +9,6 @@ public static class DependencyInjection
     public static IServiceCollection AddImport(this IServiceCollection services)
     {
         services.AddSingleton<ICleanLibrary, CleanLibraryService>();
-        services.AddSingleton<Statistics>();
 
 
         services.AddSingleton<AlbumImport>();

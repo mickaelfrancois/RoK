@@ -593,7 +593,7 @@ public sealed class CompilationSourceRescanTests
             return new ImportService(
                 folderResolver,
                 _options,
-                new Statistics(_trackRepository, _albumRepository, _artistRepository, _genreRepository, NullLogger<Statistics>.Instance),
+                new LibraryCounterRepository(_fixture.Connection, NullLogger<LibraryCounterRepository>.Instance),
                 trackImport,
                 genreImport,
                 albumImport,

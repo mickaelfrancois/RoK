@@ -3,6 +3,7 @@ using CleanArch.DevKit.Guards;
 using Microsoft.Extensions.Logging;
 using Rok.Application.Dto;
 using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Repositories;
 using Rok.Import.Services;
 using Rok.Shared;
 
@@ -11,7 +12,7 @@ namespace Rok.Import;
 public class ImportService(
 IFolderResolver folderResolver,
 IAppOptions options,
-Statistics statistics,
+ILibraryCounterRepository libraryCounterRepository,
 TrackImport importTrack,
 GenreImport importGenre,
 AlbumImport importAlbum,
@@ -35,7 +36,7 @@ ILogger<ImportService> logger) : IImport
     private readonly ILogger<ImportService> _logger = Guard.NotNull(logger);
     private readonly IAppOptions _options = Guard.NotNull(options);
     private readonly ICleanLibrary _cleanLibraryService = Guard.NotNull(cleanLibraryService);
-    private readonly Statistics _statistics = Guard.NotNull(statistics);
+    private readonly ILibraryCounterRepository _libraryCounterRepository = Guard.NotNull(libraryCounterRepository);
     private readonly TrackImport _importTrack = Guard.NotNull(importTrack);
     private readonly AlbumImport _importAlbum = Guard.NotNull(importAlbum);
     private readonly ArtistImport _importArtist = Guard.NotNull(importArtist);
@@ -280,6 +281,10 @@ ILogger<ImportService> logger) : IImport
 
     private async Task UpdateStatisticsAsync()
     {
+        // An import that changed nothing must not pay for the recount.
+        if (!_trackingService.HasLibraryChanges())
+            return;
+
         // Runs without the import token: the pass is a short set of counter writes, and skipping it after a
         // cancellation would leave the albums created by the aborted run with a zero track count for good.
         CancellationToken cancellationToken = CancellationToken.None;
@@ -288,11 +293,9 @@ ILogger<ImportService> logger) : IImport
 
         using (PerfLogger perfLogger = new PerfLogger(_logger).Parameters("Update statistics"))
         {
-            _statistics.Reset();
+            int corrected = await _libraryCounterRepository.RecountAllAsync(cancellationToken);
 
-            await _statistics.UpdateArtistsAsync(_trackingService.GetUpdatedArtists(), cancellationToken);
-            await _statistics.UpdateAlbumsAsync(_trackingService.GetUpdatedAlbums(), cancellationToken);
-            await _statistics.UpdateGenresAsync(_trackingService.GetUpdatedGenres(), cancellationToken);
+            _logger.LogInformation("{Corrected} album, artist or genre counters corrected.", corrected);
         }
     }
 
