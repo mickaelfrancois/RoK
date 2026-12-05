@@ -84,6 +84,9 @@ internal static class ReplaceAlbumCommand
         Console.WriteLine($"Mode     : {(apply ? "APPLY (files and database will be modified)" : "dry-run (nothing is written)")}");
         Console.WriteLine();
 
+        // TagLib writes an ID3v1 genre as its number ("(43)" for Punk) by default; other players then show the number.
+        TagLib.Id3v2.Tag.UseNumericGenres = false;
+
         TagService tagService = new(NullLogger<TagService>.Instance);
         ReplaceAlbumLibrary library = new(connectionString);
         IReadOnlyList<LibraryAlbum> headers = library.GetAlbumHeaders();
@@ -126,7 +129,7 @@ internal static class ReplaceAlbumCommand
 
                 if (chosen is null)
                 {
-                    Console.WriteLine("   SKIPPED: the album name was not chosen (answer 1 or 2, or pass --album-name library|rip)");
+                    Console.WriteLine("   SKIPPED: unknown answer (1, 2 or Enter; or pass --album-name library|rip)");
                     Console.WriteLine();
                     blocked++;
                     continue;
@@ -190,7 +193,7 @@ internal static class ReplaceAlbumCommand
         return index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
     }
 
-    /// <summary>The album name to apply: from <c>--album-name</c>, otherwise asked on the console; <c>null</c> when no answer can be had.</summary>
+    /// <summary>The album name to apply: from <c>--album-name</c>, otherwise asked on the console with the rip name as default; <c>null</c> on an unknown answer.</summary>
     private static string? ChooseAlbumName(ReplaceAlbumPlan plan, string? choice)
     {
         string library = plan.Album!.Name;
@@ -200,17 +203,17 @@ internal static class ReplaceAlbumCommand
             return choice == "library" ? library : rip;
 
         if (Console.IsInputRedirected)
-            return null;
+            return rip;
 
         Console.WriteLine("   The album names differ. Which one to apply?");
         Console.WriteLine($"     1) library : '{library}'");
         Console.WriteLine($"     2) rip     : '{rip}'");
-        Console.Write("   Choice [1/2]: ");
+        Console.Write("   Choice [1/2, Enter = 2]: ");
 
         return Console.ReadLine()?.Trim() switch
         {
             "1" => library,
-            "2" => rip,
+            "2" or "" => rip,
             _ => null,
         };
     }
@@ -263,7 +266,7 @@ internal static class ReplaceAlbumCommand
         }
 
         string rename = plan.AlbumNameDiffers
-            ? $"names differ: library '{plan.Album.Name}' / rip '{plan.RipAlbumName}' (choice asked at --apply, or --album-name library|rip)"
+            ? $"names differ: library '{plan.Album.Name}' / rip '{plan.RipAlbumName}' (rip by default, asked at --apply; --album-name library|rip)"
             : $"'{plan.Album.Name}' (unchanged)";
 
         Console.WriteLine($"   Album #{plan.Album.Id} {rename}");
@@ -301,7 +304,7 @@ internal static class ReplaceAlbumCommand
         Console.WriteLine("  Kept: album and track identifiers, listens, scores, playlists, the artist and the genre");
         Console.WriteLine("  (rewritten in the new files when they differ). Taken from the rip: file names, title,");
         Console.WriteLine("  track number and every other tag. When the album names differ, --apply asks which one");
-        Console.WriteLine("  to keep. The old files go to the Recycle Bin.");
+        Console.WriteLine("  to keep (the rip one by default). The old files go to the Recycle Bin.");
         Console.WriteLine();
         Console.WriteLine("  Without --apply nothing is written. --apply needs Rok closed and backs the database up first.");
         Console.WriteLine("  Run a library scan in Rok afterwards.");
