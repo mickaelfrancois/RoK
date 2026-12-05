@@ -39,12 +39,14 @@ public class GetLibraryHealthRequestHandlerTests
         IReadOnlyList<HealthTrackRow>? tracks = null,
         IReadOnlyList<HealthAlbumRow>? albums = null,
         IReadOnlyList<HealthArtistRow>? artists = null,
-        IReadOnlyList<HealthPlaylistRow>? playlists = null)
+        IReadOnlyList<HealthPlaylistRow>? playlists = null,
+        IReadOnlyDictionary<long, string>? biographies = null)
     {
         _repository.Setup(r => r.GetTracksAsync(It.IsAny<CancellationToken>())).ReturnsAsync(tracks ?? []);
         _repository.Setup(r => r.GetAlbumsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(albums ?? []);
         _repository.Setup(r => r.GetArtistsAsync(It.IsAny<CancellationToken>())).ReturnsAsync(artists ?? []);
         _repository.Setup(r => r.GetPlaylistsWithMissingTracksAsync(It.IsAny<CancellationToken>())).ReturnsAsync(playlists ?? []);
+        _repository.Setup(r => r.GetArtistBiographiesAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>())).ReturnsAsync(biographies ?? new Dictionary<long, string>());
 
         return new GetLibraryHealthRequestHandler(_repository.Object, _albumPicture.Object, _artistPicture.Object, _fileSystem.Object, _time);
     }
@@ -278,6 +280,36 @@ public class GetLibraryHealthRequestHandlerTests
 
         // Assert
         Assert.Equal(2, report.TotalTracks);
+    }
+
+    [Fact(DisplayName = "handler_names_the_artist_whose_spelling_the_biography_writes")]
+    public async Task Handle_NameGroup_GetsTheArtistNamedInTheBiography()
+    {
+        // Arrange
+        var biographies = new Dictionary<long, string> { [1] = "Blink-182 is an American rock band." };
+        var handler = CreateHandler(artists: [Artist(1, "Blink 182", 0), Artist(2, "Blink-182", 0)], biographies: biographies);
+
+        // Act
+        var report = await handler.Handle(new GetLibraryHealthRequest(), CancellationToken.None);
+
+        // Assert
+        var group = Assert.Single(report.ArtistNameGroups);
+        Assert.Equal(2, group.BiographyNamedArtistId);
+        _repository.Verify(r => r.GetArtistBiographiesAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Order().SequenceEqual(new long[] { 1, 2 })), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact(DisplayName = "handler_reads_no_biography_when_no_name_collides")]
+    public async Task Handle_NoNameGroup_ReadsNoBiography()
+    {
+        // Arrange
+        var handler = CreateHandler(artists: [Artist(1, "Blink-182", 0), Artist(2, "Metallica", 0)]);
+
+        // Act
+        var report = await handler.Handle(new GetLibraryHealthRequest(), CancellationToken.None);
+
+        // Assert
+        Assert.Empty(report.ArtistNameGroups);
+        _repository.Verify(r => r.GetArtistBiographiesAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact(DisplayName = "handler_reports_albums_with_low_quality_files")]

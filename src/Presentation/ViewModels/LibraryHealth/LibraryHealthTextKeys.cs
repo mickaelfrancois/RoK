@@ -177,6 +177,9 @@ public static class LibraryHealthTextKeys
     /// <summary>Badge of a name match to check.</summary>
     public const string BadgeToCheck = "libraryHealthBadgeToCheck";
 
+    /// <summary>Badge of the artist name that the biographies write.</summary>
+    public const string NamedInBiography = "libraryHealthNamedInBiography";
+
     /// <summary>Text of the button that opens a track.</summary>
     public const string FixTrack = "libraryHealthFixTrack";
 
@@ -394,6 +397,7 @@ public static class LibraryHealthTextKeys
         TrackCountMany,
         BadgeProbable,
         BadgeToCheck,
+        NamedInBiography,
         FixTrack,
         FixAlbum,
         MergeDisabled,

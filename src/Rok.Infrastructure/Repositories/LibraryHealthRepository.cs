@@ -34,6 +34,12 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
         FROM Artists ar
         """;
 
+    internal const string ArtistBiographiesSql = """
+        SELECT ar.id AS Id, ar.biography AS Biography
+        FROM Artists ar
+        WHERE ar.id IN @ids AND ar.biography IS NOT NULL AND TRIM(ar.biography) <> ''
+        """;
+
     internal const string PlaylistsWithMissingTracksSql = """
         SELECT p.id AS PlaylistId, p.name AS Name, COUNT(*) AS MissingTrackCount
         FROM PlaylistTracks pt
@@ -93,6 +99,20 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
         return rows
             .Select(r => new HealthArtistRow(r.Id, r.Name ?? string.Empty, r.RenamePendingFrom, r.TrackCount, r.AlbumCount))
             .ToList();
+    }
+
+    /// <inheritdoc />
+    public async Task<IReadOnlyDictionary<long, string>> GetArtistBiographiesAsync(IReadOnlyCollection<long> artistIds, CancellationToken ct)
+    {
+        if (artistIds.Count == 0)
+            return new Dictionary<long, string>();
+
+        using var connection = _connectionFactory();
+        connection.Open();
+
+        var rows = await connection.QueryAsync<BiographyRow>(new CommandDefinition(ArtistBiographiesSql, new { ids = artistIds }, cancellationToken: ct)).ConfigureAwait(false);
+
+        return rows.ToDictionary(r => r.Id, r => r.Biography ?? string.Empty);
     }
 
     /// <inheritdoc />
@@ -172,6 +192,13 @@ public sealed class LibraryHealthRepository : ILibraryHealthRepository
         public string? Name { get; set; }
 
         public int MissingTrackCount { get; set; }
+    }
+
+    private sealed class BiographyRow
+    {
+        public long Id { get; set; }
+
+        public string? Biography { get; set; }
     }
 
     private sealed class ArtistRow

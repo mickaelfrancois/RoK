@@ -2434,6 +2434,15 @@
   <data name="artistMergeOfficialName" xml:space="preserve">
     <value>Nombre oficial: {0}</value>
   </data>
+  <data name="artistMergeNamedInBiography" xml:space="preserve">
+    <value>Nombre citado en la biografía</value>
+  </data>
+  <data name="artistMergeNamedInBiographyHelp" xml:space="preserve">
+    <value>La biografía escribe este nombre tal cual: probablemente es la ortografía correcta.</value>
+  </data>
+  <data name="libraryHealthNamedInBiography" xml:space="preserve">
+    <value>Nombre citado en la biografía</value>
+  </data>
   <data name="artistMergeOfficialNameDiffers" xml:space="preserve">
     <value>El nombre oficial difiere del nombre en la biblioteca</value>
   </data>

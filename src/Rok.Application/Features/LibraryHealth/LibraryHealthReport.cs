@@ -124,9 +124,13 @@ public sealed record ArtistNameEntry(
     string? RenamePendingFrom);
 
 /// <summary>Artists whose names are the same once normalized, or one edit apart.</summary>
+/// <param name="Match">How close the names are.</param>
+/// <param name="Artists">The artists of the group.</param>
+/// <param name="BiographyNamedArtistId">The artist whose name the biographies write, null when they name none or several.</param>
 public sealed record ArtistNameGroup(
     EArtistNameMatch Match,
-    IReadOnlyList<ArtistNameEntry> Artists);
+    IReadOnlyList<ArtistNameEntry> Artists,
+    long? BiographyNamedArtistId = null);
 
 /// <summary>Album whose stored folder holds none of its tracks, usually because the folder was renamed or moved.</summary>
 /// <param name="AlbumId">The album.</param>

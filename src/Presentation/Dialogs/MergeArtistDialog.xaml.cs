@@ -13,6 +13,7 @@ public sealed partial class MergeArtistDialog : ContentDialog
     private readonly ArtistMergeDialogActions _actions;
     private readonly ArtistMergeChoice _first;
     private readonly Dictionary<string, Task<string?>> _officialNames = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<(long, long)> _biographyChoiceDone = [];
 
     private ArtistMergeChoice? _second;
     private bool _keepFirst;
@@ -237,10 +238,34 @@ public sealed partial class MergeArtistDialog : ContentDialog
             return;
         }
 
+        if (TryKeepBiographyName(attempt.Preview))
+        {
+            await RefreshPreviewAsync();
+            return;
+        }
+
         ShowPreview(attempt.Preview);
         IsPrimaryButtonEnabled = attempt.Preview.Blockers.Count == 0;
 
         await ShowOfficialNamesAsync(attempt.Preview, version);
+    }
+
+    private bool TryKeepBiographyName(ArtistMergePreview preview)
+    {
+        (long, long) pair = (Math.Min(preview.SourceId, preview.TargetId), Math.Max(preview.SourceId, preview.TargetId));
+
+        if (_isLocked || !_biographyChoiceDone.Add(pair))
+            return false;
+
+        bool? keepFirst = ArtistMergeComparison.KeepFirstFromBiography(preview, _first.Id);
+
+        if (keepFirst is null)
+            return false;
+
+        _keepFirst = keepFirst.Value;
+        ShowKeepChoice();
+
+        return true;
     }
 
     private void ShowPreview(ArtistMergePreview preview)
@@ -343,8 +368,12 @@ public sealed partial class MergeArtistDialog : ContentDialog
 
         (ArtistMergeColumn first, ArtistMergeColumn second) = ArtistMergeComparison.Columns(preview, _first.Id, firstPicture is not null, secondPicture is not null);
 
+        long? namedId = preview.BiographyNamedArtistId;
+
         FirstCard.Show(first, firstPicture, Localize);
         SecondCard.Show(second, secondPicture, Localize);
+        FirstCard.ShowBiographyName(namedId == firstCard.Id, Localize);
+        SecondCard.ShowBiographyName(namedId == secondCard.Id, Localize);
         HighlightKept(first.IsKept);
     }
 
