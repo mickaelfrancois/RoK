@@ -67,7 +67,7 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
             Try(warnings, $"set the date of '{destination}'", () => File.SetLastWriteTimeUtc(destination, now));
 
         foreach (TrackReplacement replacement in plan.Replacements)
-            MoveSidecars(replacement, warnings);
+            await MoveSidecarsAsync(replacement, warnings, cancellationToken).ConfigureAwait(false);
 
         if (plan.AlbumKeyChanges)
         {
@@ -175,7 +175,11 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
         File.SetLastWriteTimeUtc(path, now);
     }
 
-    private static void MoveSidecars(TrackReplacement replacement, List<string> warnings)
+    /// <summary>
+    /// The lyrics of the rip win: the old sidecar goes to the Recycle Bin and the rip one is copied next to the new file.
+    /// Without lyrics in the rip, the old sidecar is renamed after the new file.
+    /// </summary>
+    private async Task MoveSidecarsAsync(TrackReplacement replacement, List<string> warnings, CancellationToken cancellationToken)
     {
         string oldFolder = Path.GetDirectoryName(replacement.Track.MusicFile)!;
         string oldBase = Path.GetFileNameWithoutExtension(replacement.Track.MusicFile);
@@ -189,10 +193,29 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
             string ripSidecar = Path.Combine(ripFolder, ripBase + extension);
             string oldSidecar = Path.Combine(oldFolder, oldBase + extension);
 
-            if (File.Exists(ripSidecar) && !File.Exists(target))
+            if (!File.Exists(ripSidecar))
+            {
+                if (!string.Equals(oldSidecar, target, StringComparison.OrdinalIgnoreCase) && File.Exists(oldSidecar) && !File.Exists(target))
+                    Try(warnings, $"rename lyrics '{oldSidecar}'", () => File.Move(oldSidecar, target));
+
+                continue;
+            }
+
+            if (File.Exists(oldSidecar))
+            {
+                RecycleResult result = await recycleBin.SendToRecycleBinAsync(oldSidecar, cancellationToken).ConfigureAwait(false);
+
+                if (!result.Succeeded)
+                {
+                    warnings.Add($"old lyrics '{oldSidecar}' could not go to the Recycle Bin (code {result.ErrorCode}): the rip lyrics were not copied");
+                    continue;
+                }
+            }
+
+            if (File.Exists(target))
+                warnings.Add($"lyrics '{target}' already exist: the rip lyrics '{ripSidecar}' were not copied");
+            else
                 Try(warnings, $"copy lyrics '{ripSidecar}'", () => File.Copy(ripSidecar, target));
-            else if (!string.Equals(oldSidecar, target, StringComparison.OrdinalIgnoreCase) && File.Exists(oldSidecar) && !File.Exists(target))
-                Try(warnings, $"rename lyrics '{oldSidecar}'", () => File.Move(oldSidecar, target));
         }
     }
 
