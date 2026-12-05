@@ -5,6 +5,17 @@ namespace Rok.Application.Features.LibraryHealth.Deletion;
 /// <summary>Decides what an album deletion sends to the recycle bin: a whole folder when it only holds the album, otherwise the track files.</summary>
 public static class AlbumDeletionPlanner
 {
+    private static readonly HashSet<string> AnnexExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".jpg", ".jpeg", ".png", ".gif", ".bmp", ".webp", ".tif", ".tiff",
+        ".cue", ".log", ".nfo", ".m3u", ".m3u8", ".txt", ".lrc", ".sfv", ".md5", ".accurip", ".ffp",
+    };
+
+    private static readonly HashSet<string> AnnexNames = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "desktop.ini", "Thumbs.db", ".DS_Store",
+    };
+
     /// <summary>Lists the folders whose content must be read from disk to build the plan.</summary>
     /// <param name="trackPaths">The audio file paths of the album tracks.</param>
     /// <returns>The distinct track folders, plus the common parent when it is the direct parent of two or more of them.</returns>
@@ -144,7 +155,7 @@ public static class AlbumDeletionPlanner
     {
         foreach (var file in files)
         {
-            if (IsAudio(file.Path) && !albumFiles.Contains(Normalize(file.Path)))
+            if (!albumFiles.Contains(Normalize(file.Path)) && !IsKnownAnnex(file.Path))
             {
                 return false;
             }
@@ -153,11 +164,16 @@ public static class AlbumDeletionPlanner
         return true;
     }
 
-    private static bool IsAudio(string path)
+    private static bool IsKnownAnnex(string path)
     {
         var extension = Path.GetExtension(path);
 
-        return AudioFormats.Supported.Contains(extension) || AudioFormats.KnownUnsupported.Contains(extension);
+        if (!string.IsNullOrEmpty(extension) && AnnexExtensions.Contains(extension))
+        {
+            return true;
+        }
+
+        return AnnexNames.Contains(Path.GetFileName(path));
     }
 
     private static bool IsProtected(string folder, List<string> roots)

@@ -90,6 +90,76 @@ public class AlbumDeletionPlannerTests
         Assert.Equal(EDeletionTargetKind.File, Assert.Single(plan.Targets).Kind);
     }
 
+    [Theory(DisplayName = "unknown_file_in_folder_keeps_the_folder")]
+    [InlineData("movie.mkv")]
+    [InlineData("booklet.pdf")]
+    [InlineData("rip.dsf")]
+    [InlineData("README")]
+    public void Plan_UnknownFileInFolder_SendsTrackFiles(string foreignFile)
+    {
+        // Arrange
+        var tracks = new[] { Track(1, "D:\\Music\\Album\\01.mp3") };
+        var disk = Disk(("D:\\Music\\Album", [File("D:\\Music\\Album\\01.mp3"), File("D:\\Music\\Album\\" + foreignFile)]));
+
+        // Act
+        var plan = AlbumDeletionPlanner.Plan(tracks, disk, [Library]);
+
+        // Assert
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal(EDeletionTargetKind.File, target.Kind);
+        Assert.Equal("D:\\Music\\Album\\01.mp3", target.Path);
+    }
+
+    [Fact(DisplayName = "subfolder_with_unknown_document_keeps_the_folder")]
+    public void Plan_SubfolderWithDocument_SendsTrackFiles()
+    {
+        // Arrange
+        var tracks = new[] { Track(1, "D:\\Music\\Album\\01.mp3") };
+        var disk = Disk(("D:\\Music\\Album", [File("D:\\Music\\Album\\01.mp3"), File("D:\\Music\\Album\\Scans\\notes.docx")]));
+
+        // Act
+        var plan = AlbumDeletionPlanner.Plan(tracks, disk, [Library]);
+
+        // Assert
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal(EDeletionTargetKind.File, target.Kind);
+        Assert.Equal("D:\\Music\\Album\\01.mp3", target.Path);
+    }
+
+    [Fact(DisplayName = "folder_with_only_known_annexes_sends_the_folder")]
+    public void Plan_OnlyKnownAnnexes_SendsFolder()
+    {
+        // Arrange
+        var tracks = new[] { Track(1, "D:\\Music\\Album\\01.mp3") };
+        var disk = Disk(("D:\\Music\\Album", [File("D:\\Music\\Album\\01.mp3"), File("D:\\Music\\Album\\COVER.JPG"), File("D:\\Music\\Album\\a.cue"), File("D:\\Music\\Album\\a.log"), File("D:\\Music\\Album\\desktop.ini"), File("D:\\Music\\Album\\Thumbs.db"), File("D:\\Music\\Album\\.DS_Store")]));
+
+        // Act
+        var plan = AlbumDeletionPlanner.Plan(tracks, disk, [Library]);
+
+        // Assert
+        var target = Assert.Single(plan.Targets);
+        Assert.Equal(EDeletionTargetKind.Folder, target.Kind);
+        Assert.Equal(7, plan.FileCount);
+    }
+
+    [Fact(DisplayName = "album_on_cd1_cd2_with_video_in_parent_sends_both_cd_folders")]
+    public void Plan_DiscFoldersWithVideoInParent_SendsBothDiscFolders()
+    {
+        // Arrange
+        var tracks = new[] { Track(1, "D:\\Music\\Album\\CD1\\01.flac"), Track(2, "D:\\Music\\Album\\CD2\\01.flac") };
+        var disk = Disk(
+            ("D:\\Music\\Album", [File("D:\\Music\\Album\\CD1\\01.flac"), File("D:\\Music\\Album\\CD2\\01.flac"), File("D:\\Music\\Album\\clip.mp4")]),
+            ("D:\\Music\\Album\\CD1", [File("D:\\Music\\Album\\CD1\\01.flac")]),
+            ("D:\\Music\\Album\\CD2", [File("D:\\Music\\Album\\CD2\\01.flac")]));
+
+        // Act
+        var plan = AlbumDeletionPlanner.Plan(tracks, disk, [Library]);
+
+        // Assert
+        Assert.All(plan.Targets, target => Assert.Equal(EDeletionTargetKind.Folder, target.Kind));
+        Assert.Equal(["D:\\Music\\Album\\CD1", "D:\\Music\\Album\\CD2"], plan.Targets.Select(target => target.Path));
+    }
+
     [Fact(DisplayName = "subfolder_with_foreign_audio_keeps_the_folder")]
     public void Plan_SubfolderWithForeignAudio_SendsTrackFiles()
     {
