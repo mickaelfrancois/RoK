@@ -14,6 +14,7 @@ internal static class ReplaceAlbumCommand
     private const int ExitSuccess = 0;
     private const int ExitError = 1;
     private const int ExitRokOpen = 2;
+    private const string ImportedMarker = " [imported]";
 
     private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -152,6 +153,11 @@ internal static class ReplaceAlbumCommand
             {
                 applied++;
                 Console.WriteLine("   APPLIED");
+
+                string? marked = MarkImported(ripFolder);
+                Console.WriteLine(marked is null
+                    ? "   WARNING: could not rename the rip folder; move it away or the next run will see it again"
+                    : $"   Rip folder renamed: {Path.GetFileName(marked)}");
             }
             else
             {
@@ -222,9 +228,42 @@ internal static class ReplaceAlbumCommand
     {
         return Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories)
             .Prepend(root)
-            .Where(folder => Directory.EnumerateFiles(folder).Any(IsAudio))
+            .Where(folder => !IsImported(root, folder) && Directory.EnumerateFiles(folder).Any(IsAudio))
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToList();
+    }
+
+    /// <summary>A folder already applied, or inside one: its name ends with <see cref="ImportedMarker"/>.</summary>
+    private static bool IsImported(string root, string folder)
+    {
+        return Path.GetRelativePath(root, folder)
+            .Split(Path.DirectorySeparatorChar)
+            .Any(segment => segment.EndsWith(ImportedMarker, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Renames an applied rip folder with <see cref="ImportedMarker"/>; returns the new path, or <c>null</c> when it fails.</summary>
+    private static string? MarkImported(string folder)
+    {
+        string parent = Path.GetDirectoryName(folder.TrimEnd(Path.DirectorySeparatorChar))!;
+        string name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar));
+        string target = Path.Combine(parent, name + ImportedMarker);
+
+        if (Directory.Exists(target))
+            target = Path.Combine(parent, $"{name} {DateTime.Now:yyyyMMdd-HHmmss}{ImportedMarker}");
+
+        try
+        {
+            Directory.Move(folder, target);
+            return target;
+        }
+        catch (IOException)
+        {
+            return null;
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 
     private static bool IsAudio(string path) => AudioExtensions.Contains(Path.GetExtension(path));
@@ -304,7 +343,8 @@ internal static class ReplaceAlbumCommand
         Console.WriteLine("  Kept: album and track identifiers, listens, scores, playlists, the artist and the genre");
         Console.WriteLine("  (rewritten in the new files when they differ). Taken from the rip: file names, title,");
         Console.WriteLine("  track number and every other tag. When the album names differ, --apply asks which one");
-        Console.WriteLine("  to keep (the rip one by default). The old files go to the Recycle Bin.");
+        Console.WriteLine("  to keep (the rip one by default). The old files go to the Recycle Bin and the rip");
+        Console.WriteLine("  folder is renamed '<name> [imported]'; such folders are skipped by later runs.");
         Console.WriteLine();
         Console.WriteLine("  Without --apply nothing is written. --apply needs Rok closed and backs the database up first.");
         Console.WriteLine("  Run a library scan in Rok afterwards.");
