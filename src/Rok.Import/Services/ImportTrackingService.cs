@@ -55,6 +55,12 @@ public class ImportTrackingService
         return GetUpdatedEntities(EntityType.Album);
     }
 
+    /// <summary>Tells whether the import touched at least one album, artist or genre, so their counters may be stale.</summary>
+    public bool HasLibraryChanges()
+    {
+        return GetUpdatedArtists().Any() || GetUpdatedAlbums().Any() || GetUpdatedGenres().Any();
+    }
+
     public void Clear()
     {
         _updatedEntities.Clear();

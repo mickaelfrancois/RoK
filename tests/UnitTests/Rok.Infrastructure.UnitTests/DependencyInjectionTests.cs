@@ -77,6 +77,26 @@ public class DependencyInjectionTests
         Assert.Contains(services, d => d.ServiceType == typeof(IMigration) && d.ImplementationType == typeof(Migration24));
     }
 
+    [Fact(DisplayName = "migration_25_is_registered")]
+    public void AddInfrastructure_RegistersMigration25()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IMigration) && d.ImplementationType == typeof(Migration25));
+    }
+
+    [Fact(DisplayName = "library_counter_repository_is_registered")]
+    public void AddInfrastructure_RegistersLibraryCounterRepository()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(ILibraryCounterRepository) && d.ImplementationType == typeof(LibraryCounterRepository));
+    }
+
     [Fact(DisplayName = "pending_tag_write_repository_is_registered")]
     public void AddInfrastructure_RegistersPendingTagWriteRepository()
     {

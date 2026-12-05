@@ -53,7 +53,7 @@ public class ImportServiceTests
         _sut = new ImportService(
             folderResolver.Object,
             options.Object,
-            new Statistics(_trackRepository.Object, albumRepository.Object, artistRepository.Object, genreRepository.Object, NullLogger<Statistics>.Instance),
+            Mock.Of<ILibraryCounterRepository>(),
             trackImport,
             genreImport,
             albumImport,

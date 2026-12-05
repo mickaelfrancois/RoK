@@ -43,6 +43,99 @@ internal static class LibraryCounterSql
         WHERE id = @genreId
         """;
 
+    internal const string RecountAllAlbumsSql = """
+        UPDATE albums SET trackCount = n.trackCount, duration = n.duration
+        FROM (
+            SELECT b.id, COUNT(t.id) AS trackCount, COALESCE(SUM(t.duration), 0) AS duration
+            FROM albums b LEFT JOIN tracks t ON t.albumId = b.id
+            GROUP BY b.id
+        ) n
+        WHERE albums.id = n.id AND (albums.trackCount IS NOT n.trackCount OR albums.duration IS NOT n.duration)
+        """;
+
+    internal const string RecountAllArtistsSql = """
+        WITH t AS (
+            SELECT artistId AS id, COUNT(*) AS trackCount, SUM(duration) AS duration
+            FROM tracks WHERE artistId IS NOT NULL GROUP BY artistId
+        ),
+        b AS (
+            SELECT artistId AS id,
+                SUM(isCompilation = 0 AND isLive = 0 AND isBestof = 0) AS albumCount,
+                SUM(isBestof = 1 AND isCompilation = 0) AS bestofCount,
+                SUM(isLive = 1 AND isCompilation = 0) AS liveCount,
+                SUM(isCompilation = 1) AS compilationCount,
+                NULLIF(MIN(CASE WHEN isCompilation = 0 AND isLive = 0 AND isBestof = 0 THEN year END), 0) AS yearMini,
+                NULLIF(MAX(CASE WHEN isCompilation = 0 AND isLive = 0 AND isBestof = 0 THEN year END), 0) AS yearMaxi
+            FROM albums WHERE artistId IS NOT NULL GROUP BY artistId
+        ),
+        n AS (
+            SELECT a.id,
+                COALESCE(t.trackCount, 0) AS trackCount, COALESCE(t.duration, 0) AS duration,
+                COALESCE(b.albumCount, 0) AS albumCount, COALESCE(b.bestofCount, 0) AS bestofCount,
+                COALESCE(b.liveCount, 0) AS liveCount, COALESCE(b.compilationCount, 0) AS compilationCount,
+                b.yearMini, b.yearMaxi
+            FROM artists a LEFT JOIN t ON t.id = a.id LEFT JOIN b ON b.id = a.id
+        )
+        UPDATE artists SET
+            trackCount = n.trackCount, totalDurationSeconds = n.duration, albumCount = n.albumCount, bestofCount = n.bestofCount,
+            liveCount = n.liveCount, compilationCount = n.compilationCount, yearMini = n.yearMini, yearMaxi = n.yearMaxi
+        FROM n
+        WHERE artists.id = n.id AND (
+            artists.trackCount IS NOT n.trackCount OR artists.totalDurationSeconds IS NOT n.duration OR
+            artists.albumCount IS NOT n.albumCount OR artists.bestofCount IS NOT n.bestofCount OR
+            artists.liveCount IS NOT n.liveCount OR artists.compilationCount IS NOT n.compilationCount OR
+            artists.yearMini IS NOT n.yearMini OR artists.yearMaxi IS NOT n.yearMaxi)
+        """;
+
+    internal const string RecountAllGenresSql = """
+        WITH t AS (
+            SELECT genreId AS id, COUNT(*) AS trackCount, SUM(duration) AS duration
+            FROM tracks WHERE genreId IS NOT NULL GROUP BY genreId
+        ),
+        b AS (
+            SELECT genreId AS id,
+                SUM(isCompilation = 0 AND isLive = 0 AND isBestof = 0) AS albumCount,
+                SUM(isBestof = 1 AND isCompilation = 0) AS bestofCount,
+                SUM(isLive = 1 AND isCompilation = 0) AS liveCount,
+                SUM(isCompilation = 1) AS compilationCount
+            FROM albums WHERE genreId IS NOT NULL GROUP BY genreId
+        ),
+        r AS (
+            SELECT genreId AS id, COUNT(*) AS artistCount
+            FROM artists WHERE genreId IS NOT NULL AND EXISTS (SELECT 1 FROM tracks WHERE tracks.artistId = artists.id)
+            GROUP BY genreId
+        ),
+        n AS (
+            SELECT g.id,
+                COALESCE(t.trackCount, 0) AS trackCount, COALESCE(t.duration, 0) AS duration, COALESCE(r.artistCount, 0) AS artistCount,
+                COALESCE(b.albumCount, 0) AS albumCount, COALESCE(b.bestofCount, 0) AS bestofCount,
+                COALESCE(b.liveCount, 0) AS liveCount, COALESCE(b.compilationCount, 0) AS compilationCount
+            FROM genres g LEFT JOIN t ON t.id = g.id LEFT JOIN b ON b.id = g.id LEFT JOIN r ON r.id = g.id
+        )
+        UPDATE genres SET
+            trackCount = n.trackCount, totalDurationSeconds = n.duration, artistCount = n.artistCount, albumCount = n.albumCount,
+            bestofCount = n.bestofCount, liveCount = n.liveCount, compilationCount = n.compilationCount
+        FROM n
+        WHERE genres.id = n.id AND (
+            genres.trackCount IS NOT n.trackCount OR genres.totalDurationSeconds IS NOT n.duration OR
+            genres.artistCount IS NOT n.artistCount OR genres.albumCount IS NOT n.albumCount OR
+            genres.bestofCount IS NOT n.bestofCount OR genres.liveCount IS NOT n.liveCount OR
+            genres.compilationCount IS NOT n.compilationCount)
+        """;
+
+    /// <summary>
+    /// Recomputes the counters of every album, artist and genre in three set-based statements, writing only the rows that differ.
+    /// </summary>
+    /// <returns>The number of rows corrected.</returns>
+    public static async Task<int> RecountAllAsync(IDbConnection connection, IDbTransaction transaction, CancellationToken cancellationToken)
+    {
+        int corrected = await connection.ExecuteAsync(new CommandDefinition(RecountAllAlbumsSql, transaction: transaction, cancellationToken: cancellationToken));
+        corrected += await connection.ExecuteAsync(new CommandDefinition(RecountAllArtistsSql, transaction: transaction, cancellationToken: cancellationToken));
+        corrected += await connection.ExecuteAsync(new CommandDefinition(RecountAllGenresSql, transaction: transaction, cancellationToken: cancellationToken));
+
+        return corrected;
+    }
+
     /// <summary>Recomputes track count and duration of an album.</summary>
     public static Task UpdateAlbumAsync(IDbConnection connection, long albumId, IDbTransaction transaction, CancellationToken cancellationToken) =>
         connection.ExecuteAsync(new CommandDefinition(UpdateAlbumSql, new { albumId }, transaction, cancellationToken: cancellationToken));
