@@ -15,6 +15,7 @@ internal static class ReplaceAlbumCommand
     private const int ExitError = 1;
     private const int ExitRokOpen = 2;
     private const string ImportedMarker = " [imported]";
+    private const string CaptureInProgressMarker = ".amzcap-capture-en-cours";
 
     private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -100,6 +101,15 @@ internal static class ReplaceAlbumCommand
 
         foreach (string ripFolder in ripFolders)
         {
+            if (IsCaptureInProgress(ripsRoot, ripFolder))
+            {
+                Console.WriteLine($"== {ripFolder}");
+                Console.WriteLine($"   SKIPPED: the rip is still in progress ({CaptureInProgressMarker} present)");
+                Console.WriteLine();
+                blocked++;
+                continue;
+            }
+
             List<RipFile> rips = ReadRips(ripFolder, tagService, out List<string> unreadable);
 
             IReadOnlyList<LibraryAlbum> candidates = albumId is { } id
@@ -241,6 +251,23 @@ internal static class ReplaceAlbumCommand
             .Any(segment => segment.EndsWith(ImportedMarker, StringComparison.OrdinalIgnoreCase));
     }
 
+    /// <summary>The ripper drops <see cref="CaptureInProgressMarker"/> in the folder (or a parent under the root) while it writes the album.</summary>
+    private static bool IsCaptureInProgress(string root, string folder)
+    {
+        string fullRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);
+
+        for (string? current = Path.GetFullPath(folder); current is not null; current = Path.GetDirectoryName(current))
+        {
+            if (File.Exists(Path.Combine(current, CaptureInProgressMarker)))
+                return true;
+
+            if (string.Equals(current.TrimEnd(Path.DirectorySeparatorChar), fullRoot, StringComparison.OrdinalIgnoreCase))
+                break;
+        }
+
+        return false;
+    }
+
     /// <summary>Renames an applied rip folder with <see cref="ImportedMarker"/>; returns the new path, or <c>null</c> when it fails.</summary>
     private static string? MarkImported(string folder)
     {
@@ -344,7 +371,8 @@ internal static class ReplaceAlbumCommand
         Console.WriteLine("  (rewritten in the new files when they differ). Taken from the rip: file names, title,");
         Console.WriteLine("  track number and every other tag. When the album names differ, --apply asks which one");
         Console.WriteLine("  to keep (the rip one by default). The old files go to the Recycle Bin and the rip");
-        Console.WriteLine("  folder is renamed '<name> [imported]'; such folders are skipped by later runs.");
+        Console.WriteLine("  folder is renamed '<name> [imported]'; such folders are skipped by later runs, and so");
+        Console.WriteLine("  is a folder holding the ripper marker '.amzcap-capture-en-cours'.");
         Console.WriteLine();
         Console.WriteLine("  Without --apply nothing is written. --apply needs Rok closed and backs the database up first.");
         Console.WriteLine("  Run a library scan in Rok afterwards.");
