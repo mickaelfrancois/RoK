@@ -101,7 +101,7 @@ internal static class ReplaceAlbumCommand
 
         foreach (string ripFolder in ripFolders)
         {
-            if (IsCaptureInProgress(ripsRoot, ripFolder))
+            if (IsCaptureInProgress(ripFolder))
             {
                 Console.WriteLine($"== {ripFolder}");
                 Console.WriteLine($"   SKIPPED: the rip is still in progress ({CaptureInProgressMarker} present)");
@@ -251,22 +251,8 @@ internal static class ReplaceAlbumCommand
             .Any(segment => segment.EndsWith(ImportedMarker, StringComparison.OrdinalIgnoreCase));
     }
 
-    /// <summary>The ripper drops <see cref="CaptureInProgressMarker"/> in the folder (or a parent under the root) while it writes the album.</summary>
-    private static bool IsCaptureInProgress(string root, string folder)
-    {
-        string fullRoot = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar);
-
-        for (string? current = Path.GetFullPath(folder); current is not null; current = Path.GetDirectoryName(current))
-        {
-            if (File.Exists(Path.Combine(current, CaptureInProgressMarker)))
-                return true;
-
-            if (string.Equals(current.TrimEnd(Path.DirectorySeparatorChar), fullRoot, StringComparison.OrdinalIgnoreCase))
-                break;
-        }
-
-        return false;
-    }
+    /// <summary>The ripper drops <see cref="CaptureInProgressMarker"/> next to the audio files while it writes the album.</summary>
+    private static bool IsCaptureInProgress(string folder) => File.Exists(Path.Combine(folder, CaptureInProgressMarker));
 
     /// <summary>Renames an applied rip folder with <see cref="ImportedMarker"/>; returns the new path, or <c>null</c> when it fails.</summary>
     private static string? MarkImported(string folder)
