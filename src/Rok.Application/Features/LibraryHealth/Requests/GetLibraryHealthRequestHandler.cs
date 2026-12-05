@@ -81,18 +81,24 @@ public sealed class GetLibraryHealthRequestHandler(
             lowQualityAlbums);
     }
 
+    /// <summary>
+    /// Names the artist whose spelling the biographies write, in the probable groups only: names one edit apart are often
+    /// two different artists (Alestorm and Halestorm), and the badge would then push a wrong merge.
+    /// </summary>
     private async Task<IReadOnlyList<ArtistNameGroup>> NameInBiographiesAsync(IReadOnlyList<ArtistNameGroup> groups, CancellationToken cancellationToken)
     {
-        if (groups.Count == 0)
+        var probable = groups.Where(g => g.Match == EArtistNameMatch.Probable).ToList();
+
+        if (probable.Count == 0)
         {
             return groups;
         }
 
-        var ids = groups.SelectMany(g => g.Artists).Select(a => a.ArtistId).Distinct().ToList();
+        var ids = probable.SelectMany(g => g.Artists).Select(a => a.ArtistId).Distinct().ToList();
         var biographies = await repository.GetArtistBiographiesAsync(ids, cancellationToken).ConfigureAwait(false);
 
         return groups
-            .Select(g => g with
+            .Select(g => g.Match != EArtistNameMatch.Probable ? g : g with
             {
                 BiographyNamedArtistId = ArtistBiographyNameRule.FindNamedArtist(
                     g.Artists.Select(a => new ArtistBiographyCandidate(a.ArtistId, a.Name, biographies.GetValueOrDefault(a.ArtistId))).ToList()),

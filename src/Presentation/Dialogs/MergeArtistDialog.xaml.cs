@@ -17,6 +17,7 @@ public sealed partial class MergeArtistDialog : ContentDialog
 
     private ArtistMergeChoice? _second;
     private bool _keepFirst;
+    private bool _keepBiographyName;
     private bool _isRunning;
     private bool _isLocked;
     private bool _isUpdatingChoice;
@@ -33,6 +34,7 @@ public sealed partial class MergeArtistDialog : ContentDialog
         _first = request.First;
         _second = request.Second;
         _keepFirst = request.KeepFirst;
+        _keepBiographyName = request.KeepBiographyName;
 
         this.InitializeComponent();
 
@@ -254,7 +256,7 @@ public sealed partial class MergeArtistDialog : ContentDialog
     {
         (long, long) pair = (Math.Min(preview.SourceId, preview.TargetId), Math.Max(preview.SourceId, preview.TargetId));
 
-        if (_isLocked || !_biographyChoiceDone.Add(pair))
+        if (!_keepBiographyName || _isLocked || !_biographyChoiceDone.Add(pair))
             return false;
 
         bool? keepFirst = ArtistMergeComparison.KeepFirstFromBiography(preview, _first.Id);

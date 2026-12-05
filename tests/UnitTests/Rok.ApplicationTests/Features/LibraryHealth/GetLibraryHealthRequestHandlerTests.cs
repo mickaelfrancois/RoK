@@ -298,6 +298,23 @@ public class GetLibraryHealthRequestHandlerTests
         _repository.Verify(r => r.GetArtistBiographiesAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Order().SequenceEqual(new long[] { 1, 2 })), It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact(DisplayName = "handler_names_no_artist_in_a_group_one_letter_apart")]
+    public async Task Handle_ToCheckGroup_NamesNoArtist()
+    {
+        // Arrange
+        var biographies = new Dictionary<long, string> { [1] = "Halestorm is an American rock band." };
+        var handler = CreateHandler(artists: [Artist(1, "Alestorm", 0), Artist(2, "Halestorm", 0)], biographies: biographies);
+
+        // Act
+        var report = await handler.Handle(new GetLibraryHealthRequest(), CancellationToken.None);
+
+        // Assert
+        var group = Assert.Single(report.ArtistNameGroups);
+        Assert.Equal(EArtistNameMatch.ToCheck, group.Match);
+        Assert.Null(group.BiographyNamedArtistId);
+        _repository.Verify(r => r.GetArtistBiographiesAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
     [Fact(DisplayName = "handler_reads_no_biography_when_no_name_collides")]
     public async Task Handle_NoNameGroup_ReadsNoBiography()
     {
