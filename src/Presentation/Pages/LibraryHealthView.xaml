@@ -250,6 +250,14 @@
                                     Command="{x:Bind OpenFolderCommand}">
                                 <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                             </Button>
+                            <Button Style="{StaticResource HealthRowButtonStyle}"
+                                    Padding="0"
+                                    Width="36"
+                                    ToolTipService.ToolTip="{x:Bind DeleteText}"
+                                    AutomationProperties.Name="{x:Bind DeleteText}"
+                                    Command="{x:Bind DeleteCommand}">
+                                <FontIcon Glyph="&#xE74D;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            </Button>
                         </StackPanel>
                     </Grid>
                 </StackPanel>

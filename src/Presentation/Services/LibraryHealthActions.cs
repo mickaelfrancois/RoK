@@ -4,6 +4,7 @@ using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml.Controls;
 using Rok.Application.Dto.MusicDataApi;
 using Rok.Application.Features.Artists.Merge;
+using Rok.Application.Features.LibraryHealth.Deletion;
 using Rok.Application.Features.LibraryHealth.Requests;
 using Rok.Application.Features.Tracks.Requests;
 using Rok.Application.Player;
@@ -35,6 +36,8 @@ public class LibraryHealthActions(
     private const int KMaxPictureSide = 1000;
 
     private const float KJpegQuality = 0.9f;
+
+    private const string UnknownErrorCode = "unknown";
 
     public bool CanMerge => artistEditService.CanMerge;
 
@@ -461,6 +464,86 @@ public class LibraryHealthActions(
 
             return null;
         }
+    }
+
+    public async Task<AlbumDeletionPreviewResult> PreviewAlbumDeletionAsync(long albumId)
+    {
+        try
+        {
+            Result<AlbumDeletionPreview> result = await mediator.Send(new GetAlbumDeletionPreviewRequest(albumId));
+
+            if (result.IsFailure)
+            {
+                logger.LogWarning("Deletion preview of album {AlbumId} refused: {Error}", albumId, result.Errors.FirstOrDefault()?.Message);
+
+                return new AlbumDeletionPreviewResult(null, result.Errors.FirstOrDefault()?.Code ?? UnknownErrorCode);
+            }
+
+            return new AlbumDeletionPreviewResult(result.Value, null);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to preview the deletion of album {AlbumId}", albumId);
+
+            return new AlbumDeletionPreviewResult(null, UnknownErrorCode);
+        }
+    }
+
+    public async Task<AlbumDeletionResult> DeleteAlbumFilesAsync(long albumId, IReadOnlyList<DeletionTarget> targets)
+    {
+        try
+        {
+            Result<AlbumDeletionOutcome> result = await mediator.Send(new DeleteAlbumFilesRequest(albumId, targets));
+
+            if (result.IsFailure)
+            {
+                logger.LogWarning("Deletion of album {AlbumId} refused: {Error}", albumId, result.Errors.FirstOrDefault()?.Message);
+
+                return new AlbumDeletionResult(null, result.Errors.FirstOrDefault()?.Code ?? UnknownErrorCode);
+            }
+
+            AlbumDeletionOutcome outcome = result.Value;
+
+            logger.LogInformation("Album {AlbumId} deleted from the library health screen: {Removed} tracks removed, album removed {AlbumRemoved}, {Failed} files left", albumId, outcome.RemovedTrackCount, outcome.AlbumRemoved, outcome.FailedFiles.Count);
+
+            if (outcome.RemovedTrackCount > 0)
+            {
+                // Unchanged, not Stop: Stop means an import ended and the start page reacts to it.
+                messenger.Send(new LibraryRefreshMessage
+                {
+                    ProcessState = LibraryRefreshMessage.EState.Unchanged,
+                    Statistics = new ImportStatisticsDto { TracksDeleted = outcome.RemovedTrackCount, AlbumsDeleted = outcome.AlbumRemoved ? 1 : 0 }
+                });
+            }
+
+            if (outcome.AlbumRemoved)
+                messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Delete));
+
+            return new AlbumDeletionResult(outcome, null);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to delete the files of album {AlbumId}", albumId);
+
+            return new AlbumDeletionResult(null, UnknownErrorCode);
+        }
+    }
+
+    public async Task ShowMessageAsync(string title, string message, string closeText)
+    {
+        FrameworkElement? root = App.MainWindow.Content as FrameworkElement;
+
+        ContentDialog dialog = new()
+        {
+            XamlRoot = root?.XamlRoot ?? App.MainWindow.Content.XamlRoot,
+            RequestedTheme = root?.ActualTheme ?? ElementTheme.Default,
+            Title = title,
+            Content = new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+            CloseButtonText = closeText,
+            DefaultButton = ContentDialogButton.Close
+        };
+
+        _ = await dialog.ShowAsync();
     }
 
     public async Task<bool> ConfirmAsync(string title, string message, string confirmText, string cancelText)

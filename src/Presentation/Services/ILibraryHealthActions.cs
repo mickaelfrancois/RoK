@@ -1,3 +1,5 @@
+using Rok.Application.Features.LibraryHealth.Deletion;
+
 namespace Rok.Services;
 
 /// <summary>The actions a row of the library health screen can trigger. Results are plain values so the view model stays free of UI types.</summary>
@@ -112,6 +114,24 @@ public interface ILibraryHealthActions
     /// <param name="cancelText">The text of the button that cancels.</param>
     /// <returns><see langword="true"/> when the user confirmed.</returns>
     Task<bool> ConfirmAsync(string title, string message, string confirmText, string cancelText);
+
+    /// <summary>Computes what deleting the files of an album would send to the Recycle Bin and what the library would lose. Writes nothing.</summary>
+    /// <param name="albumId">The album.</param>
+    /// <returns>The preview, or the code of the refusal.</returns>
+    Task<AlbumDeletionPreviewResult> PreviewAlbumDeletionAsync(long albumId);
+
+    /// <summary>Sends the files of an album to the Recycle Bin, removes the tracks whose file is gone and tells the app.</summary>
+    /// <param name="albumId">The album.</param>
+    /// <param name="targets">The targets the user confirmed.</param>
+    /// <returns>What was done, or the code of the refusal.</returns>
+    Task<AlbumDeletionResult> DeleteAlbumFilesAsync(long albumId, IReadOnlyList<DeletionTarget> targets);
+
+    /// <summary>Shows a message with a single button.</summary>
+    /// <param name="title">The title.</param>
+    /// <param name="message">The message.</param>
+    /// <param name="closeText">The text of the button that closes the message.</param>
+    /// <returns>A task that ends once the message is closed.</returns>
+    Task ShowMessageAsync(string title, string message, string closeText);
 
     /// <summary>Turns on the writing of tags into the audio files and saves the options.</summary>
     /// <returns>A task that ends once the options are saved.</returns>

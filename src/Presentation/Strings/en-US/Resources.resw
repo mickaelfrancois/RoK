@@ -3796,4 +3796,52 @@
   <data name="libraryHealthCompilation" xml:space="preserve">
     <value>Compilation</value>
   </data>
+  <data name="libraryHealthDeleteAlbumTip" xml:space="preserve">
+    <value>Delete the album's files</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumTitle" xml:space="preserve">
+    <value>Delete "{0}"?</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFolder" xml:space="preserve">
+    <value>Folder: {0}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFile" xml:space="preserve">
+    <value>File: {0}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFilesIn" xml:space="preserve">
+    <value>{0} files in {1}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumSummary" xml:space="preserve">
+    <value>Total: {0} files, {1}.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumRecycleFolder" xml:space="preserve">
+    <value>The folder and everything in it go to the Windows Recycle Bin. You can restore them from there.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumRecycleFiles" xml:space="preserve">
+    <value>The files go to the Windows Recycle Bin. You can restore them from there.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumLosses" xml:space="preserve">
+    <value>Lost in Rok: {0} listens, {1} rated tracks, {2} playlists.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumConfirm" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumInPlayback" xml:space="preserve">
+    <value>A track of this album is playing or queued. Stop it or clear the queue, then try again.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumNoRecycleBin" xml:space="preserve">
+    <value>These files are on a drive without a Recycle Bin (network or removable drive). Nothing was deleted.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumPlanChanged" xml:space="preserve">
+    <value>The files changed since the confirmation. Nothing was deleted. Try again.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumError" xml:space="preserve">
+    <value>The album could not be deleted. Nothing was changed.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumPartial" xml:space="preserve">
+    <value>Some files could not be deleted and are still on disk:</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumClose" xml:space="preserve">
+    <value>Close</value>
+  </data>
 </root>

@@ -329,7 +329,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             .. report.PlaylistsWithMissingTracks.Select(playlist => ConsistencyIssueItem.ForPlaylist(playlist, _texts, _actions, OnIssueFixed)),
             .. report.MissingTrackFiles.Select(file => ConsistencyIssueItem.ForMissingFile(file, _texts, _actions, OnIssueFixed, AnalyzeAsync))
         ];
-        _lowQualityAlbums = [.. report.LowQualityAlbums.Select(album => new LowQualityAlbumItem(album, _texts, _actions))];
+        _lowQualityAlbums = [.. report.LowQualityAlbums.Select(album => new LowQualityAlbumItem(album, _texts, _actions, AnalyzeAsync))];
         CurrentDuplicates.InitWithAddRange(_duplicates);
         ApplyTagFilter();
         ApplyConsistencyFilter();

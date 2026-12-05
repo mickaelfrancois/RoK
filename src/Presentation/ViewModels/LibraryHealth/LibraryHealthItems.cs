@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Features.LibraryHealth;
+using Rok.Application.Features.LibraryHealth.Deletion;
 using AsyncRelayCommand = CommunityToolkit.Mvvm.Input.AsyncRelayCommand;
 using RelayCommand = CommunityToolkit.Mvvm.Input.RelayCommand;
 
@@ -129,7 +130,8 @@ public sealed class LowQualityAlbumItem
     /// <param name="album">The report row.</param>
     /// <param name="texts">Builds the texts.</param>
     /// <param name="actions">The actions of the row.</param>
-    public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions)
+    /// <param name="onDeleted">Runs the analysis again once the files of the album were deleted.</param>
+    public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> onDeleted)
     {
         Kind = album.Kind;
         AlbumId = album.AlbumId;
@@ -137,8 +139,10 @@ public sealed class LowQualityAlbumItem
         Subtitle = texts.QualitySubtitle(album.IsCompilation ? texts.Get(LibraryHealthTextKeys.Compilation) : album.ArtistName, album.AffectedCount, album.TrackCount, album.MinKbps, album.MaxKbps);
         OpenAlbumText = texts.Get(album.AlbumId.HasValue ? LibraryHealthTextKeys.OpenAlbumTip : LibraryHealthTextKeys.OpenArtistTip);
         OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
+        DeleteText = texts.Get(LibraryHealthTextKeys.DeleteAlbumTip);
 
         var firstPath = album.Tracks.Count > 0 ? album.Tracks[0].Path : null;
+        var canDelete = album.AlbumId.HasValue && album.Tracks.Any(track => !string.IsNullOrWhiteSpace(track.Path));
 
         OpenAlbumCommand = new RelayCommand(
             () =>
@@ -152,6 +156,56 @@ public sealed class LowQualityAlbumItem
         OpenFolderCommand = new AsyncRelayCommand(
             async () => _ = await actions.RevealFileAsync(firstPath!),
             () => !string.IsNullOrWhiteSpace(firstPath));
+        DeleteCommand = new AsyncRelayCommand(
+            () => DeleteAlbumAsync(album.AlbumId!.Value, Title, texts, actions, onDeleted),
+            () => canDelete);
+    }
+
+    /// <summary>
+    /// Previews what deleting the album sends to the Recycle Bin, asks for a confirmation, deletes, then runs the
+    /// analysis again. A refusal or a partial failure is shown in a message.
+    /// </summary>
+    /// <param name="albumId">The album.</param>
+    /// <param name="albumName">The name of the album, shown in the dialogs.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions.</param>
+    /// <param name="onDeleted">Runs the analysis again once tracks were removed.</param>
+    /// <returns>A task that ends with the flow.</returns>
+    public static async Task DeleteAlbumAsync(long albumId, string albumName, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> onDeleted)
+    {
+        var title = texts.Format(LibraryHealthTextKeys.DeleteAlbumTitle, albumName);
+        var closeText = texts.Get(LibraryHealthTextKeys.DeleteAlbumClose);
+        var previewResult = await actions.PreviewAlbumDeletionAsync(albumId);
+
+        if (previewResult.Preview is not { } preview || preview.Plan.Targets.Count == 0)
+        {
+            await actions.ShowMessageAsync(title, texts.DeleteAlbumRefusal(previewResult.ErrorCode), closeText);
+
+            return;
+        }
+
+        var confirmed = await actions.ConfirmAsync(
+            title,
+            texts.DeleteAlbumConfirmation(preview),
+            texts.Get(LibraryHealthTextKeys.DeleteAlbumConfirm),
+            texts.Get(LibraryHealthTextKeys.CancelButton));
+
+        if (!confirmed)
+            return;
+
+        var result = await actions.DeleteAlbumFilesAsync(albumId, preview.Plan.Targets);
+
+        if (result.Outcome is not { } outcome)
+        {
+            await actions.ShowMessageAsync(title, texts.DeleteAlbumRefusal(result.ErrorCode), closeText);
+
+            return;
+        }
+
+        if (outcome.FailedFiles.Count > 0)
+            await actions.ShowMessageAsync(title, texts.DeleteAlbumPartial(outcome.FailedFiles), closeText);
+
+        await onDeleted();
     }
 
     public EQualityIssueKind Kind { get; }
@@ -172,6 +226,11 @@ public sealed class LowQualityAlbumItem
     public IRelayCommand OpenAlbumCommand { get; }
 
     public IAsyncRelayCommand OpenFolderCommand { get; }
+
+    /// <summary>Gets the tooltip of the icon-only button that deletes the files of the album.</summary>
+    public string DeleteText { get; }
+
+    public IAsyncRelayCommand DeleteCommand { get; }
 }
 
 /// <summary>A duplicate group: tracks with the same artist, title and duration.</summary>

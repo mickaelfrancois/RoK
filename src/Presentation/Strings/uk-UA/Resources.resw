@@ -3719,4 +3719,52 @@
   <data name="libraryHealthCompilation" xml:space="preserve">
     <value>Збірка</value>
   </data>
+  <data name="libraryHealthDeleteAlbumTip" xml:space="preserve">
+    <value>Видалити файли альбому</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumTitle" xml:space="preserve">
+    <value>Видалити «{0}»?</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFolder" xml:space="preserve">
+    <value>Тека: {0}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFile" xml:space="preserve">
+    <value>Файл: {0}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFilesIn" xml:space="preserve">
+    <value>Файлів: {0} у {1}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumSummary" xml:space="preserve">
+    <value>Усього: файлів {0}, {1}.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumRecycleFolder" xml:space="preserve">
+    <value>Теку та весь її вміст буде переміщено до Кошика Windows. Звідти їх можна відновити.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumRecycleFiles" xml:space="preserve">
+    <value>Файли буде переміщено до Кошика Windows. Звідти їх можна відновити.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumLosses" xml:space="preserve">
+    <value>Буде втрачено в Rok: прослуховувань {0}, оцінених треків {1}, плейлистів {2}.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumConfirm" xml:space="preserve">
+    <value>Видалити</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumInPlayback" xml:space="preserve">
+    <value>Трек цього альбому відтворюється або стоїть у черзі. Зупиніть його або очистьте чергу й спробуйте ще раз.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumNoRecycleBin" xml:space="preserve">
+    <value>Ці файли розташовані на диску без Кошика (мережевий або знімний диск). Нічого не видалено.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumPlanChanged" xml:space="preserve">
+    <value>Файли змінилися після підтвердження. Нічого не видалено. Спробуйте ще раз.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumError" xml:space="preserve">
+    <value>Альбом не вдалося видалити. Нічого не змінено.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumPartial" xml:space="preserve">
+    <value>Деякі файли не вдалося видалити, і вони досі на диску:</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumClose" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
 </root>

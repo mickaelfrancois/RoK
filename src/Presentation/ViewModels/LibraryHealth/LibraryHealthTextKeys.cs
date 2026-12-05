@@ -333,6 +333,54 @@ public static class LibraryHealthTextKeys
     /// <summary>Message when the picture could not be written.</summary>
     public const string StatusFailed = "libraryHealthStatusFailed";
 
+    /// <summary>Tooltip of the icon button that deletes the files of an album.</summary>
+    public const string DeleteAlbumTip = "libraryHealthDeleteAlbumTip";
+
+    /// <summary>Title of the deletion dialogs; {0} is the album name.</summary>
+    public const string DeleteAlbumTitle = "libraryHealthDeleteAlbumTitle";
+
+    /// <summary>Line of a folder sent to the Recycle Bin; {0} is the path.</summary>
+    public const string DeleteAlbumFolder = "libraryHealthDeleteAlbumFolder";
+
+    /// <summary>Line of a file sent to the Recycle Bin; {0} is the path.</summary>
+    public const string DeleteAlbumFile = "libraryHealthDeleteAlbumFile";
+
+    /// <summary>Line that groups files of one folder; {0} is the count, {1} the folder.</summary>
+    public const string DeleteAlbumFilesIn = "libraryHealthDeleteAlbumFilesIn";
+
+    /// <summary>Total line; {0} is the number of files, {1} their size.</summary>
+    public const string DeleteAlbumSummary = "libraryHealthDeleteAlbumSummary";
+
+    /// <summary>Tells that folders go to the Recycle Bin and can be restored.</summary>
+    public const string DeleteAlbumRecycleFolder = "libraryHealthDeleteAlbumRecycleFolder";
+
+    /// <summary>Tells that files go to the Recycle Bin and can be restored.</summary>
+    public const string DeleteAlbumRecycleFiles = "libraryHealthDeleteAlbumRecycleFiles";
+
+    /// <summary>What the library loses; {0} listens, {1} rated tracks, {2} playlists.</summary>
+    public const string DeleteAlbumLosses = "libraryHealthDeleteAlbumLosses";
+
+    /// <summary>Button that confirms the deletion.</summary>
+    public const string DeleteAlbumConfirm = "libraryHealthDeleteAlbumConfirm";
+
+    /// <summary>Refusal: a track of the album is playing or queued.</summary>
+    public const string DeleteAlbumInPlayback = "libraryHealthDeleteAlbumInPlayback";
+
+    /// <summary>Refusal: a target is on a volume without a Recycle Bin.</summary>
+    public const string DeleteAlbumNoRecycleBin = "libraryHealthDeleteAlbumNoRecycleBin";
+
+    /// <summary>Refusal: the files changed since the confirmation.</summary>
+    public const string DeleteAlbumPlanChanged = "libraryHealthDeleteAlbumPlanChanged";
+
+    /// <summary>Refusal: the album could not be deleted.</summary>
+    public const string DeleteAlbumError = "libraryHealthDeleteAlbumError";
+
+    /// <summary>Header of the list of files that could not be deleted.</summary>
+    public const string DeleteAlbumPartial = "libraryHealthDeleteAlbumPartial";
+
+    /// <summary>Button that closes a message.</summary>
+    public const string DeleteAlbumClose = "libraryHealthDeleteAlbumClose";
+
     /// <summary>Gets every key the resource files must hold.</summary>
     public static IReadOnlyCollection<string> AllKeys { get; } =
     [
@@ -445,6 +493,22 @@ public static class LibraryHealthTextKeys
         StatusDownloadFailed,
         StatusNotAnImage,
         StatusNothingDropped,
-        StatusFailed
+        StatusFailed,
+        DeleteAlbumTip,
+        DeleteAlbumTitle,
+        DeleteAlbumFolder,
+        DeleteAlbumFile,
+        DeleteAlbumFilesIn,
+        DeleteAlbumSummary,
+        DeleteAlbumRecycleFolder,
+        DeleteAlbumRecycleFiles,
+        DeleteAlbumLosses,
+        DeleteAlbumConfirm,
+        DeleteAlbumInPlayback,
+        DeleteAlbumNoRecycleBin,
+        DeleteAlbumPlanChanged,
+        DeleteAlbumError,
+        DeleteAlbumPartial,
+        DeleteAlbumClose
     ];
 }

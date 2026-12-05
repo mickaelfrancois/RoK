@@ -12,6 +12,7 @@ using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Services;
 using Rok.Application.Features.EqualizerPresets;
+using Rok.Application.Features.LibraryHealth.Deletion;
 using Rok.Application.Features.Playlists;
 using Rok.Application.Features.Tags;
 using Rok.Application.Features.Tracks.Services;
@@ -49,6 +50,7 @@ public static class DependencyInjection
         services.AddTransient<AlbumEditService>();
         services.AddTransient<AlbumMergeService>();
         services.AddTransient<AlbumCompilationService>();
+        services.AddTransient<AlbumDeletionPlanBuilder>();
         services.AddTransient<IArtistApiService, ArtistApiService>();
         services.AddTransient<IAlbumApiService, AlbumApiService>();
 

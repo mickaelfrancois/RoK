@@ -1,5 +1,6 @@
 using System.Globalization;
 using Rok.Application.Features.LibraryHealth;
+using Rok.Application.Features.LibraryHealth.Deletion;
 
 namespace Rok.ViewModels.LibraryHealth;
 
@@ -9,6 +10,7 @@ public sealed class LibraryHealthTexts(IStringResourceProvider resources)
 {
     private const double BytesPerMegabyte = 1024d * 1024d;
     private const double BitsPerKilobit = 1000d;
+    private const int MaxListedFiles = 5;
 
     /// <summary>Gives the text shown when a value does not apply.</summary>
     public const string Dash = "—";
@@ -110,6 +112,60 @@ public sealed class LibraryHealthTexts(IStringResourceProvider resources)
     public string TrackCount(int count)
     {
         return count == 1 ? resources.GetString(LibraryHealthTextKeys.TrackCountOne) : Format(LibraryHealthTextKeys.TrackCountMany, count);
+    }
+
+    /// <summary>Builds the message that asks the user to confirm the deletion of an album: what is sent to the Recycle Bin and what the library loses.</summary>
+    /// <param name="preview">What the deletion would do.</param>
+    /// <returns>A multi-line text.</returns>
+    public string DeleteAlbumConfirmation(AlbumDeletionPreview preview)
+    {
+        var plan = preview.Plan;
+        var folders = plan.Targets.Where(target => target.Kind == EDeletionTargetKind.Folder).ToList();
+        var files = plan.Targets.Where(target => target.Kind == EDeletionTargetKind.File).ToList();
+        var lines = new List<string>();
+
+        lines.AddRange(folders.Select(target => Format(LibraryHealthTextKeys.DeleteAlbumFolder, target.Path)));
+
+        if (files.Count <= MaxListedFiles)
+        {
+            lines.AddRange(files.Select(target => Format(LibraryHealthTextKeys.DeleteAlbumFile, target.Path)));
+        }
+        else
+        {
+            lines.AddRange(files
+                .GroupBy(target => System.IO.Path.GetDirectoryName(target.Path) ?? string.Empty, StringComparer.OrdinalIgnoreCase)
+                .Select(group => Format(LibraryHealthTextKeys.DeleteAlbumFilesIn, Number(group.Count()), group.Key)));
+        }
+
+        lines.Add(string.Empty);
+        lines.Add(Format(LibraryHealthTextKeys.DeleteAlbumSummary, Number(plan.FileCount), Size(plan.TotalSize)));
+        lines.Add(resources.GetString(folders.Count > 0 ? LibraryHealthTextKeys.DeleteAlbumRecycleFolder : LibraryHealthTextKeys.DeleteAlbumRecycleFiles));
+        lines.Add(string.Empty);
+        lines.Add(Format(LibraryHealthTextKeys.DeleteAlbumLosses, Number(preview.ListenCount), Number(preview.RatedTrackCount), Number(preview.PlaylistCount)));
+
+        return string.Join("\n", lines);
+    }
+
+    /// <summary>Gives the message that explains why an album deletion was refused.</summary>
+    /// <param name="errorCode">The error code of the refusal.</param>
+    /// <returns>The message.</returns>
+    public string DeleteAlbumRefusal(string? errorCode)
+    {
+        return resources.GetString(errorCode switch
+        {
+            "album.delete.in_playback" => LibraryHealthTextKeys.DeleteAlbumInPlayback,
+            "album.delete.no_recycle_bin" => LibraryHealthTextKeys.DeleteAlbumNoRecycleBin,
+            "album.delete.plan_changed" => LibraryHealthTextKeys.DeleteAlbumPlanChanged,
+            _ => LibraryHealthTextKeys.DeleteAlbumError
+        });
+    }
+
+    /// <summary>Builds the message that lists the files an album deletion could not remove.</summary>
+    /// <param name="failedFiles">The files still on disk.</param>
+    /// <returns>A multi-line text.</returns>
+    public string DeleteAlbumPartial(IReadOnlyList<string> failedFiles)
+    {
+        return string.Join("\n", [resources.GetString(LibraryHealthTextKeys.DeleteAlbumPartial), .. failedFiles]);
     }
 
     /// <summary>Formats a resource string with the current culture.</summary>

@@ -3795,4 +3795,52 @@
   <data name="libraryHealthCompilation" xml:space="preserve">
     <value>Compilation</value>
   </data>
+  <data name="libraryHealthDeleteAlbumTip" xml:space="preserve">
+    <value>Supprimer les fichiers de l'album</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumTitle" xml:space="preserve">
+    <value>Supprimer « {0} » ?</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFolder" xml:space="preserve">
+    <value>Dossier : {0}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFile" xml:space="preserve">
+    <value>Fichier : {0}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumFilesIn" xml:space="preserve">
+    <value>{0} fichiers dans {1}</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumSummary" xml:space="preserve">
+    <value>Total : {0} fichiers, {1}.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumRecycleFolder" xml:space="preserve">
+    <value>Le dossier et tout son contenu iront dans la Corbeille Windows. Vous pourrez les restaurer depuis la Corbeille.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumRecycleFiles" xml:space="preserve">
+    <value>Les fichiers iront dans la Corbeille Windows. Vous pourrez les restaurer depuis la Corbeille.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumLosses" xml:space="preserve">
+    <value>Perdu dans Rok : {0} écoutes, {1} pistes notées, {2} playlists.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumConfirm" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumInPlayback" xml:space="preserve">
+    <value>Une piste de cet album est en cours de lecture ou dans la file. Arrêtez-la ou videz la file, puis réessayez.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumNoRecycleBin" xml:space="preserve">
+    <value>Ces fichiers sont sur un lecteur sans Corbeille (réseau ou lecteur amovible). Rien n'a été supprimé.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumPlanChanged" xml:space="preserve">
+    <value>Les fichiers ont changé depuis la confirmation. Rien n'a été supprimé. Réessayez.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumError" xml:space="preserve">
+    <value>L'album n'a pas pu être supprimé. Rien n'a été modifié.</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumPartial" xml:space="preserve">
+    <value>Certains fichiers n'ont pas pu être supprimés et sont toujours sur le disque :</value>
+  </data>
+  <data name="libraryHealthDeleteAlbumClose" xml:space="preserve">
+    <value>Fermer</value>
+  </data>
 </root>

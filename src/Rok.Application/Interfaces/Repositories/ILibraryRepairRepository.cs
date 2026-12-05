@@ -15,6 +15,12 @@ public interface ILibraryRepairRepository
     /// <returns>The number of entries removed.</returns>
     Task<int> RemoveMissingPlaylistEntriesAsync(IReadOnlyCollection<long> playlistIds, CancellationToken cancellationToken = default);
 
+    /// <summary>Counts the distinct playlists that contain at least one of the given tracks.</summary>
+    /// <param name="trackIds">The tracks.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The number of distinct playlists.</returns>
+    Task<int> CountPlaylistsOfTracksAsync(IReadOnlyCollection<long> trackIds, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// After tracks were deleted, deletes the given albums, artists and genres left without track and recomputes the
     /// counters of the others.
