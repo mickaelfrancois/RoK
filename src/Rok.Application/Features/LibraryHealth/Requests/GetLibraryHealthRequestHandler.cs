@@ -1,3 +1,4 @@
+using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.LibraryHealth.Rows;
 using Rok.Application.Features.LibraryHealth.Services;
 using Rok.Application.Interfaces;
@@ -37,7 +38,7 @@ public sealed class GetLibraryHealthRequestHandler(
 
         cancellationToken.ThrowIfCancellationRequested();
 
-        var nameGroups = ArtistNameMatcher.Match(artists.Where(a => !string.IsNullOrWhiteSpace(a.Name)));
+        var nameGroups = await NameInBiographiesAsync(ArtistNameMatcher.Match(artists.Where(a => !string.IsNullOrWhiteSpace(a.Name))), cancellationToken).ConfigureAwait(false);
 
         cancellationToken.ThrowIfCancellationRequested();
 
@@ -78,6 +79,31 @@ public sealed class GetLibraryHealthRequestHandler(
             playlistsWithMissingTracks,
             missingFiles,
             lowQualityAlbums);
+    }
+
+    /// <summary>
+    /// Names the artist whose spelling the biographies write, in the probable groups only: names one edit apart are often
+    /// two different artists (Alestorm and Halestorm), and the badge would then push a wrong merge.
+    /// </summary>
+    private async Task<IReadOnlyList<ArtistNameGroup>> NameInBiographiesAsync(IReadOnlyList<ArtistNameGroup> groups, CancellationToken cancellationToken)
+    {
+        var probable = groups.Where(g => g.Match == EArtistNameMatch.Probable).ToList();
+
+        if (probable.Count == 0)
+        {
+            return groups;
+        }
+
+        var ids = probable.SelectMany(g => g.Artists).Select(a => a.ArtistId).Distinct().ToList();
+        var biographies = await repository.GetArtistBiographiesAsync(ids, cancellationToken).ConfigureAwait(false);
+
+        return groups
+            .Select(g => g.Match != EArtistNameMatch.Probable ? g : g with
+            {
+                BiographyNamedArtistId = ArtistBiographyNameRule.FindNamedArtist(
+                    g.Artists.Select(a => new ArtistBiographyCandidate(a.ArtistId, a.Name, biographies.GetValueOrDefault(a.ArtistId))).ToList()),
+            })
+            .ToList();
     }
 
     private (List<MissingCoverAlbum> MissingCovers, List<ArtistWithoutPhoto> ArtistsWithoutPhoto) CheckPictures(

@@ -35,4 +35,12 @@ public sealed record ArtistMergePreview(
     ArtistMergeCard SourceCard,
     ArtistMergeCard TargetCard,
     ArtistMergeEvidence Evidence,
-    IReadOnlyList<ArtistMergeUpdatedAlbum> UpdatedAlbums);
+    IReadOnlyList<ArtistMergeUpdatedAlbum> UpdatedAlbums)
+{
+    /// <summary>Gets the id of the artist whose name the biographies write, null when they name neither or both.</summary>
+    public long? BiographyNamedArtistId => ArtistBiographyNameRule.FindNamedArtist(
+    [
+        new ArtistBiographyCandidate(SourceCard.Id, SourceCard.Name, SourceCard.Biography),
+        new ArtistBiographyCandidate(TargetCard.Id, TargetCard.Name, TargetCard.Biography),
+    ]);
+}

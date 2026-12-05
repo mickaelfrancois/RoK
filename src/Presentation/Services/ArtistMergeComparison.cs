@@ -47,6 +47,20 @@ public static class ArtistMergeComparison
         return !string.Equals(name.Trim(), officialName.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
+    /// <summary>
+    /// Tells which artist to keep so that the name the biographies write stays, when the merge would drop it.
+    /// </summary>
+    /// <param name="preview">What the merge would do.</param>
+    /// <param name="firstId">Id of the artist shown on the left.</param>
+    /// <returns>True to keep the left artist, false to keep the right one, null when the kept artist already is the named one or none is named.</returns>
+    public static bool? KeepFirstFromBiography(ArtistMergePreview preview, long firstId)
+    {
+        if (preview.BiographyNamedArtistId != preview.SourceId)
+            return null;
+
+        return preview.SourceId == firstId;
+    }
+
     private static ArtistMergeColumn Column(ArtistMergeCard own, ArtistMergeCard other, bool isKept, bool hasPicture, bool otherHasPicture)
     {
         bool lifeYearsSurvive = Survives(isKept, own.BornYear.HasValue, other.BornYear.HasValue)

@@ -72,6 +72,12 @@ public static class ArtistMergeTextKeys
     /// <summary>Key of the tooltip shown when the official name differs from the name in the library.</summary>
     public const string OfficialNameDiffers = "artistMergeOfficialNameDiffers";
 
+    /// <summary>Key of the badge shown on the artist whose name the biographies write.</summary>
+    public const string NamedInBiography = "artistMergeNamedInBiography";
+
+    /// <summary>Key of the tooltip of that badge.</summary>
+    public const string NamedInBiographyHelp = "artistMergeNamedInBiographyHelp";
+
     /// <summary>Key of the note shown on an artist without MusicBrainz id nor biography.</summary>
     public const string NotEnriched = "artistMergeNotEnriched";
 
@@ -136,6 +142,8 @@ public static class ArtistMergeTextKeys
         FormedYear,
         OfficialName,
         OfficialNameDiffers,
+        NamedInBiography,
+        NamedInBiographyHelp,
         NotEnriched,
         EvidenceProbableOne,
         EvidenceProbableMany,

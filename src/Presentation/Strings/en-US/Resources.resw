@@ -2602,6 +2602,15 @@
   <data name="artistMergeOfficialName" xml:space="preserve">
     <value>Official name: {0}</value>
   </data>
+  <data name="artistMergeNamedInBiography" xml:space="preserve">
+    <value>Name written in the biography</value>
+  </data>
+  <data name="artistMergeNamedInBiographyHelp" xml:space="preserve">
+    <value>The biography writes this name as is: it is likely the right spelling.</value>
+  </data>
+  <data name="libraryHealthNamedInBiography" xml:space="preserve">
+    <value>Name written in the biography</value>
+  </data>
   <data name="artistMergeOfficialNameDiffers" xml:space="preserve">
     <value>The official name differs from the name in the library</value>
   </data>

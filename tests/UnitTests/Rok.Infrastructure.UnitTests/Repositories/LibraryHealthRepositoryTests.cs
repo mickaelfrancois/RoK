@@ -122,6 +122,22 @@ public class LibraryHealthRepositoryTests : IClassFixture<SqliteDatabaseFixture>
         Assert.Equal(0, row.TrackCount);
     }
 
+    [Fact(DisplayName = "repository_reads_the_biographies_of_the_asked_artists_only")]
+    public async Task GetArtistBiographiesAsync_ReadsOnlyAskedArtistsWithABiography()
+    {
+        // Arrange
+        var now = DateTime.UtcNow;
+        Execute("INSERT INTO Artists(id, name, trackCount, albumCount, liveCount, compilationCount, bestofCount, totalDurationSeconds, disbanded, isFavorite, listenCount, creatDate, biography) VALUES (1006, 'Bio One', 0, 0, 0, 0, 0, 0, 0, 0, 0, @now, 'Bio One is a band.'), (1007, 'Bio Blank', 0, 0, 0, 0, 0, 0, 0, 0, 0, @now, '  '), (1008, 'Bio Other', 0, 0, 0, 0, 0, 0, 0, 0, 0, @now, 'Not asked.')", new { now });
+
+        // Act
+        var biographies = await _repository.GetArtistBiographiesAsync([1006, 1007], CancellationToken.None);
+
+        // Assert
+        var biography = Assert.Single(biographies);
+        Assert.Equal(1006, biography.Key);
+        Assert.Equal("Bio One is a band.", biography.Value);
+    }
+
     [Fact(DisplayName = "repository_leaves_database_unchanged")]
     public async Task Reads_LeaveDatabaseUnchanged()
     {

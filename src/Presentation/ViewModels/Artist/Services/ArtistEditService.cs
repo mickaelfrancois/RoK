@@ -229,7 +229,8 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
             new ArtistMergeChoice(artist.Id, artist.Name),
             new ArtistMergeChoice(collision.ArtistId, collision.Name),
             false,
-            ArtistMergeTexts.CollisionIntro(collision, Localize));
+            ArtistMergeTexts.CollisionIntro(collision, Localize),
+            KeepBiographyName: false);
 
         return dialogService.ShowMergeArtistsAsync(request, BuildMergeActions(artist.Id));
     }

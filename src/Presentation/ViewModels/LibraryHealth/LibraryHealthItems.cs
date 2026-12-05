@@ -742,12 +742,15 @@ public sealed class ArtistNameItem
     /// <param name="entry">The artist.</param>
     /// <param name="texts">Builds the texts.</param>
     /// <param name="actions">The actions of the name.</param>
-    public ArtistNameItem(ArtistNameEntry entry, LibraryHealthTexts texts, ILibraryHealthActions actions)
+    /// <param name="isNamedInBiography">Whether the biographies write this name, and only this one, of the group.</param>
+    public ArtistNameItem(ArtistNameEntry entry, LibraryHealthTexts texts, ILibraryHealthActions actions, bool isNamedInBiography = false)
     {
         ArtistId = entry.ArtistId;
         Name = entry.Name;
         TrackCount = entry.TrackCount;
         HasRenamePending = !string.IsNullOrEmpty(entry.RenamePendingFrom);
+        IsNamedInBiography = isNamedInBiography;
+        BiographyBadge = isNamedInBiography ? texts.Get(LibraryHealthTextKeys.NamedInBiography) : string.Empty;
         Info = texts.TrackCount(entry.TrackCount);
         OpenCommand = new RelayCommand(() => actions.OpenArtist(entry.ArtistId));
     }
@@ -759,6 +762,12 @@ public sealed class ArtistNameItem
     public int TrackCount { get; }
 
     public bool HasRenamePending { get; }
+
+    /// <summary>Gets whether the biographies write this name, and only this one, of the group: it is likely the right spelling.</summary>
+    public bool IsNamedInBiography { get; }
+
+    /// <summary>Gets the badge shown when <see cref="IsNamedInBiography"/> is true, empty otherwise.</summary>
+    public string BiographyBadge { get; }
 
     /// <summary>Gets the track count, for example "45 pistes".</summary>
     public string Info { get; }
@@ -782,9 +791,10 @@ public sealed class ArtistNameGroupItem
         IsProbable = group.Match == EArtistNameMatch.Probable;
         Badge = texts.Get(IsProbable ? LibraryHealthTextKeys.BadgeProbable : LibraryHealthTextKeys.BadgeToCheck);
         Names = [.. group.Artists
-            .OrderByDescending(artist => artist.TrackCount)
+            .OrderByDescending(artist => artist.ArtistId == group.BiographyNamedArtistId)
+            .ThenByDescending(artist => artist.TrackCount)
             .ThenBy(artist => artist.Name, StringComparer.OrdinalIgnoreCase)
-            .Select(artist => new ArtistNameItem(artist, texts, actions))];
+            .Select(artist => new ArtistNameItem(artist, texts, actions, artist.ArtistId == group.BiographyNamedArtistId))];
         MergeTooltip = BuildTooltip(texts);
         MergeCommand = new AsyncRelayCommand(async () =>
         {
@@ -802,7 +812,10 @@ public sealed class ArtistNameGroupItem
 
     public string Badge { get; }
 
-    /// <summary>Gets the names, the most played first. The first two are the ones the merge offers.</summary>
+    /// <summary>
+    /// Gets the names: the one the biographies write first, then the most played. The first two are the ones the merge offers,
+    /// and the first one is the artist the merge keeps by default.
+    /// </summary>
     public IReadOnlyList<ArtistNameItem> Names { get; }
 
     /// <summary>Gets why the merge is unavailable; null when it is available, so no tooltip shows.</summary>

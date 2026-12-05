@@ -814,6 +814,24 @@ public class LibraryHealthViewModelTests
         _actions.Verify(a => a.MergeArtistsAsync(new ArtistMergeChoice(1, "Beatles"), new ArtistMergeChoice(2, "The beatles"), false), Times.Once);
     }
 
+    [Fact(DisplayName = "the_name_written_in_the_biography_comes_first_and_is_kept_by_the_merge")]
+    public async Task NameGroup_NamedInBiography_ComesFirstAndIsKept()
+    {
+        // Arrange
+        var group = NameGroup(EArtistNameMatch.Probable) with { BiographyNamedArtistId = 2 };
+        var viewModel = await AnalyzedAsync(Report(names: [group]));
+
+        // Act
+        await viewModel.ArtistNameGroups[0].MergeCommand.ExecuteAsync(null);
+
+        // Assert
+        var names = viewModel.ArtistNameGroups[0].Names;
+        Assert.Equal(2, names[0].ArtistId);
+        Assert.True(names[0].IsNamedInBiography);
+        Assert.False(names[1].IsNamedInBiography);
+        _actions.Verify(a => a.MergeArtistsAsync(new ArtistMergeChoice(2, "The beatles"), new ArtistMergeChoice(1, "Beatles"), false), Times.Once);
+    }
+
     [Fact(DisplayName = "declined_merge_does_not_reanalyze")]
     public async Task DeclinedMerge_DoesNotReanalyze()
     {

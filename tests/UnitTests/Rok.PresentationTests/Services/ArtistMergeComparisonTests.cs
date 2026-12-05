@@ -28,6 +28,48 @@ public class ArtistMergeComparisonTests
         Assert.Equal(expected, survives);
     }
 
+    [Theory(DisplayName = "the_artist_named_in_the_biography_becomes_the_kept_one")]
+    [InlineData(7, true)]
+    [InlineData(9, false)]
+    public void KeepFirstFromBiography_MergedArtistIsNamed_KeepsIt(long firstId, bool expected)
+    {
+        // Arrange
+        ArtistMergePreview preview = Preview(Card(7, "Blink-182", biography: "Blink-182 is an American rock band."), Card(9, "Blink 182"));
+
+        // Act
+        bool? keepFirst = ArtistMergeComparison.KeepFirstFromBiography(preview, firstId);
+
+        // Assert
+        Assert.Equal(expected, keepFirst);
+    }
+
+    [Fact(DisplayName = "the_choice_stays_when_the_kept_artist_is_the_named_one")]
+    public void KeepFirstFromBiography_KeptArtistIsNamed_ChangesNothing()
+    {
+        // Arrange
+        ArtistMergePreview preview = Preview(Card(7, "Blink 182"), Card(9, "Blink-182", biography: "Blink-182 is an American rock band."));
+
+        // Act
+        bool? keepFirst = ArtistMergeComparison.KeepFirstFromBiography(preview, 7);
+
+        // Assert
+        Assert.Null(keepFirst);
+        Assert.Equal(9, preview.BiographyNamedArtistId);
+    }
+
+    [Fact(DisplayName = "the_choice_stays_when_no_biography_names_an_artist")]
+    public void KeepFirstFromBiography_NoArtistNamed_ChangesNothing()
+    {
+        // Arrange
+        ArtistMergePreview preview = Preview(Card(7, "Prodigy"), Card(9, "The prodigy"));
+
+        // Act
+        bool? keepFirst = ArtistMergeComparison.KeepFirstFromBiography(preview, 7);
+
+        // Assert
+        Assert.Null(keepFirst);
+    }
+
     [Fact(DisplayName = "the_first_artist_stays_on_the_left_when_it_is_the_merged_one")]
     public void Columns_FirstIsMerged_StaysOnTheLeft()
     {

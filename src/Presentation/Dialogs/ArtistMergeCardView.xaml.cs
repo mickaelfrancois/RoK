@@ -40,6 +40,7 @@ public sealed partial class ArtistMergeCardView : UserControl
         PicturePlaceholder.Visibility = Visibility.Visible;
         PictureFrame.Opacity = 1;
         OfficialNamePanel.Visibility = Visibility.Collapsed;
+        BiographyNameBadge.Visibility = Visibility.Collapsed;
 
         SetText(CountsText, null, true);
         SetText(AlbumsText, null, true);
@@ -110,6 +111,16 @@ public sealed partial class ArtistMergeCardView : UserControl
         OfficialNameWarning.Visibility = differs ? Visibility.Visible : Visibility.Collapsed;
         ToolTipService.SetToolTip(OfficialNameWarning, differs ? localize(ArtistMergeTextKeys.OfficialNameDiffers) : null);
         OfficialNamePanel.Visibility = Visibility.Visible;
+    }
+
+    /// <summary>Shows or hides the badge that tells the biographies write the name of this artist.</summary>
+    /// <param name="isNamed">Whether the biographies write this name, and not the name of the other artist.</param>
+    /// <param name="localize">Gives a resource string from its key.</param>
+    public void ShowBiographyName(bool isNamed, Func<string, string> localize)
+    {
+        BiographyNameText.Text = isNamed ? localize(ArtistMergeTextKeys.NamedInBiography) : string.Empty;
+        ToolTipService.SetToolTip(BiographyNameBadge, isNamed ? localize(ArtistMergeTextKeys.NamedInBiographyHelp) : null);
+        BiographyNameBadge.Visibility = isNamed ? Visibility.Visible : Visibility.Collapsed;
     }
 
     private void ShowPicture(string? picturePath, bool survives)

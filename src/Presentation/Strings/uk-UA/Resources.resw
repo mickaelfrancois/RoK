@@ -2492,6 +2492,15 @@
   <data name="artistMergeOfficialName" xml:space="preserve">
     <value>Офіційна назва: {0}</value>
   </data>
+  <data name="artistMergeNamedInBiography" xml:space="preserve">
+    <value>Назва згадана в біографії</value>
+  </data>
+  <data name="artistMergeNamedInBiographyHelp" xml:space="preserve">
+    <value>Біографія пише цю назву саме так: імовірно, це правильне написання.</value>
+  </data>
+  <data name="libraryHealthNamedInBiography" xml:space="preserve">
+    <value>Назва згадана в біографії</value>
+  </data>
   <data name="artistMergeOfficialNameDiffers" xml:space="preserve">
     <value>Офіційна назва відрізняється від назви в бібліотеці</value>
   </data>

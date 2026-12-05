@@ -46,6 +46,23 @@
                               Visibility="Collapsed" />
                 </StackPanel>
 
+                <Border x:Name="BiographyNameBadge"
+                        HorizontalAlignment="Left"
+                        Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
+                        CornerRadius="4"
+                        Padding="6,1"
+                        Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="4">
+                        <FontIcon Glyph="&#xE736;"
+                                  FontSize="11"
+                                  Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                        <TextBlock x:Name="BiographyNameText"
+                                   FontSize="11"
+                                   Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
+                    </StackPanel>
+                </Border>
+
                 <TextBlock x:Name="CountsText"
                            TextWrapping="Wrap" />
 

@@ -23,6 +23,12 @@ public interface ILibraryHealthRepository
     /// <returns>One row per artist.</returns>
     Task<IReadOnlyList<HealthArtistRow>> GetArtistsAsync(CancellationToken ct);
 
+    /// <summary>Gets the biographies of some artists.</summary>
+    /// <param name="artistIds">The artists.</param>
+    /// <param name="ct">Cancellation token.</param>
+    /// <returns>The biography of each artist that has one, by artist id.</returns>
+    Task<IReadOnlyDictionary<long, string>> GetArtistBiographiesAsync(IReadOnlyCollection<long> artistIds, CancellationToken ct);
+
     /// <summary>Gets the playlists holding entries whose track no longer exists.</summary>
     /// <param name="ct">Cancellation token.</param>
     /// <returns>One row per playlist with at least one such entry.</returns>
