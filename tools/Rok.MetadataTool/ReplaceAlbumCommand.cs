@@ -1,0 +1,258 @@
+using Microsoft.Extensions.Logging.Abstractions;
+using Rok.Application.Tag;
+using Rok.Infrastructure.FileSystem;
+using Rok.Infrastructure.Tag;
+
+namespace Rok.MetadataTool;
+
+/// <summary>
+/// Replaces the files of library albums by a new rip, keeping the albums and tracks of the database (identifiers,
+/// listens, scores, playlists). The artist and the genre of the library always win; every other field comes from the rip.
+/// </summary>
+internal static class ReplaceAlbumCommand
+{
+    private const int ExitSuccess = 0;
+    private const int ExitError = 1;
+    private const int ExitRokOpen = 2;
+
+    private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".mp3", ".flac", ".m4a", ".ogg", ".opus", ".wma", ".wav", ".aiff",
+    };
+
+    public static async Task<int> RunAsync(string[] args)
+    {
+        if (args.Length < 2 || args.Contains("--help") || args.Contains("-h"))
+        {
+            PrintUsage();
+            return args.Length < 2 ? ExitError : ExitSuccess;
+        }
+
+        string databasePath = args[0];
+        string ripsRoot = args[1];
+        bool apply = args.Contains("--apply");
+        bool allowLower = args.Contains("--allow-lower");
+        long? albumId = ReadAlbumId(args);
+
+        if (!File.Exists(databasePath))
+        {
+            Console.Error.WriteLine($"Database not found: {databasePath}");
+            return ExitError;
+        }
+
+        if (!Directory.Exists(ripsRoot))
+        {
+            Console.Error.WriteLine($"Rip folder not found: {ripsRoot}");
+            return ExitError;
+        }
+
+        if (apply && RokInstanceProbe.Detect(databasePath, IsInstalledRokDatabase(databasePath) ? null : () => []) != RokInstanceState.None)
+        {
+            Console.Error.WriteLine("Rok (or another program) is using the database. Close Rok, then retry.");
+            return ExitRokOpen;
+        }
+
+        string connectionString = apply
+            ? ToolDatabase.AnalysisWriteConnectionString(databasePath)
+            : ToolDatabase.CanOpenImmutable(databasePath)
+                ? ToolDatabase.ImmutableReadOnlyConnectionString(databasePath)
+                : ToolDatabase.ReadOnlyConnectionString(databasePath);
+
+        if (!ToolDatabase.ColumnExists(connectionString, "Artists", "renamePendingFrom"))
+        {
+            Console.Error.WriteLine("Database schema is out of date for this tool. Open the database once in Rok, then retry.");
+            return ExitError;
+        }
+
+        List<string> ripFolders = FindAlbumFolders(ripsRoot);
+
+        if (albumId is not null && ripFolders.Count != 1)
+        {
+            Console.Error.WriteLine($"--album-id needs a single ripped album folder; '{ripsRoot}' holds {ripFolders.Count}.");
+            return ExitError;
+        }
+
+        Console.WriteLine($"Database : {databasePath}");
+        Console.WriteLine($"Rips     : {ripsRoot} ({ripFolders.Count} album folder(s))");
+        Console.WriteLine($"Mode     : {(apply ? "APPLY (files and database will be modified)" : "dry-run (nothing is written)")}");
+        Console.WriteLine();
+
+        TagService tagService = new(NullLogger<TagService>.Instance);
+        ReplaceAlbumLibrary library = new(connectionString);
+        IReadOnlyList<LibraryAlbum> headers = library.GetAlbumHeaders();
+        ReplaceAlbumExecutor executor = new(tagService, new ShellRecycleBin(), library, TimeProvider.System);
+
+        bool backupDone = false;
+        int applied = 0;
+        int blocked = 0;
+        int failed = 0;
+
+        foreach (string ripFolder in ripFolders)
+        {
+            List<RipFile> rips = ReadRips(ripFolder, tagService, out List<string> unreadable);
+
+            IReadOnlyList<LibraryAlbum> candidates = albumId is { } id
+                ? headers.Where(h => h.Id == id).ToList()
+                : ReplaceAlbumPlanner.FindCandidates(rips, headers);
+
+            ReplaceAlbumPlan plan = candidates.Count == 1
+                ? ReplaceAlbumPlanner.Plan(ripFolder, rips, library.WithTracks(candidates[0]), File.Exists, allowLower)
+                : ReplaceAlbumPlanner.Unresolved(ripFolder, rips, candidates);
+
+            if (unreadable.Count > 0)
+                plan = plan with { Blockers = [.. plan.Blockers, $"unreadable ripped file(s): {string.Join(", ", unreadable)}"] };
+
+            PrintPlan(plan);
+
+            if (!plan.CanApply)
+            {
+                blocked++;
+                continue;
+            }
+
+            if (!apply)
+                continue;
+
+            if (!backupDone)
+            {
+                string backup = ToolDatabase.CreateBackup(databasePath, DateTime.Now);
+                Console.WriteLine($"   Database backup: {backup}");
+                backupDone = true;
+            }
+
+            ReplaceAlbumResult result = await executor.ApplyAsync(plan, CancellationToken.None).ConfigureAwait(false);
+
+            if (result.Applied)
+            {
+                applied++;
+                Console.WriteLine("   APPLIED");
+            }
+            else
+            {
+                failed++;
+                Console.WriteLine($"   FAILED, nothing changed: {result.Error}");
+            }
+
+            foreach (string warning in result.Warnings)
+                Console.WriteLine($"   WARNING: {warning}");
+
+            Console.WriteLine();
+        }
+
+        Console.WriteLine($"Albums: {ripFolders.Count} | blocked: {blocked}{(apply ? $" | applied: {applied} | failed: {failed}" : string.Empty)}");
+
+        if (apply && applied > 0)
+            Console.WriteLine("Open Rok and run a library scan: it reads the new files into the same tracks.");
+
+        return failed > 0 ? ExitError : ExitSuccess;
+    }
+
+    /// <summary>A running Rok only matters for its own database (and the files it can play); a copy elsewhere is only guarded by its lock.</summary>
+    private static bool IsInstalledRokDatabase(string databasePath)
+    {
+        string packages = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Packages");
+
+        return Path.GetFullPath(databasePath).StartsWith(packages, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static long? ReadAlbumId(string[] args)
+    {
+        int index = Array.IndexOf(args, "--album-id");
+
+        return index >= 0 && index + 1 < args.Length && long.TryParse(args[index + 1], out long id) ? id : null;
+    }
+
+    private static List<string> FindAlbumFolders(string root)
+    {
+        return Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories)
+            .Prepend(root)
+            .Where(folder => Directory.EnumerateFiles(folder).Any(IsAudio))
+            .Order(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+    }
+
+    private static bool IsAudio(string path) => AudioExtensions.Contains(Path.GetExtension(path));
+
+    private static List<RipFile> ReadRips(string folder, TagService tagService, out List<string> unreadable)
+    {
+        List<RipFile> rips = [];
+        unreadable = [];
+
+        foreach (string path in Directory.EnumerateFiles(folder).Where(IsAudio).Order(StringComparer.OrdinalIgnoreCase))
+        {
+            try
+            {
+                TrackFile file = new();
+                tagService.FillMusicProperties(path, file);
+                rips.Add(new RipFile(path, file.Title, file.TrackNumber, (int)Math.Round(file.Duration.TotalSeconds), file.Bitrate, file.Artist, file.Album));
+            }
+            catch (Exception)
+            {
+                unreadable.Add(Path.GetFileName(path));
+            }
+        }
+
+        return rips;
+    }
+
+    private static void PrintPlan(ReplaceAlbumPlan plan)
+    {
+        RipFile? first = plan.Replacements.Select(r => r.Rip).Concat(plan.Additions.Select(a => a.Rip)).FirstOrDefault();
+        Console.WriteLine($"== {plan.RipFolder}");
+
+        if (plan.Album is null)
+        {
+            foreach (string blocker in plan.Blockers)
+                Console.WriteLine($"   BLOCKED: {blocker}");
+
+            Console.WriteLine();
+            return;
+        }
+
+        string rename = string.Equals(plan.Album.Name, plan.NewAlbumName, StringComparison.Ordinal)
+            ? $"'{plan.Album.Name}' (unchanged)"
+            : $"'{plan.Album.Name}' -> '{plan.NewAlbumName}'{(plan.AlbumKeyChanges ? "  [kept files get the new album tag]" : string.Empty)}";
+
+        Console.WriteLine($"   Album #{plan.Album.Id} {rename}");
+        Console.WriteLine($"   Artist '{plan.Album.ArtistName}' | genre '{plan.Album.GenreName}' (kept){(first is not null && first.Artist != plan.Album.ArtistName ? $" | rip artist '{first.Artist}' rewritten" : string.Empty)}");
+        Console.WriteLine($"   Folder {plan.TargetFolder}");
+
+        foreach (TrackReplacement r in plan.Replacements.OrderBy(r => r.Rip.TrackNumber))
+            Console.WriteLine($"   REPLACE {Path.GetFileName(r.Track.MusicFile)} ({Kbps(r.Track.Bitrate)}) -> {Path.GetFileName(r.Destination)} ({Kbps(r.Rip.Bitrate)}) title {r.TitleScore:0.00}{(r.IsLowerQuality ? " LOWER BITRATE" : string.Empty)}");
+
+        foreach (TrackReplacement r in plan.SkippedLowerQuality)
+            Console.WriteLine($"   SKIP    {Path.GetFileName(r.Track.MusicFile)} ({Kbps(r.Track.Bitrate)}): rip '{Path.GetFileName(r.Rip.Path)}' is lower ({Kbps(r.Rip.Bitrate)}), use --allow-lower");
+
+        foreach (TrackAddition a in plan.Additions)
+            Console.WriteLine($"   ADD     {Path.GetFileName(a.Destination)} ({Kbps(a.Rip.Bitrate)}): no library track matches");
+
+        foreach (LibraryTrack t in plan.KeptTracks.Where(t => plan.SkippedLowerQuality.All(s => s.Track.Id != t.Id)))
+            Console.WriteLine($"   KEEP    {Path.GetFileName(t.MusicFile)} ({Kbps(t.Bitrate)}): no ripped file matches");
+
+        foreach (string blocker in plan.Blockers)
+            Console.WriteLine($"   BLOCKED: {blocker}");
+
+        Console.WriteLine();
+    }
+
+    private static string Kbps(long bitrate) => $"{bitrate / 1000}k";
+
+    private static void PrintUsage()
+    {
+        Console.WriteLine("Usage: Rok.MetadataTool replace-album <database.sqlite> <rips folder> [--apply] [--allow-lower] [--album-id N]");
+        Console.WriteLine();
+        Console.WriteLine("  Replaces the files of library albums by a new rip. Each folder of audio files under");
+        Console.WriteLine("  <rips folder> is one album. The rip is matched to the library album of the same artist");
+        Console.WriteLine("  and name, and each ripped file to a track by title and duration.");
+        Console.WriteLine();
+        Console.WriteLine("  Kept: album and track identifiers, listens, scores, playlists, the artist and the genre");
+        Console.WriteLine("  (rewritten in the new files when they differ). Taken from the rip: file names, title,");
+        Console.WriteLine("  track number, album name and every other tag. The old files go to the Recycle Bin.");
+        Console.WriteLine();
+        Console.WriteLine("  Without --apply nothing is written. --apply needs Rok closed and backs the database up first.");
+        Console.WriteLine("  Run a library scan in Rok afterwards.");
+        Console.WriteLine();
+        Console.WriteLine("  --allow-lower   Also replace a track when the new file has a lower bitrate.");
+        Console.WriteLine("  --album-id N    Library album to replace, when the rip folder matches none or several.");
+    }
+}

@@ -39,6 +39,8 @@
 		<Compile Include="..\..\..\tools\Rok.MetadataTool\MixScanSupport.cs" Link="Tools\MixScanSupport.cs" />
 		<Compile Include="..\..\..\tools\Rok.MetadataTool\MixScanner.cs" Link="Tools\MixScanner.cs" />
 		<Compile Include="..\..\..\tools\Rok.MetadataTool\MixScanReport.cs" Link="Tools\MixScanReport.cs" />
+		<Compile Include="..\..\..\tools\Rok.MetadataTool\TitleMatcher.cs" Link="Tools\TitleMatcher.cs" />
+		<Compile Include="..\..\..\tools\Rok.MetadataTool\ReplaceAlbumPlanner.cs" Link="Tools\ReplaceAlbumPlanner.cs" />
 	</ItemGroup>
 
 	<ItemGroup>
