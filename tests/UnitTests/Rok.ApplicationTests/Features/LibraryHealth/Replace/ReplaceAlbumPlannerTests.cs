@@ -287,6 +287,21 @@ public class ReplaceAlbumPlannerTests
         Assert.False(plan.AlbumNameDiffers);
     }
 
+    [Fact(DisplayName = "rip_album_name_differing_only_by_case_needs_no_choice_and_takes_the_rip_case")]
+    public void Plan_AlbumNameCaseOnly_NoChoice()
+    {
+        // Arrange
+        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: "ALBUM [Explicit]")];
+
+        // Act
+        ReplaceAlbumPlan plan = Plan(rips, Album(Track(1, "01 - a.mp3", "A", 1, 100)));
+
+        // Assert
+        Assert.False(plan.AlbumNameDiffers);
+        Assert.Equal("ALBUM", plan.NewAlbumName);
+        Assert.False(plan.AlbumKeyChanges);
+    }
+
     [Fact(DisplayName = "pending_artist_rename_blocks_the_album")]
     public void Plan_PendingArtistRename_Blocks()
     {

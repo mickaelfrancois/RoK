@@ -150,8 +150,8 @@ public sealed record ReplaceAlbumPlan(
     /// <summary>Whether the library album name changes beyond letter case, so the kept files need the new album tag.</summary>
     public bool AlbumKeyChanges => Album is not null && Album.Name.ToIndexKey() != NewAlbumName.ToIndexKey();
 
-    /// <summary>Whether the rip names the album differently from the library, so the user must choose the name to keep.</summary>
-    public bool AlbumNameDiffers => Album is not null && !string.Equals(Album.Name, RipAlbumName, StringComparison.Ordinal);
+    /// <summary>Whether the rip names the album differently from the library beyond letter case, so the user must choose the name to keep; a letter case change alone takes the rip name.</summary>
+    public bool AlbumNameDiffers => Album is not null && !string.Equals(Album.Name, RipAlbumName, StringComparison.OrdinalIgnoreCase);
 
     /// <summary>Album name the rip carries.</summary>
     public string RipAlbumName { get; init; } = NewAlbumName;

@@ -297,7 +297,9 @@ internal static class ReplaceAlbumCommand
 
         string rename = plan.AlbumNameDiffers
             ? $"names differ: library '{plan.Album.Name}' / rip '{plan.RipAlbumName}' (rip by default, asked at --apply; --album-name library|rip)"
-            : $"'{plan.Album.Name}' (unchanged)";
+            : string.Equals(plan.Album.Name, plan.NewAlbumName, StringComparison.Ordinal)
+                ? $"'{plan.Album.Name}' (unchanged)"
+                : $"'{plan.Album.Name}' -> '{plan.NewAlbumName}' (letter case of the rip)";
 
         Console.WriteLine($"   Album #{plan.Album.Id} {rename}");
         Console.WriteLine($"   Artist '{plan.Album.ArtistName}' | genre '{plan.Album.GenreName}' (kept){(first is not null && first.Artist != plan.Album.ArtistName ? $" | rip artist '{first.Artist}' rewritten" : string.Empty)}");
