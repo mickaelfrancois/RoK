@@ -3827,6 +3827,9 @@
   <data name="replaceAlbumCoverNone" xml:space="preserve">
     <value>немає</value>
   </data>
+  <data name="replaceAlbumSizeKb" xml:space="preserve">
+    <value>{0} КБ</value>
+  </data>
   <data name="replaceAlbumArtist" xml:space="preserve">
     <value>Виконавець: {0} (без змін)</value>
   </data>

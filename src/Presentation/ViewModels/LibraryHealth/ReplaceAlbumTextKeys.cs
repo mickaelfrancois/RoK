@@ -39,6 +39,9 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Size shown when the album has no cover.</summary>
     public const string CoverNone = "replaceAlbumCoverNone";
 
+    /// <summary>File size in kilobytes; {0} is the size.</summary>
+    public const string SizeKb = "replaceAlbumSizeKb";
+
     /// <summary>Artist line; {0} is the artist.</summary>
     public const string Artist = "replaceAlbumArtist";
 
@@ -195,6 +198,7 @@ public static class ReplaceAlbumTextKeys
         CoverReplace,
         CoverSizes,
         CoverNone,
+        SizeKb,
         Artist,
         Genre,
         Quality,

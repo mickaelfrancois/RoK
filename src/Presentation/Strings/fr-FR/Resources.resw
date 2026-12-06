@@ -3903,6 +3903,9 @@
   <data name="replaceAlbumCoverNone" xml:space="preserve">
     <value>aucune</value>
   </data>
+  <data name="replaceAlbumSizeKb" xml:space="preserve">
+    <value>{0} Ko</value>
+  </data>
   <data name="replaceAlbumArtist" xml:space="preserve">
     <value>Artiste : {0} (inchangé)</value>
   </data>
