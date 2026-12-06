@@ -3325,6 +3325,15 @@
   <data name="libraryHealthEmptyPhoto" xml:space="preserve">
     <value>Todos los artistas tienen foto.</value>
   </data>
+  <data name="libraryHealthEmptySearch" xml:space="preserve">
+    <value>Ningún resultado para «{0}».</value>
+  </data>
+  <data name="libraryHealthSearch.PlaceholderText" xml:space="preserve">
+    <value>Filtrar la lista</value>
+  </data>
+  <data name="libraryHealthSearch.AutomationProperties.Name" xml:space="preserve">
+    <value>Filtrar la lista</value>
+  </data>
   <data name="libraryHealthWhySameAlbum" xml:space="preserve">
     <value>mismo álbum</value>
   </data>

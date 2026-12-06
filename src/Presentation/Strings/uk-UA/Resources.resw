@@ -3383,6 +3383,15 @@
   <data name="libraryHealthEmptyPhoto" xml:space="preserve">
     <value>Усі виконавці мають фото.</value>
   </data>
+  <data name="libraryHealthEmptySearch" xml:space="preserve">
+    <value>Немає результатів для «{0}».</value>
+  </data>
+  <data name="libraryHealthSearch.PlaceholderText" xml:space="preserve">
+    <value>Фільтрувати список</value>
+  </data>
+  <data name="libraryHealthSearch.AutomationProperties.Name" xml:space="preserve">
+    <value>Фільтрувати список</value>
+  </data>
   <data name="libraryHealthWhySameAlbum" xml:space="preserve">
     <value>той самий альбом</value>
   </data>

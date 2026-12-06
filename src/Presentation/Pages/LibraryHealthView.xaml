@@ -680,6 +680,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
@@ -736,8 +737,16 @@
             </ItemsRepeater.Layout>
         </ItemsRepeater>
 
+        <AutoSuggestBox x:Uid="libraryHealthSearch"
+                        Grid.Row="2"
+                        Width="320"
+                        HorizontalAlignment="Left"
+                        QueryIcon="Find"
+                        CornerRadius="{StaticResource CornerRadiusSmallValue}"
+                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
         <!-- Sections: each one is a Grid with its own rows, so its list sits alone in a star row (no ScrollViewer around it). -->
-        <Grid Grid.Row="2">
+        <Grid Grid.Row="3">
             <Grid RowSpacing="16"
                   Visibility="{x:Bind ViewModel.ShowDuplicates, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>

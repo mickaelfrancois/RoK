@@ -126,6 +126,8 @@ public sealed class DuplicateFileItem
 /// <summary>An album holding files of poor quality.</summary>
 public sealed class LowQualityAlbumItem
 {
+    private readonly string? _artistName;
+
     /// <summary>Creates the item.</summary>
     /// <param name="album">The report row.</param>
     /// <param name="texts">Builds the texts.</param>
@@ -136,6 +138,7 @@ public sealed class LowQualityAlbumItem
     {
         Kind = album.Kind;
         AlbumId = album.AlbumId;
+        _artistName = album.ArtistName;
         Title = string.IsNullOrWhiteSpace(album.AlbumName) ? texts.Get(LibraryHealthTextKeys.NoAlbum) : album.AlbumName;
         Subtitle = texts.QualitySubtitle(album.IsCompilation ? texts.Get(LibraryHealthTextKeys.Compilation) : album.ArtistName, album.AffectedCount, album.TrackCount, album.MinKbps, album.MaxKbps);
         OpenAlbumText = texts.Get(album.AlbumId.HasValue ? LibraryHealthTextKeys.OpenAlbumTip : LibraryHealthTextKeys.OpenArtistTip);
@@ -279,6 +282,11 @@ public sealed class LowQualityAlbumItem
 
     public string Subtitle { get; }
 
+    /// <summary>Tells whether the album name or the artist name contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the row is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Title, _artistName);
+
     /// <summary>Gets the tooltip of the icon-only button that opens the album.</summary>
     public string OpenAlbumText { get; }
 
@@ -306,6 +314,8 @@ public sealed class LowQualityAlbumItem
 /// <summary>A duplicate group: tracks with the same artist, title and duration.</summary>
 public sealed class DuplicateGroupItem
 {
+    private readonly string? _artistName;
+
     /// <summary>Creates the item.</summary>
     /// <param name="group">The group.</param>
     /// <param name="texts">Builds the texts.</param>
@@ -313,6 +323,7 @@ public sealed class DuplicateGroupItem
     public DuplicateGroupItem(DuplicateGroup group, LibraryHealthTexts texts, ILibraryHealthActions actions)
     {
         Title = group.Title;
+        _artistName = group.ArtistName;
         ArtistId = group.ArtistId;
         Subtitle = texts.GroupSubtitle(group.ArtistName, group.Files.Count);
         Files = [.. group.Files.Select(file => new DuplicateFileItem(file, texts, actions))];
@@ -326,6 +337,15 @@ public sealed class DuplicateGroupItem
     public long ArtistId { get; }
 
     public IReadOnlyList<DuplicateFileItem> Files { get; }
+
+    /// <summary>Tells whether the title, the artist, or an album or path of its files contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the group is kept.</returns>
+    public bool Matches(string search)
+    {
+        return LibraryHealthSearch.Matches(search, Title, _artistName)
+            || Files.Any(file => LibraryHealthSearch.Matches(search, file.Album, file.Path));
+    }
 
     public IRelayCommand OpenArtistCommand { get; }
 }
@@ -456,6 +476,11 @@ public sealed class MissingCoverItem : PictureCardItem
 
     public string ArtistName { get; }
 
+    /// <summary>Tells whether the album or the artist name contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the card is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Name, ArtistName);
+
     /// <summary>Gets the accessible name of the "cover missing" placeholder.</summary>
     public string MissingText { get; }
 
@@ -518,6 +543,11 @@ public sealed class IncompleteTagRowItem
 
     public string Artist { get; }
 
+    /// <summary>Tells whether the title, the album or the artist contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the row is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Title, Album, Artist);
+
     /// <summary>Gets the text of the button that opens the track or the album.</summary>
     public string OpenText { get; }
 
@@ -557,6 +587,11 @@ public sealed class ArtistWithoutPhotoItem : PictureCardItem
 
     /// <summary>Gets the album count, for example "6 albums".</summary>
     public string Info { get; }
+
+    /// <summary>Tells whether the artist name contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the card is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Name);
 
     /// <summary>Gets the accessible name of the "photo missing" placeholder.</summary>
     public string MissingText { get; }
@@ -727,6 +762,11 @@ public sealed partial class ConsistencyIssueItem : ObservableObject
 
     public string Subtitle { get; private init; } = string.Empty;
 
+    /// <summary>Tells whether the title, the subtitle, or the current or expected value contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the row is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Title, Subtitle, FromText, ToText);
+
     /// <summary>Gets the label of the value the database holds now.</summary>
     public string FromLabel { get; private init; } = string.Empty;
 
@@ -887,6 +927,11 @@ public sealed class ArtistNameGroupItem
     /// and the first one is the artist the merge keeps by default.
     /// </summary>
     public IReadOnlyList<ArtistNameItem> Names { get; }
+
+    /// <summary>Tells whether one of the names contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the group is kept.</returns>
+    public bool Matches(string search) => Names.Any(name => LibraryHealthSearch.Matches(search, name.Name));
 
     /// <summary>Gets why the merge is unavailable; null when it is available, so no tooltip shows.</summary>
     public string? MergeTooltip { get; }

@@ -129,6 +129,9 @@ public static class LibraryHealthTextKeys
     /// <summary>Sentence of the empty list of artists without photo.</summary>
     public const string EmptyPhoto = "libraryHealthEmptyPhoto";
 
+    /// <summary>Sentence of a list emptied by the search; {0} is the search text.</summary>
+    public const string EmptySearch = "libraryHealthEmptySearch";
+
     /// <summary>Reason of a duplicate group inside one album.</summary>
     public const string WhySameAlbum = "libraryHealthWhySameAlbum";
 
@@ -429,6 +432,7 @@ public static class LibraryHealthTextKeys
         EmptyGenre,
         EmptyNames,
         EmptyPhoto,
+        EmptySearch,
         WhySameAlbum,
         GroupSubtitle,
         SizeMb,

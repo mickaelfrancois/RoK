@@ -1,7 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Rok.Application.Features.LibraryHealth;
 using Microsoft.Extensions.Options;
+using Rok.Application.Features.LibraryHealth;
 using Rok.Application.Features.LibraryHealth.Requests;
 using Rok.Application.Options;
 using Rok.ViewModels.Albums;
@@ -35,6 +35,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     private List<IncompleteTagRowItem> _incompleteTags = [];
     private List<ConsistencyIssueItem> _consistencyIssues = [];
     private List<LowQualityAlbumItem> _lowQualityAlbums = [];
+    private List<MissingCoverItem> _missingCovers = [];
+    private List<ArtistWithoutPhotoItem> _artistsWithoutPhoto = [];
+    private List<ArtistNameGroupItem> _artistNameGroups = [];
 
     /// <summary>Creates the view model.</summary>
     /// <param name="mediator">Sends the analysis request.</param>
@@ -179,8 +182,8 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets the title of the empty state.</summary>
     public string EmptyTitle => _texts.Get(LibraryHealthTextKeys.EmptyTitle);
 
-    /// <summary>Gets the sentence of the empty state of the list on screen.</summary>
-    public string EmptyText => _texts.Get(EmptyKey());
+    /// <summary>Gets the sentence of the empty state of the list on screen; it names the search text when one filters the list.</summary>
+    public string EmptyText => HasSearch ? _texts.Format(LibraryHealthTextKeys.EmptySearch, Search) : _texts.Get(EmptyKey());
 
     /// <summary>Gets the help text of the list on screen.</summary>
     public string HelpText => HelpOfVisibleList();
@@ -203,6 +206,10 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     [ObservableProperty]
     public partial EQualityIssueKind QualityFilter { get; set; } = EQualityIssueKind.Low;
 
+    /// <summary>Gets or sets the text that filters every list; the counts of the cards and pills ignore it.</summary>
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = string.Empty;
+
     [ObservableProperty]
     public partial bool IsBusy { get; set; }
 
@@ -213,6 +220,12 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     public partial string LastRunText { get; set; } = string.Empty;
 
     partial void OnIsBusyChanged(bool value) => AnalyzeCommand.NotifyCanExecuteChanged();
+
+    partial void OnSearchTextChanged(string value)
+    {
+        ApplyFilters();
+        UpdateView();
+    }
 
     partial void OnSelectedSectionChanged(ELibraryHealthSection value) => UpdateView();
 
@@ -240,7 +253,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <returns>The state; its first visible index is left to the view.</returns>
     public LibraryHealthViewState CaptureState()
     {
-        return new LibraryHealthViewState(SelectedSection, TagFilter, ArtistFilter, ConsistencyFilter, QualityFilter);
+        return new LibraryHealthViewState(SelectedSection, TagFilter, ArtistFilter, ConsistencyFilter, QualityFilter, SearchText: SearchText);
     }
 
     /// <summary>Brings back the section and the pills of a captured state; the lists follow once the analysis ends.</summary>
@@ -251,6 +264,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         ArtistFilter = state.ArtistFilter;
         ConsistencyFilter = state.ConsistencyFilter;
         QualityFilter = state.QualityFilter;
+        SearchText = state.SearchText;
         SelectedSection = state.Section;
     }
 
@@ -324,9 +338,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         _duplicates = [.. report.Duplicates.Select(group => new DuplicateGroupItem(group, _texts, _actions))];
         _incompleteTags = [.. report.IncompleteTags.Select(item => new IncompleteTagRowItem(item, _texts, _actions))];
 
-        MissingCovers.InitWithAddRange(report.MissingCovers.Select(album => new MissingCoverItem(album, _texts, _actions, OnPictureSaved)));
-        ArtistsWithoutPhoto.InitWithAddRange(report.ArtistsWithoutPhoto.Select(artist => new ArtistWithoutPhotoItem(artist, _texts, _actions, OnPictureSaved)));
-        ArtistNameGroups.InitWithAddRange(report.ArtistNameGroups.Select(group => new ArtistNameGroupItem(group, _texts, _actions, AnalyzeAsync)));
+        _missingCovers = [.. report.MissingCovers.Select(album => new MissingCoverItem(album, _texts, _actions, OnPictureSaved))];
+        _artistsWithoutPhoto = [.. report.ArtistsWithoutPhoto.Select(artist => new ArtistWithoutPhotoItem(artist, _texts, _actions, OnPictureSaved))];
+        _artistNameGroups = [.. report.ArtistNameGroups.Select(group => new ArtistNameGroupItem(group, _texts, _actions, AnalyzeAsync))];
         _consistencyIssues =
         [
             .. report.MovedAlbumFolders.Select(folder => ConsistencyIssueItem.ForMovedFolder(folder, _texts, _actions, OnIssueFixed)),
@@ -335,10 +349,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             .. report.MissingTrackFiles.Select(file => ConsistencyIssueItem.ForMissingFile(file, _texts, _actions, OnIssueFixed, AnalyzeAsync))
         ];
         _lowQualityAlbums = [.. report.LowQualityAlbums.Select(album => new LowQualityAlbumItem(album, _texts, _actions, AnalyzeAsync, _replaceEnabled))];
-        CurrentDuplicates.InitWithAddRange(_duplicates);
-        ApplyTagFilter();
-        ApplyConsistencyFilter();
-        ApplyQualityFilter();
+        ApplyFilters();
 
         IsBusy = false;
         RefreshLastRunText();
@@ -355,9 +366,28 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         HasError = failed;
     }
 
+    private string Search => SearchText.Trim();
+
+    private bool HasSearch => Search.Length > 0;
+
+    private void ApplyFilters()
+    {
+        var search = Search;
+
+        CurrentDuplicates.InitWithAddRange(_duplicates.Where(group => search.Length == 0 || group.Matches(search)));
+        MissingCovers.InitWithAddRange(_missingCovers.Where(item => search.Length == 0 || item.Matches(search)));
+        ArtistsWithoutPhoto.InitWithAddRange(_artistsWithoutPhoto.Where(item => search.Length == 0 || item.Matches(search)));
+        ArtistNameGroups.InitWithAddRange(_artistNameGroups.Where(group => search.Length == 0 || group.Matches(search)));
+        ApplyTagFilter();
+        ApplyConsistencyFilter();
+        ApplyQualityFilter();
+    }
+
     private void ApplyTagFilter()
     {
-        CurrentIncompleteTags.InitWithAddRange(_incompleteTags.Where(row => row.Kind == TagFilter));
+        var search = Search;
+
+        CurrentIncompleteTags.InitWithAddRange(_incompleteTags.Where(row => row.Kind == TagFilter && (search.Length == 0 || row.Matches(search))));
     }
 
     /// <summary>
@@ -385,12 +415,16 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
 
     private void ApplyConsistencyFilter()
     {
-        CurrentConsistencyIssues.InitWithAddRange(_consistencyIssues.Where(issue => issue.Kind == ConsistencyFilter));
+        var search = Search;
+
+        CurrentConsistencyIssues.InitWithAddRange(_consistencyIssues.Where(issue => issue.Kind == ConsistencyFilter && (search.Length == 0 || issue.Matches(search))));
     }
 
     private void ApplyQualityFilter()
     {
-        CurrentLowQualityAlbums.InitWithAddRange(_lowQualityAlbums.Where(album => album.Kind == QualityFilter));
+        var search = Search;
+
+        CurrentLowQualityAlbums.InitWithAddRange(_lowQualityAlbums.Where(album => album.Kind == QualityFilter && (search.Length == 0 || album.Matches(search))));
     }
 
     private int CountQuality(EQualityIssueKind kind) => _lowQualityAlbums.Count(album => album.Kind == kind);
@@ -454,11 +488,11 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         var numbers = CountTags(EIncompleteTagKind.MissingTrackNumber);
         var years = CountTags(EIncompleteTagKind.MissingAlbumYear);
         var genres = CountTags(EIncompleteTagKind.MissingGenre);
-        var probable = ArtistNameGroups.Count(group => group.IsProbable);
-        var toCheck = ArtistNameGroups.Count - probable;
+        var probable = _artistNameGroups.Count(group => group.IsProbable);
+        var toCheck = _artistNameGroups.Count - probable;
         var number = LibraryHealthTexts.Number;
-        var covers = MissingCovers.Count(item => !item.HasPicture);
-        var photos = ArtistsWithoutPhoto.Count(item => !item.HasPicture);
+        var covers = _missingCovers.Count(item => !item.HasPicture);
+        var photos = _artistsWithoutPhoto.Count(item => !item.HasPicture);
         var folders = CountIssues(EConsistencyFilter.Folders);
         var trackCounts = CountIssues(EConsistencyFilter.TrackCounts);
         var playlists = CountIssues(EConsistencyFilter.Playlists);
@@ -471,7 +505,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         SetChoice(_cards[1], _texts.Get(LibraryHealthTextKeys.CardQuality), number(lowQuality), _texts.Format(LibraryHealthTextKeys.CardQualityHint, number(mediumQuality), number(suspectLossless)));
         SetChoice(_cards[2], _texts.Get(LibraryHealthTextKeys.CardCovers), number(covers), _texts.Get(LibraryHealthTextKeys.CardCoversHint));
         SetChoice(_cards[3], _texts.Get(LibraryHealthTextKeys.CardTags), number(numbers + years + genres), _texts.Format(LibraryHealthTextKeys.CardTagsHint, number(numbers), number(years), number(genres)));
-        SetChoice(_cards[4], _texts.Get(LibraryHealthTextKeys.CardArtists), number(photos + ArtistNameGroups.Count), _texts.Format(LibraryHealthTextKeys.CardArtistsHint, number(photos), number(ArtistNameGroups.Count)));
+        SetChoice(_cards[4], _texts.Get(LibraryHealthTextKeys.CardArtists), number(photos + _artistNameGroups.Count), _texts.Format(LibraryHealthTextKeys.CardArtistsHint, number(photos), number(_artistNameGroups.Count)));
 
         SetChoice(_cards[5], _texts.Get(LibraryHealthTextKeys.CardConsistency), number(folders + trackCounts + playlists + missingFiles), _texts.Get(LibraryHealthTextKeys.CardConsistencyHint));
 
@@ -482,7 +516,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         SetPill(_tagPills[0], _texts.Format(LibraryHealthTextKeys.PillNumber, number(numbers)), number(numbers));
         SetPill(_tagPills[1], _texts.Format(LibraryHealthTextKeys.PillYear, number(years)), number(years));
         SetPill(_tagPills[2], _texts.Format(LibraryHealthTextKeys.PillGenre, number(genres)), number(genres));
-        SetPill(_artistPills[0], _texts.Format(LibraryHealthTextKeys.PillNames, number(probable), number(toCheck)), number(ArtistNameGroups.Count));
+        SetPill(_artistPills[0], _texts.Format(LibraryHealthTextKeys.PillNames, number(probable), number(toCheck)), number(_artistNameGroups.Count));
         SetPill(_artistPills[1], _texts.Format(LibraryHealthTextKeys.PillPhoto, number(photos)), number(photos));
         SetPill(_consistencyPills[0], _texts.Format(LibraryHealthTextKeys.PillFolders, number(folders)), number(folders));
         SetPill(_consistencyPills[1], _texts.Format(LibraryHealthTextKeys.PillTrackCounts, number(trackCounts)), number(trackCounts));
