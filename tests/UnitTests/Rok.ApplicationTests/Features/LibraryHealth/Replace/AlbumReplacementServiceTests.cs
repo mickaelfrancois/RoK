@@ -372,8 +372,8 @@ public class AlbumReplacementServiceTests
     public async Task PreviewAsync_RipHasCover_ReturnsTheCoverChoice()
     {
         // Arrange
-        AlbumCover rip = new($"{RipFolder}\\cover.jpg", 1200, 1200);
-        AlbumCover current = new($"{Folder}\\cover.jpg", 2000, 2000);
+        AlbumCover rip = new($"{RipFolder}\\cover.jpg", 1200, 1200, 400_000);
+        AlbumCover current = new($"{Folder}\\cover.jpg", 2000, 2000, 1_500_000);
         _covers.Setup(c => c.FindRipCoverAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(rip);
         _picture.Setup(p => p.PictureFileExists(Folder)).Returns(true);
         _picture.Setup(p => p.GetPictureFile(Folder)).Returns(current.Path);
@@ -385,7 +385,7 @@ public class AlbumReplacementServiceTests
         // Assert
         result.Should().BeSuccess();
         Assert.Equal(new CoverChoice(rip, current), result.Value.Cover);
-        Assert.False(result.Value.Cover!.RipIsLarger);
+        Assert.True(result.Value.Cover!.RipIsLighter);
     }
 
     [Fact(DisplayName = "preview_without_a_rip_cover_offers_no_cover_choice")]
@@ -405,7 +405,7 @@ public class AlbumReplacementServiceTests
     public async Task ApplyAsync_CopyCover_SetsTheCoverOfThePlan(bool copyCover)
     {
         // Arrange
-        AlbumCover rip = new($"{RipFolder}\\cover.jpg", 1200, 1200);
+        AlbumCover rip = new($"{RipFolder}\\cover.jpg", 1200, 1200, 400_000);
         _covers.Setup(c => c.FindRipCoverAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(rip);
         string key = await ConfirmedKeyAsync();
 
@@ -417,21 +417,21 @@ public class AlbumReplacementServiceTests
         Assert.Equal(copyCover ? new CoverCopy(rip.Path, Folder) : null, _executedPlan!.Cover);
     }
 
-    [Theory(DisplayName = "rip_cover_is_offered_by_default_when_the_album_has_none_or_a_smaller_one")]
+    [Theory(DisplayName = "rip_cover_is_offered_by_default_when_the_album_has_none_or_a_heavier_one")]
     [InlineData(0, true)]
-    [InlineData(600, true)]
-    [InlineData(1200, false)]
-    [InlineData(2000, false)]
-    public void CoverChoice_RipIsLarger_ComparesThePixels(int currentSide, bool expected)
+    [InlineData(1_500_000, true)]
+    [InlineData(400_000, false)]
+    [InlineData(100_000, false)]
+    public void CoverChoice_RipIsLighter_ComparesTheFileSizes(long currentBytes, bool expected)
     {
         // Arrange
-        AlbumCover rip = new("rip.jpg", 1200, 1200);
-        AlbumCover? current = currentSide == 0 ? null : new AlbumCover("cover.jpg", currentSide, currentSide);
+        AlbumCover rip = new("rip.jpg", 1200, 1200, 400_000);
+        AlbumCover? current = currentBytes == 0 ? null : new AlbumCover("cover.jpg", 2000, 2000, currentBytes);
 
         // Act
-        bool larger = new CoverChoice(rip, current).RipIsLarger;
+        bool lighter = new CoverChoice(rip, current).RipIsLighter;
 
         // Assert
-        Assert.Equal(expected, larger);
+        Assert.Equal(expected, lighter);
     }
 }

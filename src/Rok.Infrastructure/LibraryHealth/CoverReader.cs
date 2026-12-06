@@ -28,7 +28,7 @@ public sealed class CoverReader : ICoverReader
             using IRandomAccessStreamWithContentType stream = await file.OpenReadAsync();
             BitmapDecoder decoder = await BitmapDecoder.CreateAsync(stream);
 
-            return new AlbumCover(path, (int)decoder.OrientedPixelWidth, (int)decoder.OrientedPixelHeight);
+            return new AlbumCover(path, (int)decoder.OrientedPixelWidth, (int)decoder.OrientedPixelHeight, new FileInfo(path).Length);
         }
         catch (Exception)
         {

@@ -1,22 +1,22 @@
 namespace Rok.Application.Features.LibraryHealth.Replace;
 
-/// <summary>A cover picture file and its size in pixels.</summary>
+/// <summary>A cover picture file, its size in pixels and its weight on disk.</summary>
 /// <param name="Path">Path of the picture file.</param>
 /// <param name="Width">Width in pixels.</param>
 /// <param name="Height">Height in pixels.</param>
-public sealed record AlbumCover(string Path, int Width, int Height)
-{
-    /// <summary>Gets the number of pixels of the picture.</summary>
-    public long Pixels => (long)Width * Height;
-}
+/// <param name="Bytes">Size of the file in bytes.</param>
+public sealed record AlbumCover(string Path, int Width, int Height, long Bytes);
 
 /// <summary>The cover of a rip, offered in place of the cover the album has now.</summary>
 /// <param name="Rip">Cover found in the rip folder.</param>
 /// <param name="Current">Cover the album has now; <see langword="null"/> when it has none or it cannot be read.</param>
 public sealed record CoverChoice(AlbumCover Rip, AlbumCover? Current)
 {
-    /// <summary>Gets whether the rip cover replaces the current one by default: the album has none, or the rip cover has more pixels.</summary>
-    public bool RipIsLarger => Current is null || Rip.Pixels > Current.Pixels;
+    /// <summary>
+    /// Gets whether the rip cover replaces the current one by default: the album has none, or the rip cover file is lighter,
+    /// since every cover shown is loaded in memory.
+    /// </summary>
+    public bool RipIsLighter => Current is null || Rip.Bytes < Current.Bytes;
 }
 
 /// <summary>The rip cover to copy into the album folder after the replacement.</summary>

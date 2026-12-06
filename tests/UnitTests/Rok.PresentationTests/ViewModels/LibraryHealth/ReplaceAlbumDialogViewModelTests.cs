@@ -211,17 +211,17 @@ public class ReplaceAlbumDialogViewModelTests
                 new AlbumReplacementPreviewResult(Preview(album, rips, forced) with { Cover = cover }, null, null));
     }
 
-    [Theory(DisplayName = "cover_choice_is_checked_at_first_only_when_the_rip_cover_is_larger")]
-    [InlineData(2000, false, "replaceAlbumCoverSizes|1200×1200|2000×2000")]
-    [InlineData(600, true, "replaceAlbumCoverSizes|1200×1200|600×600")]
-    [InlineData(0, true, "replaceAlbumCoverSizes|1200×1200|replaceAlbumCoverNone")]
-    public async Task LoadAsync_RipCover_ChecksTheCopyWhenLarger(int currentSide, bool expected, string expectedText)
+    [Theory(DisplayName = "cover_choice_is_checked_at_first_only_when_the_rip_cover_file_is_lighter")]
+    [InlineData(1_048_576, true, "1200×1200, libraryHealthSizeMb|2000×2000, libraryHealthSizeMb")]
+    [InlineData(262_144, false, "1200×1200, libraryHealthSizeMb|2000×2000, libraryHealthSizeMb")]
+    [InlineData(0, true, "1200×1200, libraryHealthSizeMb|replaceAlbumCoverNone")]
+    public async Task LoadAsync_RipCover_ChecksTheCopyWhenLighter(long currentBytes, bool expected, string expectedText)
     {
         // Arrange
-        _resources.Setup(r => r.GetString("replaceAlbumCoverSizes")).Returns("replaceAlbumCoverSizes|{0}|{1}");
+        _resources.Setup(r => r.GetString("replaceAlbumCoverSizes")).Returns("{0}|{1}");
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
-        var current = currentSide == 0 ? null : new AlbumCover("cover.jpg", currentSide, currentSide);
-        SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 1200, 1200), current));
+        var current = currentBytes == 0 ? null : new AlbumCover("cover.jpg", 2000, 2000, currentBytes);
+        SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 1200, 1200, 524_288), current));
         var viewModel = CreateViewModel();
 
         // Act
@@ -238,7 +238,7 @@ public class ReplaceAlbumDialogViewModelTests
     {
         // Arrange
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
-        SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 600, 600), new AlbumCover("cover.jpg", 2000, 2000)));
+        SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 600, 600, 900_000), new AlbumCover("cover.jpg", 2000, 2000, 300_000)));
         _actions
             .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
