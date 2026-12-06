@@ -3955,7 +3955,7 @@
     <value>Débit plus faible que la piste actuelle</value>
   </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
-    <value>Aucun : garder la piste actuelle</value>
+    <value>Garder la piste actuelle</value>
   </data>
   <data name="replaceAlbumChoiceLabel" xml:space="preserve">
     <value>Fichier du rip pour « {0} »</value>

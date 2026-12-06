@@ -20,6 +20,35 @@ public enum ERowState
 /// <param name="Label">The text of the choice.</param>
 public sealed record ReplaceChoice(string? Path, string Label);
 
+/// <summary>One radio button of a row to check: a ripped file, or keeping the current track.</summary>
+/// <param name="row">The row the choice belongs to.</param>
+/// <param name="choice">The choice.</param>
+public sealed class ReplaceChoiceOption(AfterTrackRow row, ReplaceChoice choice) : ObservableObject
+{
+    /// <summary>Gets the choice.</summary>
+    public ReplaceChoice Choice => choice;
+
+    /// <summary>Gets the text of the radio button.</summary>
+    public string Label => choice.Label;
+
+    /// <summary>Gets the group shared by the radio buttons of the row.</summary>
+    public string GroupName => row.GroupName;
+
+    /// <summary>Gets or sets whether the choice is in force. Checking it picks the choice; unchecking it does nothing, since another one gets checked.</summary>
+    public bool IsSelected
+    {
+        get => row.SelectedChoice == choice;
+        set
+        {
+            if (value)
+                row.SelectedChoice = choice;
+        }
+    }
+
+    /// <summary>Tells the view that the choice in force changed.</summary>
+    internal void Refresh() => OnPropertyChanged(nameof(IsSelected));
+}
+
 /// <summary>One check of the summary above the tracks: a green mark when it is fine, a warning otherwise.</summary>
 /// <param name="IsOk">Whether nothing needs the user's attention.</param>
 /// <param name="Text">What was checked and its outcome.</param>
@@ -55,6 +84,7 @@ public sealed class AfterTrackRow : ObservableObject
 {
     private readonly Action<AfterTrackRow, ReplaceChoice>? _onChoice;
     private ReplaceChoice? _selectedChoice;
+    private List<ReplaceChoiceOption>? _options;
 
     /// <summary>Creates the row.</summary>
     /// <param name="onChoice">Runs when the user picks another choice; <see langword="null"/> for a row without choices.</param>
@@ -90,6 +120,12 @@ public sealed class AfterTrackRow : ObservableObject
 
     public bool HasChoices => Choices.Count > 0;
 
+    /// <summary>Gets the radio buttons of a row to check, one per choice.</summary>
+    public IReadOnlyList<ReplaceChoiceOption> Options => _options ??= [.. Choices.Select(choice => new ReplaceChoiceOption(this, choice))];
+
+    /// <summary>Gets the group of the radio buttons of the row, unique in the dialog.</summary>
+    public string GroupName => string.Create(CultureInfo.InvariantCulture, $"ReplaceTrack{TrackId}");
+
     /// <summary>Gets the accessible name of the list of choices, which names the track; empty for a row without choices.</summary>
     public string ChoiceLabel { get; init; } = string.Empty;
 
@@ -114,14 +150,27 @@ public sealed class AfterTrackRow : ObservableObject
             if (value is null || value == _selectedChoice)
                 return;
 
-            if (SetProperty(ref _selectedChoice, value))
-                _onChoice?.Invoke(this, value);
+            if (!SetProperty(ref _selectedChoice, value))
+                return;
+
+            RefreshOptions();
+            _onChoice?.Invoke(this, value);
         }
     }
 
     /// <summary>Sets the choice in force without asking for a new preview.</summary>
     /// <param name="choice">The choice.</param>
-    public void SetSelection(ReplaceChoice? choice) => SetProperty(ref _selectedChoice, choice, nameof(SelectedChoice));
+    public void SetSelection(ReplaceChoice? choice)
+    {
+        if (SetProperty(ref _selectedChoice, choice, nameof(SelectedChoice)))
+            RefreshOptions();
+    }
+
+    private void RefreshOptions()
+    {
+        foreach (var option in _options ?? [])
+            option.Refresh();
+    }
 }
 
 /// <summary>
@@ -291,7 +340,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             }
 
             _rips = preview.Rips;
-            Show(preview);
+            Show(await WithRipChosenAsync(preview));
 
             return true;
         }
@@ -380,8 +429,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
         var plan = preview.Plan;
 
-        foreach (var review in plan.Reviews)
-            _reviews[review.Track.Id] = (review.Reason, review.Candidates);
+        RememberReviews(plan);
 
         if (plan.Album is { } album)
         {
@@ -507,7 +555,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         var known = _reviews.TryGetValue(track.Id, out var review);
         IReadOnlyList<RipFile> candidates = known ? review.Candidates : replacement is null ? [] : [replacement.Rip];
         var choices = candidates
-            .Select(rip => new ReplaceChoice(rip.Path, $"{Path.GetFileName(rip.Path)} · {_texts.Quality(rip.Bitrate, rip.DurationSeconds)}"))
+            .Select(rip => new ReplaceChoice(rip.Path, $"{RipTitle(rip)} · {_texts.Quality(rip.Bitrate, rip.DurationSeconds)}"))
             .Append(new ReplaceChoice(null, _texts.Get(ReplaceAlbumTextKeys.ChoiceKeep)))
             .ToList();
 
@@ -573,6 +621,64 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     }
 
     private void OnChoice(AfterTrackRow row, ReplaceChoice choice) => _ = SelectChoiceAsync(row, choice);
+
+    private static string RipTitle(RipFile rip)
+    {
+        var title = TitleMatcher.CleanTitle(rip.Title);
+
+        return title.Length > 0 ? title : Path.GetFileName(rip.Path);
+    }
+
+    /// <summary>
+    /// Picks a ripped file for every row to check that would keep its current track, so the rip is the choice checked at first;
+    /// the user can still keep the current track. Falls back to the first preview when the new one is refused.
+    /// </summary>
+    private async Task<AlbumReplacementPreview> WithRipChosenAsync(AlbumReplacementPreview preview)
+    {
+        var plan = preview.Plan;
+        var used = plan.Replacements.Select(replacement => replacement.Rip.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var chosen = new Dictionary<long, string?>();
+
+        foreach (var review in plan.Reviews)
+        {
+            if (review.Current is { } current && plan.Replacements.Contains(current))
+                continue;
+
+            var rip = review.Candidates.FirstOrDefault(candidate => !used.Contains(candidate.Path));
+
+            if (rip is null)
+                continue;
+
+            used.Add(rip.Path);
+            chosen[review.Track.Id] = rip.Path;
+        }
+
+        if (chosen.Count == 0)
+            return preview;
+
+        RememberReviews(plan);
+
+        var forced = new Dictionary<long, string?>(_forced);
+
+        foreach (var pair in chosen)
+            forced[pair.Key] = pair.Value;
+
+        var result = await _actions.PreviewReplacementAsync(_albumId, _ripFolder, forced, _rips);
+
+        if (result.Preview is not { } chosenPreview)
+            return preview;
+
+        foreach (var pair in chosen)
+            _forced[pair.Key] = pair.Value;
+
+        return chosenPreview;
+    }
+
+    private void RememberReviews(ReplaceAlbumPlan plan)
+    {
+        foreach (var review in plan.Reviews)
+            _reviews[review.Track.Id] = (review.Reason, review.Candidates);
+    }
 
     private static int OrderOf(LibraryTrack track) => track.TrackNumber is > 0 ? track.TrackNumber.Value : int.MaxValue;
 

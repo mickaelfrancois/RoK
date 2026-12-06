@@ -3821,7 +3821,7 @@
     <value>Tasa más baja que la pista actual</value>
   </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
-    <value>Ninguno: mantener la pista actual</value>
+    <value>Mantener la pista actual</value>
   </data>
   <data name="replaceAlbumChoiceLabel" xml:space="preserve">
     <value>Archivo del rip para «{0}»</value>
