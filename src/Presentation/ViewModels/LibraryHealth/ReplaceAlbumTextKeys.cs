@@ -87,6 +87,9 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Choice that keeps the current track.</summary>
     public const string ChoiceKeep = "replaceAlbumChoiceKeep";
 
+    /// <summary>Accessible name of the list of choices of a row; {0} is the title of the track.</summary>
+    public const string ChoiceLabel = "replaceAlbumChoiceLabel";
+
     /// <summary>Header of the section that tells what stays the same.</summary>
     public const string UnchangedHeader = "replaceAlbumUnchangedHeader";
 
@@ -184,6 +187,7 @@ public static class ReplaceAlbumTextKeys
         ReasonDurationGap,
         ReasonLowerQuality,
         ChoiceKeep,
+        ChoiceLabel,
         UnchangedHeader,
         UnchangedBody,
         Notice,

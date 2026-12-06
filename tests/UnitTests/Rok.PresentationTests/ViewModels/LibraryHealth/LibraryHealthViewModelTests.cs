@@ -1338,6 +1338,41 @@ public class LibraryHealthViewModelTests
         // Assert
         Assert.True(viewModel.IsEmpty);
         Assert.Equal("No result for nirvana", viewModel.EmptyText);
+        Assert.Equal(LibraryHealthTextKeys.EmptySearchTitle, viewModel.EmptyTitle);
+        Assert.Equal("", viewModel.EmptyGlyph);
+    }
+
+    [Fact(DisplayName = "empty_state_without_search_keeps_the_nothing_to_report_title_and_check_mark")]
+    public async Task EmptyState_WithoutSearch_KeepsTheNothingToReportTitle()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report());
+
+        // Act
+        viewModel.SearchText = string.Empty;
+
+        // Assert
+        Assert.True(viewModel.IsEmpty);
+        Assert.Equal(LibraryHealthTextKeys.EmptyTitle, viewModel.EmptyTitle);
+        Assert.Equal("", viewModel.EmptyGlyph);
+    }
+
+    [Fact(DisplayName = "search_count_shows_the_rows_kept_out_of_the_rows_of_the_pill")]
+    public async Task SearchCount_ShowsTheRowsKeptOutOfTheRowsOfThePill()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString(LibraryHealthTextKeys.SearchCount)).Returns("{0} of {1}");
+        var viewModel = await AnalyzedAsync(SearchReport());
+        viewModel.SelectedSection = ELibraryHealthSection.Consistency;
+        viewModel.ConsistencyFilter = EConsistencyFilter.TrackCounts;
+        Assert.False(viewModel.ShowSearchCount);
+
+        // Act
+        viewModel.SearchText = "lemon";
+
+        // Assert
+        Assert.True(viewModel.ShowSearchCount);
+        Assert.Equal("1 of 2", viewModel.SearchCountText);
     }
 
     [Fact(DisplayName = "clearing_the_search_brings_back_every_row")]

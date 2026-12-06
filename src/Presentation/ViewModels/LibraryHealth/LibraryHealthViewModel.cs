@@ -179,8 +179,20 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets whether the list on screen has nothing to report. False until an analysis finished.</summary>
     public bool IsEmpty => _report is not null && CountOfVisibleList() == 0;
 
-    /// <summary>Gets the title of the empty state.</summary>
-    public string EmptyTitle => _texts.Get(LibraryHealthTextKeys.EmptyTitle);
+    /// <summary>Gets the title of the empty state: "nothing to report", or "no result" when the search emptied the list.</summary>
+    public string EmptyTitle => _texts.Get(HasSearch ? LibraryHealthTextKeys.EmptySearchTitle : LibraryHealthTextKeys.EmptyTitle);
+
+    /// <summary>Gets the glyph of the empty state: a check mark, or a magnifier when the search emptied the list.</summary>
+    public string EmptyGlyph => HasSearch ? "" : "";
+
+    /// <summary>Gets whether the count of the search is shown, that is while a search filters the list.</summary>
+    public bool ShowSearchCount => HasSearch && _report is not null;
+
+    /// <summary>Gets the count of the search, for example "12 of 48": the rows shown and the rows of the list without the search.</summary>
+    public string SearchCountText => _texts.Format(
+        LibraryHealthTextKeys.SearchCount,
+        LibraryHealthTexts.Number(CountOfVisibleList()),
+        LibraryHealthTexts.Number(TotalOfVisibleList()));
 
     /// <summary>Gets the sentence of the empty state of the list on screen; it names the search text when one filters the list.</summary>
     public string EmptyText => HasSearch ? _texts.Format(LibraryHealthTextKeys.EmptySearch, Search) : _texts.Get(EmptyKey());
@@ -566,7 +578,11 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         OnPropertyChanged(nameof(ShowArtistPhotos));
         OnPropertyChanged(nameof(ShowMergeDisabled));
         OnPropertyChanged(nameof(IsEmpty));
+        OnPropertyChanged(nameof(EmptyTitle));
+        OnPropertyChanged(nameof(EmptyGlyph));
         OnPropertyChanged(nameof(EmptyText));
+        OnPropertyChanged(nameof(ShowSearchCount));
+        OnPropertyChanged(nameof(SearchCountText));
         OnPropertyChanged(nameof(HelpText));
     }
 
@@ -580,6 +596,19 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             ELibraryHealthSection.Tags => CurrentIncompleteTags.Count,
             ELibraryHealthSection.Consistency => CurrentConsistencyIssues.Count,
             _ => ArtistFilter == EArtistFilter.Names ? ArtistNameGroups.Count : ArtistsWithoutPhoto.Count
+        };
+    }
+
+    private int TotalOfVisibleList()
+    {
+        return SelectedSection switch
+        {
+            ELibraryHealthSection.Duplicates => _duplicates.Count,
+            ELibraryHealthSection.Quality => CountQuality(QualityFilter),
+            ELibraryHealthSection.Covers => _missingCovers.Count,
+            ELibraryHealthSection.Tags => CountTags(TagFilter),
+            ELibraryHealthSection.Consistency => _consistencyIssues.Count(issue => issue.Kind == ConsistencyFilter),
+            _ => ArtistFilter == EArtistFilter.Names ? _artistNameGroups.Count : _artistsWithoutPhoto.Count
         };
     }
 

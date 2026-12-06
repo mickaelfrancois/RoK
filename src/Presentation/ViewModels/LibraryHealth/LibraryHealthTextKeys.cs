@@ -132,6 +132,12 @@ public static class LibraryHealthTextKeys
     /// <summary>Sentence of a list emptied by the search; {0} is the search text.</summary>
     public const string EmptySearch = "libraryHealthEmptySearch";
 
+    /// <summary>Title of a list emptied by the search.</summary>
+    public const string EmptySearchTitle = "libraryHealthEmptySearchTitle";
+
+    /// <summary>Count shown next to the search; {0} is the rows shown, {1} the rows of the list.</summary>
+    public const string SearchCount = "libraryHealthSearchCount";
+
     /// <summary>Reason of a duplicate group inside one album.</summary>
     public const string WhySameAlbum = "libraryHealthWhySameAlbum";
 
@@ -433,6 +439,8 @@ public static class LibraryHealthTextKeys
         EmptyNames,
         EmptyPhoto,
         EmptySearch,
+        EmptySearchTitle,
+        SearchCount,
         WhySameAlbum,
         GroupSubtitle,
         SizeMb,

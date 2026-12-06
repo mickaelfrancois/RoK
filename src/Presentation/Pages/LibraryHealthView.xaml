@@ -257,7 +257,7 @@
                                     ToolTipService.ToolTip="{x:Bind ReplaceText}"
                                     AutomationProperties.Name="{x:Bind ReplaceText}"
                                     Command="{x:Bind ReplaceCommand}">
-                                <FontIcon Glyph="&#xE8EE;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                                <FontIcon Glyph="&#xE8AB;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                             </Button>
                             <Button Style="{StaticResource HealthRowButtonStyle}"
                                     Padding="0"
@@ -737,13 +737,18 @@
             </ItemsRepeater.Layout>
         </ItemsRepeater>
 
-        <AutoSuggestBox x:Uid="libraryHealthSearch"
-                        Grid.Row="2"
-                        Width="320"
-                        HorizontalAlignment="Left"
-                        QueryIcon="Find"
-                        CornerRadius="{StaticResource CornerRadiusSmallValue}"
-                        Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+            <AutoSuggestBox x:Uid="libraryHealthSearch"
+                            Width="340"
+                            QueryIcon="Find"
+                            CornerRadius="{StaticResource CornerRadiusSmallValue}"
+                            Text="{x:Bind ViewModel.SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            <TextBlock VerticalAlignment="Center"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       Text="{x:Bind ViewModel.SearchCountText, Mode=OneWay}"
+                       Visibility="{x:Bind ViewModel.ShowSearchCount, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+        </StackPanel>
 
         <!-- Sections: each one is a Grid with its own rows, so its list sits alone in a star row (no ScrollViewer around it). -->
         <Grid Grid.Row="3">
@@ -786,7 +791,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Spacing="10" HorizontalAlignment="Center">
-                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <common:EmptyStateControl Glyph="{x:Bind ViewModel.EmptyGlyph, Mode=OneWay}" Message="{x:Bind ViewModel.EmptyTitle, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
@@ -846,7 +851,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Spacing="10" HorizontalAlignment="Center">
-                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <common:EmptyStateControl Glyph="{x:Bind ViewModel.EmptyGlyph, Mode=OneWay}" Message="{x:Bind ViewModel.EmptyTitle, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
@@ -888,7 +893,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Spacing="10" HorizontalAlignment="Center">
-                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <common:EmptyStateControl Glyph="{x:Bind ViewModel.EmptyGlyph, Mode=OneWay}" Message="{x:Bind ViewModel.EmptyTitle, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
@@ -954,7 +959,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Spacing="10" HorizontalAlignment="Center">
-                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <common:EmptyStateControl Glyph="{x:Bind ViewModel.EmptyGlyph, Mode=OneWay}" Message="{x:Bind ViewModel.EmptyTitle, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
@@ -1009,7 +1014,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Spacing="10" HorizontalAlignment="Center">
-                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <common:EmptyStateControl Glyph="{x:Bind ViewModel.EmptyGlyph, Mode=OneWay}" Message="{x:Bind ViewModel.EmptyTitle, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"
@@ -1090,7 +1095,7 @@
                             VerticalAlignment="Top"
                             Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel Spacing="10" HorizontalAlignment="Center">
-                            <common:EmptyStateControl Glyph="&#xE73E;" Message="{x:Bind ViewModel.EmptyTitle}" />
+                            <common:EmptyStateControl Glyph="{x:Bind ViewModel.EmptyGlyph, Mode=OneWay}" Message="{x:Bind ViewModel.EmptyTitle, Mode=OneWay}" />
                             <TextBlock Text="{x:Bind ViewModel.EmptyText, Mode=OneWay}"
                                        HorizontalAlignment="Center"
                                        TextAlignment="Center"

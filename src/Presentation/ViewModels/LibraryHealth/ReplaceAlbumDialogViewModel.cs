@@ -80,6 +80,9 @@ public sealed class AfterTrackRow : ObservableObject
 
     public bool HasChoices => Choices.Count > 0;
 
+    /// <summary>Gets the accessible name of the list of choices, which names the track; empty for a row without choices.</summary>
+    public string ChoiceLabel { get; init; } = string.Empty;
+
     /// <summary>Gets or sets the choice in force. A change by the user asks the view model to preview again.</summary>
     public ReplaceChoice? SelectedChoice
     {
@@ -217,6 +220,9 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     public string TitleHeader => _texts.Get(ReplaceAlbumTextKeys.ColTitle);
 
     public string FileHeader => _texts.Get(ReplaceAlbumTextKeys.ColFile);
+
+    /// <summary>Gets the header of the final column, which shows the title above the file name.</summary>
+    public string TitleAndFileHeader => $"{TitleHeader} · {FileHeader}";
 
     public string QualityHeader => _texts.Get(ReplaceAlbumTextKeys.ColQuality);
 
@@ -433,7 +439,8 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             State = ERowState.ToReview,
             StateText = _texts.State(ERowState.ToReview),
             Reason = _texts.Reason(known ? review.Reason : EReviewReason.Ambiguous, gap),
-            Choices = choices
+            Choices = choices,
+            ChoiceLabel = _texts.Format(ReplaceAlbumTextKeys.ChoiceLabel, track.Title)
         };
 
         row.SetSelection(selected);

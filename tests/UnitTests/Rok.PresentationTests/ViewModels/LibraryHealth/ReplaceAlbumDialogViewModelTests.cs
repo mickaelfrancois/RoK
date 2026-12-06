@@ -95,6 +95,23 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.Null(row.SelectedChoice!.Path);
     }
 
+    [Fact(DisplayName = "the_list_of_choices_is_named_after_the_track_for_screen_readers")]
+    public async Task LoadAsync_ChoiceList_IsNamedAfterTheTrack()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString("replaceAlbumChoiceLabel")).Returns("Rip file for {0}");
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100, 320_000), TrackOf(2, "Outro", 2, 100, 320_000)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100, 64_000), RipOf("Outro", 2, 100, 320_000)]);
+        var viewModel = CreateViewModel();
+
+        // Act
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Assert
+        Assert.Equal("Rip file for Intro", viewModel.Rows.Single(pair => pair.After.HasChoices).After.ChoiceLabel);
+        Assert.All(viewModel.Rows.Where(pair => !pair.After.HasChoices), pair => Assert.Empty(pair.After.ChoiceLabel));
+    }
+
     [Fact(DisplayName = "changing_a_choice_previews_again_with_the_cached_rips_and_the_forced_pairing")]
     public async Task SelectChoiceAsync_PreviewsAgainWithCacheAndForcedPairing()
     {

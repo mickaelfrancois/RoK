@@ -3386,11 +3386,17 @@
   <data name="libraryHealthEmptySearch" xml:space="preserve">
     <value>Немає результатів для «{0}».</value>
   </data>
+  <data name="libraryHealthEmptySearchTitle" xml:space="preserve">
+    <value>Немає результатів</value>
+  </data>
+  <data name="libraryHealthSearchCount" xml:space="preserve">
+    <value>{0} з {1}</value>
+  </data>
   <data name="libraryHealthSearch.PlaceholderText" xml:space="preserve">
-    <value>Фільтрувати список</value>
+    <value>Фільтр за альбомом, виконавцем, назвою або файлом</value>
   </data>
   <data name="libraryHealthSearch.AutomationProperties.Name" xml:space="preserve">
-    <value>Фільтрувати список</value>
+    <value>Фільтр за альбомом, виконавцем, назвою або файлом</value>
   </data>
   <data name="libraryHealthWhySameAlbum" xml:space="preserve">
     <value>той самий альбом</value>
@@ -3792,7 +3798,7 @@
     <value>Замінити «{0}» ріпом</value>
   </data>
   <data name="replaceAlbumImport" xml:space="preserve">
-    <value>Імпортувати</value>
+    <value>Замінити альбом</value>
   </data>
   <data name="replaceAlbumCancel" xml:space="preserve">
     <value>Скасувати</value>
@@ -3868,6 +3874,9 @@
   </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
     <value>Жодного: залишити поточну композицію</value>
+  </data>
+  <data name="replaceAlbumChoiceLabel" xml:space="preserve">
+    <value>Файл рипу для «{0}»</value>
   </data>
   <data name="replaceAlbumUnchangedHeader" xml:space="preserve">
     <value>Що не змінюється</value>

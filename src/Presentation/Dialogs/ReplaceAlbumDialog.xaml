@@ -28,7 +28,8 @@
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock Grid.Column="1"
                            Text="{x:Bind CurrentTitle}"
-                           TextTrimming="CharacterEllipsis" />
+                           TextTrimming="CharacterEllipsis"
+                           ToolTipService.ToolTip="{x:Bind CurrentTitle}" />
                 <TextBlock Grid.Column="2"
                            Text="{x:Bind CurrentQuality}"
                            Style="{StaticResource CaptionTextBlockStyle}"
@@ -37,17 +38,20 @@
                 <TextBlock Grid.Column="3"
                            Text="&#x2192;"
                            HorizontalAlignment="Center"
+                           AutomationProperties.AccessibilityView="Raw"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock Grid.Column="4"
                            Text="{x:Bind After.Number}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <StackPanel Grid.Column="5" Spacing="2">
                     <TextBlock Text="{x:Bind After.Title}"
-                               TextTrimming="CharacterEllipsis" />
+                               TextTrimming="CharacterEllipsis"
+                               ToolTipService.ToolTip="{x:Bind After.Title}" />
                     <TextBlock Text="{x:Bind After.FileName}"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                               TextTrimming="CharacterEllipsis" />
+                               TextTrimming="CharacterEllipsis"
+                               ToolTipService.ToolTip="{x:Bind After.FileName}" />
                     <TextBlock Text="{x:Bind After.Reason}"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
@@ -57,6 +61,7 @@
                               Margin="0,2,0,0"
                               ItemsSource="{x:Bind After.Choices}"
                               DisplayMemberPath="Label"
+                              AutomationProperties.Name="{x:Bind After.ChoiceLabel}"
                               SelectedItem="{x:Bind After.SelectedChoice, Mode=TwoWay}"
                               Visibility="{x:Bind After.HasChoices, Converter={StaticResource BoolToVisibilityConverter}}" />
                 </StackPanel>
@@ -86,6 +91,24 @@
                        IsTextSelectionEnabled="True"
                        ToolTipService.ToolTip="{x:Bind ViewModel.RipFolder}" />
         </StackPanel>
+
+        <ItemsControl ItemsSource="{x:Bind ViewModel.Blockers, Mode=OneWay}"
+                      Visibility="{x:Bind ViewModel.HasBlockers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="x:String">
+                    <InfoBar Severity="Warning"
+                             IsOpen="True"
+                             IsClosable="False"
+                             Margin="0,0,0,4"
+                             Message="{x:Bind}" />
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <InfoBar Severity="Error"
+                 IsClosable="False"
+                 IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
+                 Message="{x:Bind ViewModel.ErrorText, Mode=OneWay}" />
 
         <Border Padding="12"
                 CornerRadius="{StaticResource ControlCornerRadius}"
@@ -128,7 +151,11 @@
             </StackPanel>
         </Border>
 
-        <Grid ColumnSpacing="8">
+        <Grid ColumnSpacing="8" RowSpacing="2">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="28" />
                 <ColumnDefinition Width="*" />
@@ -144,7 +171,8 @@
                        Style="{StaticResource BodyStrongTextBlockStyle}" />
             <TextBlock Grid.Column="3"
                        Text="&#x2192;"
-                       HorizontalAlignment="Center" />
+                       HorizontalAlignment="Center"
+                       AutomationProperties.AccessibilityView="Raw" />
             <TextBlock Grid.Column="4"
                        Grid.ColumnSpan="3"
                        Text="{x:Bind ViewModel.AfterSectionText}"
@@ -152,6 +180,12 @@
             <TextBlock Grid.Column="7"
                        Text="{x:Bind ViewModel.StateHeader}"
                        Style="{StaticResource BodyStrongTextBlockStyle}" />
+            <TextBlock Grid.Row="1" Text="{x:Bind ViewModel.NumberHeader}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind ViewModel.TitleHeader}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Grid.Row="1" Grid.Column="2" Text="{x:Bind ViewModel.QualityHeader}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Grid.Row="1" Grid.Column="4" Text="{x:Bind ViewModel.NumberHeader}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Grid.Row="1" Grid.Column="5" Text="{x:Bind ViewModel.TitleAndFileHeader}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <TextBlock Grid.Row="1" Grid.Column="6" Text="{x:Bind ViewModel.QualityHeader}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
         </Grid>
 
         <ScrollViewer MaxHeight="340"
@@ -171,24 +205,6 @@
                  IsOpen="True"
                  IsClosable="False"
                  Message="{x:Bind ViewModel.NoticeText, Mode=OneWay}" />
-
-        <ItemsControl ItemsSource="{x:Bind ViewModel.Blockers, Mode=OneWay}"
-                      Visibility="{x:Bind ViewModel.HasBlockers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-            <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="x:String">
-                    <InfoBar Severity="Warning"
-                             IsOpen="True"
-                             IsClosable="False"
-                             Margin="0,0,0,4"
-                             Message="{x:Bind}" />
-                </DataTemplate>
-            </ItemsControl.ItemTemplate>
-        </ItemsControl>
-
-        <InfoBar Severity="Error"
-                 IsClosable="False"
-                 IsOpen="{x:Bind ViewModel.HasError, Mode=OneWay}"
-                 Message="{x:Bind ViewModel.ErrorText, Mode=OneWay}" />
 
         <StackPanel Spacing="4"
                     Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">

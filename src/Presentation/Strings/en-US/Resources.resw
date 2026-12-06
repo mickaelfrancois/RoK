@@ -3463,11 +3463,17 @@
   <data name="libraryHealthEmptySearch" xml:space="preserve">
     <value>No result for "{0}".</value>
   </data>
+  <data name="libraryHealthEmptySearchTitle" xml:space="preserve">
+    <value>No result</value>
+  </data>
+  <data name="libraryHealthSearchCount" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
   <data name="libraryHealthSearch.PlaceholderText" xml:space="preserve">
-    <value>Filter the list</value>
+    <value>Filter by album, artist, title or file</value>
   </data>
   <data name="libraryHealthSearch.AutomationProperties.Name" xml:space="preserve">
-    <value>Filter the list</value>
+    <value>Filter by album, artist, title or file</value>
   </data>
   <data name="libraryHealthWhySameAlbum" xml:space="preserve">
     <value>same album</value>
@@ -3869,7 +3875,7 @@
     <value>Replace “{0}” with a rip</value>
   </data>
   <data name="replaceAlbumImport" xml:space="preserve">
-    <value>Import</value>
+    <value>Replace album</value>
   </data>
   <data name="replaceAlbumCancel" xml:space="preserve">
     <value>Cancel</value>
@@ -3945,6 +3951,9 @@
   </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
     <value>None: keep the current track</value>
+  </data>
+  <data name="replaceAlbumChoiceLabel" xml:space="preserve">
+    <value>Rip file for &quot;{0}&quot;</value>
   </data>
   <data name="replaceAlbumUnchangedHeader" xml:space="preserve">
     <value>What stays the same</value>
