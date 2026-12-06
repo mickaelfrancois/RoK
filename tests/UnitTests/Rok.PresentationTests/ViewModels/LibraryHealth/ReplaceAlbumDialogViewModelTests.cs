@@ -212,13 +212,15 @@ public class ReplaceAlbumDialogViewModelTests
     }
 
     [Theory(DisplayName = "cover_choice_is_checked_at_first_only_when_the_rip_cover_file_is_lighter")]
-    [InlineData(1_048_576, true, "1200×1200, libraryHealthSizeMb|2000×2000, libraryHealthSizeMb")]
-    [InlineData(262_144, false, "1200×1200, libraryHealthSizeMb|2000×2000, libraryHealthSizeMb")]
-    [InlineData(0, true, "1200×1200, libraryHealthSizeMb|replaceAlbumCoverNone")]
+    [InlineData(1_048_576, true, "1200×1200, 512 KB|2000×2000, libraryHealthSizeMb")]
+    [InlineData(262_144, false, "1200×1200, 512 KB|2000×2000, 256 KB")]
+    [InlineData(47_315, false, "1200×1200, 512 KB|2000×2000, 46 KB")]
+    [InlineData(0, true, "1200×1200, 512 KB|replaceAlbumCoverNone")]
     public async Task LoadAsync_RipCover_ChecksTheCopyWhenLighter(long currentBytes, bool expected, string expectedText)
     {
         // Arrange
         _resources.Setup(r => r.GetString("replaceAlbumCoverSizes")).Returns("{0}|{1}");
+        _resources.Setup(r => r.GetString("replaceAlbumSizeKb")).Returns("{0} KB");
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
         var current = currentBytes == 0 ? null : new AlbumCover("cover.jpg", 2000, 2000, currentBytes);
         SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 1200, 1200, 524_288), current));
@@ -318,5 +320,25 @@ public class ReplaceAlbumDialogViewModelTests
 
         Assert.True(viewModel.HasBlockers);
         Assert.False(viewModel.CanImport);
+    }
+
+    [Fact(DisplayName = "the_two_name_options_stay_opposite_and_notify_each_other")]
+    public void UseRipName_IsTheOppositeOfKeepCurrentName()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        // Act
+        viewModel.UseRipName = false;
+
+        // Assert
+        Assert.True(viewModel.KeepCurrentName);
+        Assert.Contains(nameof(ReplaceAlbumDialogViewModel.UseRipName), changed);
+
+        viewModel.KeepCurrentName = false;
+
+        Assert.True(viewModel.UseRipName);
     }
 }

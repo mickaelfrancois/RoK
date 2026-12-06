@@ -8,6 +8,8 @@ namespace Rok.ViewModels.LibraryHealth;
 public sealed class ReplaceAlbumTexts(LibraryHealthTexts texts)
 {
     private const double BitsPerKilobit = 1000d;
+    private const long BytesPerKilobyte = 1024;
+    private const long BytesPerMegabyte = BytesPerKilobyte * BytesPerKilobyte;
 
     /// <summary>Gets a resource string.</summary>
     /// <param name="key">The resource key.</param>
@@ -20,10 +22,18 @@ public sealed class ReplaceAlbumTexts(LibraryHealthTexts texts)
     /// <returns>The text.</returns>
     public string Format(string key, params object[] arguments) => texts.Format(key, arguments);
 
-    /// <summary>Formats a file size in megabytes.</summary>
+    /// <summary>Formats the size of a picture file: in kilobytes below one megabyte, since a cover often weighs a few dozen kilobytes.</summary>
     /// <param name="bytes">The size in bytes.</param>
-    /// <returns>For example "1,5 Mo".</returns>
-    public string Size(long bytes) => texts.Size(bytes);
+    /// <returns>For example "46 Ko" or "1,5 Mo".</returns>
+    public string Size(long bytes)
+    {
+        if (bytes >= BytesPerMegabyte)
+            return texts.Size(bytes);
+
+        var kilobytes = Math.Max(1, (long)Math.Round((double)bytes / BytesPerKilobyte));
+
+        return texts.Format(ReplaceAlbumTextKeys.SizeKb, kilobytes.ToString(CultureInfo.CurrentCulture));
+    }
 
     /// <summary>Gives the label of the state of a row.</summary>
     /// <param name="state">The state.</param>

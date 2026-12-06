@@ -170,6 +170,13 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     [ObservableProperty]
     public partial bool KeepCurrentName { get; set; }
 
+    /// <summary>Gets or sets whether the album takes the name of the rip: the opposite of <see cref="KeepCurrentName"/>.</summary>
+    public bool UseRipName
+    {
+        get => !KeepCurrentName;
+        set => KeepCurrentName = !value;
+    }
+
     /// <summary>Gets whether the rip folder has a cover, so the user can choose to copy it.</summary>
     [ObservableProperty]
     public partial bool HasCoverChoice { get; set; }
@@ -243,8 +250,6 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     public string CancelText => _texts.Get(ReplaceAlbumTextKeys.Cancel);
 
     public string BusyText => _texts.Get(ReplaceAlbumTextKeys.Busy);
-
-    public string KeepNameText => _texts.Get(ReplaceAlbumTextKeys.KeepName);
 
     public string CoverReplaceText => _texts.Get(ReplaceAlbumTextKeys.CoverReplace);
 
@@ -404,7 +409,11 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         OnPropertyChanged(nameof(RipNameText));
     }
 
-    partial void OnKeepCurrentNameChanged(bool value) => RefreshBlockers();
+    partial void OnKeepCurrentNameChanged(bool value)
+    {
+        OnPropertyChanged(nameof(UseRipName));
+        RefreshBlockers();
+    }
 
     private void RefreshBlockers()
     {

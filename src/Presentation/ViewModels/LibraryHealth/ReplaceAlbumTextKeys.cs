@@ -27,9 +27,6 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Album name of the rip; {0} is the name.</summary>
     public const string NameRip = "replaceAlbumNameRip";
 
-    /// <summary>Option that keeps the current album name.</summary>
-    public const string KeepName = "replaceAlbumKeepName";
-
     /// <summary>Check box that replaces the album cover by the rip cover.</summary>
     public const string CoverReplace = "replaceAlbumCoverReplace";
 
@@ -38,6 +35,9 @@ public static class ReplaceAlbumTextKeys
 
     /// <summary>Size shown when the album has no cover.</summary>
     public const string CoverNone = "replaceAlbumCoverNone";
+
+    /// <summary>File size in kilobytes; {0} is the size.</summary>
+    public const string SizeKb = "replaceAlbumSizeKb";
 
     /// <summary>Artist line; {0} is the artist.</summary>
     public const string Artist = "replaceAlbumArtist";
@@ -191,10 +191,10 @@ public static class ReplaceAlbumTextKeys
         Busy,
         NameCurrent,
         NameRip,
-        KeepName,
         CoverReplace,
         CoverSizes,
         CoverNone,
+        SizeKb,
         Artist,
         Genre,
         Quality,
