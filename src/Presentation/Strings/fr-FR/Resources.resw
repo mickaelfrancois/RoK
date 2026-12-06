@@ -3886,7 +3886,7 @@
     <value>Nom du rip : {0}</value>
   </data>
   <data name="replaceAlbumKeepName" xml:space="preserve">
-    <value>Garder le nom actuel</value>
+    <value>Garder ce nom</value>
   </data>
   <data name="replaceAlbumArtist" xml:space="preserve">
     <value>Artiste : {0} (inchangé)</value>

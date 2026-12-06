@@ -3810,7 +3810,7 @@
     <value>Назва ріпа: {0}</value>
   </data>
   <data name="replaceAlbumKeepName" xml:space="preserve">
-    <value>Залишити поточну назву</value>
+    <value>Залишити цю назву</value>
   </data>
   <data name="replaceAlbumArtist" xml:space="preserve">
     <value>Виконавець: {0} (без змін)</value>

@@ -225,7 +225,7 @@ public class ReplaceAlbumPlannerTests
 
     [Theory(DisplayName = "album_key_change_is_detected_beyond_letter_case")]
     [InlineData("Sword's Song", false)]
-    [InlineData("Album [Explicit]", true)]
+    [InlineData("Album (Deluxe)", true)]
     public void Plan_AlbumKeyChange(string ripAlbum, bool expected)
     {
         // Arrange
@@ -244,7 +244,7 @@ public class ReplaceAlbumPlannerTests
     public void WithAlbumName_Library_NoKeyChange()
     {
         // Arrange
-        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: "Album [Explicit]")];
+        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: "Album (Deluxe)")];
         ReplaceAlbumPlan plan = Plan(rips, Album(Track(1, "01 - a.mp3", "A", 1, 100)));
 
         // Act
@@ -253,8 +253,25 @@ public class ReplaceAlbumPlannerTests
         // Assert
         Assert.True(plan.AlbumNameDiffers);
         Assert.Equal("album", chosen.NewAlbumName);
-        Assert.Equal("Album [Explicit]", chosen.RipAlbumName);
+        Assert.Equal("Album (Deluxe)", chosen.RipAlbumName);
         Assert.False(chosen.AlbumKeyChanges);
+    }
+
+    [Theory(DisplayName = "rip_album_name_drops_ripper_markers")]
+    [InlineData("Gravity [Explicit]", "Gravity")]
+    [InlineData("Gravity (Clean)", "Gravity")]
+    [InlineData("[Explicit]", "album")]
+    public void Plan_RipAlbumName_DropsMarkers(string ripAlbum, string expected)
+    {
+        // Arrange
+        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: ripAlbum)];
+
+        // Act
+        ReplaceAlbumPlan plan = Plan(rips, Album(Track(1, "01 - a.mp3", "A", 1, 100)));
+
+        // Assert
+        Assert.Equal(expected, plan.RipAlbumName);
+        Assert.Equal(expected, plan.NewAlbumName);
     }
 
     [Fact(DisplayName = "same_album_name_needs_no_choice")]

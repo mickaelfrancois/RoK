@@ -212,7 +212,9 @@ public static class ReplaceAlbumPlanner
     public static ReplaceAlbumPlan Plan(string ripFolder, IReadOnlyList<RipFile> rips, LibraryAlbum album, Func<string, bool> existingFiles, ReplacePlanOptions options)
     {
         List<ReplaceBlocker> blockers = [];
-        string newAlbumName = rips.Select(r => r.Album).FirstOrDefault(a => !string.IsNullOrWhiteSpace(a)) ?? album.Name;
+        string newAlbumName = rips
+            .Select(r => string.IsNullOrWhiteSpace(r.Album) ? string.Empty : TitleMatcher.CleanTitle(r.Album))
+            .FirstOrDefault(a => a.Length > 0) ?? album.Name;
 
         List<string> folders = album.Tracks
             .Select(t => Path.GetDirectoryName(t.MusicFile) ?? string.Empty)
