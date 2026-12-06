@@ -3956,7 +3956,7 @@
     <value>Lower bitrate than the current track</value>
   </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
-    <value>None: keep the current track</value>
+    <value>Keep the current track</value>
   </data>
   <data name="replaceAlbumChoiceLabel" xml:space="preserve">
     <value>Rip file for &quot;{0}&quot;</value>

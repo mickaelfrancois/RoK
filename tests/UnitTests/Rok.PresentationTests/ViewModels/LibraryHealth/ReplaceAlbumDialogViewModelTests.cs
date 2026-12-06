@@ -120,20 +120,55 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.False(viewModel.CanImport);
     }
 
-    [Fact(DisplayName = "lower_bitrate_rip_is_a_row_to_check_with_a_keep_choice")]
-    public async Task LoadAsync_LowerQualityRip_IsRowToReview()
+    [Fact(DisplayName = "lower_bitrate_rip_is_a_row_to_check_with_the_rip_checked_and_a_keep_choice")]
+    public async Task LoadAsync_LowerQualityRip_IsRowToReviewWithTheRipChecked()
     {
+        // Arrange
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100, 320_000)]);
-        SetupPreview(album, [RipOf("Intro", 1, 100, 64_000)]);
+        var rip = RipOf("Intro", 1, 100, 64_000);
+        SetupPreview(album, [rip]);
         var viewModel = CreateViewModel();
 
+        // Act
         await viewModel.LoadAsync(10, RipFolder);
 
+        // Assert
         var row = Assert.Single(viewModel.Rows).After;
         Assert.Equal(ERowState.ToReview, row.State);
         Assert.Equal("replaceAlbumReasonLowerQuality", row.Reason);
-        Assert.Equal(2, row.Choices.Count);
-        Assert.Null(row.SelectedChoice!.Path);
+        Assert.Equal(2, row.Options.Count);
+        Assert.Equal(rip.Path, row.SelectedChoice!.Path);
+        Assert.Equal([true, false], row.Options.Select(option => option.IsSelected));
+        Assert.Equal("Intro · replaceAlbumBitrate · 1:40", row.Options[0].Label);
+        Assert.Equal(row.Options[0].GroupName, row.Options[1].GroupName);
+        Assert.True(viewModel.CanImport);
+    }
+
+    [Fact(DisplayName = "checking_the_keep_radio_button_keeps_the_current_track_and_unchecks_the_rip")]
+    public async Task Options_CheckingKeep_KeepsTheCurrentTrack()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100, 320_000)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100, 64_000)]);
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+        var row = Assert.Single(viewModel.Rows).After;
+        var keep = row.Options[1];
+        var ripChanged = new List<string?>();
+        row.Options[0].PropertyChanged += (_, e) => ripChanged.Add(e.PropertyName);
+
+        // Act
+        keep.IsSelected = true;
+        await Task.Yield();
+
+        // Assert
+        Assert.False(row.Options[0].IsSelected);
+        Assert.Contains(nameof(ReplaceChoiceOption.IsSelected), ripChanged);
+        _actions.Verify(
+            a => a.PreviewReplacementAsync(10, RipFolder, It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 1 && forced[1] == null), It.IsAny<RipFolderContent?>()),
+            Times.Once);
+        var updated = Assert.Single(viewModel.Rows).After;
+        Assert.Null(updated.SelectedChoice!.Path);
     }
 
     [Fact(DisplayName = "the_list_of_choices_is_named_after_the_track_for_screen_readers")]
@@ -153,18 +188,15 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.All(viewModel.Rows.Where(pair => !pair.After.HasChoices), pair => Assert.Empty(pair.After.ChoiceLabel));
     }
 
-    [Fact(DisplayName = "changing_a_choice_previews_again_with_the_cached_rips_and_the_forced_pairing")]
-    public async Task SelectChoiceAsync_PreviewsAgainWithCacheAndForcedPairing()
+    [Fact(DisplayName = "the_rip_is_chosen_at_load_with_the_cached_rips_and_the_forced_pairing")]
+    public async Task LoadAsync_RowToReview_PreviewsAgainWithCacheAndForcedPairing()
     {
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100, 320_000)]);
         var rip = RipOf("Intro", 1, 100, 64_000);
         SetupPreview(album, [rip]);
         var viewModel = CreateViewModel();
-        await viewModel.LoadAsync(10, RipFolder);
-        var row = Assert.Single(viewModel.Rows).After;
-        var ripChoice = row.Choices.First(choice => choice.Path is not null);
 
-        await viewModel.SelectChoiceAsync(row, ripChoice);
+        await viewModel.LoadAsync(10, RipFolder);
 
         _actions.Verify(
             a => a.PreviewReplacementAsync(

@@ -53,13 +53,23 @@
                                Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                TextWrapping="Wrap"
                                Visibility="{x:Bind After.HasReason, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    <ComboBox HorizontalAlignment="Stretch"
-                              Margin="0,2,0,0"
-                              ItemsSource="{x:Bind After.Choices}"
-                              DisplayMemberPath="Label"
-                              AutomationProperties.Name="{x:Bind After.ChoiceLabel}"
-                              SelectedItem="{x:Bind After.SelectedChoice, Mode=TwoWay}"
-                              Visibility="{x:Bind After.HasChoices, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    <ItemsControl Margin="0,2,0,0"
+                                  ItemsSource="{x:Bind After.Options}"
+                                  AutomationProperties.Name="{x:Bind After.ChoiceLabel}"
+                                  Visibility="{x:Bind After.HasChoices, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="health:ReplaceChoiceOption">
+                                <RadioButton MinWidth="0"
+                                             MinHeight="28"
+                                             GroupName="{x:Bind GroupName}"
+                                             IsChecked="{x:Bind IsSelected, Mode=TwoWay}"
+                                             ToolTipService.ToolTip="{x:Bind Label}">
+                                    <TextBlock Text="{x:Bind Label}"
+                                               TextTrimming="CharacterEllipsis" />
+                                </RadioButton>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
                 </StackPanel>
                 <TextBlock Grid.Column="6"
                            Text="{x:Bind After.Quality}"

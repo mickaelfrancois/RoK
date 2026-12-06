@@ -3879,7 +3879,7 @@
     <value>Бітрейт нижчий за поточну композицію</value>
   </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
-    <value>Жодного: залишити поточну композицію</value>
+    <value>Залишити поточну доріжку</value>
   </data>
   <data name="replaceAlbumChoiceLabel" xml:space="preserve">
     <value>Файл рипу для «{0}»</value>
