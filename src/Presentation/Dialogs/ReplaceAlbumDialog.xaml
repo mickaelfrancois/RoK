@@ -160,6 +160,18 @@
                 </StackPanel>
                 <TextBlock Text="{x:Bind ViewModel.QualityText, Mode=OneWay}"
                            TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal"
+                            Spacing="12"
+                            Visibility="{x:Bind ViewModel.HasCoverChoice, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <CheckBox MinWidth="0"
+                              VerticalAlignment="Center"
+                              Content="{x:Bind ViewModel.CoverReplaceText}"
+                              IsChecked="{x:Bind ViewModel.CopyCover, Mode=TwoWay}" />
+                    <TextBlock Text="{x:Bind ViewModel.CoverText, Mode=OneWay}"
+                               VerticalAlignment="Center"
+                               Style="{StaticResource CaptionTextBlockStyle}"
+                               Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                </StackPanel>
             </StackPanel>
         </Border>
 

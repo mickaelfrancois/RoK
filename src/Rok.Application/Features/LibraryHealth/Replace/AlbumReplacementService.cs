@@ -1,4 +1,5 @@
 using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Player;
 
@@ -12,6 +13,8 @@ namespace Rok.Application.Features.LibraryHealth.Replace;
 public sealed class AlbumReplacementService(
     IAlbumReplacementRepository repository,
     IRipFolderReader ripReader,
+    ICoverReader coverReader,
+    IAlbumPicture albumPicture,
     AlbumReplacementRunner runner,
     IFolderResolver folderResolver,
     IAppOptions options,
@@ -39,13 +42,17 @@ public sealed class AlbumReplacementService(
             return Result<AlbumReplacementPreview>.Fail(built.Errors);
 
         ReplaceAlbumPlan plan = built.Value.Plan;
+        CoverChoice? cover = await GetCoverChoiceAsync(ripFolder, plan.TargetFolder, cancellationToken);
 
         return Result<AlbumReplacementPreview>.Ok(new AlbumReplacementPreview(
             plan,
             built.Value.Rips,
             built.Value.Key,
             BitrateOf(plan.Album!.Tracks.Select(t => t.Bitrate)),
-            BitrateOf(AfterBitrates(plan))));
+            BitrateOf(AfterBitrates(plan)))
+        {
+            Cover = cover
+        });
     }
 
     /// <summary>Replaces the album. The plan is rebuilt first and must match the one the user confirmed.</summary>
@@ -53,6 +60,7 @@ public sealed class AlbumReplacementService(
     /// <param name="ripFolder">Folder of the rip.</param>
     /// <param name="forcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
     /// <param name="albumName">Album name the user chose, <c>null</c> to take the rip's name. Not part of the confirmed key.</param>
+    /// <param name="copyCover">Whether the rip cover replaces the album cover. Not part of the confirmed key.</param>
     /// <param name="confirmedKey">The <see cref="AlbumReplacementPreview.PlanKey"/> the user confirmed.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task<Result<AlbumReplacementOutcome>> ApplyAsync(
@@ -60,6 +68,7 @@ public sealed class AlbumReplacementService(
         string ripFolder,
         IReadOnlyDictionary<long, string?> forcedPairings,
         string? albumName,
+        bool copyCover,
         string confirmedKey,
         CancellationToken cancellationToken)
     {
@@ -71,7 +80,7 @@ public sealed class AlbumReplacementService(
             if (import.UpdateInProgress || !libraryWriteGate.TryEnter(out lease))
                 return Result<AlbumReplacementOutcome>.Fail(new ConflictError("album.replace.busy", "A library import or another change is running."));
 
-            result = await ApplyLockedAsync(albumId, ripFolder, forcedPairings, albumName, confirmedKey, cancellationToken);
+            result = await ApplyLockedAsync(albumId, ripFolder, forcedPairings, albumName, copyCover, confirmedKey, cancellationToken);
         }
         finally
         {
@@ -89,6 +98,7 @@ public sealed class AlbumReplacementService(
         string ripFolder,
         IReadOnlyDictionary<long, string?> forcedPairings,
         string? albumName,
+        bool copyCover,
         string confirmedKey,
         CancellationToken cancellationToken)
     {
@@ -104,6 +114,9 @@ public sealed class AlbumReplacementService(
 
         if (!string.Equals(built.Value.Key, confirmedKey, StringComparison.Ordinal))
             return Result<AlbumReplacementOutcome>.Fail(new ConflictError("album.replace.plan_changed", $"The replacement of album {albumId} changed since the confirmation."));
+
+        if (copyCover && plan.TargetFolder.Length > 0 && await coverReader.FindRipCoverAsync(ripFolder, cancellationToken) is { } ripCover)
+            plan = plan with { Cover = new CoverCopy(ripCover.Path, plan.TargetFolder) };
 
         StopPlaybackWhenInUse(albumId);
 
@@ -149,6 +162,18 @@ public sealed class AlbumReplacementService(
             plan = plan with { Blockers = [.. plan.Blockers, .. extra] };
 
         return Result<Built>.Ok(new Built(plan, content, key));
+    }
+
+    private async Task<CoverChoice?> GetCoverChoiceAsync(string ripFolder, string targetFolder, CancellationToken cancellationToken)
+    {
+        if (targetFolder.Length == 0 || await coverReader.FindRipCoverAsync(ripFolder, cancellationToken) is not { } rip)
+            return null;
+
+        AlbumCover? current = albumPicture.PictureFileExists(targetFolder)
+            ? await coverReader.ReadAsync(albumPicture.GetPictureFile(targetFolder), cancellationToken)
+            : null;
+
+        return new CoverChoice(rip, current);
     }
 
     private async Task<IReadOnlyList<string>> GetLibraryRootsAsync()

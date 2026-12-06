@@ -119,6 +119,7 @@ public static class DependencyInjection
         services.AddScoped<IAlbumMergeRepository, AlbumMergeRepository>();
         services.AddScoped<IAlbumReplacementRepository, AlbumReplacementRepository>();
         services.AddSingleton<IRipFolderReader, RipFolderReader>();
+        services.AddSingleton<ICoverReader, CoverReader>();
         services.AddSingleton<IAlbumReplacementExecutor, AlbumReplacementExecutor>();
         services.AddScoped<IAlbumCompilationRepository, AlbumCompilationRepository>();
         services.AddScoped<ILibraryRepairRepository, LibraryRepairRepository>();

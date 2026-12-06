@@ -49,7 +49,8 @@ public sealed class AlbumReplacementExecutorTests : IDisposable
         Assert.Empty(result.Warnings);
         Assert.True(File.Exists(destination));
         Assert.False(File.Exists(oldFile));
-        Assert.True(File.Exists(ripFile));
+        Assert.False(Directory.Exists(_ripFolder));
+        Assert.True(File.Exists(Path.Combine(_ripFolder + RipFolderMarker.ImportedMarker, Path.GetFileName(ripFile))));
         _recycleBin.Verify(r => r.SendToRecycleBinAsync(oldFile + ".rokold", It.IsAny<CancellationToken>()), Times.Once);
         _repository.Verify(r => r.RecordAsync(plan, It.IsAny<CancellationToken>()), Times.Once);
 
@@ -146,6 +147,66 @@ public sealed class AlbumReplacementExecutorTests : IDisposable
         Assert.True(result.Applied);
         Assert.Equal("old lyrics", await File.ReadAllTextAsync(target));
         Assert.False(File.Exists(oldLyrics));
+    }
+
+    [Fact(DisplayName = "apply_should_copy_the_rip_cover_and_recycle_the_old_one_when_asked")]
+    public async Task ApplyAsync_ShouldCopyTheRipCover_AndRecycleTheOldOne_WhenAsked()
+    {
+        string oldFile = CreateAudio(Path.Combine(_libraryFolder, "old.flac"), AudioFixtureFormat.Flac, "Old title", "Library Artist", GenreName, "Old album");
+        string oldCover = Path.Combine(_libraryFolder, "cover.png");
+        await File.WriteAllTextAsync(oldCover, "old cover");
+        CreateAudio(Path.Combine(_ripFolder, "rip.flac"), AudioFixtureFormat.Flac, "Song", "Rip Artist", "Rock", "Rip album");
+        string ripCover = Path.Combine(_ripFolder, "Folder.JPEG");
+        await File.WriteAllTextAsync(ripCover, "rip cover");
+        ReplaceAlbumPlan plan = await BuildPlanAsync(oldFile) with { Cover = new CoverCopy(ripCover, _libraryFolder) };
+
+        ReplaceAlbumResult result = await _runner.ApplyAsync(plan);
+
+        Assert.True(result.Applied);
+        Assert.Empty(result.Warnings);
+        Assert.Equal("rip cover", await File.ReadAllTextAsync(Path.Combine(_libraryFolder, "cover.jpg")));
+        _recycleBin.Verify(r => r.SendToRecycleBinAsync(oldCover, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact(DisplayName = "apply_should_keep_the_cover_when_the_rip_cover_is_not_asked")]
+    public async Task ApplyAsync_ShouldKeepTheCover_WhenTheRipCoverIsNotAsked()
+    {
+        string oldFile = CreateAudio(Path.Combine(_libraryFolder, "old.flac"), AudioFixtureFormat.Flac, "Old title", "Library Artist", GenreName, "Old album");
+        string oldCover = Path.Combine(_libraryFolder, "cover.jpg");
+        await File.WriteAllTextAsync(oldCover, "old cover");
+        CreateAudio(Path.Combine(_ripFolder, "rip.flac"), AudioFixtureFormat.Flac, "Song", "Rip Artist", "Rock", "Rip album");
+        await File.WriteAllTextAsync(Path.Combine(_ripFolder, "cover.jpg"), "rip cover");
+        ReplaceAlbumPlan plan = await BuildPlanAsync(oldFile);
+
+        ReplaceAlbumResult result = await _runner.ApplyAsync(plan);
+
+        Assert.True(result.Applied);
+        Assert.Equal("old cover", await File.ReadAllTextAsync(oldCover));
+        _recycleBin.Verify(r => r.SendToRecycleBinAsync(oldCover, It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "find_rip_cover_should_prefer_cover_then_folder_then_front")]
+    public async Task FindRipCoverFile_ShouldPreferCoverThenFolderThenFront()
+    {
+        await File.WriteAllTextAsync(Path.Combine(_ripFolder, "front.png"), "front");
+        await File.WriteAllTextAsync(Path.Combine(_ripFolder, "folder.jpg"), "folder");
+        await File.WriteAllTextAsync(Path.Combine(_ripFolder, "back.jpg"), "back");
+
+        string? found = CoverReader.FindRipCoverFile(_ripFolder);
+
+        Assert.Equal(Path.Combine(_ripFolder, "folder.jpg"), found);
+    }
+
+    [Fact(DisplayName = "mark_imported_should_add_a_time_stamp_when_the_name_is_taken")]
+    public void MarkImported_ShouldAddATimeStamp_WhenTheNameIsTaken()
+    {
+        Directory.CreateDirectory(_ripFolder + RipFolderMarker.ImportedMarker);
+
+        string? marked = RipFolderMarker.MarkImported(_ripFolder, new DateTime(2026, 12, 6, 14, 30, 0));
+
+        Assert.Equal(Path.Combine(_tempDir.FullName, "rip 20261206-143000" + RipFolderMarker.ImportedMarker), marked);
+        Assert.True(Directory.Exists(marked));
+        Assert.False(Directory.Exists(_ripFolder));
     }
 
     [Fact(DisplayName = "read_should_list_audio_files_and_report_the_unreadable_ones")]

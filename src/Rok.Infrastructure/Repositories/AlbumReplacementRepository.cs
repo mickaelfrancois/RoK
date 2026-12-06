@@ -30,6 +30,7 @@ public class AlbumReplacementRepository(IDbConnection connection, TimeProvider t
     private const string SelectSiblingNamesSql = "SELECT name FROM albums WHERE id <> @albumId AND artistId = (SELECT artistId FROM albums WHERE id = @albumId)";
     private const string UpdateTrackFileSql = "UPDATE tracks SET musicFile = @musicFile WHERE id = @id";
     private const string UpdateAlbumNameSql = "UPDATE albums SET name = @name, editDate = @now WHERE id = @id";
+    private const string ResetDominantColorSql = "UPDATE albums SET pictureDominantColor = NULL WHERE id = @id";
 
     public async Task<IReadOnlyList<LibraryAlbum>> GetAlbumHeadersAsync(CancellationToken cancellationToken = default)
     {
@@ -95,6 +96,9 @@ public class AlbumReplacementRepository(IDbConnection connection, TimeProvider t
                 if (updated != 1)
                     throw new InvalidOperationException($"Album {plan.Album.Id} not found.");
             }
+
+            if (plan.Album is not null && plan.Cover is not null)
+                await connection.ExecuteAsync(new CommandDefinition(ResetDominantColorSql, new { id = plan.Album.Id }, transaction, cancellationToken: cancellationToken));
 
             transaction.Commit();
         }

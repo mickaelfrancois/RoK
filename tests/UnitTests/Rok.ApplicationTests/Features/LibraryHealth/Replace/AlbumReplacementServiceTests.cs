@@ -1,5 +1,6 @@
 using Moq;
 using Rok.Application.Features.LibraryHealth.Replace;
+using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Player;
 using Rok.Application.Services;
@@ -16,6 +17,8 @@ public class AlbumReplacementServiceTests
 
     private readonly Mock<IAlbumReplacementRepository> _repository = new();
     private readonly Mock<IRipFolderReader> _reader = new();
+    private readonly Mock<ICoverReader> _covers = new();
+    private readonly Mock<IAlbumPicture> _picture = new();
     private readonly Mock<IAlbumReplacementExecutor> _executor = new();
     private readonly Mock<IFolderResolver> _folders = new();
     private readonly Mock<IAppOptions> _options = new();
@@ -65,7 +68,7 @@ public class AlbumReplacementServiceTests
 
         AlbumReplacementRunner runner = new(_executor.Object, _repository.Object);
 
-        _sut = new AlbumReplacementService(_repository.Object, _reader.Object, runner, _folders.Object, _options.Object, _fileSystem.Object, _player.Object, _import.Object, _gate);
+        _sut = new AlbumReplacementService(_repository.Object, _reader.Object, _covers.Object, _picture.Object, runner, _folders.Object, _options.Object, _fileSystem.Object, _player.Object, _import.Object, _gate);
     }
 
     private static LibraryAlbum Album()
@@ -152,7 +155,7 @@ public class AlbumReplacementServiceTests
         _import.SetupGet(i => i.UpdateInProgress).Returns(true);
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveError<ConflictError>().And.HaveErrorWithCode("album.replace.busy");
@@ -172,7 +175,7 @@ public class AlbumReplacementServiceTests
         Result<AlbumReplacementOutcome> result;
 
         using (held)
-            result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+            result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveErrorWithCode("album.replace.busy");
@@ -183,7 +186,7 @@ public class AlbumReplacementServiceTests
     public async Task ApplyAsync_StaleKey_ReturnsPlanChanged()
     {
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, "stale", CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, "stale", CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveError<ConflictError>().And.HaveErrorWithCode("album.replace.plan_changed");
@@ -198,7 +201,7 @@ public class AlbumReplacementServiceTests
         _repository.Setup(r => r.GetAlbumAsync(AlbumId, It.IsAny<CancellationToken>())).ReturnsAsync(Album() with { HasPendingTagWrites = true });
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, "any", CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, "any", CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveErrorWithCode("album.replace.blocked");
@@ -218,7 +221,7 @@ public class AlbumReplacementServiceTests
         string key = await ConfirmedKeyAsync(forced);
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, forced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, forced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -235,7 +238,7 @@ public class AlbumReplacementServiceTests
         _repository.Setup(r => r.IsAlbumNameTakenAsync(AlbumId, "Chosen", It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, "Chosen", key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, "Chosen", false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveErrorWithCode("album.replace.blocked");
@@ -251,7 +254,7 @@ public class AlbumReplacementServiceTests
         string key = await ConfirmedKeyAsync();
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, "Album", key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, "Album", false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -268,7 +271,7 @@ public class AlbumReplacementServiceTests
         _player.SetupGet(p => p.CurrentTrack).Returns(InAlbum(AlbumId));
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -285,7 +288,7 @@ public class AlbumReplacementServiceTests
         _player.Setup(p => p.GetQueue()).Returns([InAlbum(AlbumId)]);
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -302,7 +305,7 @@ public class AlbumReplacementServiceTests
         _player.Setup(p => p.GetQueue()).Returns([InAlbum(2)]);
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -316,7 +319,7 @@ public class AlbumReplacementServiceTests
         string key = await ConfirmedKeyAsync();
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -337,7 +340,7 @@ public class AlbumReplacementServiceTests
             .ThrowsAsync(new IOException("disk full"));
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveError<OperationError>().And.HaveErrorWithCode("album.replace.failed");
@@ -355,7 +358,7 @@ public class AlbumReplacementServiceTests
             .ThrowsAsync(new IOException("recycle bin unavailable"));
 
         // Act
-        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, key, CancellationToken.None);
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, false, key, CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -363,5 +366,72 @@ public class AlbumReplacementServiceTests
         Assert.Contains("recycle bin unavailable", Assert.Single(result.Value.Warnings));
         Assert.DoesNotContain("rollback", _calls);
         _import.Verify(i => i.Start(0), Times.Once);
+    }
+
+    [Fact(DisplayName = "preview_offers_the_rip_cover_with_the_size_of_the_current_one")]
+    public async Task PreviewAsync_RipHasCover_ReturnsTheCoverChoice()
+    {
+        // Arrange
+        AlbumCover rip = new($"{RipFolder}\\cover.jpg", 1200, 1200);
+        AlbumCover current = new($"{Folder}\\cover.jpg", 2000, 2000);
+        _covers.Setup(c => c.FindRipCoverAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(rip);
+        _picture.Setup(p => p.PictureFileExists(Folder)).Returns(true);
+        _picture.Setup(p => p.GetPictureFile(Folder)).Returns(current.Path);
+        _covers.Setup(c => c.ReadAsync(current.Path, It.IsAny<CancellationToken>())).ReturnsAsync(current);
+
+        // Act
+        Result<AlbumReplacementPreview> result = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, null, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(new CoverChoice(rip, current), result.Value.Cover);
+        Assert.False(result.Value.Cover!.RipIsLarger);
+    }
+
+    [Fact(DisplayName = "preview_without_a_rip_cover_offers_no_cover_choice")]
+    public async Task PreviewAsync_NoRipCover_ReturnsNoCoverChoice()
+    {
+        // Act
+        Result<AlbumReplacementPreview> result = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, null, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Null(result.Value.Cover);
+    }
+
+    [Theory(DisplayName = "apply_copies_the_rip_cover_only_when_asked")]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task ApplyAsync_CopyCover_SetsTheCoverOfThePlan(bool copyCover)
+    {
+        // Arrange
+        AlbumCover rip = new($"{RipFolder}\\cover.jpg", 1200, 1200);
+        _covers.Setup(c => c.FindRipCoverAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(rip);
+        string key = await ConfirmedKeyAsync();
+
+        // Act
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, null, copyCover, key, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(copyCover ? new CoverCopy(rip.Path, Folder) : null, _executedPlan!.Cover);
+    }
+
+    [Theory(DisplayName = "rip_cover_is_offered_by_default_when_the_album_has_none_or_a_smaller_one")]
+    [InlineData(0, true)]
+    [InlineData(600, true)]
+    [InlineData(1200, false)]
+    [InlineData(2000, false)]
+    public void CoverChoice_RipIsLarger_ComparesThePixels(int currentSide, bool expected)
+    {
+        // Arrange
+        AlbumCover rip = new("rip.jpg", 1200, 1200);
+        AlbumCover? current = currentSide == 0 ? null : new AlbumCover("cover.jpg", currentSide, currentSide);
+
+        // Act
+        bool larger = new CoverChoice(rip, current).RipIsLarger;
+
+        // Assert
+        Assert.Equal(expected, larger);
     }
 }

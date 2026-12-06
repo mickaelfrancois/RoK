@@ -30,6 +30,15 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Option that keeps the current album name.</summary>
     public const string KeepName = "replaceAlbumKeepName";
 
+    /// <summary>Check box that replaces the album cover by the rip cover.</summary>
+    public const string CoverReplace = "replaceAlbumCoverReplace";
+
+    /// <summary>Cover sizes; {0} is the size of the rip cover, {1} the size of the current cover.</summary>
+    public const string CoverSizes = "replaceAlbumCoverSizes";
+
+    /// <summary>Size shown when the album has no cover.</summary>
+    public const string CoverNone = "replaceAlbumCoverNone";
+
     /// <summary>Artist line; {0} is the artist.</summary>
     public const string Artist = "replaceAlbumArtist";
 
@@ -183,6 +192,9 @@ public static class ReplaceAlbumTextKeys
         NameCurrent,
         NameRip,
         KeepName,
+        CoverReplace,
+        CoverSizes,
+        CoverNone,
         Artist,
         Genre,
         Quality,
