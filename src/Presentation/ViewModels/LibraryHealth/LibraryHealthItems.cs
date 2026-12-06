@@ -1,3 +1,4 @@
+using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Features.LibraryHealth;
@@ -188,7 +189,7 @@ public sealed class LowQualityAlbumItem
         if (string.IsNullOrWhiteSpace(folder))
             return;
 
-        await actions.SaveLastReplaceAlbumFolderAsync(folder);
+        await actions.SaveLastReplaceAlbumFolderAsync(Path.GetDirectoryName(folder) ?? folder);
 
         var title = replaceTexts.Format(ReplaceAlbumTextKeys.Title, albumName);
         var closeText = replaceTexts.Get(ReplaceAlbumTextKeys.Close);

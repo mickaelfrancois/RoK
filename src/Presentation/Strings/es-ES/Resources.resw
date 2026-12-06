@@ -3760,6 +3760,15 @@
   <data name="replaceAlbumKeepName" xml:space="preserve">
     <value>Mantener este nombre</value>
   </data>
+  <data name="replaceAlbumCoverReplace" xml:space="preserve">
+    <value>Sustituir la portada por la del rip</value>
+  </data>
+  <data name="replaceAlbumCoverSizes" xml:space="preserve">
+    <value>Rip: {0} · actual: {1}</value>
+  </data>
+  <data name="replaceAlbumCoverNone" xml:space="preserve">
+    <value>ninguna</value>
+  </data>
   <data name="replaceAlbumArtist" xml:space="preserve">
     <value>Artista: {0} (sin cambios)</value>
   </data>

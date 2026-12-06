@@ -58,7 +58,7 @@ public class LowQualityAlbumItemReplaceTests
         Assert.Equal(expected, item.ReplaceCommand.CanExecute(null));
     }
 
-    [Fact(DisplayName = "replace_flow_offers_the_last_folder_then_remembers_the_new_one")]
+    [Fact(DisplayName = "replace_flow_offers_the_last_folder_then_remembers_the_parent_of_the_new_one")]
     public async Task ReplaceCommand_OffersLastFolderThenSavesTheChosenOne()
     {
         _actions
@@ -69,7 +69,7 @@ public class LowQualityAlbumItemReplaceTests
         await item.ReplaceCommand.ExecuteAsync(null);
 
         _actions.Verify(a => a.PickRipFolderAsync(LastFolder), Times.Once);
-        _actions.Verify(a => a.SaveLastReplaceAlbumFolderAsync(NewFolder), Times.Once);
+        _actions.Verify(a => a.SaveLastReplaceAlbumFolderAsync("D:\\Rips"), Times.Once);
         _actions.Verify(a => a.ShowMessageAsync(It.IsAny<string>(), "replaceAlbumErrorNotFound", It.IsAny<string>()), Times.Once);
         _actions.Verify(a => a.ShowReplaceAlbumDialogAsync(It.IsAny<ReplaceAlbumDialogViewModel>()), Times.Never);
     }
@@ -103,7 +103,7 @@ public class LowQualityAlbumItemReplaceTests
     {
         SetupPreview();
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>(), It.IsAny<string>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
         _actions
             .Setup(a => a.ShowReplaceAlbumDialogAsync(It.IsAny<ReplaceAlbumDialogViewModel>()))

@@ -11,7 +11,11 @@ public sealed record BitrateRange(long MinKbps, long MaxKbps);
 /// <param name="PlanKey">Key of the plan with the rip's own album name; the apply must give it back.</param>
 /// <param name="Before">Bitrates of the album tracks now.</param>
 /// <param name="After">Bitrates of the album tracks after the replacement.</param>
-public sealed record AlbumReplacementPreview(ReplaceAlbumPlan Plan, RipFolderContent Rips, string PlanKey, BitrateRange Before, BitrateRange After);
+public sealed record AlbumReplacementPreview(ReplaceAlbumPlan Plan, RipFolderContent Rips, string PlanKey, BitrateRange Before, BitrateRange After)
+{
+    /// <summary>Gets the rip cover and the current one; <see langword="null"/> when the rip folder has no readable cover.</summary>
+    public CoverChoice? Cover { get; init; }
+}
 
 /// <summary>Outcome of a replacement that was applied.</summary>
 /// <param name="Applied">Whether the files and the database were changed.</param>

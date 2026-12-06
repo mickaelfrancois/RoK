@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
 using Rok.Application.Features.LibraryHealth.Replace;
@@ -138,6 +139,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     private RipFolderContent? _rips;
     private AlbumReplacementPreview? _preview;
     private IReadOnlyList<ReplaceBlocker> _planBlockers = [];
+    private bool _coverShown;
 
     /// <summary>Creates the view model.</summary>
     /// <param name="actions">The actions that preview and apply the replacement.</param>
@@ -167,6 +169,18 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     /// <summary>Gets or sets whether the album keeps its current name.</summary>
     [ObservableProperty]
     public partial bool KeepCurrentName { get; set; }
+
+    /// <summary>Gets whether the rip folder has a cover, so the user can choose to copy it.</summary>
+    [ObservableProperty]
+    public partial bool HasCoverChoice { get; set; }
+
+    /// <summary>Gets or sets whether the rip cover replaces the album cover; checked at first when the rip cover file is lighter.</summary>
+    [ObservableProperty]
+    public partial bool CopyCover { get; set; }
+
+    /// <summary>Gets the sizes of the rip cover and of the current cover.</summary>
+    [ObservableProperty]
+    public partial string CoverText { get; set; } = string.Empty;
 
     /// <summary>Gets the artist line: the artist does not change.</summary>
     [ObservableProperty]
@@ -231,6 +245,8 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     public string BusyText => _texts.Get(ReplaceAlbumTextKeys.Busy);
 
     public string KeepNameText => _texts.Get(ReplaceAlbumTextKeys.KeepName);
+
+    public string CoverReplaceText => _texts.Get(ReplaceAlbumTextKeys.CoverReplace);
 
     public string CurrentNameText => _texts.Format(ReplaceAlbumTextKeys.NameCurrent, CurrentName);
 
@@ -334,7 +350,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         try
         {
             var name = KeepCurrentName && HasNameChoice ? CurrentName : null;
-            var result = await _actions.ReplaceAlbumAsync(_albumId, _ripFolder, new Dictionary<long, string?>(_forced), name, preview.PlanKey);
+            var result = await _actions.ReplaceAlbumAsync(_albumId, _ripFolder, new Dictionary<long, string?>(_forced), name, CopyCover && HasCoverChoice, preview.PlanKey);
 
             if (result.Outcome is not { } outcome)
             {
@@ -374,6 +390,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
         RipName = plan.RipAlbumName;
         HasNameChoice = plan.AlbumNameDiffers;
+        ShowCover(preview.Cover);
         QualityText = _texts.Format(ReplaceAlbumTextKeys.Quality, _texts.Bitrate(preview.Before), _texts.Bitrate(preview.After));
         NoticeText = _texts.Format(
             ReplaceAlbumTextKeys.Notice,
@@ -395,6 +412,24 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
         Blockers = [.. _planBlockers.Where(blocker => !(keepName && blocker.Kind == EReplaceBlocker.AlbumNameTaken)).Select(_texts.Blocker)];
     }
+
+    private void ShowCover(CoverChoice? cover)
+    {
+        HasCoverChoice = cover is not null;
+
+        if (cover is null)
+            return;
+
+        var current = cover.Current is { } now ? Size(now) : _texts.Get(ReplaceAlbumTextKeys.CoverNone);
+        CoverText = _texts.Format(ReplaceAlbumTextKeys.CoverSizes, Size(cover.Rip), current);
+
+        if (!_coverShown)
+            CopyCover = cover.RipIsLighter;
+
+        _coverShown = true;
+    }
+
+    private string Size(AlbumCover cover) => string.Create(CultureInfo.InvariantCulture, $"{cover.Width}×{cover.Height}, ") + _texts.Size(cover.Bytes);
 
     private List<ReplaceCheck> BuildChecks(int trackCount, int ripCount)
     {

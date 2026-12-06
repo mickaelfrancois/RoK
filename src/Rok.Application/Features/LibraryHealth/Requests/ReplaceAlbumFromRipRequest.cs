@@ -11,9 +11,11 @@ namespace Rok.Application.Features.LibraryHealth.Requests;
 /// <param name="ForcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
 /// <param name="AlbumName">Album name the user chose, null to take the rip's name.</param>
 /// <param name="ConfirmedKey">Plan key shown to the user in the preview.</param>
+/// <param name="CopyCover">Whether the rip cover replaces the album cover.</param>
 public sealed record ReplaceAlbumFromRipRequest(
     long AlbumId,
     string RipFolder,
     IReadOnlyDictionary<long, string?> ForcedPairings,
     string? AlbumName,
-    string ConfirmedKey) : IRequest<Result<AlbumReplacementOutcome>>;
+    string ConfirmedKey,
+    bool CopyCover = false) : IRequest<Result<AlbumReplacementOutcome>>;

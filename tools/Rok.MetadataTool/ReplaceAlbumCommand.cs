@@ -18,7 +18,6 @@ internal static class ReplaceAlbumCommand
     private const int ExitSuccess = 0;
     private const int ExitError = 1;
     private const int ExitRokOpen = 2;
-    private const string ImportedMarker = " [imported]";
     private const string CaptureInProgressMarker = ".amzcap-capture-en-cours";
 
     public static async Task<int> RunAsync(string[] args)
@@ -164,12 +163,7 @@ internal static class ReplaceAlbumCommand
             if (result.Applied)
             {
                 applied++;
-                Console.WriteLine("   APPLIED");
-
-                string? marked = MarkImported(ripFolder);
-                Console.WriteLine(marked is null
-                    ? "   WARNING: could not rename the rip folder; move it away or the next run will see it again"
-                    : $"   Rip folder renamed: {Path.GetFileName(marked)}");
+                Console.WriteLine($"   APPLIED (rip folder renamed with '{RipFolderMarker.ImportedMarker}')");
             }
             else
             {
@@ -240,46 +234,15 @@ internal static class ReplaceAlbumCommand
     {
         return Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories)
             .Prepend(root)
-            .Where(folder => !IsImported(root, folder) && Directory.EnumerateFiles(folder).Any(RipFolderReader.IsAudio))
+            .Where(folder => !RipFolderMarker.IsImported(root, folder) && Directory.EnumerateFiles(folder).Any(RipFolderReader.IsAudio))
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
 
-    /// <summary>A folder already applied, or inside one: its name ends with <see cref="ImportedMarker"/>.</summary>
-    private static bool IsImported(string root, string folder)
-    {
-        return Path.GetRelativePath(root, folder)
-            .Split(Path.DirectorySeparatorChar)
-            .Any(segment => segment.EndsWith(ImportedMarker, StringComparison.OrdinalIgnoreCase));
-    }
 
     /// <summary>The ripper drops <see cref="CaptureInProgressMarker"/> next to the audio files while it writes the album.</summary>
     private static bool IsCaptureInProgress(string folder) => File.Exists(Path.Combine(folder, CaptureInProgressMarker));
 
-    /// <summary>Renames an applied rip folder with <see cref="ImportedMarker"/>; returns the new path, or <c>null</c> when it fails.</summary>
-    private static string? MarkImported(string folder)
-    {
-        string parent = Path.GetDirectoryName(folder.TrimEnd(Path.DirectorySeparatorChar))!;
-        string name = Path.GetFileName(folder.TrimEnd(Path.DirectorySeparatorChar));
-        string target = Path.Combine(parent, name + ImportedMarker);
-
-        if (Directory.Exists(target))
-            target = Path.Combine(parent, $"{name} {DateTime.Now:yyyyMMdd-HHmmss}{ImportedMarker}");
-
-        try
-        {
-            Directory.Move(folder, target);
-            return target;
-        }
-        catch (IOException)
-        {
-            return null;
-        }
-        catch (UnauthorizedAccessException)
-        {
-            return null;
-        }
-    }
 
     private static void PrintPlan(ReplaceAlbumPlan plan)
     {

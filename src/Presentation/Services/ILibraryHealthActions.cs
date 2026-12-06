@@ -175,9 +175,10 @@ public interface ILibraryHealthActions
     /// <param name="ripFolder">The folder of the rip.</param>
     /// <param name="forcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
     /// <param name="albumName">The album name the user chose, <see langword="null"/> to take the rip's name.</param>
+    /// <param name="copyCover">Whether the rip cover replaces the album cover.</param>
     /// <param name="confirmedKey">The plan key of the preview the user confirmed.</param>
     /// <returns>What was done, or the code of the refusal.</returns>
-    Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, string confirmedKey);
+    Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, bool copyCover, string confirmedKey);
 
     /// <summary>Shows the dialog that replaces an album by a rip; the import button runs the replacement through the view model.</summary>
     /// <param name="viewModel">The view model of the dialog, already loaded.</param>

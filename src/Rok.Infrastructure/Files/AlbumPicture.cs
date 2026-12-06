@@ -7,7 +7,8 @@ public class AlbumPicture(IFileSystem _fileSystem) : IAlbumPicture
 {
     public const string KCompilationFolderName = "Compilations";
 
-    private readonly string[] _files = { "cover.jpg", "cover.png", "cover.webp" };
+    /// <summary>Names of the album cover file, in the order Rok looks for them.</summary>
+    public static readonly IReadOnlyList<string> FileNames = ["cover.jpg", "cover.png", "cover.webp"];
 
     public bool PictureFileExists(string albumPath)
     {
@@ -20,14 +21,14 @@ public class AlbumPicture(IFileSystem _fileSystem) : IAlbumPicture
     {
         Guard.NotNullOrEmpty(albumPath);
 
-        for (int i = 0; i < _files.Length; i++)
+        for (int i = 0; i < FileNames.Count; i++)
         {
-            string path = Path.Join(albumPath, _files[i]);
+            string path = Path.Join(albumPath, FileNames[i]);
 
             if (_fileSystem.FileExists(path))
                 return path;
         }
 
-        return Path.Join(albumPath, _files[0]);
+        return Path.Join(albumPath, FileNames[0]);
     }
 }

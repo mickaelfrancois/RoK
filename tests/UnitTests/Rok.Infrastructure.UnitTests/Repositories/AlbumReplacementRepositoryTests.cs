@@ -132,6 +132,28 @@ public class AlbumReplacementRepositoryTests
         Assert.Null(fixture.Connection.ExecuteScalar<string>("SELECT editDate FROM Albums WHERE id = 1"));
     }
 
+    [Theory(DisplayName = "record_clears_the_dominant_color_only_when_the_rip_cover_is_copied")]
+    [InlineData(true, null)]
+    [InlineData(false, 42L)]
+    public async Task RecordAsync_CoverCopied_ClearsTheDominantColor(bool copyCover, long? expected)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        AlbumReplacementRepository repo = CreateRepository(fixture);
+        fixture.Connection.Execute("UPDATE Albums SET pictureDominantColor = 42 WHERE id = 1");
+        LibraryAlbum album = (await repo.GetAlbumAsync(1))!;
+        ReplaceAlbumPlan plan = CreatePlan(album, album.Name, Replace(album.Tracks[0], "/lib/new.flac")) with
+        {
+            Cover = copyCover ? new CoverCopy("/rip/cover.jpg", "/lib") : null
+        };
+
+        // Act
+        await repo.RecordAsync(plan);
+
+        // Assert
+        Assert.Equal(expected, fixture.Connection.ExecuteScalar<long?>("SELECT pictureDominantColor FROM Albums WHERE id = 1"));
+    }
+
     [Fact(DisplayName = "record_rolls_back_everything_when_a_track_is_missing")]
     public async Task RecordAsync_MissingTrack_ThrowsAndRollsBack()
     {

@@ -159,6 +159,9 @@ public sealed record ReplaceAlbumPlan(
     /// <summary>Ripped files the user chose not to copy: they are neither replacements nor additions.</summary>
     public IReadOnlyList<RipFile> ExcludedRips { get; init; } = [];
 
+    /// <summary>Rip cover to copy into the album folder; <see langword="null"/> keeps the current cover.</summary>
+    public CoverCopy? Cover { get; init; }
+
     /// <summary>Pairings the user should check.</summary>
     public IReadOnlyList<PairingReview> Reviews { get; init; } = [];
 

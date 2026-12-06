@@ -6,6 +6,6 @@ public sealed class ReplaceAlbumFromRipRequestHandler(AlbumReplacementService se
 {
     public Task<Result<AlbumReplacementOutcome>> Handle(ReplaceAlbumFromRipRequest request, CancellationToken cancellationToken)
     {
-        return service.ApplyAsync(request.AlbumId, request.RipFolder, request.ForcedPairings, request.AlbumName, request.ConfirmedKey, cancellationToken);
+        return service.ApplyAsync(request.AlbumId, request.RipFolder, request.ForcedPairings, request.AlbumName, request.CopyCover, request.ConfirmedKey, cancellationToken);
     }
 }

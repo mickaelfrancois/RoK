@@ -691,11 +691,11 @@ public class LibraryHealthActions(
         }
     }
 
-    public async Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, string confirmedKey)
+    public async Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, bool copyCover, string confirmedKey)
     {
         try
         {
-            Result<AlbumReplacementOutcome> result = await mediator.Send(new ReplaceAlbumFromRipRequest(albumId, ripFolder, forcedPairings, albumName, confirmedKey));
+            Result<AlbumReplacementOutcome> result = await mediator.Send(new ReplaceAlbumFromRipRequest(albumId, ripFolder, forcedPairings, albumName, confirmedKey, copyCover));
 
             if (result.IsFailure)
             {

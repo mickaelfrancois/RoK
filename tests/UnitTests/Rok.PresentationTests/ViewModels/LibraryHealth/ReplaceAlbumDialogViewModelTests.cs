@@ -187,7 +187,7 @@ public class ReplaceAlbumDialogViewModelTests
         var rips = new[] { RipOf("Intro", 1, 100, album: "Album (Remaster)") };
         SetupPreview(album, rips);
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, ["warning"]), null, null));
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync(10, RipFolder);
@@ -199,8 +199,79 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.True(viewModel.HasNameChoice);
         Assert.Equal(["warning"], viewModel.Outcome!.Warnings);
         _actions.Verify(
-            a => a.ReplaceAlbumAsync(10, RipFolder, It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 0), "Album", Preview(album, rips).PlanKey),
+            a => a.ReplaceAlbumAsync(10, RipFolder, It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 0), "Album", false, Preview(album, rips).PlanKey),
             Times.Once);
+    }
+
+    private void SetupPreviewWithCover(LibraryAlbum album, IReadOnlyList<RipFile> rips, CoverChoice cover)
+    {
+        _actions
+            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>()))
+            .ReturnsAsync((long _, string _, IReadOnlyDictionary<long, string?> forced, RipFolderContent? _) =>
+                new AlbumReplacementPreviewResult(Preview(album, rips, forced) with { Cover = cover }, null, null));
+    }
+
+    [Theory(DisplayName = "cover_choice_is_checked_at_first_only_when_the_rip_cover_file_is_lighter")]
+    [InlineData(1_048_576, true, "1200×1200, libraryHealthSizeMb|2000×2000, libraryHealthSizeMb")]
+    [InlineData(262_144, false, "1200×1200, libraryHealthSizeMb|2000×2000, libraryHealthSizeMb")]
+    [InlineData(0, true, "1200×1200, libraryHealthSizeMb|replaceAlbumCoverNone")]
+    public async Task LoadAsync_RipCover_ChecksTheCopyWhenLighter(long currentBytes, bool expected, string expectedText)
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString("replaceAlbumCoverSizes")).Returns("{0}|{1}");
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
+        var current = currentBytes == 0 ? null : new AlbumCover("cover.jpg", 2000, 2000, currentBytes);
+        SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 1200, 1200, 524_288), current));
+        var viewModel = CreateViewModel();
+
+        // Act
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Assert
+        Assert.True(viewModel.HasCoverChoice);
+        Assert.Equal(expected, viewModel.CopyCover);
+        Assert.Equal(expectedText, viewModel.CoverText);
+    }
+
+    [Fact(DisplayName = "import_copies_the_rip_cover_when_the_user_checks_it")]
+    public async Task ImportAsync_CoverChecked_AsksToCopyTheCover()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
+        SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 600, 600, 900_000), new AlbumCover("cover.jpg", 2000, 2000, 300_000)));
+        _actions
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
+            .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+        viewModel.CopyCover = true;
+
+        // Act
+        await viewModel.ImportAsync();
+
+        // Assert
+        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), true, It.IsAny<string>()), Times.Once);
+    }
+
+    [Fact(DisplayName = "rip_without_cover_offers_no_cover_choice_and_copies_nothing")]
+    public async Task ImportAsync_NoRipCover_CopiesNothing()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100)]);
+        _actions
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
+            .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+        viewModel.CopyCover = true;
+
+        // Act
+        await viewModel.ImportAsync();
+
+        // Assert
+        Assert.False(viewModel.HasCoverChoice);
+        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), false, It.IsAny<string>()), Times.Once);
     }
 
     [Fact(DisplayName = "import_takes_the_rip_name_when_the_user_does_not_keep_the_current_one")]
@@ -209,7 +280,7 @@ public class ReplaceAlbumDialogViewModelTests
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
         SetupPreview(album, [RipOf("Intro", 1, 100)]);
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(null, "album.replace.plan_changed", null));
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync(10, RipFolder);
@@ -219,7 +290,7 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.False(imported);
         Assert.Equal("replaceAlbumErrorPlanChanged", viewModel.ErrorText);
         Assert.Null(viewModel.Outcome);
-        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<string>()), Times.Once);
+        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>(), It.IsAny<string>()), Times.Once);
     }
 
     [Fact(DisplayName = "keeping_the_current_name_lifts_the_name_taken_blocker_of_the_rip_name")]

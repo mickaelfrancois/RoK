@@ -1,6 +1,7 @@
 using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Interfaces;
 using Rok.Application.Tag;
+using Rok.Infrastructure.Files;
 using Rok.Shared.Extensions;
 
 namespace Rok.Infrastructure.LibraryHealth;
@@ -72,6 +73,9 @@ public sealed class AlbumReplacementExecutor(ITagService tagService, IRecycleBin
                 Try(warnings, $"write the album tag of kept file '{track.MusicFile}' (Rok would split the album on rescan: fix the tag)", () => WriteAlbumTag(track.MusicFile, plan.NewAlbumName, now));
         }
 
+        if (plan.Cover is { } cover)
+            await ReplaceCoverAsync(cover, warnings, cancellationToken).ConfigureAwait(false);
+
         foreach ((string original, string aside) in placement.MovedAside)
         {
             RecycleResult result = await recycleBin.SendToRecycleBinAsync(aside, cancellationToken).ConfigureAwait(false);
@@ -79,6 +83,9 @@ public sealed class AlbumReplacementExecutor(ITagService tagService, IRecycleBin
             if (!result.Succeeded)
                 warnings.Add($"old file '{aside}' could not go to the Recycle Bin (code {result.ErrorCode}): delete it by hand, it was '{Path.GetFileName(original)}'");
         }
+
+        if (RipFolderMarker.MarkImported(plan.RipFolder, time.GetLocalNow().DateTime) is null)
+            warnings.Add($"rip folder '{plan.RipFolder}' could not be renamed with '{RipFolderMarker.ImportedMarker}': move it away or it will be offered again");
 
         return warnings;
     }
@@ -236,6 +243,36 @@ public sealed class AlbumReplacementExecutor(ITagService tagService, IRecycleBin
             else
                 Try(warnings, $"copy lyrics '{ripSidecar}'", () => File.Copy(ripSidecar, target));
         }
+    }
+
+    private async Task ReplaceCoverAsync(CoverCopy cover, List<string> warnings, CancellationToken cancellationToken)
+    {
+        if (!File.Exists(cover.RipPath))
+        {
+            warnings.Add($"rip cover '{cover.RipPath}' is gone: the album keeps its cover");
+            return;
+        }
+
+        foreach (string name in AlbumPicture.FileNames)
+        {
+            string old = Path.Combine(cover.TargetFolder, name);
+
+            if (!File.Exists(old))
+                continue;
+
+            RecycleResult result = await recycleBin.SendToRecycleBinAsync(old, cancellationToken).ConfigureAwait(false);
+
+            if (!result.Succeeded)
+            {
+                warnings.Add($"old cover '{old}' could not go to the Recycle Bin (code {result.ErrorCode}): the rip cover was not copied");
+                return;
+            }
+        }
+
+        string extension = Path.GetExtension(cover.RipPath).ToLowerInvariant();
+        string target = Path.Combine(cover.TargetFolder, "cover" + (extension == ".jpeg" ? ".jpg" : extension));
+
+        Try(warnings, $"copy the rip cover '{cover.RipPath}'", () => File.Copy(cover.RipPath, target));
     }
 
     private static List<string> RollbackCore(ReplacementPlacement placement)

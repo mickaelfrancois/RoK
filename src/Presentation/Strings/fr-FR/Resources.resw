@@ -3894,6 +3894,15 @@
   <data name="replaceAlbumKeepName" xml:space="preserve">
     <value>Garder ce nom</value>
   </data>
+  <data name="replaceAlbumCoverReplace" xml:space="preserve">
+    <value>Remplacer la pochette par celle du rip</value>
+  </data>
+  <data name="replaceAlbumCoverSizes" xml:space="preserve">
+    <value>Rip : {0} · actuelle : {1}</value>
+  </data>
+  <data name="replaceAlbumCoverNone" xml:space="preserve">
+    <value>aucune</value>
+  </data>
   <data name="replaceAlbumArtist" xml:space="preserve">
     <value>Artiste : {0} (inchangé)</value>
   </data>

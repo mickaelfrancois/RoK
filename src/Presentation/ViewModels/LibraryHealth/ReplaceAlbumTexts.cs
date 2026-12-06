@@ -20,6 +20,11 @@ public sealed class ReplaceAlbumTexts(LibraryHealthTexts texts)
     /// <returns>The text.</returns>
     public string Format(string key, params object[] arguments) => texts.Format(key, arguments);
 
+    /// <summary>Formats a file size in megabytes.</summary>
+    /// <param name="bytes">The size in bytes.</param>
+    /// <returns>For example "1,5 Mo".</returns>
+    public string Size(long bytes) => texts.Size(bytes);
+
     /// <summary>Gives the label of the state of a row.</summary>
     /// <param name="state">The state.</param>
     /// <returns>The label.</returns>
