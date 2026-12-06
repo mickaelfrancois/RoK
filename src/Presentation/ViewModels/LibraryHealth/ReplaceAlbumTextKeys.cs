@@ -54,9 +54,6 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Column header: title.</summary>
     public const string ColTitle = "replaceAlbumColTitle";
 
-    /// <summary>Column header: file name.</summary>
-    public const string ColFile = "replaceAlbumColFile";
-
     /// <summary>Column header: bitrate and duration.</summary>
     public const string ColQuality = "replaceAlbumColQuality";
 
@@ -111,10 +108,7 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Tooltip of a row whose title changes; {0} is the current title.</summary>
     public const string TitleChanged = "replaceAlbumTitleChanged";
 
-    /// <summary>Header of the section that tells what stays the same.</summary>
-    public const string UnchangedHeader = "replaceAlbumUnchangedHeader";
-
-    /// <summary>Body of the section that tells what stays the same.</summary>
+    /// <summary>What stays the same, appended to the banner.</summary>
     public const string UnchangedBody = "replaceAlbumUnchangedBody";
 
     /// <summary>Banner; {0} is the number of files sent to the Recycle Bin, {1} the number of files copied.</summary>
@@ -197,7 +191,6 @@ public static class ReplaceAlbumTextKeys
         AfterSection,
         ColNumber,
         ColTitle,
-        ColFile,
         ColQuality,
         ColState,
         StateReplaced,
@@ -216,7 +209,6 @@ public static class ReplaceAlbumTextKeys
         CheckToReview,
         CheckWithoutFile,
         TitleChanged,
-        UnchangedHeader,
         UnchangedBody,
         Notice,
         BlockerMultipleFolders,

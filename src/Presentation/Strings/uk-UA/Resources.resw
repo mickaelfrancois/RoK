@@ -3842,9 +3842,6 @@
   <data name="replaceAlbumColTitle" xml:space="preserve">
     <value>Назва</value>
   </data>
-  <data name="replaceAlbumColFile" xml:space="preserve">
-    <value>Файл</value>
-  </data>
   <data name="replaceAlbumColQuality" xml:space="preserve">
     <value>Бітрейт · тривалість</value>
   </data>
@@ -3898,9 +3895,6 @@
   </data>
   <data name="replaceAlbumTitleChanged" xml:space="preserve">
     <value>Поточна назва — «{0}»</value>
-  </data>
-  <data name="replaceAlbumUnchangedHeader" xml:space="preserve">
-    <value>Що не змінюється</value>
   </data>
   <data name="replaceAlbumUnchangedBody" xml:space="preserve">
     <value>Прослуховування, оцінки, плейлисти, виконавець і жанр зберігаються. Композиції зберігають свою ідентичність у Rok.</value>

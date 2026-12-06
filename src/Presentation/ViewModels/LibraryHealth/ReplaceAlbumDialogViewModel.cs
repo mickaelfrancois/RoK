@@ -244,18 +244,9 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
     public string TitleHeader => _texts.Get(ReplaceAlbumTextKeys.ColTitle);
 
-    public string FileHeader => _texts.Get(ReplaceAlbumTextKeys.ColFile);
-
-    /// <summary>Gets the header of the final column, which shows the title above the file name.</summary>
-    public string TitleAndFileHeader => $"{TitleHeader} · {FileHeader}";
-
     public string QualityHeader => _texts.Get(ReplaceAlbumTextKeys.ColQuality);
 
     public string StateHeader => _texts.Get(ReplaceAlbumTextKeys.ColState);
-
-    public string UnchangedHeaderText => _texts.Get(ReplaceAlbumTextKeys.UnchangedHeader);
-
-    public string UnchangedBodyText => _texts.Get(ReplaceAlbumTextKeys.UnchangedBody);
 
     /// <summary>Reads the rip folder and shows what the replacement would do.</summary>
     /// <param name="albumId">The library album.</param>
@@ -387,7 +378,8 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         NoticeText = _texts.Format(
             ReplaceAlbumTextKeys.Notice,
             LibraryHealthTexts.Number(plan.Replacements.Count),
-            LibraryHealthTexts.Number(plan.Replacements.Count + plan.Additions.Count));
+            LibraryHealthTexts.Number(plan.Replacements.Count + plan.Additions.Count))
+            + " " + _texts.Get(ReplaceAlbumTextKeys.UnchangedBody);
         _planBlockers = plan.Blockers;
         RefreshBlockers();
         OnPropertyChanged(nameof(CanImport));

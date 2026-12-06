@@ -3918,9 +3918,6 @@
   <data name="replaceAlbumColTitle" xml:space="preserve">
     <value>Titre</value>
   </data>
-  <data name="replaceAlbumColFile" xml:space="preserve">
-    <value>Fichier</value>
-  </data>
   <data name="replaceAlbumColQuality" xml:space="preserve">
     <value>Débit · durée</value>
   </data>
@@ -3974,9 +3971,6 @@
   </data>
   <data name="replaceAlbumTitleChanged" xml:space="preserve">
     <value>Le titre actuel est « {0} »</value>
-  </data>
-  <data name="replaceAlbumUnchangedHeader" xml:space="preserve">
-    <value>Ce qui ne change pas</value>
   </data>
   <data name="replaceAlbumUnchangedBody" xml:space="preserve">
     <value>Les écoutes, les notes, les playlists, l'artiste et le genre sont conservés. Les pistes gardent leur identité dans Rok.</value>
