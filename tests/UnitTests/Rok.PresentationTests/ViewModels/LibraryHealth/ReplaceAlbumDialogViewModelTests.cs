@@ -321,4 +321,24 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.True(viewModel.HasBlockers);
         Assert.False(viewModel.CanImport);
     }
+
+    [Fact(DisplayName = "the_two_name_options_stay_opposite_and_notify_each_other")]
+    public void UseRipName_IsTheOppositeOfKeepCurrentName()
+    {
+        // Arrange
+        var viewModel = CreateViewModel();
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        // Act
+        viewModel.UseRipName = false;
+
+        // Assert
+        Assert.True(viewModel.KeepCurrentName);
+        Assert.Contains(nameof(ReplaceAlbumDialogViewModel.UseRipName), changed);
+
+        viewModel.KeepCurrentName = false;
+
+        Assert.True(viewModel.UseRipName);
+    }
 }

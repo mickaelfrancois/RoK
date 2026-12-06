@@ -126,24 +126,17 @@
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1">
             <StackPanel Spacing="6">
-                <Grid ColumnSpacing="16">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <TextBlock Text="{x:Bind ViewModel.CurrentNameText, Mode=OneWay}"
-                               VerticalAlignment="Center"
-                               TextWrapping="Wrap" />
-                    <CheckBox Grid.Column="1"
-                              MinWidth="0"
-                              VerticalAlignment="Center"
-                              Content="{x:Bind ViewModel.KeepNameText}"
-                              IsChecked="{x:Bind ViewModel.KeepCurrentName, Mode=TwoWay}"
-                              Visibility="{x:Bind ViewModel.HasNameChoice, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                </Grid>
-                <TextBlock Text="{x:Bind ViewModel.RipNameText, Mode=OneWay}"
+                <TextBlock Text="{x:Bind ViewModel.CurrentNameText, Mode=OneWay}"
                            TextWrapping="Wrap"
-                           Visibility="{x:Bind ViewModel.HasNameChoice, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                           Visibility="{x:Bind ViewModel.HasNameChoice, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" />
+                <StackPanel Visibility="{x:Bind ViewModel.HasNameChoice, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <RadioButton GroupName="ReplaceAlbumName"
+                                 Content="{x:Bind ViewModel.RipNameText, Mode=OneWay}"
+                                 IsChecked="{x:Bind ViewModel.UseRipName, Mode=TwoWay}" />
+                    <RadioButton GroupName="ReplaceAlbumName"
+                                 Content="{x:Bind ViewModel.CurrentNameText, Mode=OneWay}"
+                                 IsChecked="{x:Bind ViewModel.KeepCurrentName, Mode=TwoWay}" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="24">
                     <StackPanel Orientation="Horizontal" Spacing="8">
                         <FontIcon Glyph="&#xE72E;"

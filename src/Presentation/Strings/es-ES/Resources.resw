@@ -3757,9 +3757,6 @@
   <data name="replaceAlbumNameRip" xml:space="preserve">
     <value>Nombre del rip: {0}</value>
   </data>
-  <data name="replaceAlbumKeepName" xml:space="preserve">
-    <value>Mantener este nombre</value>
-  </data>
   <data name="replaceAlbumCoverReplace" xml:space="preserve">
     <value>Sustituir la portada por la del rip</value>
   </data>

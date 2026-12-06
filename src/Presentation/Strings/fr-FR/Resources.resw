@@ -3891,9 +3891,6 @@
   <data name="replaceAlbumNameRip" xml:space="preserve">
     <value>Nom du rip : {0}</value>
   </data>
-  <data name="replaceAlbumKeepName" xml:space="preserve">
-    <value>Garder ce nom</value>
-  </data>
   <data name="replaceAlbumCoverReplace" xml:space="preserve">
     <value>Remplacer la pochette par celle du rip</value>
   </data>

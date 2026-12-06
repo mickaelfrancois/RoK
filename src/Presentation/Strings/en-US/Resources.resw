@@ -3892,9 +3892,6 @@
   <data name="replaceAlbumNameRip" xml:space="preserve">
     <value>Rip name: {0}</value>
   </data>
-  <data name="replaceAlbumKeepName" xml:space="preserve">
-    <value>Keep this name</value>
-  </data>
   <data name="replaceAlbumCoverReplace" xml:space="preserve">
     <value>Replace the cover with the rip cover</value>
   </data>

@@ -27,9 +27,6 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Album name of the rip; {0} is the name.</summary>
     public const string NameRip = "replaceAlbumNameRip";
 
-    /// <summary>Option that keeps the current album name.</summary>
-    public const string KeepName = "replaceAlbumKeepName";
-
     /// <summary>Check box that replaces the album cover by the rip cover.</summary>
     public const string CoverReplace = "replaceAlbumCoverReplace";
 
@@ -194,7 +191,6 @@ public static class ReplaceAlbumTextKeys
         Busy,
         NameCurrent,
         NameRip,
-        KeepName,
         CoverReplace,
         CoverSizes,
         CoverNone,

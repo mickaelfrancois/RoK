@@ -3815,9 +3815,6 @@
   <data name="replaceAlbumNameRip" xml:space="preserve">
     <value>Назва ріпа: {0}</value>
   </data>
-  <data name="replaceAlbumKeepName" xml:space="preserve">
-    <value>Залишити цю назву</value>
-  </data>
   <data name="replaceAlbumCoverReplace" xml:space="preserve">
     <value>Замінити обкладинку обкладинкою ріпу</value>
   </data>
