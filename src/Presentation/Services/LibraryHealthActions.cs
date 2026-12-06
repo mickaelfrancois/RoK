@@ -5,11 +5,13 @@ using Microsoft.UI.Xaml.Controls;
 using Rok.Application.Dto.MusicDataApi;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.LibraryHealth.Deletion;
+using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.LibraryHealth.Requests;
 using Rok.Application.Features.Tracks.Requests;
 using Rok.Application.Player;
 using Rok.ViewModels.Album.Services;
 using Rok.ViewModels.Artist.Services;
+using Rok.ViewModels.LibraryHealth;
 using Windows.Graphics.Imaging;
 using Windows.Storage.Streams;
 
@@ -29,6 +31,7 @@ public class LibraryHealthActions(
     IAppOptions appOptions,
     ISettingsFile settingsFile,
     IMessenger messenger,
+    IDialogService dialogService,
     ILogger<LibraryHealthActions> logger) : ILibraryHealthActions
 {
     private const long KMaxDroppedPictureBytes = 20 * 1024 * 1024;
@@ -624,5 +627,145 @@ public class LibraryHealthActions(
             return false;
 
         return mergeNotifier.Publish(outcome);
+    }
+
+    public string? LastReplaceAlbumFolder => appOptions.LastReplaceAlbumFolder;
+
+    public async Task<string?> PickRipFolderAsync(string? lastFolder)
+    {
+        try
+        {
+            Microsoft.Windows.Storage.Pickers.FolderPicker picker = new(App.MainWindow.AppWindow.Id);
+
+            if (!string.IsNullOrWhiteSpace(lastFolder) && Directory.Exists(lastFolder))
+                picker.SuggestedStartFolder = lastFolder;
+
+            Microsoft.Windows.Storage.Pickers.PickFolderResult? result = await picker.PickSingleFolderAsync();
+
+            return result?.Path;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to pick the folder of a rip");
+
+            return null;
+        }
+    }
+
+    public async Task SaveLastReplaceAlbumFolderAsync(string folder)
+    {
+        appOptions.LastReplaceAlbumFolder = folder;
+
+        try
+        {
+            await settingsFile.SaveAsync(appOptions);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to save the last rip folder");
+        }
+    }
+
+    public async Task<AlbumReplacementPreviewResult> PreviewReplacementAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, RipFolderContent? cachedRips)
+    {
+        try
+        {
+            Result<AlbumReplacementPreview> result = await mediator.Send(new PreviewAlbumReplacementRequest(albumId, ripFolder, forcedPairings, cachedRips));
+
+            if (result.IsFailure)
+            {
+                Error? error = result.Errors.FirstOrDefault();
+
+                logger.LogWarning("Replacement preview of album {AlbumId} refused: {Error}", albumId, error?.Message);
+
+                return new AlbumReplacementPreviewResult(null, error?.Code ?? UnknownErrorCode, error?.Message);
+            }
+
+            return new AlbumReplacementPreviewResult(result.Value, null, null);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to preview the replacement of album {AlbumId}", albumId);
+
+            return new AlbumReplacementPreviewResult(null, UnknownErrorCode, null);
+        }
+    }
+
+    public async Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, string confirmedKey)
+    {
+        try
+        {
+            Result<AlbumReplacementOutcome> result = await mediator.Send(new ReplaceAlbumFromRipRequest(albumId, ripFolder, forcedPairings, albumName, confirmedKey));
+
+            if (result.IsFailure)
+            {
+                Error? error = result.Errors.FirstOrDefault();
+
+                logger.LogWarning("Replacement of album {AlbumId} refused: {Error}", albumId, error?.Message);
+
+                return new AlbumReplacementApplyResult(null, error?.Code ?? UnknownErrorCode, error?.Message);
+            }
+
+            logger.LogInformation("Album {AlbumId} replaced by a rip from the library health screen, {Warnings} warnings", albumId, result.Value.Warnings.Count);
+            messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Update));
+
+            return new AlbumReplacementApplyResult(result.Value, null, null);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to replace album {AlbumId} by a rip", albumId);
+
+            return new AlbumReplacementApplyResult(null, UnknownErrorCode, null);
+        }
+    }
+
+    public Task ShowReplaceAlbumDialogAsync(ReplaceAlbumDialogViewModel viewModel) => dialogService.ShowReplaceAlbumAsync(viewModel);
+
+    public IDisposable WatchLibraryImportEnd(Func<Task> onEnded)
+    {
+        return new ImportEndWatch(messenger, () =>
+        {
+            if (!App.MainWindow.DispatcherQueue.TryEnqueue(() => _ = RunAfterImportAsync(onEnded)))
+                logger.LogWarning("The analysis after the replacement could not be queued on the UI thread");
+        });
+    }
+
+    private sealed class ImportEndWatch : IDisposable
+    {
+        private readonly IDisposable _subscription;
+        private int _ended;
+
+        public ImportEndWatch(IMessenger messenger, Action onEnded)
+        {
+            _subscription = messenger.Subscribe<LibraryRefreshMessage>(message =>
+            {
+                if (message.ProcessState is not (LibraryRefreshMessage.EState.Stop or LibraryRefreshMessage.EState.Cancelled))
+                    return;
+
+                if (Interlocked.Exchange(ref _ended, 1) == 1)
+                    return;
+
+                _subscription?.Dispose();
+                onEnded();
+            });
+        }
+
+        public void Dispose()
+        {
+            Interlocked.Exchange(ref _ended, 1);
+            _subscription.Dispose();
+        }
+    }
+
+    private async Task RunAfterImportAsync(Func<Task> onEnded)
+    {
+        try
+        {
+            await onEnded();
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to run the analysis after the replacement import");
+        }
     }
 }

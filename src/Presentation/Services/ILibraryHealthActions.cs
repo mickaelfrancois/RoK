@@ -1,4 +1,6 @@
 using Rok.Application.Features.LibraryHealth.Deletion;
+using Rok.Application.Features.LibraryHealth.Replace;
+using Rok.ViewModels.LibraryHealth;
 
 namespace Rok.Services;
 
@@ -146,4 +148,44 @@ public interface ILibraryHealthActions
     /// <param name="anyRenamePending">Whether one of the two artists has an interrupted rename.</param>
     /// <returns><see langword="true"/> when a merge was applied.</returns>
     Task<bool> MergeArtistsAsync(ArtistMergeChoice first, ArtistMergeChoice second, bool anyRenamePending);
+
+    /// <summary>Gets the folder of the last rip the user picked, <see langword="null"/> when none was.</summary>
+    string? LastReplaceAlbumFolder { get; }
+
+    /// <summary>Lets the user pick the folder of a rip.</summary>
+    /// <param name="lastFolder">The folder the picker opens on, when it still exists.</param>
+    /// <returns>The folder, or <see langword="null"/> when the user cancelled.</returns>
+    Task<string?> PickRipFolderAsync(string? lastFolder);
+
+    /// <summary>Remembers the folder of the last rip the user picked, so the picker opens on it next time.</summary>
+    /// <param name="folder">The folder.</param>
+    /// <returns>A task that ends once the options are saved.</returns>
+    Task SaveLastReplaceAlbumFolderAsync(string folder);
+
+    /// <summary>Computes what replacing an album by a rip would do. Writes nothing.</summary>
+    /// <param name="albumId">The album.</param>
+    /// <param name="ripFolder">The folder of the rip.</param>
+    /// <param name="forcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
+    /// <param name="cachedRips">The files already read from the folder, to skip reading it again.</param>
+    /// <returns>The preview, or the code of the refusal.</returns>
+    Task<AlbumReplacementPreviewResult> PreviewReplacementAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, RipFolderContent? cachedRips);
+
+    /// <summary>Replaces the files of an album by those of a rip, starts an import to read them and tells the app.</summary>
+    /// <param name="albumId">The album.</param>
+    /// <param name="ripFolder">The folder of the rip.</param>
+    /// <param name="forcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
+    /// <param name="albumName">The album name the user chose, <see langword="null"/> to take the rip's name.</param>
+    /// <param name="confirmedKey">The plan key of the preview the user confirmed.</param>
+    /// <returns>What was done, or the code of the refusal.</returns>
+    Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, string confirmedKey);
+
+    /// <summary>Shows the dialog that replaces an album by a rip; the import button runs the replacement through the view model.</summary>
+    /// <param name="viewModel">The view model of the dialog, already loaded.</param>
+    /// <returns>A task that ends once the dialog is closed.</returns>
+    Task ShowReplaceAlbumDialogAsync(ReplaceAlbumDialogViewModel viewModel);
+
+    /// <summary>Runs a callback once, when the next library import ends. The subscription ends with the first end or when the token is disposed.</summary>
+    /// <param name="onEnded">Runs on the UI thread.</param>
+    /// <returns>The token that ends the subscription.</returns>
+    IDisposable WatchLibraryImportEnd(Func<Task> onEnded);
 }

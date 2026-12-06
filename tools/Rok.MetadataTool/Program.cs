@@ -14,6 +14,9 @@ using Rok.MetadataTool;
 if (args.Length > 0 && args[0] == "mix-scan")
     return await Rok.MetadataTool.MixScanCommand.RunAsync(args[1..]);
 
+if (args.Length > 0 && args[0] == "replace-album")
+    return await Rok.MetadataTool.ReplaceAlbumCommand.RunAsync(args[1..]);
+
 if (args.Length > 0 && args[0] == "bpm-check")
     return await Rok.MetadataTool.BpmCheckCommand.RunAsync(args[1..]);
 
@@ -103,6 +106,7 @@ static void PrintUsage()
     Console.WriteLine("Usage: Rok.MetadataTool <database.sqlite> [--apply]");
     Console.WriteLine("       Rok.MetadataTool bpm-check <database.sqlite> [--limit N] [--sweep]");
     Console.WriteLine("       Rok.MetadataTool mix-scan <database.sqlite> [--write] [--limit N] [--parallel N]");
+    Console.WriteLine("       Rok.MetadataTool replace-album <database.sqlite> <rips folder> [--apply] [--allow-lower] [--album-id N] [--album-name library|rip]");
     Console.WriteLine();
     Console.WriteLine("  Re-reads the audio tag of every track in the database and refreshes the");
     Console.WriteLine("  extended metadata columns (disc, bpm, composers, audio specs, replaygain),");

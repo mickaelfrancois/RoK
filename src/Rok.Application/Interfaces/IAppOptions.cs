@@ -41,6 +41,9 @@ public interface IAppOptions
 
     EAudioOutputMode OutputMode { get; set; }
 
+    /// <summary>Last rip folder chosen to replace an album, reopened by the folder picker; null until one is chosen.</summary>
+    string? LastReplaceAlbumFolder { get; set; }
+
     /// <summary>Repeat mode of the player, restored at startup.</summary>
     ERepeatMode RepeatMode { get; set; }
 

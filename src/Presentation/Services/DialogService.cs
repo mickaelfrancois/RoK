@@ -5,6 +5,7 @@ using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Tracks.Services;
 using Rok.Dialogs;
+using Rok.ViewModels.LibraryHealth;
 using Windows.Foundation;
 using Windows.UI;
 using Windows.UI.Text;
@@ -179,6 +180,31 @@ public sealed class DialogService(ResourceLoader resourceLoader, ITranslateServi
         await dialog.ShowAsync();
 
         return last;
+    }
+
+    public async Task ShowReplaceAlbumAsync(ReplaceAlbumDialogViewModel viewModel)
+    {
+        ReplaceAlbumDialog dialog = new(viewModel)
+        {
+            XamlRoot = App.MainWindow.Content.XamlRoot
+        };
+
+        dialog.PrimaryButtonClick += async (_, args) =>
+        {
+            ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+
+            try
+            {
+                if (!await viewModel.ImportAsync())
+                    args.Cancel = true;
+            }
+            finally
+            {
+                deferral.Complete();
+            }
+        };
+
+        await dialog.ShowAsync();
     }
 
     public async Task<ArtistEditValues?> ShowEditArtistAsync(ArtistEditValues current, ArtistNameMode nameMode, Func<string, Task<string?>> validateNameAsync)

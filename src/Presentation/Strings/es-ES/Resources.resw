@@ -3325,6 +3325,21 @@
   <data name="libraryHealthEmptyPhoto" xml:space="preserve">
     <value>Todos los artistas tienen foto.</value>
   </data>
+  <data name="libraryHealthEmptySearch" xml:space="preserve">
+    <value>Ningún resultado para «{0}».</value>
+  </data>
+  <data name="libraryHealthEmptySearchTitle" xml:space="preserve">
+    <value>Ningún resultado</value>
+  </data>
+  <data name="libraryHealthSearchCount" xml:space="preserve">
+    <value>{0} de {1}</value>
+  </data>
+  <data name="libraryHealthSearch.PlaceholderText" xml:space="preserve">
+    <value>Filtrar por álbum, artista, título o archivo</value>
+  </data>
+  <data name="libraryHealthSearch.AutomationProperties.Name" xml:space="preserve">
+    <value>Filtrar por álbum, artista, título o archivo</value>
+  </data>
   <data name="libraryHealthWhySameAlbum" xml:space="preserve">
     <value>mismo álbum</value>
   </data>
@@ -3717,5 +3732,173 @@
   </data>
   <data name="libraryHealthDeleteAlbumClose" xml:space="preserve">
     <value>Cerrar</value>
+  </data>
+  <data name="replaceAlbumTip" xml:space="preserve">
+    <value>Reemplazar por un rip…</value>
+  </data>
+  <data name="replaceAlbumTitle" xml:space="preserve">
+    <value>Reemplazar «{0}» por un rip</value>
+  </data>
+  <data name="replaceAlbumImport" xml:space="preserve">
+    <value>Reemplazar el álbum</value>
+  </data>
+  <data name="replaceAlbumCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="replaceAlbumClose" xml:space="preserve">
+    <value>Cerrar</value>
+  </data>
+  <data name="replaceAlbumBusy" xml:space="preserve">
+    <value>Reemplazando…</value>
+  </data>
+  <data name="replaceAlbumNameCurrent" xml:space="preserve">
+    <value>Nombre actual: {0}</value>
+  </data>
+  <data name="replaceAlbumNameRip" xml:space="preserve">
+    <value>Nombre del rip: {0}</value>
+  </data>
+  <data name="replaceAlbumKeepName" xml:space="preserve">
+    <value>Mantener este nombre</value>
+  </data>
+  <data name="replaceAlbumArtist" xml:space="preserve">
+    <value>Artista: {0} (sin cambios)</value>
+  </data>
+  <data name="replaceAlbumGenre" xml:space="preserve">
+    <value>Género: {0} (sin cambios)</value>
+  </data>
+  <data name="replaceAlbumQuality" xml:space="preserve">
+    <value>Calidad: {0} → {1}</value>
+  </data>
+  <data name="replaceAlbumBitrate" xml:space="preserve">
+    <value>{0} kb/s</value>
+  </data>
+  <data name="replaceAlbumCurrentSection" xml:space="preserve">
+    <value>Actualmente en la biblioteca</value>
+  </data>
+  <data name="replaceAlbumAfterSection" xml:space="preserve">
+    <value>Después del reemplazo</value>
+  </data>
+  <data name="replaceAlbumColNumber" xml:space="preserve">
+    <value>N.º</value>
+  </data>
+  <data name="replaceAlbumColTitle" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="replaceAlbumColQuality" xml:space="preserve">
+    <value>Tasa · duración</value>
+  </data>
+  <data name="replaceAlbumColState" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="replaceAlbumStateReplaced" xml:space="preserve">
+    <value>Reemplazada</value>
+  </data>
+  <data name="replaceAlbumStateAdded" xml:space="preserve">
+    <value>Añadida</value>
+  </data>
+  <data name="replaceAlbumStateUnchanged" xml:space="preserve">
+    <value>Sin cambios</value>
+  </data>
+  <data name="replaceAlbumStateToReview" xml:space="preserve">
+    <value>Por revisar</value>
+  </data>
+  <data name="replaceAlbumReasonAmbiguous" xml:space="preserve">
+    <value>Varios archivos del rip encajan</value>
+  </data>
+  <data name="replaceAlbumReasonDurationGap" xml:space="preserve">
+    <value>Duraciones distintas: {0} s de diferencia</value>
+  </data>
+  <data name="replaceAlbumReasonLowerQuality" xml:space="preserve">
+    <value>Tasa más baja que la pista actual</value>
+  </data>
+  <data name="replaceAlbumChoiceKeep" xml:space="preserve">
+    <value>Ninguno: mantener la pista actual</value>
+  </data>
+  <data name="replaceAlbumChoiceLabel" xml:space="preserve">
+    <value>Archivo del rip para «{0}»</value>
+  </data>
+  <data name="replaceAlbumCheckCountSame" xml:space="preserve">
+    <value>{0} pistas en el álbum y en el rip</value>
+  </data>
+  <data name="replaceAlbumCheckCountDiffers" xml:space="preserve">
+    <value>{0} pistas en el álbum, {1} en el rip</value>
+  </data>
+  <data name="replaceAlbumCheckTitlesSame" xml:space="preserve">
+    <value>Todos los títulos coinciden</value>
+  </data>
+  <data name="replaceAlbumCheckTitlesDiffer" xml:space="preserve">
+    <value>Títulos que cambian: {0}</value>
+  </data>
+  <data name="replaceAlbumCheckToReview" xml:space="preserve">
+    <value>Por revisar: {0}</value>
+  </data>
+  <data name="replaceAlbumCheckWithoutFile" xml:space="preserve">
+    <value>Sin archivo en el rip (se mantienen): {0}</value>
+  </data>
+  <data name="replaceAlbumTitleChanged" xml:space="preserve">
+    <value>El título actual es «{0}»</value>
+  </data>
+  <data name="replaceAlbumUnchangedBody" xml:space="preserve">
+    <value>Se conservan las reproducciones, las valoraciones, las listas, el artista y el género. Las pistas mantienen su identidad en Rok.</value>
+  </data>
+  <data name="replaceAlbumNotice" xml:space="preserve">
+    <value>Archivos antiguos enviados a la Papelera de Windows: {0}. Archivos copiados desde la carpeta del rip (no se modifica): {1}. La reproducción se detiene si este álbum está sonando.</value>
+  </data>
+  <data name="replaceAlbumBlockerMultipleFolders" xml:space="preserve">
+    <value>Las pistas del álbum están en {0} carpetas distintas.</value>
+  </data>
+  <data name="replaceAlbumBlockerArtistRenamePending" xml:space="preserve">
+    <value>Hay un cambio de nombre de artista de este álbum en curso.</value>
+  </data>
+  <data name="replaceAlbumBlockerMultipleAlbumTags" xml:space="preserve">
+    <value>Los archivos del rip tienen varios nombres de álbum.</value>
+  </data>
+  <data name="replaceAlbumBlockerDestinationOccupied" xml:space="preserve">
+    <value>Un nombre de archivo del rip ya está ocupado en la carpeta del álbum.</value>
+  </data>
+  <data name="replaceAlbumBlockerRipInsideLibrary" xml:space="preserve">
+    <value>La carpeta del rip está dentro de la biblioteca: {0}</value>
+  </data>
+  <data name="replaceAlbumBlockerPendingTagWrites" xml:space="preserve">
+    <value>Hay escrituras de etiquetas pendientes para este álbum.</value>
+  </data>
+  <data name="replaceAlbumBlockerAlbumNameTaken" xml:space="preserve">
+    <value>Otro álbum de este artista ya se llama «{0}».</value>
+  </data>
+  <data name="replaceAlbumBlockerUnreadableRipFiles" xml:space="preserve">
+    <value>Archivos del rip ilegibles: {0}</value>
+  </data>
+  <data name="replaceAlbumBlockerNoRipFile" xml:space="preserve">
+    <value>La carpeta no contiene archivos de audio.</value>
+  </data>
+  <data name="replaceAlbumBlockerUnresolved" xml:space="preserve">
+    <value>Ningún álbum de la biblioteca coincide.</value>
+  </data>
+  <data name="replaceAlbumBlockerGeneric" xml:space="preserve">
+    <value>El reemplazo no es posible.</value>
+  </data>
+  <data name="replaceAlbumErrorNotFound" xml:space="preserve">
+    <value>Este álbum ya no está en la biblioteca.</value>
+  </data>
+  <data name="replaceAlbumErrorBusy" xml:space="preserve">
+    <value>Hay una importación u otro cambio en curso. Inténtelo de nuevo en un momento.</value>
+  </data>
+  <data name="replaceAlbumErrorBlocked" xml:space="preserve">
+    <value>El reemplazo está bloqueado. No se ha modificado nada.</value>
+  </data>
+  <data name="replaceAlbumErrorPlanChanged" xml:space="preserve">
+    <value>El rip o el álbum cambió desde la vista previa. No se ha modificado nada. Inténtelo de nuevo.</value>
+  </data>
+  <data name="replaceAlbumErrorFailed" xml:space="preserve">
+    <value>El reemplazo ha fallado: {0}</value>
+  </data>
+  <data name="replaceAlbumErrorGeneric" xml:space="preserve">
+    <value>El reemplazo ha fallado. No se ha modificado nada.</value>
+  </data>
+  <data name="replaceAlbumDone" xml:space="preserve">
+    <value>Álbum reemplazado. La biblioteca se está actualizando: se leen los archivos nuevos.</value>
+  </data>
+  <data name="replaceAlbumDoneWarnings" xml:space="preserve">
+    <value>Álbum reemplazado, con advertencias:</value>
   </data>
 </root>

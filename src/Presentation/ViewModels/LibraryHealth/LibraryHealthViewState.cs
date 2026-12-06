@@ -9,10 +9,12 @@ namespace Rok.ViewModels.LibraryHealth;
 /// <param name="ConsistencyFilter">The consistency pill.</param>
 /// <param name="QualityFilter">The quality pill.</param>
 /// <param name="FirstVisibleIndex">The first item visible in the list on screen.</param>
+/// <param name="SearchText">The text that filters the lists.</param>
 public sealed record LibraryHealthViewState(
     ELibraryHealthSection Section,
     EIncompleteTagKind TagFilter,
     EArtistFilter ArtistFilter,
     EConsistencyFilter ConsistencyFilter,
     EQualityIssueKind QualityFilter,
-    int FirstVisibleIndex = 0);
+    int FirstVisibleIndex = 0,
+    string SearchText = "");

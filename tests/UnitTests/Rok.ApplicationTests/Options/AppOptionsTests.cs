@@ -59,6 +59,21 @@ public class AppOptionsTests
         Assert.Equal(EAudioOutputMode.Shared, options.OutputMode);
     }
 
+    [Fact(DisplayName = "last_replace_album_folder_defaults_to_null_and_survives_copy_from")]
+    public void LastReplaceAlbumFolder_DefaultsToNullAndSurvivesCopyFrom()
+    {
+        // Arrange
+        AppOptions source = new() { LastReplaceAlbumFolder = @"D:\Rips\Album" };
+        AppOptions target = new();
+
+        // Act
+        target.CopyFrom(source);
+
+        // Assert
+        Assert.Null(new AppOptions().LastReplaceAlbumFolder);
+        Assert.Equal(@"D:\Rips\Album", target.LastReplaceAlbumFolder);
+    }
+
     [Fact(DisplayName = "copy_from_preserves_review_fields")]
     public void CopyFrom_PreservesReviewFields()
     {

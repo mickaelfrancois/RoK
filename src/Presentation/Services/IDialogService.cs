@@ -2,6 +2,7 @@
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Tracks.Services;
+using Rok.ViewModels.LibraryHealth;
 
 namespace Rok.Services;
 
@@ -53,4 +54,9 @@ public interface IDialogService
     /// <param name="trySaveAsync">Saves the changed fields; returns the saved values, or the message to show.</param>
     /// <returns>The saved values; <see langword="null"/> when the dialog is dismissed.</returns>
     Task<TrackEditSaved?> ShowEditTrackAsync(TrackEditValues current, Func<TrackTagsEdit, Task<TrackEditAttempt>> trySaveAsync);
+
+    /// <summary>Shows the dialog that replaces an album by a rip. The dialog stays open while the import is refused.</summary>
+    /// <param name="viewModel">The loaded view model; <see cref="ReplaceAlbumDialogViewModel.Outcome"/> holds the result once the album is replaced.</param>
+    /// <returns>A task that ends when the dialog closes.</returns>
+    Task ShowReplaceAlbumAsync(ReplaceAlbumDialogViewModel viewModel);
 }

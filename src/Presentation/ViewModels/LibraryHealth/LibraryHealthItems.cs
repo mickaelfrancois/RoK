@@ -126,20 +126,25 @@ public sealed class DuplicateFileItem
 /// <summary>An album holding files of poor quality.</summary>
 public sealed class LowQualityAlbumItem
 {
+    private readonly string? _artistName;
+
     /// <summary>Creates the item.</summary>
     /// <param name="album">The report row.</param>
     /// <param name="texts">Builds the texts.</param>
     /// <param name="actions">The actions of the row.</param>
-    /// <param name="onDeleted">Runs the analysis again once the files of the album were deleted.</param>
-    public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> onDeleted)
+    /// <param name="onDeleted">Runs the analysis again once the files of the album were deleted or replaced.</param>
+    /// <param name="replaceEnabled">Whether the "replace with a rip" action is turned on by the Features section.</param>
+    public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> onDeleted, bool replaceEnabled = false)
     {
         Kind = album.Kind;
         AlbumId = album.AlbumId;
+        _artistName = album.ArtistName;
         Title = string.IsNullOrWhiteSpace(album.AlbumName) ? texts.Get(LibraryHealthTextKeys.NoAlbum) : album.AlbumName;
         Subtitle = texts.QualitySubtitle(album.IsCompilation ? texts.Get(LibraryHealthTextKeys.Compilation) : album.ArtistName, album.AffectedCount, album.TrackCount, album.MinKbps, album.MaxKbps);
         OpenAlbumText = texts.Get(album.AlbumId.HasValue ? LibraryHealthTextKeys.OpenAlbumTip : LibraryHealthTextKeys.OpenArtistTip);
         OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
         DeleteText = texts.Get(LibraryHealthTextKeys.DeleteAlbumTip);
+        ReplaceText = texts.Get(ReplaceAlbumTextKeys.Tip);
 
         var firstPath = album.Tracks.Count > 0 ? album.Tracks[0].Path : null;
         var canDelete = album.AlbumId.HasValue && album.Tracks.Any(track => !string.IsNullOrWhiteSpace(track.Path));
@@ -159,6 +164,66 @@ public sealed class LowQualityAlbumItem
         DeleteCommand = new AsyncRelayCommand(
             () => DeleteAlbumAsync(album.AlbumId!.Value, Title, texts, actions, onDeleted),
             () => canDelete);
+        IsReplaceVisible = replaceEnabled && canDelete;
+        ReplaceCommand = new AsyncRelayCommand(
+            () => ReplaceAlbumAsync(album.AlbumId!.Value, Title, texts, actions, onDeleted),
+            () => IsReplaceVisible);
+    }
+
+    /// <summary>
+    /// Asks for the folder of a rip, previews what replacing the album would do, shows the dialog, then tells the result.
+    /// The analysis runs again once the import that reads the new files ends.
+    /// </summary>
+    /// <param name="albumId">The album.</param>
+    /// <param name="albumName">The name of the album, shown in the messages.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions.</param>
+    /// <param name="reanalyze">Runs the analysis again.</param>
+    /// <returns>A task that ends with the flow.</returns>
+    public static async Task ReplaceAlbumAsync(long albumId, string albumName, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> reanalyze)
+    {
+        var replaceTexts = new ReplaceAlbumTexts(texts);
+        var folder = await actions.PickRipFolderAsync(actions.LastReplaceAlbumFolder);
+
+        if (string.IsNullOrWhiteSpace(folder))
+            return;
+
+        await actions.SaveLastReplaceAlbumFolderAsync(folder);
+
+        var title = replaceTexts.Format(ReplaceAlbumTextKeys.Title, albumName);
+        var closeText = replaceTexts.Get(ReplaceAlbumTextKeys.Close);
+        var viewModel = new ReplaceAlbumDialogViewModel(actions, replaceTexts);
+
+        if (!await viewModel.LoadAsync(albumId, folder))
+        {
+            await actions.ShowMessageAsync(title, viewModel.LoadError, closeText);
+
+            return;
+        }
+
+        // Subscribed before the dialog: the import starts as soon as the replacement ends. The subscription ends with that
+        // import, so it stays alive past this method once the album is replaced.
+        var importEnd = actions.WatchLibraryImportEnd(reanalyze);
+
+        try
+        {
+            await actions.ShowReplaceAlbumDialogAsync(viewModel);
+        }
+        catch
+        {
+            importEnd.Dispose();
+
+            throw;
+        }
+
+        if (viewModel.Outcome is not { } outcome)
+        {
+            importEnd.Dispose();
+
+            return;
+        }
+
+        await actions.ShowMessageAsync(title, replaceTexts.Done(outcome.Warnings), closeText);
     }
 
     /// <summary>
@@ -217,6 +282,11 @@ public sealed class LowQualityAlbumItem
 
     public string Subtitle { get; }
 
+    /// <summary>Tells whether the album name or the artist name contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the row is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Title, _artistName);
+
     /// <summary>Gets the tooltip of the icon-only button that opens the album.</summary>
     public string OpenAlbumText { get; }
 
@@ -231,11 +301,21 @@ public sealed class LowQualityAlbumItem
     public string DeleteText { get; }
 
     public IAsyncRelayCommand DeleteCommand { get; }
+
+    /// <summary>Gets the tooltip of the icon-only button that replaces the album by a rip.</summary>
+    public string ReplaceText { get; }
+
+    /// <summary>Gets whether the replace button is shown: the feature is on and the album has an id and files.</summary>
+    public bool IsReplaceVisible { get; }
+
+    public IAsyncRelayCommand ReplaceCommand { get; }
 }
 
 /// <summary>A duplicate group: tracks with the same artist, title and duration.</summary>
 public sealed class DuplicateGroupItem
 {
+    private readonly string? _artistName;
+
     /// <summary>Creates the item.</summary>
     /// <param name="group">The group.</param>
     /// <param name="texts">Builds the texts.</param>
@@ -243,6 +323,7 @@ public sealed class DuplicateGroupItem
     public DuplicateGroupItem(DuplicateGroup group, LibraryHealthTexts texts, ILibraryHealthActions actions)
     {
         Title = group.Title;
+        _artistName = group.ArtistName;
         ArtistId = group.ArtistId;
         Subtitle = texts.GroupSubtitle(group.ArtistName, group.Files.Count);
         Files = [.. group.Files.Select(file => new DuplicateFileItem(file, texts, actions))];
@@ -256,6 +337,15 @@ public sealed class DuplicateGroupItem
     public long ArtistId { get; }
 
     public IReadOnlyList<DuplicateFileItem> Files { get; }
+
+    /// <summary>Tells whether the title, the artist, or an album or path of its files contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the group is kept.</returns>
+    public bool Matches(string search)
+    {
+        return LibraryHealthSearch.Matches(search, Title, _artistName)
+            || Files.Any(file => LibraryHealthSearch.Matches(search, file.Album, file.Path));
+    }
 
     public IRelayCommand OpenArtistCommand { get; }
 }
@@ -386,6 +476,11 @@ public sealed class MissingCoverItem : PictureCardItem
 
     public string ArtistName { get; }
 
+    /// <summary>Tells whether the album or the artist name contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the card is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Name, ArtistName);
+
     /// <summary>Gets the accessible name of the "cover missing" placeholder.</summary>
     public string MissingText { get; }
 
@@ -448,6 +543,11 @@ public sealed class IncompleteTagRowItem
 
     public string Artist { get; }
 
+    /// <summary>Tells whether the title, the album or the artist contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the row is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Title, Album, Artist);
+
     /// <summary>Gets the text of the button that opens the track or the album.</summary>
     public string OpenText { get; }
 
@@ -487,6 +587,11 @@ public sealed class ArtistWithoutPhotoItem : PictureCardItem
 
     /// <summary>Gets the album count, for example "6 albums".</summary>
     public string Info { get; }
+
+    /// <summary>Tells whether the artist name contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the card is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Name);
 
     /// <summary>Gets the accessible name of the "photo missing" placeholder.</summary>
     public string MissingText { get; }
@@ -657,6 +762,11 @@ public sealed partial class ConsistencyIssueItem : ObservableObject
 
     public string Subtitle { get; private init; } = string.Empty;
 
+    /// <summary>Tells whether the title, the subtitle, or the current or expected value contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the row is kept.</returns>
+    public bool Matches(string search) => LibraryHealthSearch.Matches(search, Title, Subtitle, FromText, ToText);
+
     /// <summary>Gets the label of the value the database holds now.</summary>
     public string FromLabel { get; private init; } = string.Empty;
 
@@ -817,6 +927,11 @@ public sealed class ArtistNameGroupItem
     /// and the first one is the artist the merge keeps by default.
     /// </summary>
     public IReadOnlyList<ArtistNameItem> Names { get; }
+
+    /// <summary>Tells whether one of the names contains the search text.</summary>
+    /// <param name="search">The search text, already trimmed and not empty.</param>
+    /// <returns>True when the group is kept.</returns>
+    public bool Matches(string search) => Names.Any(name => LibraryHealthSearch.Matches(search, name.Name));
 
     /// <summary>Gets why the merge is unavailable; null when it is available, so no tooltip shows.</summary>
     public string? MergeTooltip { get; }

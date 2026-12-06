@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.Playlists.IO;
 using Rok.Application.Features.Radios.Services;
 using Rok.Application.Interfaces;
@@ -14,6 +15,7 @@ using Rok.Application.Tag;
 using Rok.Infrastructure.Files;
 using Rok.Infrastructure.FileSystem;
 using Rok.Infrastructure.LastFm;
+using Rok.Infrastructure.LibraryHealth;
 using Rok.Infrastructure.Localization;
 using Rok.Infrastructure.Lyrics;
 using Rok.Infrastructure.Migration;
@@ -115,6 +117,9 @@ public static class DependencyInjection
         services.AddScoped<IPendingTagWriteRepository, PendingTagWriteRepository>();
         services.AddScoped<IAlbumEditRepository, AlbumEditRepository>();
         services.AddScoped<IAlbumMergeRepository, AlbumMergeRepository>();
+        services.AddScoped<IAlbumReplacementRepository, AlbumReplacementRepository>();
+        services.AddSingleton<IRipFolderReader, RipFolderReader>();
+        services.AddSingleton<IAlbumReplacementExecutor, AlbumReplacementExecutor>();
         services.AddScoped<IAlbumCompilationRepository, AlbumCompilationRepository>();
         services.AddScoped<ILibraryRepairRepository, LibraryRepairRepository>();
         services.AddScoped<ILibraryCounterRepository, LibraryCounterRepository>();

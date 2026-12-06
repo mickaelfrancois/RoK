@@ -1,9 +1,11 @@
 using CleanArch.DevKit.Mediator.Testing;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using Rok.Application.Features.LibraryHealth;
 using Rok.Application.Features.LibraryHealth.Requests;
+using Rok.Application.Options;
 using Rok.Services;
 using Rok.ViewModels.LibraryHealth;
 
@@ -27,7 +29,7 @@ public class LibraryHealthViewModelTests
 
     private LibraryHealthViewModel CreateViewModel()
     {
-        return new LibraryHealthViewModel(_mediator, _actions.Object, _resources.Object, _time, NullLogger<LibraryHealthViewModel>.Instance);
+        return new LibraryHealthViewModel(_mediator, _actions.Object, _resources.Object, _time, NullLogger<LibraryHealthViewModel>.Instance, Microsoft.Extensions.Options.Options.Create(new FeatureOptions()));
     }
 
     private static DuplicateFile DuplicateFile(long id, long? albumId, bool best)
@@ -1245,5 +1247,182 @@ public class LibraryHealthViewModelTests
         Assert.Equal(EQualityIssueKind.Medium, restored.QualityFilter);
         Assert.True(restored.ShowQuality);
         Assert.Equal(2, Assert.Single(restored.CurrentLowQualityAlbums).AlbumId);
+    }
+
+    private static LibraryHealthReport SearchReport()
+    {
+        return Report(
+            duplicates: [new DuplicateGroup("Halo", 7, "Beyoncé", [DuplicateFile(1, 10, true), DuplicateFile(2, 10, false)]), Group("Yesterday")],
+            covers: [new MissingCoverAlbum(1, "Lemonade", "C:\\Music\\Lemonade", 7, "Beyoncé"), new MissingCoverAlbum(2, "Abbey Road", "C:\\Music\\Abbey Road", 3, "The Beatles")],
+            tags: [new IncompleteTagItem(EIncompleteTagKind.MissingTrackNumber, false, 1, "Formation", 1, "Lemonade", "Beyoncé", "C:\\Music\\1.mp3"), TrackTag(EIncompleteTagKind.MissingTrackNumber, 2)],
+            photos: [new ArtistWithoutPhoto(7, "Beyoncé", 6), new ArtistWithoutPhoto(3, "The Beatles", 12)],
+            names: [NameGroup(EArtistNameMatch.Probable)],
+            trackCounts: [new AlbumTrackCountMismatch(1, "Lemonade", "Beyoncé", "D:\\Music\\Lemonade", 12, 13), Mismatch(2)],
+            quality: [new LowQualityAlbum(EQualityIssueKind.Low, 1, "Lemonade", 7, "Beyoncé", false, 12, 12, 96, 128, []), QualityAlbum(EQualityIssueKind.Low, 2)]);
+    }
+
+    [Fact(DisplayName = "search_filters_every_list_ignoring_case_and_accents")]
+    public async Task Search_FiltersEveryListIgnoringCaseAndAccents()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(SearchReport());
+
+        // Act
+        viewModel.SearchText = "  BEYONCE ";
+
+        // Assert
+        Assert.Equal("Halo", Assert.Single(viewModel.CurrentDuplicates).Title);
+        Assert.Equal("Lemonade", Assert.Single(viewModel.MissingCovers).Name);
+        Assert.Equal("Formation", Assert.Single(viewModel.CurrentIncompleteTags).Title);
+        Assert.Equal("Beyoncé", Assert.Single(viewModel.ArtistsWithoutPhoto).Name);
+        Assert.Empty(viewModel.ArtistNameGroups);
+        Assert.Equal(1, Assert.Single(viewModel.CurrentLowQualityAlbums).AlbumId);
+    }
+
+    [Fact(DisplayName = "search_filters_the_rows_of_the_chosen_pill_only")]
+    public async Task Search_FiltersTheRowsOfTheChosenPillOnly()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(SearchReport());
+        viewModel.SelectedSection = ELibraryHealthSection.Consistency;
+        viewModel.ConsistencyFilter = EConsistencyFilter.TrackCounts;
+
+        // Act
+        viewModel.SearchText = "lemon";
+
+        // Assert
+        Assert.Equal(1, Assert.Single(viewModel.CurrentConsistencyIssues).Id);
+    }
+
+    [Fact(DisplayName = "search_finds_a_duplicate_group_by_the_path_of_its_files")]
+    public async Task Search_FindsADuplicateGroupByThePathOfItsFiles()
+    {
+        // Arrange
+        DuplicateFile rip = new(5, "D:\\Rips\\halo.flac", 10, "Album", "FLAC", true, 900, 30_000_000, 0, 0, true);
+        var viewModel = await AnalyzedAsync(Report(duplicates: [new DuplicateGroup("Halo", 7, "Beyoncé", [rip]), Group("Yesterday")]));
+
+        // Act
+        viewModel.SearchText = "rips";
+
+        // Assert
+        Assert.Equal("Halo", Assert.Single(viewModel.CurrentDuplicates).Title);
+    }
+
+    [Fact(DisplayName = "search_keeps_the_counts_of_the_cards_and_the_pills")]
+    public async Task Search_KeepsTheCountsOfTheCardsAndThePills()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(SearchReport());
+        string[] cards = [.. viewModel.Cards.Select(card => card.Count)];
+        string[] pills = [.. viewModel.ArtistPills.Select(pill => pill.Count)];
+
+        // Act
+        viewModel.SearchText = "beyonce";
+
+        // Assert
+        Assert.Equal(cards, viewModel.Cards.Select(card => card.Count));
+        Assert.Equal(pills, viewModel.ArtistPills.Select(pill => pill.Count));
+        Assert.Equal(["2", "2", "2", "2", "3", "2"], cards);
+    }
+
+    [Fact(DisplayName = "search_without_result_names_the_search_text_in_the_empty_state")]
+    public async Task Search_WithoutResultNamesTheSearchTextInTheEmptyState()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString(LibraryHealthTextKeys.EmptySearch)).Returns("No result for {0}");
+        var viewModel = await AnalyzedAsync(SearchReport());
+
+        // Act
+        viewModel.SearchText = " nirvana ";
+
+        // Assert
+        Assert.True(viewModel.IsEmpty);
+        Assert.Equal("No result for nirvana", viewModel.EmptyText);
+        Assert.Equal(LibraryHealthTextKeys.EmptySearchTitle, viewModel.EmptyTitle);
+        Assert.Equal("", viewModel.EmptyGlyph);
+    }
+
+    [Fact(DisplayName = "empty_state_without_search_keeps_the_nothing_to_report_title_and_check_mark")]
+    public async Task EmptyState_WithoutSearch_KeepsTheNothingToReportTitle()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report());
+
+        // Act
+        viewModel.SearchText = string.Empty;
+
+        // Assert
+        Assert.True(viewModel.IsEmpty);
+        Assert.Equal(LibraryHealthTextKeys.EmptyTitle, viewModel.EmptyTitle);
+        Assert.Equal("", viewModel.EmptyGlyph);
+    }
+
+    [Fact(DisplayName = "search_count_shows_the_rows_kept_out_of_the_rows_of_the_pill")]
+    public async Task SearchCount_ShowsTheRowsKeptOutOfTheRowsOfThePill()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString(LibraryHealthTextKeys.SearchCount)).Returns("{0} of {1}");
+        var viewModel = await AnalyzedAsync(SearchReport());
+        viewModel.SelectedSection = ELibraryHealthSection.Consistency;
+        viewModel.ConsistencyFilter = EConsistencyFilter.TrackCounts;
+        Assert.False(viewModel.ShowSearchCount);
+
+        // Act
+        viewModel.SearchText = "lemon";
+
+        // Assert
+        Assert.True(viewModel.ShowSearchCount);
+        Assert.Equal("1 of 2", viewModel.SearchCountText);
+    }
+
+    [Fact(DisplayName = "clearing_the_search_brings_back_every_row")]
+    public async Task ClearingTheSearch_BringsBackEveryRow()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(SearchReport());
+        viewModel.SearchText = "beyonce";
+
+        // Act
+        viewModel.SearchText = "   ";
+
+        // Assert
+        Assert.Equal(2, viewModel.CurrentDuplicates.Count);
+        Assert.Equal(2, viewModel.MissingCovers.Count);
+        Assert.Equal(2, viewModel.ArtistsWithoutPhoto.Count);
+        Assert.Single(viewModel.ArtistNameGroups);
+        Assert.Equal(LibraryHealthTextKeys.EmptyDuplicates, viewModel.EmptyText);
+    }
+
+    [Fact(DisplayName = "search_finds_a_close_names_group_by_any_of_its_names")]
+    public async Task Search_FindsACloseNamesGroupByAnyOfItsNames()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(SearchReport());
+
+        // Act
+        viewModel.SearchText = "the beat";
+
+        // Assert
+        Assert.Single(viewModel.ArtistNameGroups);
+        Assert.Equal("The Beatles", Assert.Single(viewModel.ArtistsWithoutPhoto).Name);
+    }
+
+    [Fact(DisplayName = "restored_state_brings_back_the_search_and_filters_the_new_analysis")]
+    public async Task RestoreState_BringsBackTheSearchAndFiltersTheNewAnalysis()
+    {
+        // Arrange
+        var source = await AnalyzedAsync(SearchReport());
+        source.SearchText = "beyonce";
+        var state = source.CaptureState();
+        var restored = CreateViewModel();
+
+        // Act
+        restored.RestoreState(state);
+        await restored.AnalyzeAsync();
+
+        // Assert
+        Assert.Equal("beyonce", restored.SearchText);
+        Assert.Equal("Halo", Assert.Single(restored.CurrentDuplicates).Title);
+        Assert.Equal("Lemonade", Assert.Single(restored.MissingCovers).Name);
     }
 }
