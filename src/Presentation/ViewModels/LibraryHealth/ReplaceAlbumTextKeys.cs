@@ -90,6 +90,27 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Accessible name of the list of choices of a row; {0} is the title of the track.</summary>
     public const string ChoiceLabel = "replaceAlbumChoiceLabel";
 
+    /// <summary>Check: same number of tracks; {0} is the count.</summary>
+    public const string CheckCountSame = "replaceAlbumCheckCountSame";
+
+    /// <summary>Check: the counts differ; {0} tracks of the album, {1} files of the rip.</summary>
+    public const string CheckCountDiffers = "replaceAlbumCheckCountDiffers";
+
+    /// <summary>Check: every replaced track keeps its title.</summary>
+    public const string CheckTitlesSame = "replaceAlbumCheckTitlesSame";
+
+    /// <summary>Check: {0} replaced tracks get another title.</summary>
+    public const string CheckTitlesDiffer = "replaceAlbumCheckTitlesDiffer";
+
+    /// <summary>Check: {0} rows to check.</summary>
+    public const string CheckToReview = "replaceAlbumCheckToReview";
+
+    /// <summary>Check: {0} tracks have no file in the rip and stay as they are.</summary>
+    public const string CheckWithoutFile = "replaceAlbumCheckWithoutFile";
+
+    /// <summary>Tooltip of a row whose title changes; {0} is the current title.</summary>
+    public const string TitleChanged = "replaceAlbumTitleChanged";
+
     /// <summary>Header of the section that tells what stays the same.</summary>
     public const string UnchangedHeader = "replaceAlbumUnchangedHeader";
 
@@ -188,6 +209,13 @@ public static class ReplaceAlbumTextKeys
         ReasonLowerQuality,
         ChoiceKeep,
         ChoiceLabel,
+        CheckCountSame,
+        CheckCountDiffers,
+        CheckTitlesSame,
+        CheckTitlesDiffer,
+        CheckToReview,
+        CheckWithoutFile,
+        TitleChanged,
         UnchangedHeader,
         UnchangedBody,
         Notice,

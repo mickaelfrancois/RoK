@@ -50,6 +50,47 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.True(viewModel.CanImport);
     }
 
+    [Fact(DisplayName = "matching_rip_shows_only_green_checks")]
+    public async Task LoadAsync_MatchingRip_ShowsOnlyGreenChecks()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100), TrackOf(2, "Song Two", 2)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100), RipOf("song two (Live)", 2)]);
+        var viewModel = CreateViewModel();
+
+        // Act
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Assert
+        Assert.Equal(["replaceAlbumCheckCountSame", "replaceAlbumCheckTitlesSame"], viewModel.Checks.Select(check => check.Text));
+        Assert.All(viewModel.Checks, check => Assert.True(check.IsOk));
+        Assert.All(viewModel.Rows, pair => Assert.True(pair.After.IsOk && !pair.After.IsWarning));
+    }
+
+    [Fact(DisplayName = "checks_warn_about_another_count_a_changed_title_and_a_track_without_file")]
+    public async Task LoadAsync_Differences_AreWarned()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString("replaceAlbumCheckCountDiffers")).Returns("{0} album, {1} rip");
+        _resources.Setup(r => r.GetString("replaceAlbumCheckTitlesDiffer")).Returns("titles {0}");
+        _resources.Setup(r => r.GetString("replaceAlbumCheckWithoutFile")).Returns("without file {0}");
+        _resources.Setup(r => r.GetString("replaceAlbumTitleChanged")).Returns("was {0}");
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100), TrackOf(2, "Song Two", 2), TrackOf(3, "Zeta", 9, 300)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100), RipOf("Song Two Part 1", 2)]);
+        var viewModel = CreateViewModel();
+
+        // Act
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Assert
+        Assert.Equal(["3 album, 2 rip", "titles 1", "without file 1"], viewModel.Checks.Select(check => check.Text));
+        Assert.All(viewModel.Checks, check => Assert.True(check.IsWarning));
+        var changed = viewModel.Rows.Single(pair => pair.After.TitleDiffers).After;
+        Assert.Equal(("Song Two Part 1", "was Song Two"), (changed.Title, changed.TitleDiffersText));
+        Assert.True(changed.IsWarning);
+        Assert.False(changed.IsOk);
+    }
+
     [Fact(DisplayName = "blockers_turn_the_import_button_off")]
     public async Task LoadAsync_WithBlocker_CannotImport()
     {

@@ -3954,6 +3954,27 @@
   <data name="replaceAlbumChoiceLabel" xml:space="preserve">
     <value>Fichier du rip pour « {0} »</value>
   </data>
+  <data name="replaceAlbumCheckCountSame" xml:space="preserve">
+    <value>{0} titres dans l'album et dans le rip</value>
+  </data>
+  <data name="replaceAlbumCheckCountDiffers" xml:space="preserve">
+    <value>{0} titres dans l'album, {1} dans le rip</value>
+  </data>
+  <data name="replaceAlbumCheckTitlesSame" xml:space="preserve">
+    <value>Tous les titres correspondent</value>
+  </data>
+  <data name="replaceAlbumCheckTitlesDiffer" xml:space="preserve">
+    <value>Titres qui changent : {0}</value>
+  </data>
+  <data name="replaceAlbumCheckToReview" xml:space="preserve">
+    <value>À vérifier : {0}</value>
+  </data>
+  <data name="replaceAlbumCheckWithoutFile" xml:space="preserve">
+    <value>Sans fichier dans le rip (gardés tels quels) : {0}</value>
+  </data>
+  <data name="replaceAlbumTitleChanged" xml:space="preserve">
+    <value>Le titre actuel est « {0} »</value>
+  </data>
   <data name="replaceAlbumUnchangedHeader" xml:space="preserve">
     <value>Ce qui ne change pas</value>
   </data>

@@ -3878,6 +3878,27 @@
   <data name="replaceAlbumChoiceLabel" xml:space="preserve">
     <value>Файл рипу для «{0}»</value>
   </data>
+  <data name="replaceAlbumCheckCountSame" xml:space="preserve">
+    <value>{0} треків в альбомі та в рипі</value>
+  </data>
+  <data name="replaceAlbumCheckCountDiffers" xml:space="preserve">
+    <value>{0} треків в альбомі, {1} у рипі</value>
+  </data>
+  <data name="replaceAlbumCheckTitlesSame" xml:space="preserve">
+    <value>Усі назви збігаються</value>
+  </data>
+  <data name="replaceAlbumCheckTitlesDiffer" xml:space="preserve">
+    <value>Назви, що змінюються: {0}</value>
+  </data>
+  <data name="replaceAlbumCheckToReview" xml:space="preserve">
+    <value>Перевірити: {0}</value>
+  </data>
+  <data name="replaceAlbumCheckWithoutFile" xml:space="preserve">
+    <value>Без файлу в рипі (залишаються як є): {0}</value>
+  </data>
+  <data name="replaceAlbumTitleChanged" xml:space="preserve">
+    <value>Поточна назва — «{0}»</value>
+  </data>
   <data name="replaceAlbumUnchangedHeader" xml:space="preserve">
     <value>Що не змінюється</value>
   </data>

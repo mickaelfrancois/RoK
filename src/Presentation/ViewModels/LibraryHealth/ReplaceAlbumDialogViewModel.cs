@@ -19,6 +19,15 @@ public enum ERowState
 /// <param name="Label">The text of the choice.</param>
 public sealed record ReplaceChoice(string? Path, string Label);
 
+/// <summary>One check of the summary above the tracks: a green mark when it is fine, a warning otherwise.</summary>
+/// <param name="IsOk">Whether nothing needs the user's attention.</param>
+/// <param name="Text">What was checked and its outcome.</param>
+public sealed record ReplaceCheck(bool IsOk, string Text)
+{
+    /// <summary>Gets whether the warning mark is shown.</summary>
+    public bool IsWarning => !IsOk;
+}
+
 /// <summary>A track as the library holds it now.</summary>
 /// <param name="Number">The track number, or a dash.</param>
 /// <param name="Title">The title.</param>
@@ -82,6 +91,18 @@ public sealed class AfterTrackRow : ObservableObject
 
     /// <summary>Gets the accessible name of the list of choices, which names the track; empty for a row without choices.</summary>
     public string ChoiceLabel { get; init; } = string.Empty;
+
+    /// <summary>Gets whether the ripped file carries another title than the track, beyond letter case and ripper markers.</summary>
+    public bool TitleDiffers { get; init; }
+
+    /// <summary>Gets the tooltip of the warning mark of a row whose title changes; empty otherwise.</summary>
+    public string TitleDiffersText { get; init; } = string.Empty;
+
+    /// <summary>Gets whether the green mark is shown: the track is replaced by a file with the same title.</summary>
+    public bool IsOk => State == ERowState.Replaced && !TitleDiffers;
+
+    /// <summary>Gets whether the warning mark is shown: the row is to check, or its title changes.</summary>
+    public bool IsWarning => State == ERowState.ToReview || TitleDiffers;
 
     /// <summary>Gets or sets the choice in force. A change by the user asks the view model to preview again.</summary>
     public ReplaceChoice? SelectedChoice
@@ -162,6 +183,10 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     /// <summary>Gets the lines of the comparison, one per track: now on the left, after on the right.</summary>
     [ObservableProperty]
     public partial IReadOnlyList<ReplaceRowPair> Rows { get; set; } = [];
+
+    /// <summary>Gets the checks shown above the tracks: same number of tracks, same titles, rows to check, tracks without file.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ReplaceCheck> Checks { get; set; } = [];
 
     /// <summary>Gets the reasons that block the replacement, as sentences.</summary>
     [ObservableProperty]
@@ -353,6 +378,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             ArtistText = _texts.Format(ReplaceAlbumTextKeys.Artist, album.ArtistName);
             GenreText = _texts.Format(ReplaceAlbumTextKeys.Genre, string.IsNullOrWhiteSpace(album.GenreName) ? LibraryHealthTexts.Dash : album.GenreName);
             BuildRows(plan, album);
+            Checks = BuildChecks(album.Tracks.Count, preview.Rips.Rips.Count);
         }
 
         RipName = plan.RipAlbumName;
@@ -376,6 +402,32 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         var keepName = KeepCurrentName && HasNameChoice;
 
         Blockers = [.. _planBlockers.Where(blocker => !(keepName && blocker.Kind == EReplaceBlocker.AlbumNameTaken)).Select(_texts.Blocker)];
+    }
+
+    private List<ReplaceCheck> BuildChecks(int trackCount, int ripCount)
+    {
+        var number = LibraryHealthTexts.Number;
+        var titlesDiffer = Rows.Count(pair => pair.After.TitleDiffers);
+        var toReview = Rows.Count(pair => pair.After.State == ERowState.ToReview);
+        var withoutFile = Rows.Count(pair => pair.After.State == ERowState.Unchanged);
+
+        List<ReplaceCheck> checks =
+        [
+            trackCount == ripCount
+                ? new ReplaceCheck(true, _texts.Format(ReplaceAlbumTextKeys.CheckCountSame, number(trackCount)))
+                : new ReplaceCheck(false, _texts.Format(ReplaceAlbumTextKeys.CheckCountDiffers, number(trackCount), number(ripCount))),
+            titlesDiffer == 0
+                ? new ReplaceCheck(true, _texts.Get(ReplaceAlbumTextKeys.CheckTitlesSame))
+                : new ReplaceCheck(false, _texts.Format(ReplaceAlbumTextKeys.CheckTitlesDiffer, number(titlesDiffer)))
+        ];
+
+        if (toReview > 0)
+            checks.Add(new ReplaceCheck(false, _texts.Format(ReplaceAlbumTextKeys.CheckToReview, number(toReview))));
+
+        if (withoutFile > 0)
+            checks.Add(new ReplaceCheck(false, _texts.Format(ReplaceAlbumTextKeys.CheckWithoutFile, number(withoutFile))));
+
+        return checks;
     }
 
     private void BuildRows(ReplaceAlbumPlan plan, LibraryAlbum album)
@@ -434,6 +486,8 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             TrackId = track.Id,
             Number = shown.Number,
             Title = shown.Title,
+            TitleDiffers = shown.TitleDiffers,
+            TitleDiffersText = shown.TitleDiffersText,
             FileName = shown.FileName,
             Quality = shown.Quality,
             State = ERowState.ToReview,
@@ -452,10 +506,13 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     {
         var rip = replacement.Rip;
         var title = TitleMatcher.CleanTitle(rip.Title);
+        var titleDiffers = TitleMatcher.NormalizeTitle(rip.Title) != TitleMatcher.NormalizeTitle(replacement.Track.Title);
 
         return new AfterTrackRow
         {
             TrackId = replacement.Track.Id,
+            TitleDiffers = titleDiffers,
+            TitleDiffersText = titleDiffers ? _texts.Format(ReplaceAlbumTextKeys.TitleChanged, replacement.Track.Title) : string.Empty,
             Number = ReplaceAlbumTexts.TrackNumber(rip.TrackNumber ?? replacement.Track.TrackNumber),
             Title = title.Length > 0 ? title : replacement.Track.Title,
             FileName = Path.GetFileName(replacement.Destination),
