@@ -130,8 +130,9 @@ public sealed class LowQualityAlbumItem
     /// <param name="album">The report row.</param>
     /// <param name="texts">Builds the texts.</param>
     /// <param name="actions">The actions of the row.</param>
-    /// <param name="onDeleted">Runs the analysis again once the files of the album were deleted.</param>
-    public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> onDeleted)
+    /// <param name="onDeleted">Runs the analysis again once the files of the album were deleted or replaced.</param>
+    /// <param name="replaceEnabled">Whether the "replace with a rip" action is turned on by the Features section.</param>
+    public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> onDeleted, bool replaceEnabled = false)
     {
         Kind = album.Kind;
         AlbumId = album.AlbumId;
@@ -140,6 +141,7 @@ public sealed class LowQualityAlbumItem
         OpenAlbumText = texts.Get(album.AlbumId.HasValue ? LibraryHealthTextKeys.OpenAlbumTip : LibraryHealthTextKeys.OpenArtistTip);
         OpenFolderText = texts.Get(LibraryHealthTextKeys.OpenFolderTip);
         DeleteText = texts.Get(LibraryHealthTextKeys.DeleteAlbumTip);
+        ReplaceText = texts.Get(ReplaceAlbumTextKeys.Tip);
 
         var firstPath = album.Tracks.Count > 0 ? album.Tracks[0].Path : null;
         var canDelete = album.AlbumId.HasValue && album.Tracks.Any(track => !string.IsNullOrWhiteSpace(track.Path));
@@ -159,6 +161,66 @@ public sealed class LowQualityAlbumItem
         DeleteCommand = new AsyncRelayCommand(
             () => DeleteAlbumAsync(album.AlbumId!.Value, Title, texts, actions, onDeleted),
             () => canDelete);
+        IsReplaceVisible = replaceEnabled && canDelete;
+        ReplaceCommand = new AsyncRelayCommand(
+            () => ReplaceAlbumAsync(album.AlbumId!.Value, Title, texts, actions, onDeleted),
+            () => IsReplaceVisible);
+    }
+
+    /// <summary>
+    /// Asks for the folder of a rip, previews what replacing the album would do, shows the dialog, then tells the result.
+    /// The analysis runs again once the import that reads the new files ends.
+    /// </summary>
+    /// <param name="albumId">The album.</param>
+    /// <param name="albumName">The name of the album, shown in the messages.</param>
+    /// <param name="texts">Builds the texts.</param>
+    /// <param name="actions">The actions.</param>
+    /// <param name="reanalyze">Runs the analysis again.</param>
+    /// <returns>A task that ends with the flow.</returns>
+    public static async Task ReplaceAlbumAsync(long albumId, string albumName, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> reanalyze)
+    {
+        var replaceTexts = new ReplaceAlbumTexts(texts);
+        var folder = await actions.PickRipFolderAsync(actions.LastReplaceAlbumFolder);
+
+        if (string.IsNullOrWhiteSpace(folder))
+            return;
+
+        await actions.SaveLastReplaceAlbumFolderAsync(folder);
+
+        var title = replaceTexts.Format(ReplaceAlbumTextKeys.Title, albumName);
+        var closeText = replaceTexts.Get(ReplaceAlbumTextKeys.Close);
+        var viewModel = new ReplaceAlbumDialogViewModel(actions, replaceTexts);
+
+        if (!await viewModel.LoadAsync(albumId, folder))
+        {
+            await actions.ShowMessageAsync(title, viewModel.LoadError, closeText);
+
+            return;
+        }
+
+        // Subscribed before the dialog: the import starts as soon as the replacement ends. The subscription ends with that
+        // import, so it stays alive past this method once the album is replaced.
+        var importEnd = actions.WatchLibraryImportEnd(reanalyze);
+
+        try
+        {
+            await actions.ShowReplaceAlbumDialogAsync(viewModel);
+        }
+        catch
+        {
+            importEnd.Dispose();
+
+            throw;
+        }
+
+        if (viewModel.Outcome is not { } outcome)
+        {
+            importEnd.Dispose();
+
+            return;
+        }
+
+        await actions.ShowMessageAsync(title, replaceTexts.Done(outcome.Warnings), closeText);
     }
 
     /// <summary>
@@ -231,6 +293,14 @@ public sealed class LowQualityAlbumItem
     public string DeleteText { get; }
 
     public IAsyncRelayCommand DeleteCommand { get; }
+
+    /// <summary>Gets the tooltip of the icon-only button that replaces the album by a rip.</summary>
+    public string ReplaceText { get; }
+
+    /// <summary>Gets whether the replace button is shown: the feature is on and the album has an id and files.</summary>
+    public bool IsReplaceVisible { get; }
+
+    public IAsyncRelayCommand ReplaceCommand { get; }
 }
 
 /// <summary>A duplicate group: tracks with the same artist, title and duration.</summary>

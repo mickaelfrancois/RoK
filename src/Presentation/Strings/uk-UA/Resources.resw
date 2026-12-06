@@ -3776,4 +3776,154 @@
   <data name="libraryHealthDeleteAlbumClose" xml:space="preserve">
     <value>Закрити</value>
   </data>
+  <data name="replaceAlbumTip" xml:space="preserve">
+    <value>Замінити ріпом…</value>
+  </data>
+  <data name="replaceAlbumTitle" xml:space="preserve">
+    <value>Замінити «{0}» ріпом</value>
+  </data>
+  <data name="replaceAlbumImport" xml:space="preserve">
+    <value>Імпортувати</value>
+  </data>
+  <data name="replaceAlbumCancel" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="replaceAlbumClose" xml:space="preserve">
+    <value>Закрити</value>
+  </data>
+  <data name="replaceAlbumBusy" xml:space="preserve">
+    <value>Заміна…</value>
+  </data>
+  <data name="replaceAlbumNameCurrent" xml:space="preserve">
+    <value>Поточна назва: {0}</value>
+  </data>
+  <data name="replaceAlbumNameRip" xml:space="preserve">
+    <value>Назва ріпа: {0}</value>
+  </data>
+  <data name="replaceAlbumKeepName" xml:space="preserve">
+    <value>Залишити поточну назву</value>
+  </data>
+  <data name="replaceAlbumArtist" xml:space="preserve">
+    <value>Виконавець: {0} (без змін)</value>
+  </data>
+  <data name="replaceAlbumGenre" xml:space="preserve">
+    <value>Жанр: {0} (без змін)</value>
+  </data>
+  <data name="replaceAlbumQuality" xml:space="preserve">
+    <value>Якість: {0} → {1}</value>
+  </data>
+  <data name="replaceAlbumBitrate" xml:space="preserve">
+    <value>{0} kb/s</value>
+  </data>
+  <data name="replaceAlbumCurrentSection" xml:space="preserve">
+    <value>Зараз у бібліотеці</value>
+  </data>
+  <data name="replaceAlbumAfterSection" xml:space="preserve">
+    <value>Після заміни</value>
+  </data>
+  <data name="replaceAlbumColNumber" xml:space="preserve">
+    <value>№</value>
+  </data>
+  <data name="replaceAlbumColTitle" xml:space="preserve">
+    <value>Назва</value>
+  </data>
+  <data name="replaceAlbumColFile" xml:space="preserve">
+    <value>Файл</value>
+  </data>
+  <data name="replaceAlbumColQuality" xml:space="preserve">
+    <value>Бітрейт · тривалість</value>
+  </data>
+  <data name="replaceAlbumColState" xml:space="preserve">
+    <value>Стан</value>
+  </data>
+  <data name="replaceAlbumStateReplaced" xml:space="preserve">
+    <value>Замінено</value>
+  </data>
+  <data name="replaceAlbumStateAdded" xml:space="preserve">
+    <value>Додано</value>
+  </data>
+  <data name="replaceAlbumStateUnchanged" xml:space="preserve">
+    <value>Без змін</value>
+  </data>
+  <data name="replaceAlbumStateToReview" xml:space="preserve">
+    <value>Перевірити</value>
+  </data>
+  <data name="replaceAlbumReasonAmbiguous" xml:space="preserve">
+    <value>Підходить кілька файлів ріпа</value>
+  </data>
+  <data name="replaceAlbumReasonDurationGap" xml:space="preserve">
+    <value>Різна тривалість: різниця {0} с</value>
+  </data>
+  <data name="replaceAlbumReasonLowerQuality" xml:space="preserve">
+    <value>Бітрейт нижчий за поточну композицію</value>
+  </data>
+  <data name="replaceAlbumChoiceKeep" xml:space="preserve">
+    <value>Жодного: залишити поточну композицію</value>
+  </data>
+  <data name="replaceAlbumUnchangedHeader" xml:space="preserve">
+    <value>Що не змінюється</value>
+  </data>
+  <data name="replaceAlbumUnchangedBody" xml:space="preserve">
+    <value>Прослуховування, оцінки, плейлисти, виконавець і жанр зберігаються. Композиції зберігають свою ідентичність у Rok.</value>
+  </data>
+  <data name="replaceAlbumNotice" xml:space="preserve">
+    <value>Старих файлів, надісланих до Кошика Windows: {0}. Файлів, скопійованих із теки ріпа (вона не змінюється): {1}. Відтворення зупиниться, якщо цей альбом грає.</value>
+  </data>
+  <data name="replaceAlbumBlockerMultipleFolders" xml:space="preserve">
+    <value>Композиції альбому розташовані в {0} різних теках.</value>
+  </data>
+  <data name="replaceAlbumBlockerArtistRenamePending" xml:space="preserve">
+    <value>Триває перейменування виконавця цього альбому.</value>
+  </data>
+  <data name="replaceAlbumBlockerMultipleAlbumTags" xml:space="preserve">
+    <value>Файли ріпа мають кілька назв альбому.</value>
+  </data>
+  <data name="replaceAlbumBlockerDestinationOccupied" xml:space="preserve">
+    <value>Ім'я одного з файлів ріпа вже зайняте в теці альбому.</value>
+  </data>
+  <data name="replaceAlbumBlockerRipInsideLibrary" xml:space="preserve">
+    <value>Тека ріпа розташована в бібліотеці: {0}</value>
+  </data>
+  <data name="replaceAlbumBlockerPendingTagWrites" xml:space="preserve">
+    <value>Для цього альбому очікують запису тегів.</value>
+  </data>
+  <data name="replaceAlbumBlockerAlbumNameTaken" xml:space="preserve">
+    <value>Інший альбом цього виконавця вже має назву «{0}».</value>
+  </data>
+  <data name="replaceAlbumBlockerUnreadableRipFiles" xml:space="preserve">
+    <value>Нечитабельні файли ріпа: {0}</value>
+  </data>
+  <data name="replaceAlbumBlockerNoRipFile" xml:space="preserve">
+    <value>У теці немає аудіофайлів.</value>
+  </data>
+  <data name="replaceAlbumBlockerUnresolved" xml:space="preserve">
+    <value>Жоден альбом бібліотеки не підходить.</value>
+  </data>
+  <data name="replaceAlbumBlockerGeneric" xml:space="preserve">
+    <value>Заміна неможлива.</value>
+  </data>
+  <data name="replaceAlbumErrorNotFound" xml:space="preserve">
+    <value>Цього альбому більше немає в бібліотеці.</value>
+  </data>
+  <data name="replaceAlbumErrorBusy" xml:space="preserve">
+    <value>Триває імпорт або інша зміна. Спробуйте за мить.</value>
+  </data>
+  <data name="replaceAlbumErrorBlocked" xml:space="preserve">
+    <value>Заміну заблоковано. Нічого не змінено.</value>
+  </data>
+  <data name="replaceAlbumErrorPlanChanged" xml:space="preserve">
+    <value>Рип або альбом змінилися після попереднього перегляду. Нічого не змінено. Спробуйте ще раз.</value>
+  </data>
+  <data name="replaceAlbumErrorFailed" xml:space="preserve">
+    <value>Заміна не вдалася: {0}</value>
+  </data>
+  <data name="replaceAlbumErrorGeneric" xml:space="preserve">
+    <value>Заміна не вдалася. Нічого не змінено.</value>
+  </data>
+  <data name="replaceAlbumDone" xml:space="preserve">
+    <value>Альбом замінено. Бібліотека оновлюється: нові файли зчитуються.</value>
+  </data>
+  <data name="replaceAlbumDoneWarnings" xml:space="preserve">
+    <value>Альбом замінено, з попередженнями:</value>
+  </data>
 </root>

@@ -1,7 +1,9 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Features.LibraryHealth;
+using Microsoft.Extensions.Options;
 using Rok.Application.Features.LibraryHealth.Requests;
+using Rok.Application.Options;
 using Rok.ViewModels.Albums;
 using AsyncRelayCommand = CommunityToolkit.Mvvm.Input.AsyncRelayCommand;
 using RelayCommand = CommunityToolkit.Mvvm.Input.RelayCommand;
@@ -19,6 +21,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     private readonly LibraryHealthTexts _texts;
     private readonly TimeProvider _timeProvider;
     private readonly ILogger<LibraryHealthViewModel> _logger;
+    private readonly bool _replaceEnabled;
     private readonly ListDispatcher _dispatcher = ListDispatcher.ForCurrentThread();
     private readonly HealthChoiceItem[] _cards;
     private readonly HealthChoiceItem[] _tagPills;
@@ -39,8 +42,10 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <param name="resources">Gives the resource strings.</param>
     /// <param name="timeProvider">Gives the current time.</param>
     /// <param name="logger">The logger.</param>
-    public LibraryHealthViewModel(IMediator mediator, ILibraryHealthActions actions, IStringResourceProvider resources, TimeProvider timeProvider, ILogger<LibraryHealthViewModel> logger)
+    /// <param name="features">The switches that keep a feature hidden.</param>
+    public LibraryHealthViewModel(IMediator mediator, ILibraryHealthActions actions, IStringResourceProvider resources, TimeProvider timeProvider, ILogger<LibraryHealthViewModel> logger, IOptions<FeatureOptions> features)
     {
+        _replaceEnabled = features.Value.ReplaceAlbumFromRip;
         _mediator = mediator;
         _actions = actions;
         _texts = new LibraryHealthTexts(resources);
@@ -329,7 +334,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             .. report.PlaylistsWithMissingTracks.Select(playlist => ConsistencyIssueItem.ForPlaylist(playlist, _texts, _actions, OnIssueFixed)),
             .. report.MissingTrackFiles.Select(file => ConsistencyIssueItem.ForMissingFile(file, _texts, _actions, OnIssueFixed, AnalyzeAsync))
         ];
-        _lowQualityAlbums = [.. report.LowQualityAlbums.Select(album => new LowQualityAlbumItem(album, _texts, _actions, AnalyzeAsync))];
+        _lowQualityAlbums = [.. report.LowQualityAlbums.Select(album => new LowQualityAlbumItem(album, _texts, _actions, AnalyzeAsync, _replaceEnabled))];
         CurrentDuplicates.InitWithAddRange(_duplicates);
         ApplyTagFilter();
         ApplyConsistencyFilter();

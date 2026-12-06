@@ -253,6 +253,15 @@
                             <Button Style="{StaticResource HealthRowButtonStyle}"
                                     Padding="0"
                                     Width="36"
+                                    Visibility="{x:Bind IsReplaceVisible, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    ToolTipService.ToolTip="{x:Bind ReplaceText}"
+                                    AutomationProperties.Name="{x:Bind ReplaceText}"
+                                    Command="{x:Bind ReplaceCommand}">
+                                <FontIcon Glyph="&#xE8EE;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            </Button>
+                            <Button Style="{StaticResource HealthRowButtonStyle}"
+                                    Padding="0"
+                                    Width="36"
                                     ToolTipService.ToolTip="{x:Bind DeleteText}"
                                     AutomationProperties.Name="{x:Bind DeleteText}"
                                     Command="{x:Bind DeleteCommand}">

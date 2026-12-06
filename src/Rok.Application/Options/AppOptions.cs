@@ -48,6 +48,8 @@ public class AppOptions : IAppOptions
 
     public EAudioOutputMode OutputMode { get; set; } = EAudioOutputMode.Shared;
 
+    public string? LastReplaceAlbumFolder { get; set; }
+
     public ERepeatMode RepeatMode { get; set; } = ERepeatMode.Off;
 
     public bool ShuffleEnabled { get; set; }
@@ -158,6 +160,7 @@ public class AppOptions : IAppOptions
         ReplayGainPreampDb = options.ReplayGainPreampDb;
         OutputDeviceId = options.OutputDeviceId;
         OutputMode = options.OutputMode;
+        LastReplaceAlbumFolder = options.LastReplaceAlbumFolder;
         RepeatMode = options.RepeatMode;
         ShuffleEnabled = options.ShuffleEnabled;
         WebApiPort = options.WebApiPort;

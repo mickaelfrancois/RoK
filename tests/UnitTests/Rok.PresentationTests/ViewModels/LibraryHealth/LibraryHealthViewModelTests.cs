@@ -1,9 +1,11 @@
 using CleanArch.DevKit.Mediator.Testing;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.Time.Testing;
 using Moq;
 using Rok.Application.Features.LibraryHealth;
 using Rok.Application.Features.LibraryHealth.Requests;
+using Rok.Application.Options;
 using Rok.Services;
 using Rok.ViewModels.LibraryHealth;
 
@@ -27,7 +29,7 @@ public class LibraryHealthViewModelTests
 
     private LibraryHealthViewModel CreateViewModel()
     {
-        return new LibraryHealthViewModel(_mediator, _actions.Object, _resources.Object, _time, NullLogger<LibraryHealthViewModel>.Instance);
+        return new LibraryHealthViewModel(_mediator, _actions.Object, _resources.Object, _time, NullLogger<LibraryHealthViewModel>.Instance, Microsoft.Extensions.Options.Options.Create(new FeatureOptions()));
     }
 
     private static DuplicateFile DuplicateFile(long id, long? albumId, bool best)

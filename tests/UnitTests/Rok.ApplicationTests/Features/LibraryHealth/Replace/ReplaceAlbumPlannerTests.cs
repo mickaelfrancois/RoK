@@ -1,6 +1,6 @@
-using Rok.MetadataTool;
+using Rok.Application.Features.LibraryHealth.Replace;
 
-namespace Rok.ApplicationTests.Tools;
+namespace Rok.ApplicationTests.Features.LibraryHealth.Replace;
 
 public class ReplaceAlbumPlannerTests
 {
@@ -176,7 +176,7 @@ public class ReplaceAlbumPlannerTests
 
         // Assert
         Assert.False(plan.CanApply);
-        Assert.Contains(plan.Blockers, b => b.Contains("kept", StringComparison.Ordinal));
+        Assert.Contains(plan.Blockers, b => b.Kind == EReplaceBlocker.DestinationOccupied && b.Detail == "08 - Disbelief.mp3");
     }
 
     [Fact(DisplayName = "destination_equal_to_the_replaced_file_in_another_case_is_allowed")]

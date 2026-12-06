@@ -428,6 +428,33 @@ public class SettingsFileServiceTests
         Assert.Equal(EAudioOutputMode.Exclusive, restored.OutputMode);
     }
 
+    [Fact(DisplayName = "last_replace_album_folder_survives_save_load_and_copy")]
+    public async Task LastReplaceAlbumFolder_SurvivesSaveLoadAndCopy()
+    {
+        // Arrange
+        const string folder = @"D:\Rips\Album";
+        AppOptions options = new() { LastReplaceAlbumFolder = folder };
+        string? capturedJson = null;
+
+        Mock<IFileSystem> fs = CreateFileSystemMock();
+        fs.Setup(f => f.WriteAllTextAsync(SettingsFilePath, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback<string, string, CancellationToken>((_, json, _) => capturedJson = json)
+            .Returns(Task.CompletedTask);
+        fs.Setup(f => f.FileExists(SettingsFilePath)).Returns(true);
+        fs.Setup(f => f.ReadAllTextAsync(SettingsFilePath, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => capturedJson!);
+        SettingsFileService sut = new(ApplicationPath, CreateFolderResolverMock().Object, fs.Object);
+
+        // Act
+        await sut.SaveAsync(options);
+        IAppOptions? loaded = await sut.LoadAsync<AppOptions>();
+        AppOptions restored = new();
+        restored.CopyFrom(loaded!);
+
+        // Assert
+        Assert.Equal(folder, restored.LastReplaceAlbumFolder);
+    }
+
     [Fact]
     public Task SaveAsync_WithNullOptions_ThrowsArgumentNullException()
     {

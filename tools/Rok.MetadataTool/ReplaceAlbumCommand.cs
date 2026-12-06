@@ -1,6 +1,10 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
+using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Tag;
 using Rok.Infrastructure.FileSystem;
+using Rok.Infrastructure.LibraryHealth;
+using Rok.Infrastructure.Repositories;
 using Rok.Infrastructure.Tag;
 
 namespace Rok.MetadataTool;
@@ -16,11 +20,6 @@ internal static class ReplaceAlbumCommand
     private const int ExitRokOpen = 2;
     private const string ImportedMarker = " [imported]";
     private const string CaptureInProgressMarker = ".amzcap-capture-en-cours";
-
-    private static readonly HashSet<string> AudioExtensions = new(StringComparer.OrdinalIgnoreCase)
-    {
-        ".mp3", ".flac", ".m4a", ".ogg", ".opus", ".wma", ".wav", ".aiff",
-    };
 
     public static async Task<int> RunAsync(string[] args)
     {
@@ -86,13 +85,12 @@ internal static class ReplaceAlbumCommand
         Console.WriteLine($"Mode     : {(apply ? "APPLY (files and database will be modified)" : "dry-run (nothing is written)")}");
         Console.WriteLine();
 
-        // TagLib writes an ID3v1 genre as its number ("(43)" for Punk) by default; other players then show the number.
-        TagLib.Id3v2.Tag.UseNumericGenres = false;
-
         TagService tagService = new(NullLogger<TagService>.Instance);
-        ReplaceAlbumLibrary library = new(connectionString);
-        IReadOnlyList<LibraryAlbum> headers = library.GetAlbumHeaders();
-        ReplaceAlbumExecutor executor = new(tagService, new ShellRecycleBin(), library, TimeProvider.System);
+        using SqliteConnection connection = new(connectionString);
+        AlbumReplacementRepository library = new(connection, TimeProvider.System);
+        IReadOnlyList<LibraryAlbum> headers = await library.GetAlbumHeadersAsync().ConfigureAwait(false);
+        RipFolderReader ripReader = new(tagService);
+        AlbumReplacementRunner runner = new(new AlbumReplacementExecutor(tagService, new ShellRecycleBin(), TimeProvider.System), library);
 
         bool backupDone = false;
         int applied = 0;
@@ -110,18 +108,22 @@ internal static class ReplaceAlbumCommand
                 continue;
             }
 
-            List<RipFile> rips = ReadRips(ripFolder, tagService, out List<string> unreadable);
+            RipFolderContent content = await ripReader.ReadAsync(ripFolder).ConfigureAwait(false);
+            IReadOnlyList<RipFile> rips = content.Rips;
+            IReadOnlyList<string> unreadable = content.Unreadable;
 
             IReadOnlyList<LibraryAlbum> candidates = albumId is { } id
                 ? headers.Where(h => h.Id == id).ToList()
                 : ReplaceAlbumPlanner.FindCandidates(rips, headers);
 
-            ReplaceAlbumPlan plan = candidates.Count == 1
-                ? ReplaceAlbumPlanner.Plan(ripFolder, rips, library.WithTracks(candidates[0]), File.Exists, allowLower)
+            LibraryAlbum? full = candidates.Count == 1 ? await library.GetAlbumAsync(candidates[0].Id).ConfigureAwait(false) : null;
+
+            ReplaceAlbumPlan plan = full is not null
+                ? ReplaceAlbumPlanner.Plan(ripFolder, rips, full, File.Exists, allowLower)
                 : ReplaceAlbumPlanner.Unresolved(ripFolder, rips, candidates);
 
             if (unreadable.Count > 0)
-                plan = plan with { Blockers = [.. plan.Blockers, $"unreadable ripped file(s): {string.Join(", ", unreadable)}"] };
+                plan = plan with { Blockers = [.. plan.Blockers, new ReplaceBlocker(EReplaceBlocker.UnreadableRipFiles, string.Join(", ", unreadable))] };
 
             PrintPlan(plan);
 
@@ -157,7 +159,7 @@ internal static class ReplaceAlbumCommand
                 backupDone = true;
             }
 
-            ReplaceAlbumResult result = await executor.ApplyAsync(plan, CancellationToken.None).ConfigureAwait(false);
+            ReplaceAlbumResult result = await runner.ApplyAsync(plan).ConfigureAwait(false);
 
             if (result.Applied)
             {
@@ -238,7 +240,7 @@ internal static class ReplaceAlbumCommand
     {
         return Directory.EnumerateDirectories(root, "*", SearchOption.AllDirectories)
             .Prepend(root)
-            .Where(folder => !IsImported(root, folder) && Directory.EnumerateFiles(folder).Any(IsAudio))
+            .Where(folder => !IsImported(root, folder) && Directory.EnumerateFiles(folder).Any(RipFolderReader.IsAudio))
             .Order(StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
@@ -279,30 +281,6 @@ internal static class ReplaceAlbumCommand
         }
     }
 
-    private static bool IsAudio(string path) => AudioExtensions.Contains(Path.GetExtension(path));
-
-    private static List<RipFile> ReadRips(string folder, TagService tagService, out List<string> unreadable)
-    {
-        List<RipFile> rips = [];
-        unreadable = [];
-
-        foreach (string path in Directory.EnumerateFiles(folder).Where(IsAudio).Order(StringComparer.OrdinalIgnoreCase))
-        {
-            try
-            {
-                TrackFile file = new();
-                tagService.FillMusicProperties(path, file);
-                rips.Add(new RipFile(path, file.Title, file.TrackNumber, (int)Math.Round(file.Duration.TotalSeconds), file.Bitrate, file.Artist, file.Album));
-            }
-            catch (Exception)
-            {
-                unreadable.Add(Path.GetFileName(path));
-            }
-        }
-
-        return rips;
-    }
-
     private static void PrintPlan(ReplaceAlbumPlan plan)
     {
         RipFile? first = plan.Replacements.Select(r => r.Rip).Concat(plan.Additions.Select(a => a.Rip)).FirstOrDefault();
@@ -310,8 +288,8 @@ internal static class ReplaceAlbumCommand
 
         if (plan.Album is null)
         {
-            foreach (string blocker in plan.Blockers)
-                Console.WriteLine($"   BLOCKED: {blocker}");
+            foreach (ReplaceBlocker blocker in plan.Blockers)
+                Console.WriteLine($"   BLOCKED: {FormatBlocker(blocker)}");
 
             Console.WriteLine();
             return;
@@ -337,11 +315,26 @@ internal static class ReplaceAlbumCommand
         foreach (LibraryTrack t in plan.KeptTracks.Where(t => plan.SkippedLowerQuality.All(s => s.Track.Id != t.Id)))
             Console.WriteLine($"   KEEP    {Path.GetFileName(t.MusicFile)} ({Kbps(t.Bitrate)}): no ripped file matches");
 
-        foreach (string blocker in plan.Blockers)
-            Console.WriteLine($"   BLOCKED: {blocker}");
+        foreach (ReplaceBlocker blocker in plan.Blockers)
+            Console.WriteLine($"   BLOCKED: {FormatBlocker(blocker)}");
 
         Console.WriteLine();
     }
+
+    private static string FormatBlocker(ReplaceBlocker blocker) => blocker.Kind switch
+    {
+        EReplaceBlocker.MultipleFolders => $"the library tracks span {blocker.Detail} folders",
+        EReplaceBlocker.ArtistRenamePending => "an artist rename is still in progress in Rok",
+        EReplaceBlocker.MultipleAlbumTags => "the ripped files carry more than one album tag",
+        EReplaceBlocker.DestinationOccupied => $"'{blocker.Detail}' would overwrite a library file that is not replaced",
+        EReplaceBlocker.RipInsideLibrary => $"the rip folder '{blocker.Detail}' is inside the library",
+        EReplaceBlocker.PendingTagWrites => "the album has tag writes still waiting for their file",
+        EReplaceBlocker.AlbumNameTaken => $"another album of the artist is already named '{blocker.Detail}'",
+        EReplaceBlocker.UnreadableRipFiles => $"unreadable ripped file(s): {blocker.Detail}",
+        EReplaceBlocker.NoRipFile => "the rip folder holds no audio file",
+        EReplaceBlocker.Unresolved => blocker.Detail ?? "no library album matches",
+        _ => blocker.Kind.ToString()
+    };
 
     private static string Kbps(long bitrate) => $"{bitrate / 1000}k";
 

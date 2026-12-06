@@ -2,10 +2,10 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
-namespace Rok.MetadataTool;
+namespace Rok.Application.Features.LibraryHealth.Replace;
 
 /// <summary>Compares track and album titles written by different rippers.</summary>
-internal static partial class TitleMatcher
+public static partial class TitleMatcher
 {
     /// <summary>
     /// Lower-cases, removes accents, drops the decorations a ripper adds ("(Live)", "[Explicit]", "(Remastered 2011)"…),

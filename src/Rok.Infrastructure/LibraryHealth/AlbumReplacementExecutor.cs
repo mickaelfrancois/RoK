@@ -1,69 +1,66 @@
+using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Interfaces;
 using Rok.Application.Tag;
 using Rok.Shared.Extensions;
 
-namespace Rok.MetadataTool;
-
-/// <summary>Outcome of the replacement of one album.</summary>
-/// <param name="Applied">Whether the files and the database were changed.</param>
-/// <param name="Warnings">Problems left after the database commit, which need a manual action.</param>
-/// <param name="Error">Why nothing was changed, when <paramref name="Applied"/> is false.</param>
-internal sealed record ReplaceAlbumResult(bool Applied, IReadOnlyList<string> Warnings, string? Error);
+namespace Rok.Infrastructure.LibraryHealth;
 
 /// <summary>
-/// Applies a replacement plan. Order: prepare and verify every new file under a temporary name, move the old files aside,
-/// give the new files their final names, commit the database, then recycle the old files. A failure before the commit
-/// puts every file back; after the commit only warnings remain.
+/// The file side of the replacement of an album: temporary copies verified before anything moves, old files set aside under
+/// <c>.rokold</c>, complete rollback on failure, lyrics of the rip first. Every phase runs on the thread pool and never touches the database.
 /// </summary>
-internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin recycleBin, ReplaceAlbumLibrary library, TimeProvider time)
+public sealed class AlbumReplacementExecutor(ITagService tagService, IRecycleBin recycleBin, TimeProvider time) : IAlbumReplacementExecutor
 {
     private const string AsideSuffix = ".rokold";
+    private const string GenreFrame = "TCON";
     private static readonly string[] SidecarExtensions = [".lrc", ".txt"];
 
-    public async Task<ReplaceAlbumResult> ApplyAsync(ReplaceAlbumPlan plan, CancellationToken cancellationToken)
+    /// <inheritdoc />
+    public Task PrepareAndPlaceAsync(ReplaceAlbumPlan plan, ReplacementPlacement placement, CancellationToken cancellationToken = default)
     {
-        if (!plan.CanApply || plan.Album is null)
-            return new ReplaceAlbumResult(false, [], "the plan has blockers");
+        return Task.Run(() => PrepareAndPlaceCore(plan, placement), cancellationToken);
+    }
 
-        List<PreparedFile> prepared = [];
-        List<(string Original, string Aside)> movedAside = [];
-        List<string> placed = [];
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> RollbackAsync(ReplacementPlacement placement, CancellationToken cancellationToken = default)
+    {
+        return Task.Run<IReadOnlyList<string>>(() => RollbackCore(placement), cancellationToken);
+    }
 
-        try
+    /// <inheritdoc />
+    public Task<IReadOnlyList<string>> FinishAsync(ReplaceAlbumPlan plan, ReplacementPlacement placement, CancellationToken cancellationToken = default)
+    {
+        return Task.Run<IReadOnlyList<string>>(() => FinishCoreAsync(plan, placement, cancellationToken), cancellationToken);
+    }
+
+    private void PrepareAndPlaceCore(ReplaceAlbumPlan plan, ReplacementPlacement placement)
+    {
+        foreach (TrackReplacement replacement in plan.Replacements)
+            placement.Prepared.Add(Prepare(replacement.Rip, replacement.Destination, replacement.Track.ArtistName, replacement.Track.GenreName, plan));
+
+        foreach (TrackAddition addition in plan.Additions)
+            placement.Prepared.Add(Prepare(addition.Rip, addition.Destination, plan.Album!.ArtistName, plan.Album.GenreName, plan));
+
+        foreach (TrackReplacement replacement in plan.Replacements)
         {
-            foreach (TrackReplacement replacement in plan.Replacements)
-                prepared.Add(Prepare(replacement.Rip, replacement.Destination, replacement.Track.ArtistName, replacement.Track.GenreName, plan));
-
-            foreach (TrackAddition addition in plan.Additions)
-                prepared.Add(Prepare(addition.Rip, addition.Destination, plan.Album.ArtistName, plan.Album.GenreName, plan));
-
-            foreach (TrackReplacement replacement in plan.Replacements)
-            {
-                string aside = replacement.Track.MusicFile + AsideSuffix;
-                File.Move(replacement.Track.MusicFile, aside);
-                movedAside.Add((replacement.Track.MusicFile, aside));
-            }
-
-            foreach (PreparedFile file in prepared)
-            {
-                File.Move(file.TempPath, file.Destination);
-                placed.Add(file.Destination);
-            }
-
-            library.Record(plan);
-        }
-        catch (Exception ex)
-        {
-            List<string> rollbackErrors = Rollback(prepared, placed, movedAside);
-            string error = ex.Message + (rollbackErrors.Count > 0 ? $" — ROLLBACK INCOMPLETE: {string.Join("; ", rollbackErrors)}" : string.Empty);
-
-            return new ReplaceAlbumResult(false, [], error);
+            string aside = replacement.Track.MusicFile + AsideSuffix;
+            File.Move(replacement.Track.MusicFile, aside);
+            placement.MovedAside.Add((replacement.Track.MusicFile, aside));
         }
 
+        foreach (PreparedReplacementFile file in placement.Prepared)
+        {
+            File.Move(file.TempPath, file.Destination);
+            placement.Placed.Add(file.Destination);
+        }
+    }
+
+    private async Task<IReadOnlyList<string>> FinishCoreAsync(ReplaceAlbumPlan plan, ReplacementPlacement placement, CancellationToken cancellationToken)
+    {
         List<string> warnings = [];
         DateTime now = time.GetUtcNow().UtcDateTime;
 
-        foreach (string destination in placed)
+        foreach (string destination in placement.Placed)
             Try(warnings, $"set the date of '{destination}'", () => File.SetLastWriteTimeUtc(destination, now));
 
         foreach (TrackReplacement replacement in plan.Replacements)
@@ -75,7 +72,7 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
                 Try(warnings, $"write the album tag of kept file '{track.MusicFile}' (Rok would split the album on rescan: fix the tag)", () => WriteAlbumTag(track.MusicFile, plan.NewAlbumName, now));
         }
 
-        foreach ((string original, string aside) in movedAside)
+        foreach ((string original, string aside) in placement.MovedAside)
         {
             RecycleResult result = await recycleBin.SendToRecycleBinAsync(aside, cancellationToken).ConfigureAwait(false);
 
@@ -83,16 +80,16 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
                 warnings.Add($"old file '{aside}' could not go to the Recycle Bin (code {result.ErrorCode}): delete it by hand, it was '{Path.GetFileName(original)}'");
         }
 
-        return new ReplaceAlbumResult(true, warnings, null);
+        return warnings;
     }
 
-    private PreparedFile Prepare(RipFile rip, string destination, string artist, string? genre, ReplaceAlbumPlan plan)
+    private PreparedReplacementFile Prepare(RipFile rip, string destination, string artist, string? genre, ReplaceAlbumPlan plan)
     {
         string folder = Path.GetDirectoryName(destination)!;
         string tempPath = Path.Combine(folder, $"~rok-replace-{Guid.NewGuid():N}{Path.GetExtension(rip.Path)}");
 
         File.Copy(rip.Path, tempPath);
-        PreparedFile prepared = new(tempPath, destination);
+        PreparedReplacementFile prepared = new(tempPath, destination);
 
         try
         {
@@ -117,7 +114,7 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
                 }
 
                 if (genreDiffers)
-                    file.Tag.Genres = genre is null ? [] : [genre];
+                    WriteGenre(file, genre);
 
                 if (albumDiffers)
                     file.Tag.Album = plan.NewAlbumName;
@@ -149,6 +146,28 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
             File.Delete(tempPath);
             throw;
         }
+    }
+
+    /// <summary>
+    /// Writes the genre as text. TagLib turns a known name into its ID3v1 number ("(43)") when <c>Id3v2.Tag.UseNumericGenres</c> is on,
+    /// a static shared by the whole process: the ID3v2 frame is written directly so that the static stays untouched.
+    /// </summary>
+    private static void WriteGenre(TagLib.File file, string? genre)
+    {
+        file.Tag.Genres = genre is null ? [] : [genre];
+
+        if (file.GetTag(TagLib.TagTypes.Id3v2, false) is not TagLib.Id3v2.Tag id3v2)
+            return;
+
+        if (genre is null)
+        {
+            id3v2.RemoveFrames(GenreFrame);
+
+            return;
+        }
+
+        TagLib.Id3v2.TextInformationFrame frame = TagLib.Id3v2.TextInformationFrame.Get(id3v2, GenreFrame, true);
+        frame.Text = [genre];
     }
 
     private TrackFile Read(string path)
@@ -219,17 +238,17 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
         }
     }
 
-    private static List<string> Rollback(List<PreparedFile> prepared, List<string> placed, List<(string Original, string Aside)> movedAside)
+    private static List<string> RollbackCore(ReplacementPlacement placement)
     {
         List<string> errors = [];
 
-        foreach (string destination in placed)
+        foreach (string destination in placement.Placed)
             Try(errors, $"remove '{destination}'", () => File.Delete(destination));
 
-        foreach ((string original, string aside) in movedAside)
+        foreach ((string original, string aside) in placement.MovedAside)
             Try(errors, $"restore '{original}' from '{aside}'", () => File.Move(aside, original));
 
-        foreach (PreparedFile file in prepared.Where(f => File.Exists(f.TempPath)))
+        foreach (PreparedReplacementFile file in placement.Prepared.Where(f => File.Exists(f.TempPath)))
             Try(errors, $"remove '{file.TempPath}'", () => File.Delete(file.TempPath));
 
         return errors;
@@ -246,6 +265,4 @@ internal sealed class ReplaceAlbumExecutor(ITagService tagService, IRecycleBin r
             errors.Add($"could not {action}: {ex.Message}");
         }
     }
-
-    private sealed record PreparedFile(string TempPath, string Destination);
 }
