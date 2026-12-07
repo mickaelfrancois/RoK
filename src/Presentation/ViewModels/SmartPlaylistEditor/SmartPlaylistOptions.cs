@@ -1,12 +1,15 @@
 namespace Rok.ViewModels.SmartPlaylistEditor;
 
 /// <summary>A comparison offered for a rule, with its localized label.</summary>
-/// <param name="Operator">The comparison.</param>
+/// <param name="Comparison">The comparison and the field type it is stored with.</param>
 /// <param name="Label">Localized label.</param>
-public sealed record SmartPlaylistOperatorOption(SmartPlaylistOperator Operator, string Label)
+public sealed record SmartPlaylistOperatorOption(SmartPlaylistComparison Comparison, string Label)
 {
+    /// <summary>The comparison operator.</summary>
+    public SmartPlaylistOperator Operator => Comparison.Operator;
+
     /// <summary>Numeric identity of the comparison, safe to bind to a selected value.</summary>
-    public int Id => (int)Operator;
+    public int Id => Comparison.Id;
 }
 
 /// <summary>A sort offered for a selection, with its localized label.</summary>

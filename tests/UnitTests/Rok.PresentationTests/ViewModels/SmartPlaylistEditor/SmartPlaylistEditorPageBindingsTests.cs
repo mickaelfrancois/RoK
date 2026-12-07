@@ -74,6 +74,75 @@ public sealed class SmartPlaylistEditorPageBindingsTests
         Assert.Equal(catalog.Fields.Count, groups.Sum(group => group.Fields.Count));
     }
 
+    [Fact(DisplayName = "choosing_a_calendar_date_comparison_stores_a_date_filter_and_resets_the_days")]
+    public async Task CalendarComparison_StoresDateFilter()
+    {
+        // Arrange
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Rediscover);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[1];
+        SmartPlaylistComparison between = new(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between);
+
+        // Act
+        rule.OperatorValue = between.Id;
+        bool completeWithoutDates = rule.IsComplete;
+        rule.DateValue = new DateTimeOffset(new DateTime(2024, 12, 31, 0, 0, 0, DateTimeKind.Unspecified));
+        rule.DateValue2 = new DateTimeOffset(new DateTime(2024, 6, 15, 0, 0, 0, DateTimeKind.Unspecified));
+        SmartPlaylistRule stored = rule.ToRule();
+
+        // Assert
+        Assert.False(completeWithoutDates);
+        Assert.True(rule.IsCalendarDate);
+        Assert.True(rule.IsCalendarDateBetween);
+        Assert.False(rule.IsDuration);
+        Assert.Equal(between.Id, rule.OperatorValue);
+        Assert.Equal(SmartPlaylistFieldType.Date, stored.FieldType);
+        Assert.Equal(SmartPlaylistOperator.Between, stored.Operator);
+        Assert.Equal("2024/12/31", stored.Value);
+        Assert.Equal("2024/06/15", stored.Value2);
+        Assert.True(rule.IsComplete);
+    }
+
+    [Fact(DisplayName = "choosing_a_year_comparison_uses_the_number_box_and_back_to_days_restores_the_default")]
+    public async Task YearComparison_UsesNumberBox_AndBackToDaysRestoresDefault()
+    {
+        // Arrange
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Rediscover);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[1];
+
+        // Act
+        rule.OperatorValue = new SmartPlaylistComparison(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals).Id;
+        rule.NumberText = "2024";
+        SmartPlaylistRule year = rule.ToRule();
+        rule.OperatorValue = (int)SmartPlaylistOperator.LessThan;
+        SmartPlaylistRule days = rule.ToRule();
+
+        // Assert
+        Assert.Equal(SmartPlaylistFieldType.Year, year.FieldType);
+        Assert.Equal(SmartPlaylistOperator.Equals, year.Operator);
+        Assert.Equal("2024", year.Value);
+        Assert.Equal(SmartPlaylistFieldType.Day, days.FieldType);
+        Assert.Equal(SmartPlaylistOperator.LessThan, days.Operator);
+        Assert.Equal(SmartPlaylistRuleCatalog.DefaultDays, days.Value);
+        Assert.True(rule.IsDuration);
+    }
+
+    [Fact(DisplayName = "hidden_date_pickers_never_write_into_a_relative_date_rule")]
+    public async Task DateValue_OnRelativeRule_IsIgnored()
+    {
+        // Arrange
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Rediscover);
+        SmartPlaylistRuleViewModel rule = sut.Selections[0].Rules[1];
+        string? before = rule.Value;
+
+        // Act
+        rule.DateValue = null;
+        rule.DateValue2 = new DateTimeOffset(new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Unspecified));
+
+        // Assert
+        Assert.Equal(before, rule.Value);
+        Assert.Null(rule.Value2);
+    }
+
     [Fact(DisplayName = "operator_options_list_is_not_replaced_when_the_rule_changes")]
     public async Task OperatorOptions_AfterEdits_AreTheSameList()
     {

@@ -70,12 +70,11 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
 
         HandleIntFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Int && c.Operator != SmartPlaylistOperator.Between), query, parameters);
         HandleBoolFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Bool && c.Operator != SmartPlaylistOperator.Between), query, parameters);
-        HandleDateFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Date && c.Operator != SmartPlaylistOperator.Between), query, parameters);
+        HandleCalendarFilter(group.Filters.Where(c => c.FieldType is SmartPlaylistFieldType.Date or SmartPlaylistFieldType.Year), query, parameters);
 
         HandleDayFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Day && c.Operator != SmartPlaylistOperator.Between), query, parameters);
 
         HandleBetweenIntFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Int && c.Operator == SmartPlaylistOperator.Between), query, parameters);
-        HandleBetweenDateFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Date && c.Operator == SmartPlaylistOperator.Between), query, parameters);
         HandleBetweenDayFilter(group.Filters.Where(c => c.FieldType == SmartPlaylistFieldType.Day && c.Operator == SmartPlaylistOperator.Between), query, parameters);
     }
 
@@ -266,63 +265,98 @@ public class PlaylistTrackGenerateRepository(IDbConnection db, [FromKeyedService
         }
     }
 
-    private static void HandleDateFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
+    /// <summary>
+    /// Keeps the rows whose date field falls before, after, on or between calendar dates or years.
+    /// Stored values carry a time, so each bound is the start of a day and a range ends at the start of the day after it:
+    /// the last day of a range is included whatever the time of the row. Bounds are compared with the stored UTC values.
+    /// A rule with an invalid bound is ignored and logged.
+    /// </summary>
+    private void HandleCalendarFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
     {
-        if (!filters.Any())
-            return;
-
         foreach (PlaylistFilterDto filter in filters)
         {
-            DateOnly value = DateOnly.ParseExact(filter.Value!, "yyyy/MM/dd", System.Globalization.CultureInfo.InvariantCulture);
+            if (!TryGetCalendarRange(filter, out DateTime start, out DateTime end))
+            {
+                _logger.LogWarning("Calendar filter on {Entity}.{Field} ignored: invalid bounds '{Value}' and '{Value2}'", filter.Entity, filter.Field, filter.Value, filter.Value2);
+                continue;
+            }
 
-            string parameter;
-            string op = "";
+            string column = $"{filter.Entity}.{filter.Field}";
 
             switch (filter.Operator)
             {
-                case SmartPlaylistOperator.Equals:
-                    op = "=";
-                    break;
-                case SmartPlaylistOperator.NotEquals:
-                    op = "!=";
-                    break;
                 case SmartPlaylistOperator.LessThan:
-                    op = "<";
+                    query.Append($" AND {column} < @{AddParameter(parameters, start)} ");
                     break;
                 case SmartPlaylistOperator.GreaterThan:
-                    op = ">";
+                    query.Append($" AND {column} >= @{AddParameter(parameters, end)} ");
+                    break;
+                case SmartPlaylistOperator.NotEquals:
+                    query.Append($" AND ({column} IS NULL OR {column} < @{AddParameter(parameters, start)} OR {column} >= @{AddParameter(parameters, end)}) ");
+                    break;
+                default:
+                    query.Append($" AND {column} >= @{AddParameter(parameters, start)} AND {column} < @{AddParameter(parameters, end)} ");
                     break;
             }
-
-            parameter = $"param{parameters.Count}";
-            query.Append($" AND {Comparison($"{filter.Entity}.{filter.Field}", filter.Operator, op, parameter)} ");
-            parameters.Add($"{parameter}", value);
         }
     }
 
-    private static void HandleBetweenDateFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
+    private static string AddParameter(Dictionary<string, object> parameters, object value)
     {
-        if (!filters.Any())
-            return;
+        string parameter = $"param{parameters.Count}";
+        parameters.Add(parameter, value);
 
-        foreach (PlaylistFilterDto filter in filters)
-        {
-            DateOnly value = DateOnly.ParseExact(filter.Value!, "yyyy/MM/dd", System.Globalization.CultureInfo.InvariantCulture);
-            DateOnly value2 = DateOnly.ParseExact(filter.Value2!, "yyyy/MM/dd", System.Globalization.CultureInfo.InvariantCulture);
-
-            string parameter1;
-            string parameter2;
-            string op = "BETWEEN";
-
-            parameter1 = $"param{parameters.Count}";
-            parameters.Add($"{parameter1}", value);
-
-            parameter2 = $"param{parameters.Count}";
-            parameters.Add($"{parameter2}", value2);
-
-            query.Append($" AND {filter.Entity}.{filter.Field} {op} @{parameter1} AND @{parameter2} ");
-        }
+        return parameter;
     }
+
+    /// <summary>Start of the first day and start of the day after the last day a calendar rule covers.</summary>
+    private static bool TryGetCalendarRange(PlaylistFilterDto filter, out DateTime start, out DateTime end)
+    {
+        start = default;
+        end = default;
+
+        bool isBetween = filter.Operator == SmartPlaylistOperator.Between;
+
+        if (filter.FieldType == SmartPlaylistFieldType.Year)
+        {
+            if (!TryReadYear(filter.Value, out int firstYear))
+                return false;
+
+            int secondYear = firstYear;
+
+            if (isBetween && !TryReadYear(filter.Value2, out secondYear))
+                return false;
+
+            start = new DateTime(Math.Min(firstYear, secondYear), 1, 1);
+            end = new DateTime(Math.Max(firstYear, secondYear) + 1, 1, 1);
+
+            return true;
+        }
+
+        if (!TryReadDate(filter.Value, out DateOnly firstDate))
+            return false;
+
+        DateOnly secondDate = firstDate;
+
+        if (isBetween && !TryReadDate(filter.Value2, out secondDate))
+            return false;
+
+        DateOnly last = firstDate > secondDate ? firstDate : secondDate;
+
+        if (last == DateOnly.MaxValue)
+            return false;
+
+        start = (firstDate < secondDate ? firstDate : secondDate).ToDateTime(TimeOnly.MinValue);
+        end = last.AddDays(1).ToDateTime(TimeOnly.MinValue);
+
+        return true;
+    }
+
+    private static bool TryReadYear(string? value, out int year) =>
+        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out year) && year is >= 1 and <= 9998;
+
+    private static bool TryReadDate(string? value, out DateOnly date) =>
+        DateOnly.TryParseExact(value, PlaylistFilterDto.DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
 
     private void HandleDayFilter(IEnumerable<PlaylistFilterDto> filters, StringBuilder query, Dictionary<string, object> parameters)
     {
