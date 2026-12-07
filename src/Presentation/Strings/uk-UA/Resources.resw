@@ -3968,4 +3968,19 @@
   <data name="replaceAlbumDoneWarnings" xml:space="preserve">
     <value>Альбом замінено, з попередженнями:</value>
   </data>
+  <data name="smartEditorEntityTracks" xml:space="preserve">
+    <value>Треки</value>
+  </data>
+  <data name="smartEditorEntityAlbums" xml:space="preserve">
+    <value>Альбоми</value>
+  </data>
+  <data name="smartEditorEntityArtists" xml:space="preserve">
+    <value>Виконавці</value>
+  </data>
+  <data name="smartEditorEntityGenres" xml:space="preserve">
+    <value>Жанри</value>
+  </data>
+  <data name="smartEditorEntityCountries" xml:space="preserve">
+    <value>Країни</value>
+  </data>
 </root>

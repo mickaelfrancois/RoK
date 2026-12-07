@@ -102,6 +102,11 @@ public static class SmartPlaylistTextKeys
     /// <returns>The resource key.</returns>
     public static string Field(SmartPlaylistEntity entity, SmartPlaylistField field) => $"smartEditorField{entity}{field}";
 
+    /// <summary>Key of the name of an entity, used to group the fields offered when adding a rule.</summary>
+    /// <param name="entity">Entity.</param>
+    /// <returns>The resource key.</returns>
+    public static string Entity(SmartPlaylistEntity entity) => $"smartEditorEntity{entity}";
+
     /// <summary>Key of a comparison label. Legacy combinations have a key too. Unknown ones get a generic label.</summary>
     /// <param name="kind">Kind of value the rule holds.</param>
     /// <param name="op">Comparison.</param>
@@ -164,6 +169,7 @@ public static class SmartPlaylistTextKeys
 
         keys.AddRange(catalog.Fields.Select(definition => definition.LabelKey));
         keys.AddRange(catalog.Entities.Select(TokenPlaceholder));
+        keys.AddRange(catalog.Entities.Select(Entity));
         keys.AddRange(Enum.GetValues<SmartPlaylistDurationUnit>().Select(Unit));
         keys.AddRange(Enum.GetValues<SmartPlaylistSelectBy>().Select(Sort));
         keys.AddRange(Enum.GetValues<SmartPlaylistTemplateId>().SelectMany(id => new[] { TemplateName(id), TemplateRule(id) }));

@@ -23,6 +23,12 @@ public sealed record SmartPlaylistSortOption(SmartPlaylistSelectBy Sort, string 
 /// <param name="Label">Localized label.</param>
 public sealed record SmartPlaylistFieldOption(SmartPlaylistFieldDefinition Definition, string Label);
 
+/// <summary>The fields of one entity offered when adding a rule, sorted by label.</summary>
+/// <param name="Entity">Entity of the fields.</param>
+/// <param name="Label">Localized name of the entity.</param>
+/// <param name="Fields">Fields of the entity, in alphabetical order of their label.</param>
+public sealed record SmartPlaylistFieldGroup(SmartPlaylistEntity Entity, string Label, IReadOnlyList<SmartPlaylistFieldOption> Fields);
+
 /// <summary>A template card shown on the first step, with its localized texts.</summary>
 /// <param name="Template">The template.</param>
 /// <param name="Name">Localized name.</param>
