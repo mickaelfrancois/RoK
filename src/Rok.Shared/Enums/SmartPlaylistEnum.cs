@@ -43,7 +43,8 @@ public enum SmartPlaylistFieldType
     Bool,
     String,
     Date,
-    Day
+    Day,
+    Year
 }
 
 public enum SmartPlaylistOperator

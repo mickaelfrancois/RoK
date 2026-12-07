@@ -4,6 +4,9 @@ namespace Rok.Application.Dto;
 
 public class PlaylistFilterDto
 {
+    /// <summary>Format of a calendar date stored in <see cref="Value"/> and <see cref="Value2"/>, in the invariant culture.</summary>
+    public const string DateFormat = "yyyy/MM/dd";
+
     public SmartPlaylistEntity Entity { get; set; }
 
     public SmartPlaylistField Field { get; set; }

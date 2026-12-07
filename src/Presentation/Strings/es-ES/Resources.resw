@@ -3925,4 +3925,19 @@
   <data name="smartEditorEntityCountries" xml:space="preserve">
     <value>Países</value>
   </data>
+  <data name="smartEditorOpYearEquals" xml:space="preserve">
+    <value>en (año)</value>
+  </data>
+  <data name="smartEditorOpYearBetween" xml:space="preserve">
+    <value>entre los años</value>
+  </data>
+  <data name="smartEditorOpDateLessThan" xml:space="preserve">
+    <value>antes del</value>
+  </data>
+  <data name="smartEditorOpDateGreaterThan" xml:space="preserve">
+    <value>después del</value>
+  </data>
+  <data name="smartEditorOpDateBetween" xml:space="preserve">
+    <value>entre el</value>
+  </data>
 </root>

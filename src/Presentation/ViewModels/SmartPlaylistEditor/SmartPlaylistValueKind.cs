@@ -8,5 +8,7 @@ public enum SmartPlaylistValueKind
     RelativeDuration,
     YesNo,
     Tokens,
-    Text
+    Text,
+    Year,
+    CalendarDate
 }

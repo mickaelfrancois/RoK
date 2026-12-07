@@ -1203,6 +1203,69 @@ public class PlaylistTrackGenerateRepositoryTests
         Assert.Equal(3, result.Count);
     }
 
+    [Theory(DisplayName = "calendar_filter_includes_the_whole_last_day_and_excludes_the_next_one")]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals, "2024", null, new[] { 1, 3 })]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals, "2025", null, new[] { 2 })]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Between, "2025", "2024", new[] { 1, 2, 3 })]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between, "2024/06/15", "2024/12/31", new[] { 1, 3 })]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between, "2024/12/31", "2024/06/15", new[] { 1, 3 })]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan, "2024/12/31", null, new[] { 3 })]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.GreaterThan, "2024/12/31", null, new[] { 2 })]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Equals, "2024/12/31", null, new[] { 1 })]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.NotEquals, "2024/12/31", null, new[] { 2, 3 })]
+    public async Task Generate_CalendarFilter_UsesWholeDays(SmartPlaylistFieldType fieldType, SmartPlaylistOperator op, string value, string? value2, int[] expectedIds)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await SetLastListensAsync(fixture);
+        PlaylistFilterDto filter = BuildLastListenFilter(fieldType, op, value, value2);
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(expectedIds, result.Select(track => (int)track.Id).Order());
+    }
+
+    [Theory(DisplayName = "calendar_filter_with_an_invalid_bound_is_ignored")]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between, "2024/01/01", "oops")]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan, "30", null)]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals, "abc", null)]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Between, "2024", null)]
+    public async Task Generate_CalendarFilter_WithInvalidBound_IsIgnored(SmartPlaylistFieldType fieldType, SmartPlaylistOperator op, string value, string? value2)
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PlaylistTrackGenerateRepository repo = CreateRepository(fixture);
+        await SetLastListensAsync(fixture);
+        PlaylistFilterDto filter = BuildLastListenFilter(fieldType, op, value, value2);
+
+        // Act
+        List<TrackEntity> result = await repo.GenerateAsync(BuildQuery(10, SmartPlaylistSelectBy.Random, filter));
+
+        // Assert
+        Assert.Equal(3, result.Count);
+    }
+
+    private static async Task SetLastListensAsync(SqliteDatabaseFixture fixture)
+    {
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @value WHERE id = 1", new { value = new DateTime(2024, 12, 31, 23, 59, 59) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @value WHERE id = 2", new { value = new DateTime(2025, 1, 1, 0, 0, 1) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET lastListen = @value WHERE id = 3", new { value = new DateTime(2024, 6, 15, 12, 0, 0) });
+    }
+
+    private static PlaylistFilterDto BuildLastListenFilter(SmartPlaylistFieldType fieldType, SmartPlaylistOperator op, string value, string? value2) =>
+        new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.LastListen,
+            FieldType = fieldType,
+            Operator = op,
+            Value = value,
+            Value2 = value2
+        };
+
     [Theory(DisplayName = "Generate should support all sort options without error")]
     [InlineData(SmartPlaylistSelectBy.Random)]
     [InlineData(SmartPlaylistSelectBy.Oldest)]
