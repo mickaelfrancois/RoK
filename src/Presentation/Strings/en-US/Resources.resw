@@ -4045,4 +4045,19 @@
   <data name="replaceAlbumDoneWarnings" xml:space="preserve">
     <value>Album replaced, with warnings:</value>
   </data>
+  <data name="smartEditorEntityTracks" xml:space="preserve">
+    <value>Tracks</value>
+  </data>
+  <data name="smartEditorEntityAlbums" xml:space="preserve">
+    <value>Albums</value>
+  </data>
+  <data name="smartEditorEntityArtists" xml:space="preserve">
+    <value>Artists</value>
+  </data>
+  <data name="smartEditorEntityGenres" xml:space="preserve">
+    <value>Genres</value>
+  </data>
+  <data name="smartEditorEntityCountries" xml:space="preserve">
+    <value>Countries</value>
+  </data>
 </root>

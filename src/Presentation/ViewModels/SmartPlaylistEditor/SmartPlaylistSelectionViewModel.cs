@@ -186,11 +186,27 @@ public partial class SmartPlaylistSelectionViewModel : ObservableObject
         .GroupBy(rule => rule.Entity)
         .Any(group => group.Count() > 1);
 
-    /// <summary>Fields that can be added as a rule.</summary>
-    public IReadOnlyList<SmartPlaylistFieldOption> AvailableFields =>
-    [
-        .. _catalog.Fields.Select(definition => new SmartPlaylistFieldOption(definition, _resources.GetString(definition.LabelKey)))
-    ];
+    /// <summary>Fields that can be added as a rule, grouped by entity and sorted by label within each group.</summary>
+    public IReadOnlyList<SmartPlaylistFieldGroup> FieldGroups
+    {
+        get
+        {
+            StringComparer byLabel = StringComparer.Create(CultureInfo.CurrentCulture, ignoreCase: true);
+
+            return
+            [
+                .. _catalog.Entities.Select(entity => new SmartPlaylistFieldGroup(
+                    entity,
+                    _resources.GetString(SmartPlaylistTextKeys.Entity(entity)),
+                    [
+                        .. _catalog.GetFields(entity)
+                            .Select(definition => new SmartPlaylistFieldOption(definition, _resources.GetString(definition.LabelKey)))
+                            .OrderBy(option => option.Label, byLabel)
+                    ]))
+                    .Where(group => group.Fields.Count > 0)
+            ];
+        }
+    }
 
     /// <summary>Builds the selection record. With <paramref name="completeOnly"/>, incomplete rules are left out.</summary>
     /// <param name="completeOnly">True to keep only the rules the engine can run.</param>

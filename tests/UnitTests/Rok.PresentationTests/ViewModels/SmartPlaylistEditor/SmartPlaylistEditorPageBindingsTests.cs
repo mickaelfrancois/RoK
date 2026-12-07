@@ -53,6 +53,27 @@ public sealed class SmartPlaylistEditorPageBindingsTests
         return sut;
     }
 
+    [Fact(DisplayName = "add_rule_fields_are_grouped_by_entity_and_sorted_by_label")]
+    public async Task FieldGroups_AreGroupedByEntityAndSortedByLabel()
+    {
+        _resources.Setup(r => r.GetString(SmartPlaylistTextKeys.Field(SmartPlaylistEntity.Tracks, SmartPlaylistField.Score))).Returns("Zebra");
+        _resources.Setup(r => r.GetString(SmartPlaylistTextKeys.Field(SmartPlaylistEntity.Tracks, SmartPlaylistField.Name))).Returns("abricot");
+        _resources.Setup(r => r.GetString(SmartPlaylistTextKeys.Entity(SmartPlaylistEntity.Tracks))).Returns("Titres");
+        SmartPlaylistEditorViewModel sut = await StartFromTemplateAsync(SmartPlaylistTemplateId.Blank);
+        SmartPlaylistRuleCatalog catalog = new();
+
+        IReadOnlyList<SmartPlaylistFieldGroup> groups = sut.Selections[0].FieldGroups;
+
+        Assert.Equal(catalog.Entities, groups.Select(group => group.Entity));
+        Assert.Equal("Titres", groups[0].Label);
+        Assert.Equal("abricot", groups[0].Fields[0].Label);
+        Assert.Equal("Zebra", groups[0].Fields[^1].Label);
+        Assert.All(groups, group => Assert.Equal(
+            group.Fields.Select(option => option.Label).Order(StringComparer.Create(System.Globalization.CultureInfo.CurrentCulture, ignoreCase: true)),
+            group.Fields.Select(option => option.Label)));
+        Assert.Equal(catalog.Fields.Count, groups.Sum(group => group.Fields.Count));
+    }
+
     [Fact(DisplayName = "operator_options_list_is_not_replaced_when_the_rule_changes")]
     public async Task OperatorOptions_AfterEdits_AreTheSameList()
     {

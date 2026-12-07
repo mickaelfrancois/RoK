@@ -126,14 +126,31 @@ public sealed partial class SmartPlaylistEditorPage : Page
 
         flyout.Items.Clear();
 
-        foreach (SmartPlaylistFieldOption option in selection.AvailableFields)
+        foreach (SmartPlaylistFieldGroup group in selection.FieldGroups)
         {
-            MenuFlyoutItem item = new() { Text = option.Label };
-            SmartPlaylistFieldDefinition definition = option.Definition;
+            if (group.Fields.Count == 1)
+            {
+                flyout.Items.Add(CreateAddRuleItem(selection, group.Fields[0]));
+                continue;
+            }
 
-            item.Click += (_, _) => selection.AddRuleCommand.Execute(definition);
-            flyout.Items.Add(item);
+            MenuFlyoutSubItem subItem = new() { Text = group.Label };
+
+            foreach (SmartPlaylistFieldOption option in group.Fields)
+                subItem.Items.Add(CreateAddRuleItem(selection, option));
+
+            flyout.Items.Add(subItem);
         }
+    }
+
+    private static MenuFlyoutItem CreateAddRuleItem(SmartPlaylistSelectionViewModel selection, SmartPlaylistFieldOption option)
+    {
+        MenuFlyoutItem item = new() { Text = option.Label };
+        SmartPlaylistFieldDefinition definition = option.Definition;
+
+        item.Click += (_, _) => selection.AddRuleCommand.Execute(definition);
+
+        return item;
     }
 
     private void OnRemoveTokenClick(object sender, RoutedEventArgs e)

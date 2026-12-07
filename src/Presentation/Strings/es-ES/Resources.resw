@@ -3910,4 +3910,19 @@
   <data name="replaceAlbumDoneWarnings" xml:space="preserve">
     <value>Álbum reemplazado, con advertencias:</value>
   </data>
+  <data name="smartEditorEntityTracks" xml:space="preserve">
+    <value>Pistas</value>
+  </data>
+  <data name="smartEditorEntityAlbums" xml:space="preserve">
+    <value>Álbumes</value>
+  </data>
+  <data name="smartEditorEntityArtists" xml:space="preserve">
+    <value>Artistas</value>
+  </data>
+  <data name="smartEditorEntityGenres" xml:space="preserve">
+    <value>Géneros</value>
+  </data>
+  <data name="smartEditorEntityCountries" xml:space="preserve">
+    <value>Países</value>
+  </data>
 </root>
