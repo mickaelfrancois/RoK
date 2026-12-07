@@ -3940,4 +3940,202 @@
   <data name="smartEditorOpDateBetween" xml:space="preserve">
     <value>entre el</value>
   </data>
+  <data name="Recap_EmptyTitle.Text" xml:space="preserve">
+    <value>Sin resumen para este año</value>
+  </data>
+  <data name="Recap_EmptyDescription.Text" xml:space="preserve">
+    <value>Escucha más música y vuelve: un año necesita al menos 30 reproducciones para tener resumen.</value>
+  </data>
+  <data name="Recap_ErrorDescription.Text" xml:space="preserve">
+    <value>No se pudo leer el resumen. Inténtalo más tarde.</value>
+  </data>
+  <data name="Recap_PreviewNote.Text" xml:space="preserve">
+    <value>Vista previa: el resumen cubre el año hasta ayer y aún no es definitivo.</value>
+  </data>
+  <data name="Recap_SectionTotals.Text" xml:space="preserve">
+    <value>En cifras</value>
+  </data>
+  <data name="Recap_SectionTops.Text" xml:space="preserve">
+    <value>Tus tops</value>
+  </data>
+  <data name="Recap_TopTracks.Text" xml:space="preserve">
+    <value>Canciones más escuchadas</value>
+  </data>
+  <data name="Recap_TopArtists.Text" xml:space="preserve">
+    <value>Artistas más escuchados</value>
+  </data>
+  <data name="Recap_TopAlbums.Text" xml:space="preserve">
+    <value>Álbumes más escuchados</value>
+  </data>
+  <data name="Recap_TopGenres.Text" xml:space="preserve">
+    <value>Géneros más escuchados</value>
+  </data>
+  <data name="Recap_SectionMonths.Text" xml:space="preserve">
+    <value>Mes a mes</value>
+  </data>
+  <data name="Recap_QuietMonth.Text" xml:space="preserve">
+    <value>Mes tranquilo</value>
+  </data>
+  <data name="Recap_SectionRace.Text" xml:space="preserve">
+    <value>Carrera de artistas</value>
+  </data>
+  <data name="Recap_RaceCaption.Text" xml:space="preserve">
+    <value>Posición acumulada de tus cinco artistas más escuchados al final de cada mes.</value>
+  </data>
+  <data name="Recap_SectionCalendar.Text" xml:space="preserve">
+    <value>Calendario de escucha</value>
+  </data>
+  <data name="Recap_SectionRhythms.Text" xml:space="preserve">
+    <value>Tus ritmos</value>
+  </data>
+  <data name="Recap_Seasons.Text" xml:space="preserve">
+    <value>Estaciones</value>
+  </data>
+  <data name="Recap_SectionDiscoveries.Text" xml:space="preserve">
+    <value>Descubrimientos</value>
+  </data>
+  <data name="Recap_SectionLoyalty.Text" xml:space="preserve">
+    <value>Fieles y regresos</value>
+  </data>
+  <data name="Recap_Faithful.Text" xml:space="preserve">
+    <value>Artistas fieles</value>
+  </data>
+  <data name="Recap_Returning.Text" xml:space="preserve">
+    <value>Artistas que regresan</value>
+  </data>
+  <data name="Recap_NoReturning.Text" xml:space="preserve">
+    <value>Aún no hay artistas que regresen: hacen falta al menos dos años anteriores.</value>
+  </data>
+  <data name="Recap_SectionDecades.Text" xml:space="preserve">
+    <value>Décadas</value>
+  </data>
+  <data name="Recap_SectionProfile.Text" xml:space="preserve">
+    <value>Perfil de escucha</value>
+  </data>
+  <data name="Recap_SectionPlaylist.Text" xml:space="preserve">
+    <value>Lista Top</value>
+  </data>
+  <data name="Recap_PlaylistDescription.Text" xml:space="preserve">
+    <value>Crea una lista con tus 100 canciones más escuchadas del año, en orden.</value>
+  </data>
+  <data name="Recap_CreatePlaylistButton.Content" xml:space="preserve">
+    <value>Crear la lista</value>
+  </data>
+  <data name="Recap_PlaylistName" xml:space="preserve">
+    <value>Top {0}</value>
+  </data>
+  <data name="Recap_PlaylistCreated" xml:space="preserve">
+    <value>Lista «{0}» creada.</value>
+  </data>
+  <data name="Recap_PlaylistEmpty" xml:space="preserve">
+    <value>Ninguna canción del top existe ya en tu biblioteca.</value>
+  </data>
+  <data name="Recap_PlaylistFailed" xml:space="preserve">
+    <value>No se pudo crear la lista.</value>
+  </data>
+  <data name="Recap_ComparedTo" xml:space="preserve">
+    <value>En comparación con {0}</value>
+  </data>
+  <data name="Recap_TitleFinal" xml:space="preserve">
+    <value>Tu {0} en música</value>
+  </data>
+  <data name="Recap_TitlePreview" xml:space="preserve">
+    <value>Tu {0} hasta ahora (hasta el {1})</value>
+  </data>
+  <data name="Recap_DecadeUnknown" xml:space="preserve">
+    <value>Desconocida</value>
+  </data>
+  <data name="Recap_ProfileDiversity" xml:space="preserve">
+    <value>{0} artistas</value>
+  </data>
+  <data name="Recap_StatMinutes" xml:space="preserve">
+    <value>Tiempo de escucha</value>
+  </data>
+  <data name="Recap_StatListens" xml:space="preserve">
+    <value>Reproducciones</value>
+  </data>
+  <data name="Recap_StatTracks" xml:space="preserve">
+    <value>Canciones</value>
+  </data>
+  <data name="Recap_StatArtists" xml:space="preserve">
+    <value>Artistas</value>
+  </data>
+  <data name="Recap_StatAlbums" xml:space="preserve">
+    <value>Álbumes</value>
+  </data>
+  <data name="Recap_StatGenres" xml:space="preserve">
+    <value>Géneros</value>
+  </data>
+  <data name="Recap_StatActiveDays" xml:space="preserve">
+    <value>Días activos</value>
+  </data>
+  <data name="Recap_ListensFormat" xml:space="preserve">
+    <value>{0} reproducciones</value>
+  </data>
+  <data name="Recap_RhythmPeakHour" xml:space="preserve">
+    <value>Hora punta</value>
+  </data>
+  <data name="Recap_RhythmPeakDay" xml:space="preserve">
+    <value>Día favorito</value>
+  </data>
+  <data name="Recap_RhythmStreak" xml:space="preserve">
+    <value>Racha más larga</value>
+  </data>
+  <data name="Recap_RhythmRecordDay" xml:space="preserve">
+    <value>Día récord</value>
+  </data>
+  <data name="Recap_RhythmFirstListen" xml:space="preserve">
+    <value>Primera canción del año</value>
+  </data>
+  <data name="Recap_RhythmLastListen" xml:space="preserve">
+    <value>Última canción del año</value>
+  </data>
+  <data name="Recap_DaysFormat" xml:space="preserve">
+    <value>{0} días</value>
+  </data>
+  <data name="Recap_SeasonWinter" xml:space="preserve">
+    <value>Invierno</value>
+  </data>
+  <data name="Recap_SeasonSpring" xml:space="preserve">
+    <value>Primavera</value>
+  </data>
+  <data name="Recap_SeasonSummer" xml:space="preserve">
+    <value>Verano</value>
+  </data>
+  <data name="Recap_SeasonAutumn" xml:space="preserve">
+    <value>Otoño</value>
+  </data>
+  <data name="Recap_AddedTracks" xml:space="preserve">
+    <value>Canciones añadidas a la biblioteca</value>
+  </data>
+  <data name="Recap_AddedAlbums" xml:space="preserve">
+    <value>Álbumes añadidos a la biblioteca</value>
+  </data>
+  <data name="Recap_NewArtistsHeader" xml:space="preserve">
+    <value>Artistas nuevos ({0})</value>
+  </data>
+  <data name="Recap_NewAlbumsHeader" xml:space="preserve">
+    <value>Álbumes nuevos ({0})</value>
+  </data>
+  <data name="Recap_ConsecutiveYears" xml:space="preserve">
+    <value>{0} años seguidos</value>
+  </data>
+  <data name="Recap_LastSeenYear" xml:space="preserve">
+    <value>Última escucha en {0}</value>
+  </data>
+  <data name="Insights_RecapTitle.Text" xml:space="preserve">
+    <value>Resumen anual</value>
+  </data>
+  <data name="Insights_RecapOpen.Content" xml:space="preserve">
+    <value>Abrir</value>
+  </data>
+  <data name="Recap_BannerPreviewTitle" xml:space="preserve">
+    <value>La vista previa de tu resumen {0} está lista</value>
+  </data>
+  <data name="Recap_BannerFinalTitle" xml:space="preserve">
+    <value>Tu resumen {0} está listo</value>
+  </data>
+  <data name="Recap_BannerOpen.Content" xml:space="preserve">
+    <value>Ver</value>
+  </data>
 </root>

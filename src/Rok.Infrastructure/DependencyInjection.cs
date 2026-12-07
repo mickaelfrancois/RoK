@@ -110,11 +110,13 @@ public static class DependencyInjection
         services.AddSingleton<IMigration, Migration23>();
         services.AddSingleton<IMigration, Migration24>();
         services.AddSingleton<IMigration, Migration25>();
+        services.AddSingleton<IMigration, Migration26>();
 
         services.AddScoped<IArtistRepository, ArtistRepository>();
         services.AddScoped<IArtistRenameRepository, ArtistRenameRepository>();
         services.AddScoped<IArtistMergeRepository, ArtistMergeRepository>();
         services.AddScoped<IPendingTagWriteRepository, PendingTagWriteRepository>();
+        services.AddScoped<IYearRecapRepository, YearRecapRepository>();
         services.AddScoped<IAlbumEditRepository, AlbumEditRepository>();
         services.AddScoped<IAlbumMergeRepository, AlbumMergeRepository>();
         services.AddScoped<IAlbumReplacementRepository, AlbumReplacementRepository>();

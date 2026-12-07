@@ -3,6 +3,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
 using Rok.Application.Features.Insights;
 using Rok.Application.Features.ListeningEvents;
+using Rok.Application.Features.Recap;
 using Rok.Infrastructure.Repositories;
 
 namespace Rok.Infrastructure.UnitTests.Repositories;
@@ -625,6 +626,47 @@ public class ListeningEventRepositoryTests
         Assert.Equal(1, insights.SessionStats.MostActiveDaySessionCount);
     }
 
+    [Fact(DisplayName = "GetInsightsAsync should keep the monthly profile badges rates and session stats of a representative month")]
+    public async Task GetInsightsAsync_RepresentativeMonth_ShouldKeepProfileBadgesAndRates()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        DateTime sunday = new(2026, 4, 5, 22, 0, 0, DateTimeKind.Utc);
+        long[] sundayTracks = [1, 2, 1, 3, 1];
+        for (int i = 0; i < sundayTracks.Length; i++)
+            await InsertEventAsync(fixture, sundayTracks[i], sundayTracks[i] == 3 ? 2 : 1, sundayTracks[i] == 3 ? 2 : 1, 1, sunday.AddMinutes(i * 5));
+
+        DateTime monday = new(2026, 4, 6, 22, 0, 0, DateTimeKind.Utc);
+        await InsertEventAsync(fixture, 2, 1, 1, 1, monday);
+        await InsertEventAsync(fixture, 2, 1, 1, 1, monday.AddMinutes(5), wasSkipped: true);
+        await InsertEventAsync(fixture, 3, 2, 2, 1, monday.AddMinutes(10));
+        await InsertEventAsync(fixture, 1, 1, 1, 1, new DateTime(2026, 4, 7, 9, 0, 0, DateTimeKind.Utc));
+
+        // Act
+        InsightsDto insights = await repo.GetInsightsAsync(CurrentMonth);
+
+        // Assert
+        Assert.Equal(100d / 9, insights.SkipRate, 6);
+        Assert.Equal(100d / 3, insights.ReplayRate, 6);
+        Assert.Equal(1, insights.LongSessionCount);
+        Assert.Equal(22, insights.GlobalPeakHour);
+        Assert.Equal(ListeningProfile.NightOwl, insights.ListeningProfile);
+        Assert.Equal(
+            [Badge.Obsessed, Badge.UltraFocus, Badge.ShortSessions, Badge.Nocturne, Badge.Loyal],
+            insights.Badges.Select(b => b.Id).ToArray());
+        Assert.Equal(3, insights.SessionCount);
+        Assert.Equal(900, insights.SessionStats.MaxDurationSeconds);
+        Assert.Equal(3d, insights.SessionStats.AverageTracksPerSession);
+        Assert.Equal(200d / 3, insights.SessionStats.NocturnalSessionPercentage, 6);
+        Assert.Equal(22, insights.SessionStats.MostCommonStartHour);
+        Assert.Equal(5, insights.SessionStats.MostIntenseSession!.TrackCount);
+        Assert.Equal(900, insights.SessionStats.MostIntenseSession.DurationSeconds);
+        Assert.Equal("Rock", insights.SessionStats.MostIntenseSession.DominantGenre);
+        Assert.Equal(0, insights.SessionStats.MostActiveDayOfWeek);
+        Assert.Equal(1, insights.SessionStats.MostActiveDaySessionCount);
+    }
+
     [Fact(DisplayName = "GetAlbumListeningStatsAsync should return empty stats when album has no events")]
     public async Task GetAlbumListeningStatsAsync_ShouldReturnEmptyStats_WhenNoEvents()
     {
@@ -937,5 +979,150 @@ public class ListeningEventRepositoryTests
         Assert.Equal(2, stats.PeakHour);
         Assert.Equal(2, stats.MonthlyListens[11].Count);
         Assert.Equal(0, stats.MonthlyListens[10].Count);
+    }
+
+    private static readonly DateTime Year2026StartUtc = new(2026, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+    private static readonly DateTime Year2027StartUtc = new(2027, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+    [Fact(DisplayName = "CountListensAsync should exclude skipped listens and respect the bounds")]
+    public async Task CountListensAsync_ShouldExcludeSkippedAndRespectBounds()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        await InsertEventAsync(fixture, 1, 1, 1, 1, Year2026StartUtc.AddSeconds(-1));
+        await InsertEventAsync(fixture, 1, 1, 1, 1, Year2026StartUtc);
+        await InsertEventAsync(fixture, 2, 1, 1, 1, Year2026StartUtc.AddDays(10));
+        await InsertEventAsync(fixture, 3, 2, 2, 1, Year2026StartUtc.AddDays(11), wasSkipped: true);
+        await InsertEventAsync(fixture, 3, 2, 2, 1, Year2027StartUtc);
+
+        // Act
+        int count = await repo.CountListensAsync(Year2026StartUtc, Year2027StartUtc);
+
+        // Assert
+        Assert.Equal(2, count);
+    }
+
+    [Fact(DisplayName = "GetYearRecapSourceAsync should keep only the events of the period, as local time")]
+    public async Task GetYearRecapSourceAsync_ShouldKeepPeriodEventsInLocalTime()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture, CreateShiftedTimeProvider());
+        DateTime startUtc = Year2026StartUtc.AddHours(-5);
+        DateTime endUtc = Year2027StartUtc.AddHours(-5);
+        await InsertEventAsync(fixture, 1, 1, 1, 1, startUtc.AddMinutes(-1));
+        await InsertEventAsync(fixture, 1, 1, 1, 1, startUtc);
+        await InsertEventAsync(fixture, 2, 1, 1, 1, endUtc.AddMinutes(-1));
+        await InsertEventAsync(fixture, 3, 2, 3, 1, endUtc);
+
+        // Act
+        YearRecapSource source = await repo.GetYearRecapSourceAsync(startUtc, endUtc);
+
+        // Assert
+        Assert.Equal(2, source.Events.Count);
+        Assert.Equal(new DateTime(2026, 1, 1, 0, 0, 0), source.Events[0].Sample.PlayedAtLocal);
+        Assert.Equal(new DateTime(2026, 12, 31, 23, 59, 0), source.Events[1].Sample.PlayedAtLocal);
+        Assert.Null(source.PreviousSnapshot);
+        Assert.Empty(source.OlderSnapshots);
+    }
+
+    [Fact(DisplayName = "GetYearRecapSourceAsync should fill texts, album year and album artist")]
+    public async Task GetYearRecapSourceAsync_ShouldFillTextsAndAlbumYear()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET year = 1994 WHERE id = 1");
+        await InsertEventAsync(fixture, 1, 1, 1, 1, Year2026StartUtc.AddDays(5));
+
+        // Act
+        YearRecapSource source = await repo.GetYearRecapSourceAsync(Year2026StartUtc, Year2027StartUtc);
+
+        // Assert
+        RecapListeningEvent recapEvent = Assert.Single(source.Events);
+        Assert.Equal("t1", recapEvent.TrackTitle);
+        Assert.Equal("Artist A", recapEvent.ArtistName);
+        Assert.Equal("The First Album", recapEvent.AlbumName);
+        Assert.Equal(1994, recapEvent.AlbumYear);
+        Assert.Equal(1, recapEvent.AlbumArtistId);
+        Assert.Equal("Rock", recapEvent.Sample.GenreName);
+    }
+
+    [Fact(DisplayName = "GetYearRecapSourceAsync should return a null album year when the album has none")]
+    public async Task GetYearRecapSourceAsync_ShouldReturnNullAlbumYear_WhenAlbumHasNone()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        await InsertEventAsync(fixture, 3, 2, 2, 1, Year2026StartUtc.AddDays(5));
+
+        // Act
+        YearRecapSource source = await repo.GetYearRecapSourceAsync(Year2026StartUtc, Year2027StartUtc);
+
+        // Assert
+        Assert.Null(Assert.Single(source.Events).AlbumYear);
+    }
+
+    [Fact(DisplayName = "GetYearRecapSourceAsync should handle an event without artist and album")]
+    public async Task GetYearRecapSourceAsync_ShouldHandleEventWithoutArtistAndAlbum()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        await InsertEventAsync(fixture, 1, null, null, null, Year2026StartUtc.AddDays(5));
+
+        // Act
+        YearRecapSource source = await repo.GetYearRecapSourceAsync(Year2026StartUtc, Year2027StartUtc);
+
+        // Assert
+        RecapListeningEvent recapEvent = Assert.Single(source.Events);
+        Assert.Null(recapEvent.Sample.ArtistId);
+        Assert.Null(recapEvent.Sample.AlbumId);
+        Assert.Null(recapEvent.AlbumArtistId);
+    }
+
+    [Fact(DisplayName = "GetYearRecapSourceAsync should return the first listen of each artist and album over the whole history")]
+    public async Task GetYearRecapSourceAsync_ShouldReturnFirstListens()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        DateTime firstOfArtistA = new(2024, 3, 1, 10, 0, 0, DateTimeKind.Utc);
+        DateTime firstOfArtistB = Year2026StartUtc.AddDays(20);
+        await InsertEventAsync(fixture, 1, 1, 1, 1, Year2026StartUtc.AddDays(3));
+        await InsertEventAsync(fixture, 1, 1, 1, 1, firstOfArtistA);
+        await InsertEventAsync(fixture, 1, 1, 1, 1, new DateTime(2023, 1, 1, 0, 0, 0, DateTimeKind.Utc), wasSkipped: true);
+        await InsertEventAsync(fixture, 3, 2, 2, 1, firstOfArtistB);
+        await InsertEventAsync(fixture, 3, null, null, 1, new DateTime(2025, 1, 1, 0, 0, 0, DateTimeKind.Utc));
+
+        // Act
+        YearRecapSource source = await repo.GetYearRecapSourceAsync(Year2026StartUtc, Year2027StartUtc);
+
+        // Assert
+        Assert.Equal(2, source.FirstListenByArtist.Count);
+        Assert.Equal(firstOfArtistA, source.FirstListenByArtist[1]);
+        Assert.Equal(firstOfArtistB, source.FirstListenByArtist[2]);
+        Assert.Equal(firstOfArtistA, source.FirstListenByAlbum[1]);
+        Assert.Equal(firstOfArtistB, source.FirstListenByAlbum[2]);
+    }
+
+    [Fact(DisplayName = "GetYearRecapSourceAsync should count the tracks and albums created in the period")]
+    public async Task GetYearRecapSourceAsync_ShouldCountAddedTracksAndAlbums()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET creatDate = @date WHERE id IN (1, 2)", new { date = Year2026StartUtc.AddDays(2) });
+        await fixture.Connection.ExecuteAsync("UPDATE Tracks SET creatDate = @date WHERE id = 3", new { date = Year2027StartUtc });
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET creatDate = @date WHERE id = 1", new { date = Year2026StartUtc });
+        await fixture.Connection.ExecuteAsync("UPDATE Albums SET creatDate = @date WHERE id IN (2, 3)", new { date = Year2026StartUtc.AddDays(-1) });
+
+        // Act
+        YearRecapSource source = await repo.GetYearRecapSourceAsync(Year2026StartUtc, Year2027StartUtc);
+
+        // Assert
+        Assert.Equal(2, source.AddedTracks);
+        Assert.Equal(1, source.AddedAlbums);
     }
 }

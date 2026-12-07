@@ -18,7 +18,18 @@
         </Style>
     </Page.Resources>
 
-    <Grid>
+    <Grid RowDefinitions="Auto,*">
+
+    <!-- Yearly recap entry -->
+    <Border Grid.Row="0" Margin="24,24,24,0" Style="{StaticResource MetricCardStyle}" Visibility="{x:Bind ViewModel.HasRecap, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+        <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock x:Uid="Insights_RecapTitle" Style="{ThemeResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
+            <ComboBox ItemsSource="{x:Bind ViewModel.RecapYears, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRecapYear, Mode=TwoWay}" MinWidth="100" VerticalAlignment="Center" />
+            <Button x:Uid="Insights_RecapOpen" Command="{x:Bind ViewModel.OpenRecapCommand}" VerticalAlignment="Center" />
+        </StackPanel>
+    </Border>
+
+        <Grid Grid.Row="1">
 
         <!-- Loading state -->
         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
@@ -390,5 +401,6 @@
             </Border>
         </StackPanel>        
     </ScrollViewer>
+        </Grid>
     </Grid>
 </Page>

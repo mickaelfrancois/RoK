@@ -105,6 +105,9 @@ public interface IAppOptions
 
     DateTimeOffset? ReviewLastPromptDate { get; set; }
 
+    /// <summary>Key of the yearly recap banner the user closed (for example "2026-preview" or "2026-final"); empty when none was closed.</summary>
+    string RecapBannerDismissedKey { get; set; }
+
     void SetCachePath(string path);
 
     void CopyFrom(IAppOptions options);

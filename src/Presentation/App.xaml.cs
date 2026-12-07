@@ -1,6 +1,9 @@
 ﻿using System.IO;
+using CleanArch.DevKit.Mediator;
+using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Windows.AppLifecycle;
+using Rok.Application.Features.Recap.Requests;
 using Rok.Application.Options;
 using Rok.Application.Player;
 using Rok.Application.Player.Output;
@@ -67,6 +70,18 @@ public partial class App : Microsoft.UI.Xaml.Application
             catch (Exception recoveryException)
             {
                 ServiceProvider.GetService<ILogger<App>>()?.LogError(recoveryException, "Tag write recovery failed: {Message}", recoveryException.Message);
+            }
+
+            try
+            {
+                Result<int> freezeResult = await ServiceProvider.GetRequiredService<IMediator>().Send(new FreezeYearRecapsRequest());
+
+                if (freezeResult.IsFailure)
+                    ServiceProvider.GetService<ILogger<App>>()?.LogError("Year recap freeze failed: {Errors}", string.Join("; ", freezeResult.Errors.Select(e => e.Message)));
+            }
+            catch (Exception freezeException)
+            {
+                ServiceProvider.GetService<ILogger<App>>()?.LogError(freezeException, "Year recap freeze failed: {Message}", freezeException.Message);
             }
 
             NavigationService navigationService = ServiceProvider.GetRequiredService<NavigationService>();

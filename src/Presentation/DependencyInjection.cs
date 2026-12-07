@@ -40,6 +40,7 @@ using Rok.ViewModels.Playlists.Interfaces;
 using Rok.ViewModels.Playlists.Services;
 using Rok.ViewModels.Radio;
 using Rok.ViewModels.Radio.Services;
+using Rok.ViewModels.Recap;
 using Rok.ViewModels.Search;
 using Rok.ViewModels.SmartPlaylistEditor;
 using Rok.ViewModels.SmartPlaylistEditor.Services;
@@ -249,6 +250,8 @@ public static class DependencyInjection
 
         // Insights ViewModel and services
         services.AddSingleton<InsightsViewModel>();
+        services.AddTransient<YearRecapViewModel>();
+        services.AddSingleton<RecapBannerViewModel>();
 
         // Shared message handlers
         services.AddSingleton<LibraryRefreshMessageHandler>();

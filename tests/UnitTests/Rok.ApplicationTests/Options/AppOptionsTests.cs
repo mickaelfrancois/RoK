@@ -22,6 +22,20 @@ public class AppOptionsTests
         Assert.Equal(42, target.TotalTracksListened);
     }
 
+    [Fact(DisplayName = "copy_from_preserves_recap_banner_dismissed_key")]
+    public void CopyFrom_PreservesRecapBannerDismissedKey()
+    {
+        // Arrange
+        AppOptions source = new() { RecapBannerDismissedKey = "2026-preview" };
+        AppOptions target = new();
+
+        // Act
+        target.CopyFrom(source);
+
+        // Assert
+        Assert.Equal("2026-preview", target.RecapBannerDismissedKey);
+    }
+
     [Fact(DisplayName = "copy_from_preserves_replay_gain_options")]
     public void CopyFrom_PreservesReplayGainOptions()
     {
