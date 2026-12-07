@@ -133,6 +133,18 @@
                               Visibility="{x:Bind IsDuration, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                               AutomationProperties.Name="{x:Bind UnitName, Mode=OneWay}" />
 
+                    <!-- Calendar date -->
+                    <CalendarDatePicker MinWidth="150"
+                                        Date="{x:Bind DateValue, Mode=TwoWay}"
+                                        Visibility="{x:Bind IsCalendarDate, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                        AutomationProperties.Name="{x:Bind ValueName, Mode=OneWay}" />
+                    <TextBlock Text="{x:Bind AndText}" VerticalAlignment="Center"
+                               Visibility="{x:Bind IsCalendarDateBetween, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                    <CalendarDatePicker MinWidth="150"
+                                        Date="{x:Bind DateValue2, Mode=TwoWay}"
+                                        Visibility="{x:Bind IsCalendarDateBetween, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                                        AutomationProperties.Name="{x:Bind AndText}" />
+
                     <!-- Yes / no -->
                     <ToggleSwitch MinWidth="0"
                                   IsOn="{x:Bind BoolValue, Mode=TwoWay}"

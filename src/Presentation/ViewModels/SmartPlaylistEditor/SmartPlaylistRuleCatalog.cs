@@ -6,7 +6,10 @@ namespace Rok.ViewModels.SmartPlaylistEditor;
 public sealed class SmartPlaylistRuleCatalog
 {
     private const string DefaultStars = "3";
-    private const string DefaultDays = "30";
+    /// <summary>Days stored in a new relative date rule.</summary>
+    public const string DefaultDays = "30";
+    private const int MinYear = 1;
+    private const int MaxYear = 9998;
 
     private static readonly SmartPlaylistOperator[] StarsOperators =
     [
@@ -36,6 +39,15 @@ public sealed class SmartPlaylistRuleCatalog
         SmartPlaylistOperator.LessThan,
         SmartPlaylistOperator.GreaterThan,
         SmartPlaylistOperator.Between
+    ];
+
+    private static readonly SmartPlaylistComparison[] CalendarComparisons =
+    [
+        new(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals),
+        new(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Between),
+        new(SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan),
+        new(SmartPlaylistFieldType.Date, SmartPlaylistOperator.GreaterThan),
+        new(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between)
     ];
 
     private static readonly SmartPlaylistOperator[] YesNoOperators = [SmartPlaylistOperator.Equals];
@@ -162,11 +174,15 @@ public sealed class SmartPlaylistRuleCatalog
         if (definition is null)
             return true;
 
-        return definition.ValueKindFor(rule.Operator) switch
+        bool isBetween = rule.Operator == SmartPlaylistOperator.Between;
+
+        return definition.ValueKindFor(rule.FieldType, rule.Operator) switch
         {
             SmartPlaylistValueKind.Tokens => rule.IsTokenRule,
             SmartPlaylistValueKind.Text => !string.IsNullOrWhiteSpace(rule.Value),
             SmartPlaylistValueKind.YesNo => bool.TryParse(rule.Value, out _),
+            SmartPlaylistValueKind.Year => IsYear(rule.Value) && (!isBetween || IsYear(rule.Value2)),
+            SmartPlaylistValueKind.CalendarDate => TryReadDate(rule.Value, out _) && (!isBetween || TryReadDate(rule.Value2, out _)),
             _ => IsWholeNumber(rule.Value) && (rule.Operator != SmartPlaylistOperator.Between || IsWholeNumber(rule.Value2))
         };
     }
@@ -185,8 +201,23 @@ public sealed class SmartPlaylistRuleCatalog
     public static int ToStoredScore(SmartPlaylistOperator op, int stars) =>
         op == SmartPlaylistOperator.GreaterThan ? stars - 1 : stars;
 
+    /// <summary>Reads a calendar date stored in a filter.</summary>
+    /// <param name="value">Stored value.</param>
+    /// <param name="date">The date read.</param>
+    /// <returns>True when the value is a date in the stored format.</returns>
+    public static bool TryReadDate(string? value, out DateOnly date) =>
+        DateOnly.TryParseExact(value, PlaylistFilterDto.DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out date);
+
+    /// <summary>Writes a calendar date in the format stored in a filter.</summary>
+    /// <param name="date">Date to store.</param>
+    /// <returns>The stored value.</returns>
+    public static string ToStoredDate(DateOnly date) => date.ToString(PlaylistFilterDto.DateFormat, CultureInfo.InvariantCulture);
+
     private static bool IsWholeNumber(string? value) =>
         int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
+
+    private static bool IsYear(string? value) =>
+        int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int year) && year is >= MinYear and <= MaxYear;
 
     private static SmartPlaylistFieldDefinition Stars(SmartPlaylistEntity entity, SmartPlaylistField field) =>
         new(entity, field, SmartPlaylistFieldType.Int, SmartPlaylistValueKind.Stars, StarsOperators);
@@ -198,7 +229,10 @@ public sealed class SmartPlaylistRuleCatalog
         new(entity, SmartPlaylistField.Duration, SmartPlaylistFieldType.Int, SmartPlaylistValueKind.Number, MinutesOperators);
 
     private static SmartPlaylistFieldDefinition Day(SmartPlaylistEntity entity, SmartPlaylistField field) =>
-        new(entity, field, SmartPlaylistFieldType.Day, SmartPlaylistValueKind.RelativeDuration, DayOperators);
+        new(entity, field, SmartPlaylistFieldType.Day, SmartPlaylistValueKind.RelativeDuration, DayOperators)
+        {
+            ExtraComparisons = CalendarComparisons
+        };
 
     private static SmartPlaylistFieldDefinition YesNo(SmartPlaylistEntity entity, SmartPlaylistField field) =>
         new(entity, field, SmartPlaylistFieldType.Bool, SmartPlaylistValueKind.YesNo, YesNoOperators);

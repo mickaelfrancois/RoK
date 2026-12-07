@@ -15,6 +15,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
     private readonly Action<SmartPlaylistRuleViewModel> _remove;
 
     private IReadOnlyList<SmartPlaylistOperatorOption>? _operatorOptions;
+    private SmartPlaylistFieldType _fieldType;
     private SmartPlaylistOperator _operator;
     private SmartPlaylistDurationUnit? _chosenUnit;
     private string? _value;
@@ -35,7 +36,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
 
         Entity = rule.Entity;
         Field = rule.Field;
-        FieldType = rule.FieldType;
+        _fieldType = rule.FieldType;
         Definition = catalog.Find(rule.Entity, rule.Field);
         _operator = rule.Operator;
         _value = rule.Value;
@@ -53,7 +54,8 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
 
     public SmartPlaylistField Field { get; }
 
-    public SmartPlaylistFieldType FieldType { get; }
+    /// <summary>Field type written in the filter. It changes with the comparison, a calendar date being stored apart from a relative one.</summary>
+    public SmartPlaylistFieldType FieldType => _fieldType;
 
     /// <summary>Catalog definition, or null for a field the editor no longer offers.</summary>
     public SmartPlaylistFieldDefinition? Definition { get; }
@@ -63,7 +65,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
 
     public string FieldLabel => _resources.GetString(SmartPlaylistTextKeys.Field(Entity, Field));
 
-    public SmartPlaylistValueKind ValueKind => KindFor(_operator);
+    public SmartPlaylistValueKind ValueKind => KindFor(_fieldType, _operator);
 
     public string OperatorLabel => _resources.GetString(SmartPlaylistTextKeys.Operator(ValueKind, _operator));
 
@@ -83,7 +85,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
     public bool IsStars => ValueKind == SmartPlaylistValueKind.Stars && _operator != SmartPlaylistOperator.Between && Stars is >= 0 and <= MaxStars;
 
     /// <summary>True when the rule is edited with a number box. A score outside the stars scale falls back to it so that opening never rewrites it.</summary>
-    public bool IsNumber => ValueKind == SmartPlaylistValueKind.Number || (ValueKind == SmartPlaylistValueKind.Stars && !IsStars);
+    public bool IsNumber => ValueKind is SmartPlaylistValueKind.Number or SmartPlaylistValueKind.Year || (ValueKind == SmartPlaylistValueKind.Stars && !IsStars);
 
     /// <summary>True when a second number is entered ("between").</summary>
     public bool IsBetween => IsNumber && _operator == SmartPlaylistOperator.Between;
@@ -92,6 +94,12 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
 
     /// <summary>True when a second relative date is entered ("between"). Both bounds share one unit.</summary>
     public bool IsDurationBetween => IsDuration && _operator == SmartPlaylistOperator.Between;
+
+    /// <summary>True when the rule is edited with a date picker.</summary>
+    public bool IsCalendarDate => ValueKind == SmartPlaylistValueKind.CalendarDate;
+
+    /// <summary>True when a second calendar date is entered ("between").</summary>
+    public bool IsCalendarDateBetween => IsCalendarDate && _operator == SmartPlaylistOperator.Between;
 
     public bool IsYesNo => ValueKind == SmartPlaylistValueKind.YesNo;
 
@@ -116,34 +124,47 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
 
     public string TokenPlaceholder => _resources.GetString(SmartPlaylistTextKeys.TokenPlaceholder(Entity));
 
+    /// <summary>Comparison of the rule. Changing it keeps the field type.</summary>
     public SmartPlaylistOperator Operator
     {
         get => _operator;
+        set => Comparison = new SmartPlaylistComparison(_fieldType, value);
+    }
+
+    /// <summary>Comparison of the rule with the field type it is stored with.</summary>
+    public SmartPlaylistComparison Comparison
+    {
+        get => new(_fieldType, _operator);
         set
         {
-            if (_operator == value)
+            if (value == Comparison)
                 return;
 
             SmartPlaylistValueKind oldKind = ValueKind;
             int stars = Stars;
 
-            _operator = value;
+            _fieldType = value.FieldType;
+            _operator = value.Operator;
             AdaptValueToKind(oldKind, stars);
 
             OnPropertyChanged();
+            OnPropertyChanged(nameof(Operator));
+            OnPropertyChanged(nameof(FieldType));
             NotifyValueChanged();
             _changed();
         }
     }
 
-    /// <summary>Numeric identity of <see cref="Operator"/>, for controls that bind a selected value. A null write, sent when the control loses its selection, is ignored.</summary>
+    /// <summary>Numeric identity of <see cref="Comparison"/>, for controls that bind a selected value. A null write, sent when the control loses its selection, is ignored.</summary>
     public int? OperatorValue
     {
-        get => (int)_operator;
+        get => Comparison.Id;
         set
         {
-            if (value is int operatorValue)
-                Operator = (SmartPlaylistOperator)operatorValue;
+            SmartPlaylistOperatorOption? option = OperatorOptions.FirstOrDefault(candidate => candidate.Id == value);
+
+            if (option is not null)
+                Comparison = option.Comparison;
         }
     }
 
@@ -326,6 +347,28 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         }
     }
 
+    /// <summary>Date shown by the first date picker. Ignored unless the rule holds a calendar date.</summary>
+    public DateTimeOffset? DateValue
+    {
+        get => ToDateOffset(_value);
+        set
+        {
+            if (IsCalendarDate)
+                Value = ToStoredDate(value);
+        }
+    }
+
+    /// <summary>Date shown by the second date picker of a "between". Ignored unless the rule holds two calendar dates.</summary>
+    public DateTimeOffset? DateValue2
+    {
+        get => ToDateOffset(_value2);
+        set
+        {
+            if (IsCalendarDateBetween)
+                Value2 = ToStoredDate(value);
+        }
+    }
+
     /// <summary>Value of a yes/no rule.</summary>
     public bool BoolValue
     {
@@ -346,7 +389,7 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
     {
         Entity = Entity,
         Field = Field,
-        FieldType = FieldType,
+        FieldType = _fieldType,
         Operator = _operator,
         Value = _value,
         Value2 = _value2,
@@ -401,21 +444,37 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
     private static bool TryReadDays(string? stored, out int days) =>
         int.TryParse(stored, NumberStyles.Integer, CultureInfo.InvariantCulture, out days);
 
+    private static DateTimeOffset? ToDateOffset(string? stored) =>
+        SmartPlaylistRuleCatalog.TryReadDate(stored, out DateOnly date) ? new DateTimeOffset(date.ToDateTime(TimeOnly.MinValue)) : null;
+
+    private static string? ToStoredDate(DateTimeOffset? picked) =>
+        picked is DateTimeOffset value ? SmartPlaylistRuleCatalog.ToStoredDate(DateOnly.FromDateTime(value.DateTime)) : null;
+
     private List<SmartPlaylistOperatorOption> BuildOperatorOptions()
     {
-        IReadOnlyList<SmartPlaylistOperator> offered = Definition?.Operators ?? [_operator];
-        IEnumerable<SmartPlaylistOperator> all = offered.Contains(_operator) ? offered : offered.Append(_operator);
+        SmartPlaylistComparison current = Comparison;
+        IReadOnlyList<SmartPlaylistComparison> offered = Definition?.Comparisons ?? [current];
+        IEnumerable<SmartPlaylistComparison> all = offered.Contains(current) ? offered : offered.Append(current);
 
-        return [.. all.Select(op => new SmartPlaylistOperatorOption(op, _resources.GetString(SmartPlaylistTextKeys.Operator(KindFor(op), op))))];
+        return [.. all.Select(comparison => new SmartPlaylistOperatorOption(
+            comparison,
+            _resources.GetString(SmartPlaylistTextKeys.Operator(KindFor(comparison.FieldType, comparison.Operator), comparison.Operator))))];
     }
 
-    private SmartPlaylistValueKind KindFor(SmartPlaylistOperator op) => Definition?.ValueKindFor(op) ?? KindOf(FieldType);
+    private SmartPlaylistValueKind KindFor(SmartPlaylistFieldType fieldType, SmartPlaylistOperator op) =>
+        Definition?.ValueKindFor(fieldType, op) ?? KindOf(fieldType);
 
     private void AdaptValueToKind(SmartPlaylistValueKind oldKind, int stars)
     {
         SmartPlaylistValueKind newKind = ValueKind;
 
-        if (oldKind == SmartPlaylistValueKind.Tokens && newKind != SmartPlaylistValueKind.Tokens)
+        if (oldKind != newKind && IsDateKind(oldKind) && IsDateKind(newKind))
+        {
+            _value = newKind == SmartPlaylistValueKind.RelativeDuration ? SmartPlaylistRuleCatalog.DefaultDays : null;
+            _value2 = null;
+            _chosenUnit = null;
+        }
+        else if (oldKind == SmartPlaylistValueKind.Tokens && newKind != SmartPlaylistValueKind.Tokens)
         {
             _value = Tokens.FirstOrDefault();
             Tokens.Clear();
@@ -448,6 +507,10 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         OnPropertyChanged(nameof(IsBetween));
         OnPropertyChanged(nameof(IsDuration));
         OnPropertyChanged(nameof(IsDurationBetween));
+        OnPropertyChanged(nameof(IsCalendarDate));
+        OnPropertyChanged(nameof(IsCalendarDateBetween));
+        OnPropertyChanged(nameof(DateValue));
+        OnPropertyChanged(nameof(DateValue2));
         OnPropertyChanged(nameof(IsYesNo));
         OnPropertyChanged(nameof(IsTokens));
         OnPropertyChanged(nameof(IsText));
@@ -466,9 +529,14 @@ public partial class SmartPlaylistRuleViewModel : ObservableObject
         OnPropertyChanged(nameof(IsComplete));
     }
 
+    private static bool IsDateKind(SmartPlaylistValueKind kind) =>
+        kind is SmartPlaylistValueKind.RelativeDuration or SmartPlaylistValueKind.Year or SmartPlaylistValueKind.CalendarDate;
+
     private static SmartPlaylistValueKind KindOf(SmartPlaylistFieldType fieldType) => fieldType switch
     {
         SmartPlaylistFieldType.Day => SmartPlaylistValueKind.RelativeDuration,
+        SmartPlaylistFieldType.Date => SmartPlaylistValueKind.CalendarDate,
+        SmartPlaylistFieldType.Year => SmartPlaylistValueKind.Year,
         SmartPlaylistFieldType.Bool => SmartPlaylistValueKind.YesNo,
         SmartPlaylistFieldType.String => SmartPlaylistValueKind.Text,
         _ => SmartPlaylistValueKind.Number
