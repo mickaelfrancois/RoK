@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Controls;
+using Rok.Commons;
 using Rok.Services.Diagnostics;
 using Rok.ViewModels.Listening;
 using Rok.ViewModels.Track;
@@ -97,6 +98,7 @@ public sealed partial class ListeningPage : Page, IDisposable
             root.FindName("RowIndexText") is TextBlock tb)
         {
             tb.Text = (args.ItemIndex + 1).ToString() + ".";
+            tb.Width = TrackRowIndexWidth.For(sender.Items.Count);
         }
     }
 
