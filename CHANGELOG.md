@@ -1,12 +1,32 @@
 ﻿# ChangeLog
 
-## [Unreleased]
+## [2.1.0] Store – 7 décembre 2026
 
-### Added
+### Ajouté
 
-- add a library health tab to the settings (#417)
-- replace an album with a new rip from the quality view (#578)
-- add a yearly listening recap (#583)
+- Récap annuel des écoutes (#587)
+- Onglet « Santé de la bibliothèque » dans les paramètres (#564)
+- Recherche d'images en ligne et correction de la cohérence de la bibliothèque depuis l'onglet Santé (#568)
+- Comparaison côte à côte de deux artistes avant une fusion et signalement des albums de mauvaise qualité (#572)
+- Suppression d'un album de mauvaise qualité vers la corbeille (#575)
+- Suggestion de la bonne orthographe d'un artiste à partir de sa biographie avant une fusion (#576)
+- Remplacement d'un album par un nouveau rip depuis la vue Qualité, avec reprise de la pochette du rip et choix du fichier à vérifier par piste (#579, #580, #582)
+- Création et édition simplifiées des playlists intelligentes, avec des modèles enrichis (#551, #561)
+- Nouvelles règles de playlist intelligente : durée, sans perte, début de carrière, plage de jours, année ou plage de dates calendaires (#562, #586)
+- Menu d'ajout de règle groupé par entité, champs triés par libellé (#584)
+- Nouvelle icône du cœur des favoris (#563)
+
+### Corrigé
+
+- Le numéro de ligne des listes de titres n'est plus tronqué à partir de 100 (#588)
+- Les compteurs de la bibliothèque sont recalculés après chaque import (#577)
+- L'artiste est lu dans les tags comme lors de la construction de la bibliothèque (interprète d'abord, AC/DC, invités) (#570)
+- L'onglet Santé rouvre l'onglet où l'utilisateur l'avait quitté, avec des tailles de pochette lisibles et des textes d'aide réécrits (#565, #569, #573, #581)
+- Playlists intelligentes : filtre sur le nom de la piste, filtres de nom négatifs combinés en ET, filtre « entre » sur un champ en jours (#558, #559, #560)
+- Éditeur de playlist intelligente aligné sur sa maquette (#555)
+- Nombreux correctifs issus de l'audit de décembre 2026 (#557, #566)
+
+--
 
 ## [2.0.6] Store – 29 novembre 2026
 
