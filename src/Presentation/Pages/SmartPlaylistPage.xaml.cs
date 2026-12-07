@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Rok.Commons;
 using Rok.ViewModels.Playlist;
 using Rok.ViewModels.Track;
 
@@ -102,6 +103,7 @@ public sealed partial class SmartPlaylistPage : Page
             root.FindName("RowIndexText") is TextBlock tb)
         {
             tb.Text = (args.ItemIndex + 1).ToString() + ".";
+            tb.Width = TrackRowIndexWidth.For(sender.Items.Count);
         }
     }
 }

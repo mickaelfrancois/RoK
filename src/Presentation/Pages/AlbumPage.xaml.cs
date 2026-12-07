@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Rok.Commons;
 using Rok.ViewModels.Album;
 using Rok.ViewModels.Track;
 
@@ -117,6 +118,7 @@ public sealed partial class AlbumPage : Page
                 : args.ItemIndex + 1;
 
             tb.Text = number.ToString() + ".";
+            tb.Width = TrackRowIndexWidth.For(Math.Max(number, sender.Items.Count));
         }
     }
 }

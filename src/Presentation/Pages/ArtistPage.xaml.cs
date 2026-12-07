@@ -1,6 +1,7 @@
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
+using Rok.Commons;
 using Microsoft.UI.Xaml.Navigation;
 using Rok.ViewModels.Album;
 using Rok.ViewModels.Artist;
@@ -157,6 +158,7 @@ public sealed partial class ArtistPage : Page
             root.FindName("RowIndexText") is TextBlock tb)
         {
             tb.Text = (args.ItemIndex + 1).ToString() + ".";
+            tb.Width = TrackRowIndexWidth.For(sender.Items.Count);
         }
     }
 }
