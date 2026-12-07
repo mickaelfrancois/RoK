@@ -4035,10 +4035,22 @@
     <value>Тихий місяць</value>
   </data>
   <data name="Recap_SectionRace.Text" xml:space="preserve">
-    <value>Перегони виконавців</value>
+    <value>Ваші 5 виконавців року</value>
   </data>
   <data name="Recap_RaceCaption.Text" xml:space="preserve">
-    <value>Накопичувальне місце п'яти найпопулярніших виконавців наприкінці кожного місяця.</value>
+    <value>Прослуховування кожного з п'яти виконавців року щомісяця.</value>
+  </data>
+  <data name="Recap_RaceTotalHeader.Text" xml:space="preserve">
+    <value>За рік</value>
+  </data>
+  <data name="Recap_MonthTopArtistFormat" xml:space="preserve">
+    <value>Виконавець місяця: {0} · {1} прослуховувань</value>
+  </data>
+  <data name="Recap_CalendarLess.Text" xml:space="preserve">
+    <value>Менше</value>
+  </data>
+  <data name="Recap_CalendarMore.Text" xml:space="preserve">
+    <value>Більше</value>
   </data>
   <data name="Recap_SectionCalendar.Text" xml:space="preserve">
     <value>Календар прослуховувань</value>

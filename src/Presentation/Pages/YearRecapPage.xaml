@@ -279,8 +279,10 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="150" />
-                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
                                     </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="2" x:Uid="Recap_RaceTotalHeader" Width="110" Margin="8,0,0,0" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind ViewModel.RaceMonthLabels, Mode=OneWay}">
                                         <ItemsRepeater.Layout>
                                             <StackLayout Orientation="Horizontal" Spacing="2" />
@@ -301,7 +303,8 @@
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="150" />
-                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0" Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="0,0,8,0" />
                                                 <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind Cells}">
@@ -310,15 +313,15 @@
                                                     </ItemsRepeater.Layout>
                                                     <ItemsRepeater.ItemTemplate>
                                                         <DataTemplate x:DataType="recap:RecapRaceCellViewModel">
-                                                            <Grid Width="44" Height="32">
+                                                            <Grid Width="44" Height="32" ToolTipService.ToolTip="{x:Bind Tooltip}">
                                                                 <Border CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
-                                                                <Border CornerRadius="4" Background="{ThemeResource BrandAccentBrush}" Opacity="0.35"
-                                                                        Visibility="{x:Bind IsLeader, Converter={StaticResource BoolToVisibilityConverter}}" />
-                                                                <TextBlock Text="{x:Bind RankText}" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" />
+                                                                <Border CornerRadius="4" Background="{ThemeResource BrandAccentBrush}" Opacity="{x:Bind Intensity}" />
+                                                                <TextBlock Text="{x:Bind Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" />
                                                             </Grid>
                                                         </DataTemplate>
                                                     </ItemsRepeater.ItemTemplate>
                                                 </ItemsRepeater>
+                                                <TextBlock Grid.Column="2" Text="{x:Bind TotalText}" Width="110" Margin="8,0,0,0" TextAlignment="Right" VerticalAlignment="Center" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                                             </Grid>
                                         </DataTemplate>
                                     </ItemsRepeater.ItemTemplate>
@@ -333,6 +336,23 @@
                     <TextBlock x:Uid="Recap_SectionCalendar" Style="{StaticResource InsightTitleTextBlockStyle}" />
                     <Border Style="{StaticResource RecapCardStyle}">
                         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" ZoomMode="Disabled">
+                            <StackPanel Spacing="4">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind ViewModel.CalendarMonthLabels, Mode=OneWay}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Horizontal" Spacing="0" />
+                                    </ItemsRepeater.Layout>
+                                    <ItemsRepeater.ItemTemplate>
+                                        <DataTemplate x:DataType="recap:RecapCalendarMonthLabelViewModel">
+                                            <TextBlock Text="{x:Bind Label}" Width="{x:Bind Width}" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </DataTemplate>
+                                    </ItemsRepeater.ItemTemplate>
+                                </ItemsRepeater>
+                            </Grid>
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.CalendarRows, Mode=OneWay}">
                                 <ItemsRepeater.Layout>
                                     <StackLayout Orientation="Vertical" Spacing="2" />
@@ -352,7 +372,7 @@
                                                 <ItemsRepeater.ItemTemplate>
                                                     <DataTemplate x:DataType="recap:RecapCalendarCellViewModel">
                                                         <Grid Width="14" Height="14" ToolTipService.ToolTip="{x:Bind Tooltip}"
-                                                              Visibility="{x:Bind IsInYear, Converter={StaticResource BoolToVisibilityConverter}}">
+                                                              Opacity="{x:Bind CellOpacity}">
                                                             <Border CornerRadius="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
                                                             <Border CornerRadius="2" Background="{ThemeResource BrandAccentBrush}" Opacity="{x:Bind Intensity}" />
                                                         </Grid>
@@ -363,6 +383,21 @@
                                     </DataTemplate>
                                 </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
+                            <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+                                <TextBlock x:Uid="Recap_CalendarLess" FontSize="11" Margin="0,0,4,0" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <Border Width="14" Height="14" CornerRadius="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                <Grid Width="14" Height="14">
+                                    <Border CornerRadius="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                    <Border CornerRadius="2" Background="{ThemeResource BrandAccentBrush}" Opacity="0.3" />
+                                </Grid>
+                                <Grid Width="14" Height="14">
+                                    <Border CornerRadius="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                    <Border CornerRadius="2" Background="{ThemeResource BrandAccentBrush}" Opacity="0.6" />
+                                </Grid>
+                                <Border Width="14" Height="14" CornerRadius="2" Background="{ThemeResource BrandAccentBrush}" />
+                                <TextBlock x:Uid="Recap_CalendarMore" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            </StackPanel>
                         </ScrollViewer>
                     </Border>
                 </StackPanel>

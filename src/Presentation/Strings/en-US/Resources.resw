@@ -4112,10 +4112,22 @@
     <value>Quiet month</value>
   </data>
   <data name="Recap_SectionRace.Text" xml:space="preserve">
-    <value>Artists race</value>
+    <value>Your top 5 artists of the year</value>
   </data>
   <data name="Recap_RaceCaption.Text" xml:space="preserve">
-    <value>Cumulative rank of your five most played artists at the end of each month.</value>
+    <value>Listens of each of your five artists of the year, every month.</value>
+  </data>
+  <data name="Recap_RaceTotalHeader.Text" xml:space="preserve">
+    <value>Year total</value>
+  </data>
+  <data name="Recap_MonthTopArtistFormat" xml:space="preserve">
+    <value>Artist of the month: {0} · {1} listens</value>
+  </data>
+  <data name="Recap_CalendarLess.Text" xml:space="preserve">
+    <value>Less</value>
+  </data>
+  <data name="Recap_CalendarMore.Text" xml:space="preserve">
+    <value>More</value>
   </data>
   <data name="Recap_SectionCalendar.Text" xml:space="preserve">
     <value>Listening calendar</value>

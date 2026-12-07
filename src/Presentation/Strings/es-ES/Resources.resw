@@ -3977,10 +3977,22 @@
     <value>Mes tranquilo</value>
   </data>
   <data name="Recap_SectionRace.Text" xml:space="preserve">
-    <value>Carrera de artistas</value>
+    <value>Tus 5 artistas del año</value>
   </data>
   <data name="Recap_RaceCaption.Text" xml:space="preserve">
-    <value>Posición acumulada de tus cinco artistas más escuchados al final de cada mes.</value>
+    <value>Reproducciones de cada uno de tus cinco artistas del año, cada mes.</value>
+  </data>
+  <data name="Recap_RaceTotalHeader.Text" xml:space="preserve">
+    <value>Total del año</value>
+  </data>
+  <data name="Recap_MonthTopArtistFormat" xml:space="preserve">
+    <value>Artista del mes: {0} · {1} reproducciones</value>
+  </data>
+  <data name="Recap_CalendarLess.Text" xml:space="preserve">
+    <value>Menos</value>
+  </data>
+  <data name="Recap_CalendarMore.Text" xml:space="preserve">
+    <value>Más</value>
   </data>
   <data name="Recap_SectionCalendar.Text" xml:space="preserve">
     <value>Calendario de escucha</value>

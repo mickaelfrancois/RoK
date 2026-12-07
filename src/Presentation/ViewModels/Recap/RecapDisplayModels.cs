@@ -25,14 +25,20 @@ public record RecapFactViewModel(string Label, string Value);
 /// <summary>A month of the year. A month without listens is quiet and has no top artist.</summary>
 public record RecapMonthViewModel(string Name, string ListensText, string TopArtist, double Intensity, bool IsQuiet);
 
-/// <summary>The cumulative rank of an artist at the end of a month.</summary>
-public record RecapRaceCellViewModel(string RankText, bool IsLeader);
+/// <summary>The listens of a top artist in one month. <see cref="Intensity"/> is relative to the busiest month of the five artists.</summary>
+public record RecapRaceCellViewModel(string Text, double Intensity, string Tooltip);
 
-/// <summary>An artist of the race: five of them, twelve months each.</summary>
-public record RecapRaceRowViewModel(string Name, IReadOnlyList<RecapRaceCellViewModel> Cells);
+/// <summary>One of the five top artists of the year: its listens in each of the twelve months and over the year.</summary>
+public record RecapRaceRowViewModel(string Name, string TotalText, IReadOnlyList<RecapRaceCellViewModel> Cells);
 
-/// <summary>A day of the calendar. A cell outside the year is invisible.</summary>
-public record RecapCalendarCellViewModel(bool IsInYear, double Intensity, string Tooltip);
+/// <summary>A day of the calendar. A cell outside the year is transparent but keeps its place, so the weekday rows stay aligned.</summary>
+public record RecapCalendarCellViewModel(bool IsInYear, double Intensity, string? Tooltip)
+{
+    public double CellOpacity => IsInYear ? 1 : 0;
+}
+
+/// <summary>A month name above the calendar, as wide as the weeks the month starts in.</summary>
+public record RecapCalendarMonthLabelViewModel(string Label, double Width);
 
 /// <summary>A weekday row of the calendar: 53 weeks of cells.</summary>
 public record RecapCalendarRowViewModel(string DayLabel, IReadOnlyList<RecapCalendarCellViewModel> Cells);

@@ -154,15 +154,17 @@ public class YearRecapBuilderTests
         Assert.Equal(2, recap.Months[8].TopArtist!.Id);
     }
 
-    [Fact(DisplayName = "build_artist_race_gives_cumulative_rank_at_each_month_end")]
-    public void Build_ArtistRace_CumulativeRanks()
+    [Fact(DisplayName = "build_artist_race_counts_the_listens_of_each_top_artist_in_each_month")]
+    public void Build_ArtistRace_MonthlyListens()
     {
         // Arrange
         YearRecapSource source = Source(
         [
             Event(1, new DateTime(2026, 1, 10, 10, 0, 0), artistId: 1),
             Event(2, new DateTime(2026, 2, 10, 10, 0, 0), artistId: 2),
-            Event(2, new DateTime(2026, 2, 11, 10, 0, 0), artistId: 2)
+            Event(2, new DateTime(2026, 2, 11, 10, 0, 0), artistId: 2),
+            Event(2, new DateTime(2026, 12, 31, 23, 0, 0), artistId: 2),
+            Event(2, new DateTime(2026, 12, 30, 23, 0, 0), artistId: 2, skipped: true)
         ]);
 
         // Act
@@ -171,11 +173,26 @@ public class YearRecapBuilderTests
         // Assert
         RecapArtistRaceDto artist1 = recap.ArtistRace.Single(a => a.ArtistId == 1);
         RecapArtistRaceDto artist2 = recap.ArtistRace.Single(a => a.ArtistId == 2);
-        Assert.Equal(12, artist1.CumulativeRanks.Count);
-        Assert.Equal(1, artist1.CumulativeRanks[0]);
-        Assert.Equal(0, artist2.CumulativeRanks[0]);
-        Assert.Equal(2, artist1.CumulativeRanks[1]);
-        Assert.Equal(1, artist2.CumulativeRanks[1]);
+        Assert.Equal([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], artist1.MonthlyListens);
+        Assert.Equal([0, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1], artist2.MonthlyListens);
+    }
+
+    [Fact(DisplayName = "build_artist_race_months_add_up_to_the_listens_of_the_top_artists")]
+    public void Build_ArtistRace_MonthsSumToTopArtistListens()
+    {
+        // Arrange
+        List<RecapListeningEvent> events = [];
+        for (int i = 0; i < 60; i++)
+        {
+            events.Add(Event(i, new DateTime(2026, 1 + i % 12, 1 + i % 28, 10, 0, 0), artistId: 1 + i % 7, skipped: i % 9 == 0));
+        }
+
+        // Act
+        YearRecapDto recap = Build(Source(events));
+
+        // Assert
+        Assert.Equal(recap.TopArtists.Select(a => a.Id), recap.ArtistRace.Select(a => a.ArtistId));
+        Assert.All(recap.ArtistRace, race => Assert.Equal(recap.TopArtists.Single(a => a.Id == race.ArtistId).Listens, race.MonthlyListens.Sum()));
     }
 
     [Fact(DisplayName = "build_classifies_a_late_utc_listen_on_the_next_local_day_in_paris")]

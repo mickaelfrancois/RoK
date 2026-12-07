@@ -4111,10 +4111,22 @@
     <value>Mois creux</value>
   </data>
   <data name="Recap_SectionRace.Text" xml:space="preserve">
-    <value>Course des artistes</value>
+    <value>Vos 5 artistes de l'année</value>
   </data>
   <data name="Recap_RaceCaption.Text" xml:space="preserve">
-    <value>Rang cumulé de vos cinq artistes les plus écoutés à la fin de chaque mois.</value>
+    <value>Nombre d'écoutes de chacun de vos cinq artistes de l'année, chaque mois.</value>
+  </data>
+  <data name="Recap_RaceTotalHeader.Text" xml:space="preserve">
+    <value>Sur l'année</value>
+  </data>
+  <data name="Recap_MonthTopArtistFormat" xml:space="preserve">
+    <value>Artiste du mois : {0} · {1} écoutes</value>
+  </data>
+  <data name="Recap_CalendarLess.Text" xml:space="preserve">
+    <value>Moins</value>
+  </data>
+  <data name="Recap_CalendarMore.Text" xml:space="preserve">
+    <value>Plus</value>
   </data>
   <data name="Recap_SectionCalendar.Text" xml:space="preserve">
     <value>Calendrier d'écoute</value>

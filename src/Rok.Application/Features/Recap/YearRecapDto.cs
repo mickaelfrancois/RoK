@@ -87,12 +87,12 @@ public sealed record RecapMonthDto
     public RecapRankedItemDto? TopArtist { get; init; }
 }
 
-/// <summary>The cumulative rank of a top artist at the end of each month (index 0 = January). 0 means not listened to yet.</summary>
+/// <summary>The listens of one of the top artists of the year in each month (index 0 = January).</summary>
 public sealed record RecapArtistRaceDto
 {
     public long ArtistId { get; init; }
     public string Name { get; init; } = string.Empty;
-    public IReadOnlyList<int> CumulativeRanks { get; init; } = [];
+    public IReadOnlyList<int> MonthlyListens { get; init; } = [];
 }
 
 /// <summary>A day with at least one counted listen.</summary>

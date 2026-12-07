@@ -33,7 +33,7 @@ public class YearRecapRepositoryTests
         TopAlbums = [Item(4, "al1")],
         TopGenres = [Item(5, "g1")],
         Months = [new RecapMonthDto { Month = 1, Listens = 2, Minutes = 6, TopArtist = Item(3, "a1") }],
-        ArtistRace = [new RecapArtistRaceDto { ArtistId = 3, Name = "a1", CumulativeRanks = [1, 2, 0] }],
+        ArtistRace = [new RecapArtistRaceDto { ArtistId = 3, Name = "a1", MonthlyListens = [1, 2, 0] }],
         CalendarDays = [new RecapCalendarDayDto { Date = new DateOnly(year, 3, 4), Listens = 2, Minutes = 6 }],
         Rhythms = new RecapRhythmsDto
         {

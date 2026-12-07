@@ -346,4 +346,110 @@ public class YearRecapViewModelTests
         Assert.Equal(365, sut.CalendarRows.SelectMany(r => r.Cells).Count(c => c.IsInYear));
         Assert.Equal(1.0, sut.CalendarRows.SelectMany(r => r.Cells).Max(c => c.Intensity));
     }
+
+    [Fact(DisplayName = "calendar_keeps_out_of_year_cells_in_place_so_weekdays_stay_aligned")]
+    public async Task LoadAsync_CalendarOutOfYearCellsAreTransparentPlaceholders()
+    {
+        // Arrange
+        GivenRecap(FinalRecap());
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        RecapCalendarCellViewModel mondayOfFirstWeek = sut.CalendarRows[0].Cells[0];
+        RecapCalendarCellViewModel thursdayJanuaryFirst = sut.CalendarRows[3].Cells[0];
+        Assert.False(mondayOfFirstWeek.IsInYear);
+        Assert.Equal(0, mondayOfFirstWeek.CellOpacity);
+        Assert.Null(mondayOfFirstWeek.Tooltip);
+        Assert.True(thursdayJanuaryFirst.IsInYear);
+        Assert.Equal(1, thursdayJanuaryFirst.CellOpacity);
+    }
+
+    [Fact(DisplayName = "calendar_of_a_leap_year_starting_on_sunday_has_54_weeks_and_keeps_december_31")]
+    public async Task LoadAsync_LeapYearStartingSunday_Has54Weeks()
+    {
+        // Arrange
+        GivenRecap(FinalRecap() with { Year = 2040 });
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2040);
+
+        // Assert
+        Assert.All(sut.CalendarRows, row => Assert.Equal(54, row.Cells.Count));
+        Assert.Equal(366, sut.CalendarRows.SelectMany(r => r.Cells).Count(c => c.IsInYear));
+        Assert.True(sut.CalendarRows[0].Cells[53].IsInYear);
+    }
+
+    [Fact(DisplayName = "calendar_month_labels_start_on_the_week_of_the_first_of_each_month")]
+    public async Task LoadAsync_CalendarMonthLabelsSpanTheirWeeks()
+    {
+        // Arrange
+        GivenRecap(FinalRecap());
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Equal(12, sut.CalendarMonthLabels.Count);
+        Assert.Equal(4 * 16, sut.CalendarMonthLabels[0].Width);
+        Assert.Equal(53 * 16, sut.CalendarMonthLabels.Sum(l => l.Width));
+    }
+
+    [Fact(DisplayName = "top_artists_by_month_shows_the_listens_of_each_month_and_the_year_total")]
+    public async Task LoadAsync_ArtistRaceShowsMonthlyListensAndTotal()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString("Recap_ListensFormat")).Returns("{0} listens");
+        YearRecapDto recap = FinalRecap() with
+        {
+            ArtistRace =
+            [
+                new RecapArtistRaceDto { ArtistId = 1, Name = "Rammstein", MonthlyListens = [10, 0, 5, 0, 0, 0, 0, 0, 0, 0, 0, 20] }
+            ]
+        };
+        GivenRecap(recap);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        RecapRaceRowViewModel row = Assert.Single(sut.ArtistRace);
+        Assert.Equal("Rammstein", row.Name);
+        Assert.Equal("35 listens", row.TotalText);
+        Assert.Equal(12, row.Cells.Count);
+        Assert.Equal("10", row.Cells[0].Text);
+        Assert.Equal("·", row.Cells[1].Text);
+        Assert.Equal(0, row.Cells[1].Intensity);
+        Assert.Equal(1.0, row.Cells[11].Intensity);
+        Assert.Equal(0.5, row.Cells[0].Intensity);
+    }
+
+    [Fact(DisplayName = "month_card_names_the_artist_of_the_month_with_its_listens")]
+    public async Task LoadAsync_MonthCardLabelsTheArtistOfTheMonth()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString("Recap_MonthTopArtistFormat")).Returns("Artist of the month: {0} · {1} listens");
+        YearRecapDto recap = FinalRecap() with
+        {
+            Months =
+            [
+                new RecapMonthDto { Month = 1, Listens = 300, Minutes = 900, TopArtist = new RecapRankedItemDto { Id = 7, Name = "Snoop Dogg", Listens = 25 } },
+                new RecapMonthDto { Month = 2, Listens = 0, Minutes = 0 }
+            ]
+        };
+        GivenRecap(recap);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Equal("Artist of the month: Snoop Dogg · 25 listens", sut.Months[0].TopArtist);
+        Assert.Equal(string.Empty, sut.Months[1].TopArtist);
+    }
 }

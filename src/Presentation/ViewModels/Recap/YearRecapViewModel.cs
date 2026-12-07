@@ -21,7 +21,7 @@ public partial class YearRecapViewModel(
     ILogger<YearRecapViewModel> logger) : ObservableObject
 {
     private const int TopCount = 5;
-    private const int WeeksInGrid = 53;
+    private const double CalendarCellPitch = 16;
     private const int ListedDiscoveries = 10;
 
     [ObservableProperty]
@@ -84,6 +84,9 @@ public partial class YearRecapViewModel(
 
     [ObservableProperty]
     public partial IReadOnlyList<RecapCalendarRowViewModel> CalendarRows { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<RecapCalendarMonthLabelViewModel> CalendarMonthLabels { get; private set; } = [];
 
     [ObservableProperty]
     public partial IReadOnlyList<RecapFactViewModel> Rhythms { get; private set; } = [];
@@ -267,6 +270,7 @@ public partial class YearRecapViewModel(
 
         BuildMonthsAndRace(recap);
         CalendarRows = BuildCalendar(recap.Year, recap.CalendarDays);
+        CalendarMonthLabels = BuildCalendarMonthLabels(recap.Year);
         BuildRhythms(recap.Rhythms);
         BuildDiscoveries(recap);
         BuildLoyalty(recap);
@@ -353,19 +357,52 @@ public partial class YearRecapViewModel(
             .Select(m => new RecapMonthViewModel(
                 format.GetMonthName(Math.Clamp(m.Month, 1, 12)),
                 Format("Recap_ListensFormat", m.Listens),
-                m.TopArtist?.Name ?? string.Empty,
+                m.TopArtist is { } top ? Format("Recap_MonthTopArtistFormat", top.Name, top.Listens) : string.Empty,
                 (double)m.Listens / maxListens,
                 m.Listens == 0))
             .ToList();
 
         RaceMonthLabels = Enumerable.Range(1, 12).Select(m => format.GetAbbreviatedMonthName(m)).ToList();
 
-        ArtistRace = recap.ArtistRace.Take(TopCount)
+        List<RecapArtistRaceDto> race = recap.ArtistRace.Take(TopCount).ToList();
+        int maxMonthListens = Math.Max(1, race.SelectMany(a => a.MonthlyListens).DefaultIfEmpty(0).Max());
+
+        ArtistRace = race
             .Select(artist => new RecapRaceRowViewModel(
                 artist.Name,
-                artist.CumulativeRanks
-                    .Select(rank => new RecapRaceCellViewModel(rank > 0 ? rank.ToString(CultureInfo.CurrentCulture) : "–", rank == 1))
+                Format("Recap_ListensFormat", artist.MonthlyListens.Sum()),
+                artist.MonthlyListens
+                    .Select((listens, index) => new RecapRaceCellViewModel(
+                        listens > 0 ? listens.ToString(CultureInfo.CurrentCulture) : "·",
+                        listens == 0 ? 0 : Math.Max(0.15, (double)listens / maxMonthListens),
+                        $"{format.GetMonthName(index + 1)} · {Format("Recap_ListensFormat", listens)}"))
                     .ToList()))
+            .ToList();
+    }
+
+    private static int WeeksInGrid(int year)
+    {
+        int offset = ((int)new DateOnly(year, 1, 1).DayOfWeek + 6) % 7;
+        int daysInYear = DateTime.IsLeapYear(year) ? 366 : 365;
+
+        return (offset + daysInYear + 6) / 7;
+    }
+
+    private static List<RecapCalendarMonthLabelViewModel> BuildCalendarMonthLabels(int year)
+    {
+        DateOnly firstDay = new(year, 1, 1);
+        int offset = ((int)firstDay.DayOfWeek + 6) % 7;
+        DateTimeFormatInfo format = CultureInfo.CurrentCulture.DateTimeFormat;
+
+        int WeekOf(DateOnly date) => (date.DayNumber - firstDay.DayNumber + offset) / 7;
+
+        return Enumerable.Range(1, 12)
+            .Select(month =>
+            {
+                int startWeek = WeekOf(new DateOnly(year, month, 1));
+                int endWeek = month == 12 ? WeeksInGrid(year) : WeekOf(new DateOnly(year, month + 1, 1));
+                return new RecapCalendarMonthLabelViewModel(format.GetAbbreviatedMonthName(month), (endWeek - startWeek) * CalendarCellPitch);
+            })
             .ToList();
     }
 
@@ -389,13 +426,13 @@ public partial class YearRecapViewModel(
         {
             List<RecapCalendarCellViewModel> cells = [];
 
-            for (int week = 0; week < WeeksInGrid; week++)
+            for (int week = 0; week < WeeksInGrid(year); week++)
             {
                 int dayIndex = week * 7 + row - offset;
 
                 if (dayIndex < 0 || dayIndex >= daysInYear)
                 {
-                    cells.Add(new RecapCalendarCellViewModel(false, 0, string.Empty));
+                    cells.Add(new RecapCalendarCellViewModel(false, 0, null));
                     continue;
                 }
 

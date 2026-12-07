@@ -96,33 +96,18 @@ public static class YearRecapBuilder
 
     private static List<RecapArtistRaceDto> BuildArtistRace(List<RecapListeningEvent> counted, List<RecapRankedItemDto> topArtists)
     {
-        Dictionary<long, List<int>> ranksByArtist = topArtists.ToDictionary(a => a.Id, _ => new List<int>());
-        Dictionary<long, (int Listens, long Seconds)> cumulative = [];
+        Dictionary<long, int[]> listensByArtist = topArtists.ToDictionary(a => a.Id, _ => new int[MonthsInYear]);
 
-        for (int month = 1; month <= MonthsInYear; month++)
+        foreach (RecapListeningEvent e in counted)
         {
-            foreach (RecapListeningEvent e in counted.Where(e => e.Sample.PlayedAtLocal.Month == month && e.Sample.ArtistId.HasValue))
+            if (e.Sample.ArtistId is { } artistId && listensByArtist.TryGetValue(artistId, out int[]? months))
             {
-                long artistId = e.Sample.ArtistId!.Value;
-                (int listens, long seconds) = cumulative.GetValueOrDefault(artistId);
-                cumulative[artistId] = (listens + 1, seconds + e.Sample.DurationPlayed);
-            }
-
-            List<long> ranking = cumulative
-                .OrderByDescending(c => c.Value.Listens)
-                .ThenByDescending(c => c.Value.Seconds)
-                .ThenBy(c => c.Key)
-                .Select(c => c.Key)
-                .ToList();
-
-            foreach (KeyValuePair<long, List<int>> entry in ranksByArtist)
-            {
-                entry.Value.Add(ranking.IndexOf(entry.Key) + 1);
+                months[e.Sample.PlayedAtLocal.Month - 1]++;
             }
         }
 
         return topArtists
-            .Select(a => new RecapArtistRaceDto { ArtistId = a.Id, Name = a.Name, CumulativeRanks = ranksByArtist[a.Id] })
+            .Select(a => new RecapArtistRaceDto { ArtistId = a.Id, Name = a.Name, MonthlyListens = listensByArtist[a.Id] })
             .ToList();
     }
 
