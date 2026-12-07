@@ -24,6 +24,8 @@ public class CreateYearTopPlaylistRequestHandlerTests
     public CreateYearTopPlaylistRequestHandlerTests()
     {
         _connection.Setup(c => c.BeginTransaction()).Returns(_transaction.Object);
+        _headers.Setup(h => h.GetAllAsync(It.IsAny<RepositoryConnectionKind>())).ReturnsAsync([]);
+        _headers.Setup(h => h.UpdateAsync(It.IsAny<PlaylistHeaderEntity>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
         _headers
             .Setup(h => h.AddAsync(It.IsAny<PlaylistHeaderEntity>(), It.IsAny<RepositoryConnectionKind>()))
             .Callback<PlaylistHeaderEntity, RepositoryConnectionKind>((entity, _) => _header = entity)
@@ -59,11 +61,12 @@ public class CreateYearTopPlaylistRequestHandlerTests
         SetupExistingTracks(ids);
 
         // Act
-        Result<long> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+        Result<YearTopPlaylistResult> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
-        Assert.Equal(42, result.Value);
+        Assert.Equal(42, result.Value.PlaylistId);
+        Assert.False(result.Value.WasUpdated);
         Assert.Equal(ids, _added.Select(t => t.TrackId).ToList());
         Assert.Equal(Enumerable.Range(0, 100), _added.Select(t => t.Position));
         Assert.All(_added, t => Assert.Equal(42, t.PlaylistId));
@@ -73,6 +76,67 @@ public class CreateYearTopPlaylistRequestHandlerTests
         Assert.Equal(100, _header.TrackCount);
         Assert.Equal(20000, _header.Duration);
         _transaction.Verify(t => t.Commit(), Times.Once);
+    }
+
+    [Fact(DisplayName = "existing_playlist_of_the_same_name_is_updated_without_a_duplicate")]
+    public async Task Handle_PlaylistOfSameNameExists_ReplacesItsTracksInsteadOfCreatingAnother()
+    {
+        // Arrange
+        List<long> ids = [10, 20, 30];
+        SetupTop(ids);
+        SetupExistingTracks(ids);
+        PlaylistHeaderEntity existing = new() { Id = 7, Name = "  top 2026 ", Type = (int)PlaylistType.Classic, TrackCount = 99, Duration = 1 };
+        _headers.Setup(h => h.GetAllAsync(It.IsAny<RepositoryConnectionKind>())).ReturnsAsync([existing]);
+
+        // Act
+        Result<YearTopPlaylistResult> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(7, result.Value.PlaylistId);
+        Assert.True(result.Value.WasUpdated);
+        _headers.Verify(h => h.AddAsync(It.IsAny<PlaylistHeaderEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        _headers.Verify(h => h.UpdateAsync(existing, It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        _playlistTracks.Verify(r => r.DeleteAsync(7, It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        Assert.Equal(ids, _added.Select(t => t.TrackId).ToList());
+        Assert.All(_added, t => Assert.Equal(7, t.PlaylistId));
+        _transaction.Verify(t => t.Commit(), Times.Once);
+    }
+
+    [Fact(DisplayName = "updating_the_playlist_recomputes_its_track_count_and_duration")]
+    public async Task Handle_PlaylistOfSameNameExists_RecomputesCounters()
+    {
+        // Arrange
+        List<long> ids = [10, 20, 30];
+        SetupTop(ids);
+        SetupExistingTracks(ids);
+        PlaylistHeaderEntity existing = new() { Id = 7, Name = "Top 2026", Type = (int)PlaylistType.Classic, TrackCount = 99, Duration = 1 };
+        _headers.Setup(h => h.GetAllAsync(It.IsAny<RepositoryConnectionKind>())).ReturnsAsync([existing]);
+
+        // Act
+        await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(3, existing.TrackCount);
+        Assert.Equal(600, existing.Duration);
+    }
+
+    [Fact(DisplayName = "smart_playlist_of_the_same_name_is_left_alone_and_a_new_playlist_is_created")]
+    public async Task Handle_SmartPlaylistOfSameName_CreatesANewPlaylist()
+    {
+        // Arrange
+        SetupTop([1]);
+        SetupExistingTracks([1]);
+        PlaylistHeaderEntity smart = new() { Id = 7, Name = "Top 2026", Type = (int)PlaylistType.Smart };
+        _headers.Setup(h => h.GetAllAsync(It.IsAny<RepositoryConnectionKind>())).ReturnsAsync([smart]);
+
+        // Act
+        Result<YearTopPlaylistResult> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(42, result.Value.PlaylistId);
+        Assert.False(result.Value.WasUpdated);
+        _headers.Verify(h => h.UpdateAsync(It.IsAny<PlaylistHeaderEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
     }
 
     [Fact(DisplayName = "deleted_tracks_are_skipped_and_the_rest_keeps_its_order_and_contiguous_positions")]
@@ -86,7 +150,7 @@ public class CreateYearTopPlaylistRequestHandlerTests
         SetupExistingTracks(remaining);
 
         // Act
-        Result<long> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+        Result<YearTopPlaylistResult> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
 
         // Assert
         result.Should().BeSuccess();
@@ -106,7 +170,7 @@ public class CreateYearTopPlaylistRequestHandlerTests
         _tracks.Setup(t => t.GetByIdAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync((TrackEntity?)null);
 
         // Act
-        Result<long> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+        Result<YearTopPlaylistResult> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveError<NotFoundError>().And.HaveErrorWithCode("recap.playlist_empty");
@@ -121,7 +185,7 @@ public class CreateYearTopPlaylistRequestHandlerTests
         _mediator.Setup<GetYearRecapRequest, Result<YearRecapDto>>().Returns(Result<YearRecapDto>.Fail(new NotFoundError("recap.unreadable", "unreadable")));
 
         // Act
-        Result<long> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+        Result<YearTopPlaylistResult> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveErrorWithCode("recap.unreadable");
@@ -137,7 +201,7 @@ public class CreateYearTopPlaylistRequestHandlerTests
         _playlistTracks.Setup(r => r.AddAsync(It.IsAny<PlaylistTrackEntity>(), It.IsAny<RepositoryConnectionKind>())).ThrowsAsync(new InvalidOperationException("boom"));
 
         // Act
-        Result<long> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+        Result<YearTopPlaylistResult> result = await CreateHandler().Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
 
         // Assert
         result.Should().BeFailure().And.HaveErrorWithCode("recap.playlist_failed");

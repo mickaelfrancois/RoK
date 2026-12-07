@@ -5,6 +5,9 @@ namespace Rok.Application.Features.Recap;
 /// </summary>
 public sealed record RecapPeriod(DateTime StartLocal, DateTime EndLocal, DateTime StartUtc, DateTime EndUtc, bool IsFinal);
 
+/// <summary>The recap put forward by the application: the December preview of the running year or the final recap of the previous year in January.</summary>
+public sealed record RecapHighlightWindow(int Year, bool IsFinal);
+
 /// <summary>
 /// Pure date rules of the yearly recap. Every calendar computation uses the time zone given by the caller.
 /// </summary>
@@ -17,12 +20,29 @@ public static class RecapCalendar
     public const int MinimumListens = 30;
 
     private const int PreviewMonth = 12;
+    private const int FinalMonth = 1;
 
     /// <summary>True when the local month is December: the preview of the running year is available.</summary>
     public static bool IsPreviewAvailable(DateTimeOffset now, TimeZoneInfo zone)
     {
         DateTime local = ToLocal(now, zone);
         return local.Month == PreviewMonth && local.Year >= FirstRecapYear;
+    }
+
+    /// <summary>
+    /// The recap to put forward at <paramref name="localNow"/> (a local time): the preview of the running year in December,
+    /// the final recap of the previous year in January, null otherwise or before the first recap year.
+    /// </summary>
+    public static RecapHighlightWindow? GetHighlightWindow(DateTimeOffset localNow)
+    {
+        RecapHighlightWindow? window = localNow.Month switch
+        {
+            PreviewMonth => new RecapHighlightWindow(localNow.Year, false),
+            FinalMonth => new RecapHighlightWindow(localNow.Year - 1, true),
+            _ => null
+        };
+
+        return window is not null && window.Year >= FirstRecapYear ? window : null;
     }
 
     /// <summary>

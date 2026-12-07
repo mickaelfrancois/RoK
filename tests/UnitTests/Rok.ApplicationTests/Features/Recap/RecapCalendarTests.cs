@@ -9,6 +9,38 @@ public class RecapCalendarTests
     private static DateTimeOffset ParisTime(int year, int month, int day, int hour = 12)
         => new(new DateTime(year, month, day, hour, 0, 0), Paris.GetUtcOffset(new DateTime(year, month, day, hour, 0, 0)));
 
+    [Theory(DisplayName = "highlight_window_is_the_preview_in_december_and_the_final_recap_in_january")]
+    [InlineData(2026, 12, 2026, false)]
+    [InlineData(2027, 1, 2026, true)]
+    public void GetHighlightWindow_DecemberAndJanuary_GivesTheYearToHighlight(int nowYear, int nowMonth, int expectedYear, bool expectedFinal)
+    {
+        // Arrange
+        DateTimeOffset now = ParisTime(nowYear, nowMonth, 15);
+
+        // Act
+        RecapHighlightWindow? window = RecapCalendar.GetHighlightWindow(now);
+
+        // Assert
+        Assert.Equal(new RecapHighlightWindow(expectedYear, expectedFinal), window);
+    }
+
+    [Theory(DisplayName = "highlight_window_is_absent_outside_december_and_january_and_before_the_first_recap_year")]
+    [InlineData(2027, 2)]
+    [InlineData(2027, 11)]
+    [InlineData(2025, 12)]
+    [InlineData(2026, 1)]
+    public void GetHighlightWindow_OtherMonths_IsNull(int nowYear, int nowMonth)
+    {
+        // Arrange
+        DateTimeOffset now = ParisTime(nowYear, nowMonth, 15);
+
+        // Act
+        RecapHighlightWindow? window = RecapCalendar.GetHighlightWindow(now);
+
+        // Assert
+        Assert.Null(window);
+    }
+
     [Fact(DisplayName = "preview_is_not_available_on_30_november_local")]
     public void IsPreviewAvailable_30November_False()
     {

@@ -16,9 +16,6 @@ public partial class RecapBannerViewModel(
     TimeProvider timeProvider,
     ILogger<RecapBannerViewModel> logger) : ObservableObject
 {
-    private const int PreviewMonth = 12;
-    private const int FinalMonth = 1;
-
     private string _currentKey = string.Empty;
 
     [ObservableProperty]
@@ -36,12 +33,13 @@ public partial class RecapBannerViewModel(
         IsVisible = false;
 
         DateTimeOffset now = timeProvider.GetLocalNow();
-        bool isFinal = now.Month == FinalMonth;
+        RecapHighlightWindow? window = RecapCalendar.GetHighlightWindow(now);
 
-        if (now.Month != PreviewMonth && !isFinal)
+        if (window is null)
             return;
 
-        int year = isFinal ? now.Year - 1 : now.Year;
+        int year = window.Year;
+        bool isFinal = window.IsFinal;
         string key = BuildKey(year, isFinal);
 
         if (string.Equals(appOptions.RecapBannerDismissedKey, key, StringComparison.Ordinal))

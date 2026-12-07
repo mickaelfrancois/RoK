@@ -4012,14 +4012,20 @@
   <data name="Recap_SectionProfile.Text" xml:space="preserve">
     <value>Perfil de escucha</value>
   </data>
-  <data name="Recap_SectionPlaylist.Text" xml:space="preserve">
-    <value>Lista Top</value>
+  <data name="Recap_CreatePlaylistButton" xml:space="preserve">
+    <value>Crear la lista Top {0}</value>
   </data>
-  <data name="Recap_PlaylistDescription.Text" xml:space="preserve">
-    <value>Crea una lista con tus 100 canciones más escuchadas del año, en orden.</value>
+  <data name="Recap_UpdatePlaylistButton" xml:space="preserve">
+    <value>Actualizar la lista Top {0}</value>
   </data>
-  <data name="Recap_CreatePlaylistButton.Content" xml:space="preserve">
-    <value>Crear la lista</value>
+  <data name="Recap_PlaylistUpdated" xml:space="preserve">
+    <value>Lista «{0}» actualizada.</value>
+  </data>
+  <data name="Recap_BackToInsights.Text" xml:space="preserve">
+    <value>Insights</value>
+  </data>
+  <data name="Recap_FeaturedAlbumRank.Text" xml:space="preserve">
+    <value>N.º 1 del año</value>
   </data>
   <data name="Recap_PlaylistName" xml:space="preserve">
     <value>Top {0}</value>
@@ -4123,11 +4129,38 @@
   <data name="Recap_LastSeenYear" xml:space="preserve">
     <value>Última escucha en {0}</value>
   </data>
-  <data name="Insights_RecapTitle.Text" xml:space="preserve">
-    <value>Resumen anual</value>
+  <data name="Insights_RecapPanelKickerPreview" xml:space="preserve">
+    <value>Resumen {0} · Avance</value>
   </data>
-  <data name="Insights_RecapOpen.Content" xml:space="preserve">
+  <data name="Insights_RecapPanelKickerFinal" xml:space="preserve">
+    <value>Resumen {0} · Final</value>
+  </data>
+  <data name="Insights_RecapPanelTitle" xml:space="preserve">
+    <value>¡Tu resumen {0} está listo!</value>
+  </data>
+  <data name="Insights_RecapPanelBodyPreview" xml:space="preserve">
+    <value>{0} reproducciones y {1} artistas hasta ahora. El avance cubre el año hasta ayer; el resumen final llega el 1 de enero.</value>
+  </data>
+  <data name="Insights_RecapPanelBodyFinal" xml:space="preserve">
+    <value>{0} reproducciones y {1} artistas durante todo el año.</value>
+  </data>
+  <data name="Insights_RecapPanelOpen.Content" xml:space="preserve">
+    <value>Ver mi resumen</value>
+  </data>
+  <data name="Insights_RecapPanelPrevious.Content" xml:space="preserve">
+    <value>Resúmenes anteriores</value>
+  </data>
+  <data name="Insights_RecapPickerLabel.Text" xml:space="preserve">
+    <value>Resúmenes anteriores</value>
+  </data>
+  <data name="Insights_RecapPickerYears.AutomationProperties.Name" xml:space="preserve">
+    <value>Año del resumen</value>
+  </data>
+  <data name="Insights_RecapPickerOpen.Content" xml:space="preserve">
     <value>Abrir</value>
+  </data>
+  <data name="Insights_RecapOpen.AutomationProperties.Name" xml:space="preserve">
+    <value>Abrir el resumen seleccionado</value>
   </data>
   <data name="Recap_BannerPreviewTitle" xml:space="preserve">
     <value>La vista previa de tu resumen {0} está lista</value>

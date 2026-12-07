@@ -4,7 +4,20 @@ namespace Rok.ViewModels.Recap;
 public record RecapStatViewModel(string Label, string Value, string Diff);
 
 /// <summary>A ranked track, artist or album. <see cref="CoverPath"/> is null when the cover is unknown or missing.</summary>
-public record RecapRankItemViewModel(int Rank, string Name, string Subtitle, string ListensText, string? CoverPath);
+public record RecapRankItemViewModel(int Rank, string Name, string Subtitle, string ListensText, string? CoverPath)
+{
+    /// <summary>The rank followed by the name, for a tile that has no room for a separate rank badge.</summary>
+    public string RankedName => $"{Rank}. {Name}";
+
+    /// <summary>The rank with a leading number sign.</summary>
+    public string RankText => $"#{Rank}";
+}
+
+/// <summary>A ranked genre. <see cref="Percent"/> (0 to 100) is its share of the listening time of the year and fills the bar.</summary>
+public record RecapGenreViewModel(int Rank, string Name, string PercentText, double Percent);
+
+/// <summary>A cover of the recap panel. <see cref="CoverPath"/> is null when the cover is unknown or missing.</summary>
+public record RecapCoverViewModel(string? CoverPath);
 
 /// <summary>A label with a value, used by the rhythms, the discoveries, the loyalty and the seasons.</summary>
 public record RecapFactViewModel(string Label, string Value);

@@ -5,12 +5,21 @@ using Rok.Application.Features.Insights;
 using Rok.Application.Features.Insights.Requests;
 using Rok.Application.Features.Recap;
 using Rok.Application.Features.Recap.Requests;
+using Rok.Application.Interfaces.Pictures;
+using Rok.ViewModels.Recap;
 
 namespace Rok.ViewModels.Insights;
 
-public partial class InsightsViewModel(IMediator mediator, IResourceService resourceLoader, NavigationService navigationService) : ObservableObject
+public partial class InsightsViewModel(
+    IMediator mediator,
+    IResourceService resourceLoader,
+    NavigationService navigationService,
+    TimeProvider timeProvider,
+    IAlbumPictureService pictureService,
+    ILogger<InsightsViewModel> logger) : ObservableObject
 {
     private const int MinimumDataThreshold = 10;
+    private const int PanelCoverCount = 4;
     private static readonly string[] _dayLabels = Enumerable.Range(1, 7)
         .Select(i => CultureInfo.CurrentUICulture.DateTimeFormat.AbbreviatedDayNames[i % 7])
         .ToArray();
@@ -21,11 +30,29 @@ public partial class InsightsViewModel(IMediator mediator, IResourceService reso
 
     public InsightsDto Insights { get; private set; } = new InsightsDto();
 
+    /// <summary>The frozen recap years the picker offers, newest first. The year of the recap panel is left out.</summary>
     public IReadOnlyList<int> RecapYears { get; private set; } = [];
 
     public int? SelectedRecapYear { get; set; }
 
+    /// <summary>True when at least one frozen year can be picked.</summary>
     public bool HasRecap => RecapYears.Count > 0;
+
+    /// <summary>True in December and January when the recap of the highlighted year is available: the panel replaces the discreet picker.</summary>
+    public bool HasRecapPanel { get; private set; }
+
+    /// <summary>True outside the panel season when a frozen year exists: the discreet picker next to the title.</summary>
+    public bool ShowRecapPicker => HasRecap && !HasRecapPanel;
+
+    public int RecapPanelYear { get; private set; }
+
+    public string RecapPanelKicker { get; private set; } = string.Empty;
+
+    public string RecapPanelTitle { get; private set; } = string.Empty;
+
+    public string RecapPanelBody { get; private set; } = string.Empty;
+
+    public IReadOnlyList<RecapCoverViewModel> RecapPanelCovers { get; private set; } = [];
 
     public IReadOnlyList<HeatmapRowViewModel> HeatmapRows { get; private set; } = new List<HeatmapRowViewModel>();
 
@@ -111,13 +138,28 @@ public partial class InsightsViewModel(IMediator mediator, IResourceService reso
             navigationService.NavigateToYearRecap(year);
     }
 
+    [RelayCommand]
+    private void OpenRecapPanel()
+    {
+        if (HasRecapPanel)
+            navigationService.NavigateToYearRecap(RecapPanelYear);
+    }
+
     private async Task LoadRecapYearsAsync()
     {
         Result<IReadOnlyList<RecapYearDto>> result = await mediator.Send(new GetRecapYearsRequest());
+        IReadOnlyList<RecapYearDto> years = result.IsSuccess ? result.Value : [];
 
-        RecapYears = result.IsSuccess
-            ? result.Value.Select(y => y.Year).OrderByDescending(y => y).ToList()
-            : [];
+        RecapHighlightWindow? window = RecapCalendar.GetHighlightWindow(timeProvider.GetLocalNow());
+        bool panelAvailable = window is not null && years.Any(y => y.Year == window.Year && y.IsFinal == window.IsFinal);
+
+        await LoadRecapPanelAsync(panelAvailable ? window : null);
+
+        RecapYears = years
+            .Where(y => y.IsFinal && !(HasRecapPanel && y.Year == RecapPanelYear))
+            .Select(y => y.Year)
+            .OrderByDescending(y => y)
+            .ToList();
         SelectedRecapYear = SelectedRecapYear is { } kept && RecapYears.Contains(kept)
             ? kept
             : RecapYears.Count > 0 ? RecapYears[0] : null;
@@ -125,6 +167,46 @@ public partial class InsightsViewModel(IMediator mediator, IResourceService reso
         OnPropertyChanged(nameof(RecapYears));
         OnPropertyChanged(nameof(SelectedRecapYear));
         OnPropertyChanged(nameof(HasRecap));
+        OnPropertyChanged(nameof(ShowRecapPicker));
+    }
+
+    private async Task LoadRecapPanelAsync(RecapHighlightWindow? window)
+    {
+        HasRecapPanel = false;
+        RecapPanelCovers = [];
+
+        if (window is not null)
+        {
+            Result<YearRecapDto> recap = await mediator.Send(new GetYearRecapRequest(window.Year));
+
+            if (recap.IsSuccess)
+                await ApplyRecapPanelAsync(window, recap.Value);
+        }
+
+        OnPropertyChanged(nameof(HasRecapPanel));
+        OnPropertyChanged(nameof(RecapPanelYear));
+        OnPropertyChanged(nameof(RecapPanelKicker));
+        OnPropertyChanged(nameof(RecapPanelTitle));
+        OnPropertyChanged(nameof(RecapPanelBody));
+        OnPropertyChanged(nameof(RecapPanelCovers));
+    }
+
+    private async Task ApplyRecapPanelAsync(RecapHighlightWindow window, YearRecapDto recap)
+    {
+        List<RecapCoverViewModel> covers = [];
+
+        foreach (RecapRankedItemDto album in recap.TopAlbums.Where(a => a.AlbumId is not null).Take(PanelCoverCount))
+            covers.Add(new RecapCoverViewModel(await RecapCoverFinder.FindAsync(mediator, pictureService, logger, album.AlbumId!.Value)));
+
+        string kickerKey = window.IsFinal ? "Insights_RecapPanelKickerFinal" : "Insights_RecapPanelKickerPreview";
+        string bodyKey = window.IsFinal ? "Insights_RecapPanelBodyFinal" : "Insights_RecapPanelBodyPreview";
+
+        RecapPanelYear = window.Year;
+        RecapPanelKicker = string.Format(CultureInfo.CurrentCulture, resourceLoader.GetString(kickerKey), window.Year).ToUpper(CultureInfo.CurrentCulture);
+        RecapPanelTitle = string.Format(CultureInfo.CurrentCulture, resourceLoader.GetString("Insights_RecapPanelTitle"), window.Year);
+        RecapPanelBody = string.Format(CultureInfo.CurrentCulture, resourceLoader.GetString(bodyKey), recap.Totals.Listens, recap.Totals.Artists);
+        RecapPanelCovers = covers;
+        HasRecapPanel = true;
     }
 
     private static IReadOnlyList<HeatmapRowViewModel> BuildHeatmapRows(IReadOnlyList<HeatmapCellDto> cells)

@@ -194,6 +194,12 @@ public class NavigationService(ITelemetryClient telemetryClient, NavigationTrail
         MainFrame.Navigate(typeof(ListeningPage));
     }
 
+    public virtual void NavigateToInsights()
+    {
+        _ = telemetryClient.CaptureScreenAsync("InsightsPage");
+        MainFrame.Navigate(typeof(InsightsPage));
+    }
+
     public virtual void NavigateToYearRecap(int year)
     {
         _ = telemetryClient.CaptureScreenAsync("YearRecapPage");

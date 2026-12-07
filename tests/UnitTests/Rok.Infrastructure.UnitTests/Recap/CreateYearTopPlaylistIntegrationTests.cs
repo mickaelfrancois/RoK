@@ -1,8 +1,8 @@
-using CleanArch.DevKit.Mediator.Results;
 using CleanArch.DevKit.Mediator;
-using Moq;
+using CleanArch.DevKit.Mediator.Results;
 using Dapper;
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using Rok.Application.Features.Recap;
 using Rok.Application.Features.Recap.Requests;
 using Rok.Domain.Entities;
@@ -39,19 +39,34 @@ public class CreateYearTopPlaylistIntegrationTests
         CreateYearTopPlaylistRequestHandler handler = new(mediator.Object, tracks, headers, playlistTracks, fixture.Connection, TimeProvider.System, NullLogger<CreateYearTopPlaylistRequestHandler>.Instance);
 
         // Act
-        Result<long> result = await handler.Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
+        Result<YearTopPlaylistResult> result = await handler.Handle(new CreateYearTopPlaylistRequest(2026, "Top 2026"), CancellationToken.None);
 
         // Assert
         Assert.True(result.IsSuccess);
-        PlaylistHeaderEntity? header = await headers.GetByIdAsync(result.Value);
+        PlaylistHeaderEntity? header = await headers.GetByIdAsync(result.Value.PlaylistId);
         Assert.NotNull(header);
         Assert.Equal("Top 2026", header.Name);
         Assert.Equal(1, header.Type);
         Assert.Equal(3, header.TrackCount);
         Assert.Equal(300, header.Duration);
 
-        List<PlaylistTrackEntity> links = (await playlistTracks.GetAsync(result.Value)).OrderBy(l => l.Position).ToList();
+        List<PlaylistTrackEntity> links = (await playlistTracks.GetAsync(result.Value.PlaylistId)).OrderBy(l => l.Position).ToList();
         Assert.Equal([9303L, 9301L, 9302L], links.Select(l => l.TrackId).ToList());
         Assert.Equal([0, 1, 2], links.Select(l => l.Position).ToList());
+
+        // Act: the top changes, the same name is requested again
+        mediator.Setup(m => m.Send(It.IsAny<GetYearRecapRequest>(), It.IsAny<CancellationToken>())).ReturnsAsync(Result<YearRecapDto>.Ok(new YearRecapDto { Year = 2026, TopTrackIds = [9302L, 9301L] }));
+        Result<YearTopPlaylistResult> second = await handler.Handle(new CreateYearTopPlaylistRequest(2026, "top 2026 "), CancellationToken.None);
+
+        // Assert: same playlist, new tracks and counters, no duplicate
+        Assert.True(second.IsSuccess);
+        Assert.True(second.Value.WasUpdated);
+        Assert.Equal(result.Value.PlaylistId, second.Value.PlaylistId);
+        Assert.Single(await headers.GetAllAsync(), h => h.Name.Trim().Equals("Top 2026", StringComparison.OrdinalIgnoreCase));
+        PlaylistHeaderEntity? updated = await headers.GetByIdAsync(second.Value.PlaylistId);
+        Assert.Equal(2, updated!.TrackCount);
+        Assert.Equal(200, updated.Duration);
+        List<PlaylistTrackEntity> newLinks = (await playlistTracks.GetAsync(second.Value.PlaylistId)).OrderBy(l => l.Position).ToList();
+        Assert.Equal([9302L, 9301L], newLinks.Select(l => l.TrackId).ToList());
     }
 }

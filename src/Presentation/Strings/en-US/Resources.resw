@@ -4147,14 +4147,20 @@
   <data name="Recap_SectionProfile.Text" xml:space="preserve">
     <value>Listening profile</value>
   </data>
-  <data name="Recap_SectionPlaylist.Text" xml:space="preserve">
-    <value>Top playlist</value>
+  <data name="Recap_CreatePlaylistButton" xml:space="preserve">
+    <value>Create the Top {0} playlist</value>
   </data>
-  <data name="Recap_PlaylistDescription.Text" xml:space="preserve">
-    <value>Create a playlist with your 100 most played tracks of the year, in order.</value>
+  <data name="Recap_UpdatePlaylistButton" xml:space="preserve">
+    <value>Update the Top {0} playlist</value>
   </data>
-  <data name="Recap_CreatePlaylistButton.Content" xml:space="preserve">
-    <value>Create the playlist</value>
+  <data name="Recap_PlaylistUpdated" xml:space="preserve">
+    <value>Playlist "{0}" updated.</value>
+  </data>
+  <data name="Recap_BackToInsights.Text" xml:space="preserve">
+    <value>Insights</value>
+  </data>
+  <data name="Recap_FeaturedAlbumRank.Text" xml:space="preserve">
+    <value>No. 1 of the year</value>
   </data>
   <data name="Recap_PlaylistName" xml:space="preserve">
     <value>Top {0}</value>
@@ -4258,11 +4264,38 @@
   <data name="Recap_LastSeenYear" xml:space="preserve">
     <value>Last heard in {0}</value>
   </data>
-  <data name="Insights_RecapTitle.Text" xml:space="preserve">
-    <value>Year recap</value>
+  <data name="Insights_RecapPanelKickerPreview" xml:space="preserve">
+    <value>Recap {0} · Preview</value>
   </data>
-  <data name="Insights_RecapOpen.Content" xml:space="preserve">
+  <data name="Insights_RecapPanelKickerFinal" xml:space="preserve">
+    <value>Recap {0} · Final</value>
+  </data>
+  <data name="Insights_RecapPanelTitle" xml:space="preserve">
+    <value>Your {0} recap is ready!</value>
+  </data>
+  <data name="Insights_RecapPanelBodyPreview" xml:space="preserve">
+    <value>{0} listens and {1} artists so far. The preview covers the year up to yesterday; the final recap arrives on January 1.</value>
+  </data>
+  <data name="Insights_RecapPanelBodyFinal" xml:space="preserve">
+    <value>{0} listens and {1} artists over the whole year.</value>
+  </data>
+  <data name="Insights_RecapPanelOpen.Content" xml:space="preserve">
+    <value>See my recap</value>
+  </data>
+  <data name="Insights_RecapPanelPrevious.Content" xml:space="preserve">
+    <value>Previous recaps</value>
+  </data>
+  <data name="Insights_RecapPickerLabel.Text" xml:space="preserve">
+    <value>Previous recaps</value>
+  </data>
+  <data name="Insights_RecapPickerYears.AutomationProperties.Name" xml:space="preserve">
+    <value>Recap year</value>
+  </data>
+  <data name="Insights_RecapPickerOpen.Content" xml:space="preserve">
     <value>Open</value>
+  </data>
+  <data name="Insights_RecapOpen.AutomationProperties.Name" xml:space="preserve">
+    <value>Open the selected recap</value>
   </data>
   <data name="Recap_BannerPreviewTitle" xml:space="preserve">
     <value>Your {0} recap preview is ready</value>

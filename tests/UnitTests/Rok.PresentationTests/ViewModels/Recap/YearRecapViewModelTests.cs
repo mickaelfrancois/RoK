@@ -2,11 +2,14 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Rok.Application.Dto;
 using Rok.Application.Features.Albums.Requests;
+using Rok.Application.Features.Playlists.Requests;
 using Rok.Application.Features.Recap;
 using Rok.Application.Features.Recap.Requests;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Messages;
+using Rok.Services;
+using Rok.Services.Diagnostics;
 using Rok.Shared.Enums;
 using Rok.ViewModels.Recap;
 
@@ -18,18 +21,20 @@ public class YearRecapViewModelTests
     private readonly IMessenger _messenger = new Messenger();
     private readonly Mock<IResourceService> _resources = new();
     private readonly Mock<IAlbumPictureService> _pictures = new();
+    private readonly Mock<NavigationService> _navigation = new(new Mock<ITelemetryClient>().Object, new NavigationTrail(TimeProvider.System), new CrashBreadcrumbs(TimeProvider.System));
     private readonly List<PlaylistUpdatedMessage> _playlistMessages = [];
 
     public YearRecapViewModelTests()
     {
         _resources.Setup(r => r.GetString(It.IsAny<string>())).Returns<string>(key => key);
         _messenger.Subscribe<PlaylistUpdatedMessage>(m => _playlistMessages.Add(m));
+        _mediator.Setup<GetAllPlaylistsRequest, IEnumerable<PlaylistHeaderDto>>().Returns([]);
         _mediator.Setup<GetAlbumByIdRequest, Result<AlbumDto>>()
             .Returns(Result<AlbumDto>.Fail(new NotFoundError("album.not_found", "not found")));
     }
 
     private YearRecapViewModel BuildSut()
-        => new(_mediator, _messenger, _resources.Object, _pictures.Object, NullLogger<YearRecapViewModel>.Instance);
+        => new(_mediator, _messenger, _resources.Object, _pictures.Object, _navigation.Object, NullLogger<YearRecapViewModel>.Instance);
 
     private void GivenRecap(YearRecapDto recap)
         => _mediator.Setup<GetYearRecapRequest, Result<YearRecapDto>>().Returns(Result<YearRecapDto>.Ok(recap));
@@ -64,7 +69,7 @@ public class YearRecapViewModelTests
     {
         // Arrange
         GivenRecap(FinalRecap());
-        _mediator.Setup<CreateYearTopPlaylistRequest, Result<long>>().Returns(Result<long>.Ok(42));
+        _mediator.Setup<CreateYearTopPlaylistRequest, Result<YearTopPlaylistResult>>().Returns(Result<YearTopPlaylistResult>.Ok(new YearTopPlaylistResult(42, false)));
         YearRecapViewModel sut = BuildSut();
         await sut.LoadAsync(2026);
         Assert.True(sut.CreateTopPlaylistCommand.CanExecute(null));
@@ -78,9 +83,11 @@ public class YearRecapViewModelTests
         PlaylistUpdatedMessage message = Assert.Single(_playlistMessages);
         Assert.Equal(42, message.Id);
         Assert.Equal(ActionType.Add, message.Action);
-        Assert.True(sut.PlaylistCreated);
+        Assert.True(sut.PlaylistExists);
+        Assert.Equal("Recap_PlaylistCreated", sut.PlaylistStatus);
         Assert.True(sut.HasPlaylistStatus);
-        Assert.False(sut.CreateTopPlaylistCommand.CanExecute(null));
+        Assert.Equal("Recap_UpdatePlaylistButton", sut.PlaylistButtonText);
+        Assert.True(sut.CreateTopPlaylistCommand.CanExecute(null));
     }
 
     [Fact(DisplayName = "create_top_playlist_failure_sends_no_message_and_keeps_the_button_enabled")]
@@ -88,8 +95,8 @@ public class YearRecapViewModelTests
     {
         // Arrange
         GivenRecap(FinalRecap());
-        _mediator.Setup<CreateYearTopPlaylistRequest, Result<long>>()
-            .Returns(Result<long>.Fail(new NotFoundError("recap.playlist_empty", "empty")));
+        _mediator.Setup<CreateYearTopPlaylistRequest, Result<YearTopPlaylistResult>>()
+            .Returns(Result<YearTopPlaylistResult>.Fail(new NotFoundError("recap.playlist_empty", "empty")));
         YearRecapViewModel sut = BuildSut();
         await sut.LoadAsync(2026);
 
@@ -98,9 +105,116 @@ public class YearRecapViewModelTests
 
         // Assert
         Assert.Empty(_playlistMessages);
-        Assert.False(sut.PlaylistCreated);
+        Assert.False(sut.PlaylistExists);
         Assert.True(sut.HasPlaylistStatus);
         Assert.True(sut.CreateTopPlaylistCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "button_offers_to_create_the_playlist_when_none_exists")]
+    public async Task LoadAsync_NoPlaylist_OffersToCreate()
+    {
+        // Arrange
+        GivenRecap(FinalRecap());
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.False(sut.PlaylistExists);
+        Assert.Equal("Recap_CreatePlaylistButton", sut.PlaylistButtonText);
+    }
+
+    [Fact(DisplayName = "button_offers_to_update_the_playlist_when_one_of_the_same_name_exists")]
+    public async Task LoadAsync_PlaylistExists_OffersToUpdate()
+    {
+        // Arrange
+        GivenRecap(FinalRecap());
+        _resources.Setup(r => r.GetString("Recap_PlaylistName")).Returns("Top {0}");
+        _mediator.Setup<GetAllPlaylistsRequest, IEnumerable<PlaylistHeaderDto>>()
+            .Returns([new PlaylistHeaderDto { Id = 3, Name = " top 2026 " }]);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.True(sut.PlaylistExists);
+        Assert.Equal("Recap_UpdatePlaylistButton", sut.PlaylistButtonText);
+        Assert.Equal(PlaylistType.Classic, Assert.Single(_mediator.Sent<GetAllPlaylistsRequest>()).FilterType);
+    }
+
+    [Fact(DisplayName = "updating_the_playlist_sends_an_update_message_and_keeps_the_button_usable")]
+    public async Task CreateTopPlaylist_Updated_SendsUpdateMessageAndStaysEnabled()
+    {
+        // Arrange
+        GivenRecap(FinalRecap());
+        _mediator.Setup<CreateYearTopPlaylistRequest, Result<YearTopPlaylistResult>>().Returns(Result<YearTopPlaylistResult>.Ok(new YearTopPlaylistResult(42, true)));
+        YearRecapViewModel sut = BuildSut();
+        await sut.LoadAsync(2026);
+
+        // Act
+        await sut.CreateTopPlaylistCommand.ExecuteAsync(null);
+
+        // Assert
+        PlaylistUpdatedMessage message = Assert.Single(_playlistMessages);
+        Assert.Equal(ActionType.Update, message.Action);
+        Assert.Equal("Recap_PlaylistUpdated", sut.PlaylistStatus);
+        Assert.True(sut.CreateTopPlaylistCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "back_to_insights_navigates_to_the_insights_page")]
+    public void OpenInsightsCommand_NavigatesToInsights()
+    {
+        // Arrange
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        sut.OpenInsightsCommand.Execute(null);
+
+        // Assert
+        _navigation.Verify(n => n.NavigateToInsights(), Times.Once);
+    }
+
+    [Fact(DisplayName = "top_albums_feature_the_first_and_list_the_next_four")]
+    public async Task LoadAsync_TopAlbums_SplitsFeaturedAndOthers()
+    {
+        // Arrange
+        YearRecapDto recap = FinalRecap() with
+        {
+            TopAlbums = Enumerable.Range(1, 5).Select(i => new RecapRankedItemDto { Id = i, Name = $"Album {i}", Listens = 10 - i }).ToList()
+        };
+        GivenRecap(recap);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.True(sut.HasFeaturedAlbum);
+        Assert.Equal("Album 1", sut.FeaturedAlbum!.Name);
+        Assert.Equal([2, 3, 4, 5], sut.OtherTopAlbums.Select(a => a.Rank));
+    }
+
+    [Fact(DisplayName = "top_genres_carry_their_share_of_the_listening_time")]
+    public async Task LoadAsync_TopGenres_ComputesPercentOfTheYear()
+    {
+        // Arrange
+        YearRecapDto recap = FinalRecap() with
+        {
+            Totals = new RecapTotalsDto { Listens = 120, Minutes = 200 },
+            TopGenres = [new RecapRankedItemDto { Id = 1, Name = "Rock", Minutes = 50 }]
+        };
+        GivenRecap(recap);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        RecapGenreViewModel genre = Assert.Single(sut.TopGenres);
+        Assert.Equal(25, genre.Percent);
+        Assert.Equal(1, genre.Rank);
     }
 
     [Fact(DisplayName = "comparative_sections_are_hidden_without_a_previous_year")]

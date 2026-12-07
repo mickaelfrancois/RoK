@@ -2,8 +2,8 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Errors;
-using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Insights;
+using Rok.Application.Features.Playlists.Requests;
 using Rok.Application.Features.Recap;
 using Rok.Application.Features.Recap.Requests;
 using Rok.Application.Interfaces.Pictures;
@@ -17,6 +17,7 @@ public partial class YearRecapViewModel(
     IMessenger messenger,
     IResourceService resources,
     IAlbumPictureService pictureService,
+    NavigationService navigationService,
     ILogger<YearRecapViewModel> logger) : ObservableObject
 {
     private const int TopCount = 5;
@@ -35,6 +36,7 @@ public partial class YearRecapViewModel(
     public partial bool HasError { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(PlaylistButtonText))]
     public partial int Year { get; private set; }
 
     [ObservableProperty]
@@ -62,7 +64,14 @@ public partial class YearRecapViewModel(
     public partial IReadOnlyList<RecapRankItemViewModel> TopAlbums { get; private set; } = [];
 
     [ObservableProperty]
-    public partial IReadOnlyList<RecapFactViewModel> TopGenres { get; private set; } = [];
+    [NotifyPropertyChangedFor(nameof(HasFeaturedAlbum))]
+    public partial RecapRankItemViewModel? FeaturedAlbum { get; private set; }
+
+    [ObservableProperty]
+    public partial IReadOnlyList<RecapRankItemViewModel> OtherTopAlbums { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial IReadOnlyList<RecapGenreViewModel> TopGenres { get; private set; } = [];
 
     [ObservableProperty]
     public partial IReadOnlyList<RecapMonthViewModel> Months { get; private set; } = [];
@@ -130,14 +139,19 @@ public partial class YearRecapViewModel(
     public partial bool IsCreatingPlaylist { get; private set; }
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(CreateTopPlaylistCommand))]
-    public partial bool PlaylistCreated { get; private set; }
+    [NotifyPropertyChangedFor(nameof(PlaylistButtonText))]
+    public partial bool PlaylistExists { get; private set; }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasPlaylistStatus))]
     public partial string PlaylistStatus { get; private set; } = string.Empty;
 
     public bool IsEmpty => !IsLoading && !HasData;
+
+    public bool HasFeaturedAlbum => FeaturedAlbum is not null;
+
+    /// <summary>The label of the playlist button: create the playlist, or update it when it already exists.</summary>
+    public string PlaylistButtonText => Format(PlaylistExists ? "Recap_UpdatePlaylistButton" : "Recap_CreatePlaylistButton", Year);
 
     public bool HasPlaylistStatus => PlaylistStatus.Length > 0;
 
@@ -149,7 +163,7 @@ public partial class YearRecapViewModel(
         HasData = false;
         HasError = false;
         Year = year;
-        PlaylistCreated = false;
+        PlaylistExists = false;
         PlaylistStatus = string.Empty;
 
         Result<YearRecapDto> result = await mediator.Send(new GetYearRecapRequest(year));
@@ -166,12 +180,34 @@ public partial class YearRecapViewModel(
         }
 
         await ApplyAsync(result.Value);
+        PlaylistExists = await TopPlaylistExistsAsync();
 
         HasData = true;
         IsLoading = false;
     }
 
-    private bool CanCreateTopPlaylist() => HasTopTracks && !IsCreatingPlaylist && !PlaylistCreated;
+    private bool CanCreateTopPlaylist() => HasTopTracks && !IsCreatingPlaylist;
+
+    [RelayCommand]
+    private void OpenInsights() => navigationService.NavigateToInsights();
+
+    private string TopPlaylistName() => string.Format(CultureInfo.CurrentCulture, resources.GetString("Recap_PlaylistName"), Year);
+
+    private async Task<bool> TopPlaylistExistsAsync()
+    {
+        try
+        {
+            string name = TopPlaylistName().Trim();
+            IEnumerable<PlaylistHeaderDto> playlists = await mediator.Send(new GetAllPlaylistsRequest { FilterType = PlaylistType.Classic });
+
+            return playlists.Any(p => string.Equals(p.Name.Trim(), name, StringComparison.OrdinalIgnoreCase));
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Failed to check whether the top playlist of {Year} exists", Year);
+            return false;
+        }
+    }
 
     [RelayCommand(CanExecute = nameof(CanCreateTopPlaylist))]
     private async Task CreateTopPlaylistAsync()
@@ -180,14 +216,14 @@ public partial class YearRecapViewModel(
 
         try
         {
-            string name = string.Format(CultureInfo.CurrentCulture, resources.GetString("Recap_PlaylistName"), Year);
-            Result<long> result = await mediator.Send(new CreateYearTopPlaylistRequest(Year, name));
+            string name = TopPlaylistName();
+            Result<YearTopPlaylistResult> result = await mediator.Send(new CreateYearTopPlaylistRequest(Year, name));
 
             if (result.IsSuccess)
             {
-                messenger.Send(new PlaylistUpdatedMessage(result.Value, ActionType.Add));
-                PlaylistCreated = true;
-                PlaylistStatus = string.Format(CultureInfo.CurrentCulture, resources.GetString("Recap_PlaylistCreated"), name);
+                messenger.Send(new PlaylistUpdatedMessage(result.Value.PlaylistId, result.Value.WasUpdated ? ActionType.Update : ActionType.Add));
+                PlaylistExists = true;
+                PlaylistStatus = string.Format(CultureInfo.CurrentCulture, resources.GetString(result.Value.WasUpdated ? "Recap_PlaylistUpdated" : "Recap_PlaylistCreated"), name);
 
                 return;
             }
@@ -217,8 +253,16 @@ public partial class YearRecapViewModel(
         TopTracks = BuildRanked(recap.TopTracks, covers);
         TopArtists = BuildRanked(recap.TopArtists, covers);
         TopAlbums = BuildRanked(recap.TopAlbums, covers);
+        FeaturedAlbum = TopAlbums.Count > 0 ? TopAlbums[0] : null;
+        OtherTopAlbums = TopAlbums.Skip(1).ToList();
+
+        double totalMinutes = Math.Max(1, recap.Totals.Minutes);
         TopGenres = recap.TopGenres.Take(TopCount)
-            .Select(g => new RecapFactViewModel(g.Name, FormatMinutes(g.Minutes)))
+            .Select((g, index) =>
+            {
+                double percent = Math.Min(100, g.Minutes * 100 / totalMinutes);
+                return new RecapGenreViewModel(index + 1, g.Name, $"{percent:F0}%", percent);
+            })
             .ToList();
 
         BuildMonthsAndRace(recap);
@@ -260,25 +304,7 @@ public partial class YearRecapViewModel(
         return covers;
     }
 
-    private async Task<string?> FindCoverAsync(long albumId)
-    {
-        try
-        {
-            Result<AlbumDto> album = await mediator.Send(new GetAlbumByIdRequest(albumId));
-
-            if (album.IsFailure || string.IsNullOrEmpty(album.Value.AlbumPath))
-                return null;
-
-            return pictureService.PictureExists(album.Value.AlbumPath)
-                ? pictureService.GetPictureFilePath(album.Value.AlbumPath)
-                : null;
-        }
-        catch (Exception ex)
-        {
-            logger.LogWarning(ex, "Failed to find the cover of album {AlbumId}", albumId);
-            return null;
-        }
-    }
+    private Task<string?> FindCoverAsync(long albumId) => RecapCoverFinder.FindAsync(mediator, pictureService, logger, albumId);
 
     private List<RecapStatViewModel> BuildTotals(YearRecapDto recap)
     {

@@ -4070,14 +4070,20 @@
   <data name="Recap_SectionProfile.Text" xml:space="preserve">
     <value>Профіль прослуховування</value>
   </data>
-  <data name="Recap_SectionPlaylist.Text" xml:space="preserve">
-    <value>Плейлист Топ</value>
+  <data name="Recap_CreatePlaylistButton" xml:space="preserve">
+    <value>Створити плейлист Топ {0}</value>
   </data>
-  <data name="Recap_PlaylistDescription.Text" xml:space="preserve">
-    <value>Створіть плейлист зі 100 найпопулярніших треків року в порядку рейтингу.</value>
+  <data name="Recap_UpdatePlaylistButton" xml:space="preserve">
+    <value>Оновити плейлист Топ {0}</value>
   </data>
-  <data name="Recap_CreatePlaylistButton.Content" xml:space="preserve">
-    <value>Створити плейлист</value>
+  <data name="Recap_PlaylistUpdated" xml:space="preserve">
+    <value>Плейлист «{0}» оновлено.</value>
+  </data>
+  <data name="Recap_BackToInsights.Text" xml:space="preserve">
+    <value>Insights</value>
+  </data>
+  <data name="Recap_FeaturedAlbumRank.Text" xml:space="preserve">
+    <value>№1 року</value>
   </data>
   <data name="Recap_PlaylistName" xml:space="preserve">
     <value>Топ {0}</value>
@@ -4181,11 +4187,38 @@
   <data name="Recap_LastSeenYear" xml:space="preserve">
     <value>Останнє прослуховування у {0}</value>
   </data>
-  <data name="Insights_RecapTitle.Text" xml:space="preserve">
-    <value>Підсумки року</value>
+  <data name="Insights_RecapPanelKickerPreview" xml:space="preserve">
+    <value>Підсумки {0} · Попередній перегляд</value>
   </data>
-  <data name="Insights_RecapOpen.Content" xml:space="preserve">
+  <data name="Insights_RecapPanelKickerFinal" xml:space="preserve">
+    <value>Підсумки {0} · Остаточні</value>
+  </data>
+  <data name="Insights_RecapPanelTitle" xml:space="preserve">
+    <value>Ваші підсумки {0} готові!</value>
+  </data>
+  <data name="Insights_RecapPanelBodyPreview" xml:space="preserve">
+    <value>Поки що {0} прослуховувань і {1} виконавців. Попередній перегляд охоплює рік до вчорашнього дня; остаточні підсумки з’являться 1 січня.</value>
+  </data>
+  <data name="Insights_RecapPanelBodyFinal" xml:space="preserve">
+    <value>{0} прослуховувань і {1} виконавців за весь рік.</value>
+  </data>
+  <data name="Insights_RecapPanelOpen.Content" xml:space="preserve">
+    <value>Переглянути підсумки</value>
+  </data>
+  <data name="Insights_RecapPanelPrevious.Content" xml:space="preserve">
+    <value>Попередні підсумки</value>
+  </data>
+  <data name="Insights_RecapPickerLabel.Text" xml:space="preserve">
+    <value>Попередні підсумки</value>
+  </data>
+  <data name="Insights_RecapPickerYears.AutomationProperties.Name" xml:space="preserve">
+    <value>Рік підсумків</value>
+  </data>
+  <data name="Insights_RecapPickerOpen.Content" xml:space="preserve">
     <value>Відкрити</value>
+  </data>
+  <data name="Insights_RecapOpen.AutomationProperties.Name" xml:space="preserve">
+    <value>Відкрити вибрані підсумки</value>
   </data>
   <data name="Recap_BannerPreviewTitle" xml:space="preserve">
     <value>Попередній перегляд ваших підсумків {0} готовий</value>
