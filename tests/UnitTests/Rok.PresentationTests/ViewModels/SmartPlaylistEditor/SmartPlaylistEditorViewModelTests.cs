@@ -757,7 +757,7 @@ public sealed class SmartPlaylistEditorViewModelTests : IDisposable
         SmartPlaylistRuleViewModel legacy = sut.Selections[0].Rules[1];
 
         Assert.Contains(legacy.OperatorOptions, option => option.Operator == SmartPlaylistOperator.Between);
-        Assert.Equal(3, legacy.OperatorOptions.Count);
+        Assert.Equal(legacy.Definition!.Comparisons.Count, legacy.OperatorOptions.Count);
         Assert.False(sut.IsDirty);
     }
 

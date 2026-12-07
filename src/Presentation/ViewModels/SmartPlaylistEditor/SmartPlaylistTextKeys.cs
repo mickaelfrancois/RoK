@@ -52,6 +52,8 @@ public static class SmartPlaylistTextKeys
     private const string DayGroup = "Day";
     private const string BoolGroup = "Bool";
     private const string StringGroup = "String";
+    private const string YearGroup = "Year";
+    private const string DateGroup = "Date";
 
     private static readonly SmartPlaylistOperator[] ScoreOperators =
     [
@@ -77,6 +79,19 @@ public static class SmartPlaylistTextKeys
         SmartPlaylistOperator.GreaterThan,
         SmartPlaylistOperator.Equals,
         SmartPlaylistOperator.NotEquals,
+        SmartPlaylistOperator.Between
+    ];
+
+    private static readonly SmartPlaylistOperator[] YearOperators =
+    [
+        SmartPlaylistOperator.Equals,
+        SmartPlaylistOperator.Between
+    ];
+
+    private static readonly SmartPlaylistOperator[] DateOperators =
+    [
+        SmartPlaylistOperator.LessThan,
+        SmartPlaylistOperator.GreaterThan,
         SmartPlaylistOperator.Between
     ];
 
@@ -180,7 +195,9 @@ public static class SmartPlaylistTextKeys
             SmartPlaylistValueKind.Number,
             SmartPlaylistValueKind.RelativeDuration,
             SmartPlaylistValueKind.YesNo,
-            SmartPlaylistValueKind.Text
+            SmartPlaylistValueKind.Text,
+            SmartPlaylistValueKind.Year,
+            SmartPlaylistValueKind.CalendarDate
         ];
 
         foreach (SmartPlaylistValueKind kind in kinds)
@@ -198,6 +215,8 @@ public static class SmartPlaylistTextKeys
         SmartPlaylistValueKind.Number => (IntGroup, IntOperators),
         SmartPlaylistValueKind.RelativeDuration => (DayGroup, DayOperators),
         SmartPlaylistValueKind.YesNo => (BoolGroup, BoolOperators),
+        SmartPlaylistValueKind.Year => (YearGroup, YearOperators),
+        SmartPlaylistValueKind.CalendarDate => (DateGroup, DateOperators),
         _ => (StringGroup, StringOperators)
     };
 

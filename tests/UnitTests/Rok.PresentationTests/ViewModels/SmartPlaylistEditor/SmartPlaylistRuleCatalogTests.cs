@@ -45,6 +45,58 @@ public class SmartPlaylistRuleCatalogTests
         Assert.NotEqual(SmartPlaylistTextKeys.GenericOperator, key);
     }
 
+    [Fact(DisplayName = "day_fields_also_offer_calendar_comparisons_with_distinct_ids_and_labels")]
+    public void DayFields_OfferCalendarComparisons()
+    {
+        // Act
+        SmartPlaylistFieldDefinition[] dayFields = [.. _catalog.Fields.Where(definition => definition.FieldType == SmartPlaylistFieldType.Day)];
+
+        // Assert
+        Assert.NotEmpty(dayFields);
+
+        foreach (SmartPlaylistFieldDefinition definition in dayFields)
+        {
+            Assert.Contains(new SmartPlaylistComparison(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals), definition.Comparisons);
+            Assert.Contains(new SmartPlaylistComparison(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between), definition.Comparisons);
+            Assert.Equal(definition.Comparisons.Count, definition.Comparisons.Select(comparison => comparison.Id).Distinct().Count());
+
+            string[] keys = [.. definition.Comparisons.Select(comparison => SmartPlaylistTextKeys.Operator(definition.ValueKindFor(comparison.FieldType, comparison.Operator), comparison.Operator))];
+
+            Assert.All(keys, key => Assert.NotEqual(SmartPlaylistTextKeys.GenericOperator, key));
+            Assert.Equal(keys.Length, keys.Distinct().Count());
+        }
+    }
+
+    [Theory(DisplayName = "calendar_rule_is_complete_only_with_valid_bounds")]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals, "2024", null, true)]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals, "0", null, false)]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Equals, "9999", null, false)]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Between, "2020", null, false)]
+    [InlineData(SmartPlaylistFieldType.Year, SmartPlaylistOperator.Between, "2020", "2023", true)]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan, "2024/06/15", null, true)]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.LessThan, "30", null, false)]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between, "2024/06/15", null, false)]
+    [InlineData(SmartPlaylistFieldType.Date, SmartPlaylistOperator.Between, "2024/06/15", "2024/12/31", true)]
+    public void CalendarRule_IsCompleteOnlyWithValidBounds(SmartPlaylistFieldType fieldType, SmartPlaylistOperator op, string value, string? value2, bool expected)
+    {
+        // Arrange
+        SmartPlaylistRule rule = new()
+        {
+            Entity = SmartPlaylistEntity.Tracks,
+            Field = SmartPlaylistField.LastListen,
+            FieldType = fieldType,
+            Operator = op,
+            Value = value,
+            Value2 = value2
+        };
+
+        // Act
+        bool complete = _catalog.IsComplete(rule);
+
+        // Assert
+        Assert.Equal(expected, complete);
+    }
+
     [Fact(DisplayName = "catalog_never_offers_negative_operator_with_tokens")]
     public void Tokens_AreOnlyOfferedWithOneOf()
     {
