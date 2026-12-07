@@ -7,6 +7,7 @@ using Rok.ViewModels.Album;
 using Rok.ViewModels.Artist;
 using Rok.ViewModels.Genre;
 using Rok.ViewModels.Playlist;
+using Rok.ViewModels.Recap;
 using Rok.ViewModels.Search;
 using Rok.ViewModels.SmartPlaylistEditor;
 using Rok.ViewModels.Track;
@@ -191,6 +192,18 @@ public class NavigationService(ITelemetryClient telemetryClient, NavigationTrail
 
         _ = telemetryClient.CaptureScreenAsync("ListeningPage");
         MainFrame.Navigate(typeof(ListeningPage));
+    }
+
+    public virtual void NavigateToInsights()
+    {
+        _ = telemetryClient.CaptureScreenAsync("InsightsPage");
+        MainFrame.Navigate(typeof(InsightsPage));
+    }
+
+    public virtual void NavigateToYearRecap(int year)
+    {
+        _ = telemetryClient.CaptureScreenAsync("YearRecapPage");
+        MainFrame.Navigate(typeof(YearRecapPage), new YearRecapOpenArgs(year));
     }
 
     public void NavigateToSearch(SearchOpenArgs args)

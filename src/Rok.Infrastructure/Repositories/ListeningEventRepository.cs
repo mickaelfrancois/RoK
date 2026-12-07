@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Logging;
 using Rok.Application.Features.Insights;
 using Rok.Application.Features.ListeningEvents;
+using Rok.Application.Features.Recap;
 using Rok.Application.Interfaces.Repositories;
 
 namespace Rok.Infrastructure.Repositories;
@@ -26,8 +27,9 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         List<RawListeningEvent> currentEvents = allEvents.Where(e => e.PlayedAt >= startDate).ToList();
         List<RawListeningEvent> previousEvents = allEvents.Where(e => e.PlayedAt < startDate).ToList();
 
-        List<ListeningSession> currentSessions = DetectSessions(currentEvents);
-        List<ListeningSession> previousSessions = DetectSessions(previousEvents);
+        List<ListeningEventSample> currentSamples = currentEvents.Select(e => e.ToSample()).ToList();
+        List<ListeningSession> currentSessions = ListeningMetricsCalculator.DetectSessions(currentSamples);
+        List<ListeningSession> previousSessions = ListeningMetricsCalculator.DetectSessions(previousEvents.Select(e => e.ToSample()).ToList());
         List<TrackInsightDto> topTracks = GetTopArtists(currentEvents, currentSessions);
         List<AlbumInsightDto> topAlbums = GetTopAlbums(currentEvents, currentSessions);
         List<GenreInsightDto> topGenres = GetTopGenres(currentEvents, currentSessions);
@@ -35,10 +37,11 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
 
         int artistsPlayed = currentEvents.Where(e => e.ArtistId.HasValue).Select(e => e.ArtistId).Distinct().Count();
         int longSessionCount = currentSessions.Count(s => s.IsLong);
-        double skipRate = GetSkipRate(currentEvents);
-        double replayRate = GetReplayRate(currentEvents);
-        int globalPeakHour = GetGlobalPeakHour(currentEvents);
-        double fidelityRate = GetFidelityRate(currentEvents);
+        double skipRate = ListeningMetricsCalculator.SkipRate(currentSamples);
+        double replayRate = ListeningMetricsCalculator.ReplayRate(currentSamples);
+        int globalPeakHour = ListeningMetricsCalculator.GlobalPeakHour(currentSamples);
+        double fidelityRate = ListeningMetricsCalculator.FidelityRate(currentSamples);
+        ListeningMetrics metrics = new(skipRate, replayRate, artistsPlayed, longSessionCount, globalPeakHour);
 
         return new InsightsDto
         {
@@ -62,10 +65,30 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
             ReplayRate = replayRate,
             LongSessionCount = longSessionCount,
             GlobalPeakHour = globalPeakHour,
-            ListeningProfile = ComputeProfile(skipRate, replayRate, artistsPlayed, longSessionCount, globalPeakHour),
-            Badges = ComputeBadges(skipRate, replayRate, artistsPlayed, longSessionCount, globalPeakHour, fidelityRate),
+            ListeningProfile = ListeningMetricsCalculator.ComputeProfile(metrics),
+            Badges = ListeningMetricsCalculator.ComputeBadges(metrics, fidelityRate),
             SessionStats = GetSessionStats(currentSessions)
         };
+    }
+
+    public Task<int> CountListensAsync(DateTime startUtc, DateTime endUtc)
+    {
+        return _connection.ExecuteScalarAsync<int>(CountListensSql, new { startUtc, endUtc });
+    }
+
+    public async Task<YearRecapSource> GetYearRecapSourceAsync(DateTime startUtc, DateTime endUtc)
+    {
+        IEnumerable<RawRecapEvent> rows = await _connection.QueryAsync<RawRecapEvent>(RecapEventsSql, new { startUtc, endUtc });
+        IEnumerable<RawFirstListen> artistFirsts = await _connection.QueryAsync<RawFirstListen>(FirstListenByArtistSql);
+        IEnumerable<RawFirstListen> albumFirsts = await _connection.QueryAsync<RawFirstListen>(FirstListenByAlbumSql);
+        int addedTracks = await _connection.ExecuteScalarAsync<int>(AddedTracksSql, new { startUtc, endUtc });
+        int addedAlbums = await _connection.ExecuteScalarAsync<int>(AddedAlbumsSql, new { startUtc, endUtc });
+
+        List<RecapListeningEvent> events = rows.Select(e => e.ToRecapEvent(ToLocal(e.PlayedAt))).ToList();
+        Dictionary<long, DateTime> firstByArtist = artistFirsts.ToDictionary(f => f.Id, f => ToLocal(f.FirstPlayedAt));
+        Dictionary<long, DateTime> firstByAlbum = albumFirsts.ToDictionary(f => f.Id, f => ToLocal(f.FirstPlayedAt));
+
+        return new YearRecapSource(events, firstByArtist, firstByAlbum, addedTracks, addedAlbums, null, []);
     }
 
     public async Task<ListeningStatsDto> GetAlbumListeningStatsAsync(long albumId)
@@ -143,157 +166,6 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         }
 
         return months;
-    }
-
-    private static double GetSkipRate(List<RawListeningEvent> events)
-    {
-        if (events.Count == 0) return 0;
-        return (double)events.Count(e => e.WasSkipped) / events.Count * 100;
-    }
-
-    private static double GetReplayRate(List<RawListeningEvent> events)
-    {
-        if (events.Count == 0) return 0;
-        int replayCount = 0;
-        for (int i = 1; i < events.Count; i++)
-        {
-            RawListeningEvent current = events[i];
-            for (int j = i - 1; j >= 0; j--)
-            {
-                RawListeningEvent previous = events[j];
-                if ((current.PlayedAt - previous.PlayedAt).TotalHours > 2) break;
-                if (previous.TrackId == current.TrackId)
-                {
-                    replayCount++;
-                    break;
-                }
-            }
-        }
-        return (double)replayCount / events.Count * 100;
-    }
-
-    private static int GetGlobalPeakHour(List<RawListeningEvent> events)
-    {
-        if (events.Count == 0) return -1;
-        return events
-            .GroupBy(e => e.PlayedAt.Hour)
-            .OrderByDescending(g => g.Count())
-            .ThenBy(g => g.Key)
-            .First().Key;
-    }
-
-    private static double GetFidelityRate(List<RawListeningEvent> events)
-    {
-        if (events.Count == 0) return 0;
-        List<IGrouping<long, RawListeningEvent>> trackGroups = events.GroupBy(e => e.TrackId).ToList();
-        if (trackGroups.Count == 0) return 0;
-        int tracksPlayedMoreThan3Times = trackGroups.Count(g => g.Count() > 3);
-        return (double)tracksPlayedMoreThan3Times / trackGroups.Count * 100;
-    }
-
-    private static List<BadgeDto> ComputeBadges(double skipRate, double replayRate, int artistsPlayed, int longSessionCount, int globalPeakHour, double fidelityRate)
-    {
-        List<BadgeDto> badges = new();
-
-        if (GetSkipBadge(skipRate) is { } skipBadge) badges.Add(skipBadge);
-        if (GetReplayBadge(replayRate) is { } replayBadge) badges.Add(replayBadge);
-        if (GetDiversityBadge(artistsPlayed) is { } diversityBadge) badges.Add(diversityBadge);
-        if (GetLongSessionBadge(longSessionCount) is { } sessionBadge) badges.Add(sessionBadge);
-        if (GetPeakHourBadge(globalPeakHour) is { } peakBadge) badges.Add(peakBadge);
-        if (GetFidelityBadge(fidelityRate) is { } fidelityBadge) badges.Add(fidelityBadge);
-
-        return badges;
-    }
-
-    private static BadgeDto? GetSkipBadge(double skipRate)
-    {
-        if (skipRate < 5) return new BadgeDto(Badge.SmoothListener, "🎵");
-        if (skipRate < 10) return new BadgeDto(Badge.LowSkip, "✅");
-        if (skipRate > 50) return new BadgeDto(Badge.HyperZapper, "⚡⚡");
-        if (skipRate > 30) return new BadgeDto(Badge.Zapper, "⚡");
-        return null;
-    }
-
-    private static BadgeDto? GetReplayBadge(double replayRate)
-    {
-        if (replayRate > 25) return new BadgeDto(Badge.Obsessed, "🔁");
-        if (replayRate > 15) return new BadgeDto(Badge.ReplayLover, "❤️");
-        if (replayRate < 5) return new BadgeDto(Badge.FreshSeeker, "🌱");
-        return null;
-    }
-
-    private static BadgeDto? GetDiversityBadge(int artistsPlayed)
-    {
-        if (artistsPlayed > 30) return new BadgeDto(Badge.Explorer, "🧭");
-        if (artistsPlayed > 20) return new BadgeDto(Badge.Curious, "🔍");
-        if (artistsPlayed < 5) return new BadgeDto(Badge.UltraFocus, "🎯");
-        if (artistsPlayed < 10) return new BadgeDto(Badge.RestrictedCircle, "🔒");
-        return null;
-    }
-
-    private static BadgeDto? GetLongSessionBadge(int longSessionCount)
-    {
-        if (longSessionCount > 15) return new BadgeDto(Badge.DeepListener, "🎧");
-        if (longSessionCount > 10) return new BadgeDto(Badge.LongPlayer, "⏳");
-        if (longSessionCount < 3) return new BadgeDto(Badge.ShortSessions, "💫");
-        return null;
-    }
-
-    // NightOwl takes priority over Nocturne for 0h–3h
-    private static BadgeDto? GetPeakHourBadge(int globalPeakHour)
-    {
-        if (globalPeakHour < 0) return null;
-        if (globalPeakHour <= 3) return new BadgeDto(Badge.NightOwl, "🦉");
-        if (globalPeakHour >= 21) return new BadgeDto(Badge.Nocturne, "🌙");
-        if (globalPeakHour >= 6 && globalPeakHour <= 10) return new BadgeDto(Badge.EarlyBird, "🌅");
-        if (globalPeakHour >= 17 && globalPeakHour <= 20) return new BadgeDto(Badge.Afterwork, "🌆");
-        return null;
-    }
-
-    private static BadgeDto? GetFidelityBadge(double fidelityRate)
-    {
-        if (fidelityRate > 35) return new BadgeDto(Badge.UltraLoyal, "💎");
-        if (fidelityRate > 20) return new BadgeDto(Badge.Loyal, "🏅");
-        if (fidelityRate < 10) return new BadgeDto(Badge.Eclectic, "🌈");
-        return null;
-    }
-
-    private static ListeningProfile ComputeProfile(double skipRate, double replayRate, int artistsPlayed, int longSessionCount, int globalPeakHour)
-    {
-        const int diversiteMax = 50;
-        const int longSessionMax = 20;
-
-        double skipRateNorm = skipRate / 100.0;
-        double replayRateNorm = replayRate / 100.0;
-        double diversiteNorm = Math.Min((double)artistsPlayed / diversiteMax, 1.0);
-        double longSessionNorm = Math.Min((double)longSessionCount / longSessionMax, 1.0);
-
-        double peakHourNorm;
-        if (globalPeakHour < 0)
-            peakHourNorm = 0.0;
-        else if (globalPeakHour >= 21 || globalPeakHour <= 2)
-            peakHourNorm = 1.0;
-        else if (globalPeakHour >= 18)
-            peakHourNorm = 0.5;
-        else
-            peakHourNorm = 0.0;
-
-        double scoreExplorateur = (0.6 * diversiteNorm) + (0.2 * (1 - replayRateNorm)) + (0.2 * (1 - skipRateNorm));
-        double scoreFidele = (0.5 * replayRateNorm) + (0.3 * longSessionNorm) + (0.2 * (1 - skipRateNorm));
-        double scoreNocturne = peakHourNorm;
-        double scoreFocus = (0.5 * longSessionNorm) + (0.3 * (1 - skipRateNorm)) + (0.2 * (1 - diversiteNorm));
-        double scoreZappeur = (0.6 * skipRateNorm) + (0.2 * (1 - longSessionNorm)) + (0.2 * (1 - replayRateNorm));
-
-        Dictionary<ListeningProfile, double> scores = new()
-        {
-            { ListeningProfile.CuriousExplorer, scoreExplorateur },
-            { ListeningProfile.FaithfulIntense, scoreFidele },
-            { ListeningProfile.NightOwl, scoreNocturne },
-            { ListeningProfile.FocusMode, scoreFocus },
-            { ListeningProfile.ChannelSurfer, scoreZappeur }
-        };
-
-        return scores.MaxBy(x => x.Value).Key;
     }
 
     private static List<TrackInsightDto> GetTopArtists(List<RawListeningEvent> currentEvents, List<ListeningSession> currentSessions)
@@ -463,23 +335,6 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         };
     }
 
-    private static List<ListeningSession> DetectSessions(List<RawListeningEvent> events)
-    {
-        List<ListeningSession> sessions = new();
-        ListeningSession? current = null;
-
-        foreach (RawListeningEvent e in events)
-        {
-            if (current is null || (e.PlayedAt - current.LastPlayedAt).TotalSeconds > 1800)
-            {
-                current = new ListeningSession();
-                sessions.Add(current);
-            }
-            current.Add(e);
-        }
-        return sessions;
-    }
-
     private const string RawListeningEventsSql =
         """
             SELECT
@@ -503,6 +358,62 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
               AND le.PlayedAt <= @endDate
             ORDER BY le.PlayedAt ASC;
             """;
+
+    private const string CountListensSql =
+        """
+            SELECT COUNT(*)
+            FROM ListeningEvents
+            WHERE wasSkipped = 0
+              AND playedAt >= @startUtc
+              AND playedAt < @endUtc;
+            """;
+
+    private const string RecapEventsSql =
+        """
+            SELECT
+                le.TrackId,
+                le.ArtistId,
+                le.AlbumId,
+                le.GenreId,
+                le.PlayedAt,
+                le.WasSkipped,
+                le.DurationPlayed,
+                t.Title,
+                a.Name AS ArtistName,
+                al.Name AS AlbumName,
+                al.Year AS AlbumYear,
+                al.ArtistId AS AlbumArtistId,
+                g.Name AS GenreName
+            FROM ListeningEvents le
+            INNER JOIN Tracks  t ON t.Id = le.TrackId
+            LEFT  JOIN Artists a ON a.Id = le.ArtistId
+            LEFT  JOIN Albums  al ON al.Id = le.AlbumId
+            LEFT  JOIN Genres g ON g.Id = le.GenreId
+            WHERE le.PlayedAt >= @startUtc
+              AND le.PlayedAt < @endUtc
+            ORDER BY le.PlayedAt ASC;
+            """;
+
+    // First listens ignore skipped events, like every other count of the recap.
+    private const string FirstListenByArtistSql =
+        """
+            SELECT ArtistId AS Id, MIN(PlayedAt) AS FirstPlayedAt
+            FROM ListeningEvents
+            WHERE ArtistId IS NOT NULL AND WasSkipped = 0
+            GROUP BY ArtistId;
+            """;
+
+    private const string FirstListenByAlbumSql =
+        """
+            SELECT AlbumId AS Id, MIN(PlayedAt) AS FirstPlayedAt
+            FROM ListeningEvents
+            WHERE AlbumId IS NOT NULL AND WasSkipped = 0
+            GROUP BY AlbumId;
+            """;
+
+    private const string AddedTracksSql = "SELECT COUNT(*) FROM Tracks WHERE CreatDate >= @startUtc AND CreatDate < @endUtc;";
+
+    private const string AddedAlbumsSql = "SELECT COUNT(*) FROM Albums WHERE CreatDate >= @startUtc AND CreatDate < @endUtc;";
 
     private const string AlbumListeningEventsSql =
         """
@@ -533,27 +444,6 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
             WHERE a.ArtistId = @artistId;
             """;
 
-    private sealed class ListeningSession
-    {
-        private readonly List<RawListeningEvent> _events = new();
-
-        public DateTime StartedAt => _events[0].PlayedAt;
-        public DateTime LastPlayedAt => _events[^1].PlayedAt;
-        public bool IsLong => _events.Count >= 5;
-        public int TrackCount => _events.Count;
-        public long TotalDurationSeconds => _events.Where(e => !e.WasSkipped).Sum(e => e.DurationPlayed);
-        public string DominantGenre => _events
-            .Where(e => !string.IsNullOrEmpty(e.GenreName))
-            .GroupBy(e => e.GenreName)
-            .OrderByDescending(g => g.Count())
-            .FirstOrDefault()?.Key ?? string.Empty;
-
-        public void Add(RawListeningEvent e) => _events.Add(e);
-        public bool ContainsTrack(long trackId) => _events.Any(e => e.TrackId == trackId);
-        public bool ContainsAlbum(long albumId) => _events.Any(e => e.AlbumId == albumId);
-        public bool ContainsGenre(long genreId) => _events.Any(e => e.GenreId == genreId);
-    }
-
     private sealed record RawScopedListeningEvent
     {
         public long TrackId { get; set; } = default;
@@ -562,6 +452,32 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         public bool WasSkipped { get; set; } = false;
         public long DurationPlayed { get; set; } = 0;
         public long DurationTotal { get; set; } = 0;
+    }
+
+    private sealed record RawFirstListen
+    {
+        public long Id { get; set; } = default;
+        public DateTime FirstPlayedAt { get; set; } = DateTime.MinValue;
+    }
+
+    private sealed record RawRecapEvent
+    {
+        public long TrackId { get; set; } = default;
+        public long? ArtistId { get; set; } = null;
+        public long? AlbumId { get; set; } = null;
+        public long? GenreId { get; set; } = null;
+        public DateTime PlayedAt { get; set; } = DateTime.MinValue;
+        public bool WasSkipped { get; set; } = false;
+        public long DurationPlayed { get; set; } = 0;
+        public string Title { get; set; } = string.Empty;
+        public string ArtistName { get; set; } = string.Empty;
+        public string AlbumName { get; set; } = string.Empty;
+        public int? AlbumYear { get; set; } = null;
+        public long? AlbumArtistId { get; set; } = null;
+        public string GenreName { get; set; } = string.Empty;
+
+        public RecapListeningEvent ToRecapEvent(DateTime playedAtLocal)
+            => new(new ListeningEventSample(TrackId, ArtistId, AlbumId, GenreId, playedAtLocal, WasSkipped, DurationPlayed, GenreName), Title, ArtistName, AlbumName, AlbumYear, AlbumArtistId);
     }
 
     private sealed record RawListeningEvent
@@ -577,5 +493,7 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         public string ArtistName { get; set; } = string.Empty;
         public string AlbumName { get; set; } = string.Empty;
         public string GenreName { get; set; } = string.Empty;
+
+        public ListeningEventSample ToSample() => new(TrackId, ArtistId, AlbumId, GenreId, PlayedAt, WasSkipped, DurationPlayed, GenreName);
     }
 }

@@ -15,6 +15,7 @@ using Rok.Application.Features.EqualizerPresets;
 using Rok.Application.Features.LibraryHealth.Deletion;
 using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.Playlists;
+using Rok.Application.Features.Recap;
 using Rok.Application.Features.Tags;
 using Rok.Application.Features.Tracks.Services;
 using Rok.Application.Interfaces;
@@ -42,6 +43,7 @@ public static class DependencyInjection
 
         services.AddSingleton<IPlayerSleepModeService, PlayerSleepModeService>();
 
+        services.AddTransient<YearRecapComposer>();
         services.AddTransient<TrackLyricsService>();
         services.AddTransient<TrackTagEditService>();
         services.AddTransient<TrackFileTagWriter>();

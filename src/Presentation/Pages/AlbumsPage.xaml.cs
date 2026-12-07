@@ -9,6 +9,7 @@ using Rok.Services.Diagnostics;
 using Rok.ViewModels.Album;
 using Rok.ViewModels.Albums;
 using Rok.ViewModels.Common;
+using Rok.ViewModels.Recap;
 
 namespace Rok.Pages;
 
@@ -18,6 +19,8 @@ public sealed partial class AlbumsPage : Page, IDisposable
     private readonly ICrashBreadcrumbs _breadcrumbs;
 
     public AlbumsViewModel ViewModel { get; set; }
+
+    private readonly RecapBannerViewModel _recapBanner;
 
     private readonly AlbumsFilterMenuBuilder _filterMenuBuilder = new();
     private readonly AlbumsGroupByMenuBuilder _groupByMenuBuilder = new();
@@ -43,6 +46,7 @@ public sealed partial class AlbumsPage : Page, IDisposable
         _logger = App.ServiceProvider.GetRequiredService<ILogger<AlbumsPage>>();
         _breadcrumbs = App.ServiceProvider.GetRequiredService<ICrashBreadcrumbs>();
         ViewModel = App.ServiceProvider.GetRequiredService<AlbumsViewModel>();
+        _recapBanner = App.ServiceProvider.GetRequiredService<RecapBannerViewModel>();
 
         _binder = new GroupedItemsSourceBinder(grid, ZoomoutCollectionGrid, groupedItemsViewSource, ViewModel.GroupedItems, _logger);
 
@@ -62,6 +66,7 @@ public sealed partial class AlbumsPage : Page, IDisposable
         {
             await ViewModel.LoadDataAsync(forceReload: false);
             base.OnNavigatedTo(e);
+            await ShowRecapBannerAsync();
         }
         catch (OperationCanceledException) { }
         catch (Exception ex)
@@ -77,6 +82,34 @@ public sealed partial class AlbumsPage : Page, IDisposable
             if (_pageLoaded && !_disposed)
                 ShowItems();
         }
+    }
+
+    private async Task ShowRecapBannerAsync()
+    {
+        try
+        {
+            await _recapBanner.RefreshAsync();
+
+            if (_disposed)
+                return;
+
+            recapBanner.Title = _recapBanner.Title;
+            recapBanner.IsOpen = _recapBanner.IsVisible;
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "The yearly recap banner could not be refreshed");
+        }
+    }
+
+    private void RecapBanner_CloseButtonClick(InfoBar sender, object args)
+    {
+        _recapBanner.CloseCommand.Execute(null);
+    }
+
+    private void RecapBannerOpen_Click(object sender, RoutedEventArgs e)
+    {
+        _recapBanner.OpenCommand.Execute(null);
     }
 
     protected override void OnNavigatingFrom(NavigatingCancelEventArgs e)

@@ -1,13 +1,25 @@
 ﻿using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Features.Insights;
 using Rok.Application.Features.Insights.Requests;
+using Rok.Application.Features.Recap;
+using Rok.Application.Features.Recap.Requests;
+using Rok.Application.Interfaces.Pictures;
+using Rok.ViewModels.Recap;
 
 namespace Rok.ViewModels.Insights;
 
-public partial class InsightsViewModel(IMediator mediator, IResourceService resourceLoader) : ObservableObject
+public partial class InsightsViewModel(
+    IMediator mediator,
+    IResourceService resourceLoader,
+    NavigationService navigationService,
+    TimeProvider timeProvider,
+    IAlbumPictureService pictureService,
+    ILogger<InsightsViewModel> logger) : ObservableObject
 {
     private const int MinimumDataThreshold = 10;
+    private const int PanelCoverCount = 4;
     private static readonly string[] _dayLabels = Enumerable.Range(1, 7)
         .Select(i => CultureInfo.CurrentUICulture.DateTimeFormat.AbbreviatedDayNames[i % 7])
         .ToArray();
@@ -17,6 +29,30 @@ public partial class InsightsViewModel(IMediator mediator, IResourceService reso
     public bool IsEmpty => !IsLoading && !HasData;
 
     public InsightsDto Insights { get; private set; } = new InsightsDto();
+
+    /// <summary>The frozen recap years the picker offers, newest first. The year of the recap panel is left out.</summary>
+    public IReadOnlyList<int> RecapYears { get; private set; } = [];
+
+    public int? SelectedRecapYear { get; set; }
+
+    /// <summary>True when at least one frozen year can be picked.</summary>
+    public bool HasRecap => RecapYears.Count > 0;
+
+    /// <summary>True in December and January when the recap of the highlighted year is available: the panel replaces the discreet picker.</summary>
+    public bool HasRecapPanel { get; private set; }
+
+    /// <summary>True outside the panel season when a frozen year exists: the discreet picker next to the title.</summary>
+    public bool ShowRecapPicker => HasRecap && !HasRecapPanel;
+
+    public int RecapPanelYear { get; private set; }
+
+    public string RecapPanelKicker { get; private set; } = string.Empty;
+
+    public string RecapPanelTitle { get; private set; } = string.Empty;
+
+    public string RecapPanelBody { get; private set; } = string.Empty;
+
+    public IReadOnlyList<RecapCoverViewModel> RecapPanelCovers { get; private set; } = [];
 
     public IReadOnlyList<HeatmapRowViewModel> HeatmapRows { get; private set; } = new List<HeatmapRowViewModel>();
 
@@ -74,6 +110,8 @@ public partial class InsightsViewModel(IMediator mediator, IResourceService reso
         OnPropertyChanged(nameof(IsLoading));
         OnPropertyChanged(nameof(IsEmpty));
 
+        await LoadRecapYearsAsync();
+
         Insights = await mediator.Send(new GetInsightsRequest() { Month = DateTime.UtcNow });
         HeatmapRows = BuildHeatmapRows(Insights.HeatmapCells);
         ListeningProfileCard = BuildProfileCard(Insights, resourceLoader);
@@ -91,6 +129,84 @@ public partial class InsightsViewModel(IMediator mediator, IResourceService reso
         OnPropertyChanged(nameof(HasData));
         OnPropertyChanged(nameof(IsLoading));
         OnPropertyChanged(nameof(IsEmpty));
+    }
+
+    [RelayCommand]
+    private void OpenRecap()
+    {
+        if (SelectedRecapYear is { } year)
+            navigationService.NavigateToYearRecap(year);
+    }
+
+    [RelayCommand]
+    private void OpenRecapPanel()
+    {
+        if (HasRecapPanel)
+            navigationService.NavigateToYearRecap(RecapPanelYear);
+    }
+
+    private async Task LoadRecapYearsAsync()
+    {
+        Result<IReadOnlyList<RecapYearDto>> result = await mediator.Send(new GetRecapYearsRequest());
+        IReadOnlyList<RecapYearDto> years = result.IsSuccess ? result.Value : [];
+
+        RecapHighlightWindow? window = RecapCalendar.GetHighlightWindow(timeProvider.GetLocalNow());
+        bool panelAvailable = window is not null && years.Any(y => y.Year == window.Year && y.IsFinal == window.IsFinal);
+
+        await LoadRecapPanelAsync(panelAvailable ? window : null);
+
+        RecapYears = years
+            .Where(y => y.IsFinal && !(HasRecapPanel && y.Year == RecapPanelYear))
+            .Select(y => y.Year)
+            .OrderByDescending(y => y)
+            .ToList();
+        SelectedRecapYear = SelectedRecapYear is { } kept && RecapYears.Contains(kept)
+            ? kept
+            : RecapYears.Count > 0 ? RecapYears[0] : null;
+
+        OnPropertyChanged(nameof(RecapYears));
+        OnPropertyChanged(nameof(SelectedRecapYear));
+        OnPropertyChanged(nameof(HasRecap));
+        OnPropertyChanged(nameof(ShowRecapPicker));
+    }
+
+    private async Task LoadRecapPanelAsync(RecapHighlightWindow? window)
+    {
+        HasRecapPanel = false;
+        RecapPanelCovers = [];
+
+        if (window is not null)
+        {
+            Result<YearRecapDto> recap = await mediator.Send(new GetYearRecapRequest(window.Year));
+
+            if (recap.IsSuccess)
+                await ApplyRecapPanelAsync(window, recap.Value);
+        }
+
+        OnPropertyChanged(nameof(HasRecapPanel));
+        OnPropertyChanged(nameof(RecapPanelYear));
+        OnPropertyChanged(nameof(RecapPanelKicker));
+        OnPropertyChanged(nameof(RecapPanelTitle));
+        OnPropertyChanged(nameof(RecapPanelBody));
+        OnPropertyChanged(nameof(RecapPanelCovers));
+    }
+
+    private async Task ApplyRecapPanelAsync(RecapHighlightWindow window, YearRecapDto recap)
+    {
+        List<RecapCoverViewModel> covers = [];
+
+        foreach (RecapRankedItemDto album in recap.TopAlbums.Where(a => a.AlbumId is not null).Take(PanelCoverCount))
+            covers.Add(new RecapCoverViewModel(await RecapCoverFinder.FindAsync(mediator, pictureService, logger, album.AlbumId!.Value)));
+
+        string kickerKey = window.IsFinal ? "Insights_RecapPanelKickerFinal" : "Insights_RecapPanelKickerPreview";
+        string bodyKey = window.IsFinal ? "Insights_RecapPanelBodyFinal" : "Insights_RecapPanelBodyPreview";
+
+        RecapPanelYear = window.Year;
+        RecapPanelKicker = string.Format(CultureInfo.CurrentCulture, resourceLoader.GetString(kickerKey), window.Year).ToUpper(CultureInfo.CurrentCulture);
+        RecapPanelTitle = string.Format(CultureInfo.CurrentCulture, resourceLoader.GetString("Insights_RecapPanelTitle"), window.Year);
+        RecapPanelBody = string.Format(CultureInfo.CurrentCulture, resourceLoader.GetString(bodyKey), recap.Totals.Listens, recap.Totals.Artists);
+        RecapPanelCovers = covers;
+        HasRecapPanel = true;
     }
 
     private static IReadOnlyList<HeatmapRowViewModel> BuildHeatmapRows(IReadOnlyList<HeatmapCellDto> cells)
@@ -114,67 +230,17 @@ public partial class InsightsViewModel(IMediator mediator, IResourceService reso
 
     private static ListeningProfileCardViewModel BuildProfileCard(InsightsDto insights, IResourceService resourceLoader)
     {
-        (string icon, string label, string description) = insights.ListeningProfile switch
-        {
-            ListeningProfile.CuriousExplorer => ("🧭", resourceLoader.GetString("Insights_ProfileCuriousExplorer"),
-                resourceLoader.GetString("Insights_ProfileCuriousExplorerDescription")),
-
-            ListeningProfile.FaithfulIntense => ("❤️", resourceLoader.GetString("Insights_ProfileFaithfulIntense"),
-               resourceLoader.GetString("Insights_ProfileFaithfulIntenseDescription")),
-
-            ListeningProfile.NightOwl => ("🌙", resourceLoader.GetString("Insights_ProfileNightOwl"),
-              resourceLoader.GetString("Insights_ProfileNightOwlDescription")),
-
-            ListeningProfile.FocusMode => ("🎯", resourceLoader.GetString("Insights_ProfileFocusMode"),
-               resourceLoader.GetString("Insights_ProfileFocusModeDescription")),
-
-            ListeningProfile.ChannelSurfer => ("⚡", resourceLoader.GetString("Insights_ProfileChannelSurfer"),
-              resourceLoader.GetString("Insights_ProfileChannelSurferDescription")),
-
-            _ => ("🎵", string.Empty, string.Empty)
-        };
-
-        return new ListeningProfileCardViewModel(
-            Icon: icon,
-            Label: label,
-            Description: description,
-            SkipRateText: $"{insights.SkipRate:F0}%",
-            ReplayRateText: $"{insights.ReplayRate:F0}%",
-            DiversityText: $"{insights.ArtistsPlayed} " + resourceLoader.GetString("Insights_ArtistByMonth")
-        );
+        return ListeningProfileTexts.BuildCard(
+            insights.ListeningProfile,
+            insights.SkipRate,
+            insights.ReplayRate,
+            $"{insights.ArtistsPlayed} " + resourceLoader.GetString("Insights_ArtistByMonth"),
+            resourceLoader);
     }
 
     private IReadOnlyList<BadgeViewModel> BuildBadgeViewModels(IReadOnlyList<BadgeDto> badges)
     {
-        return badges.Select(b =>
-        {
-            (string name, string description) = b.Id switch
-            {
-                Badge.SmoothListener => (resourceLoader.GetString("Insights_BadgeSmoothListenerName"), resourceLoader.GetString("Insights_BadgeSmoothListenerDescription")),
-                Badge.LowSkip => (resourceLoader.GetString("Insights_BadgeLowSkipName"), resourceLoader.GetString("Insights_BadgeLowSkipDescription")),
-                Badge.HyperZapper => (resourceLoader.GetString("Insights_BadgeHyperZapperName"), resourceLoader.GetString("Insights_BadgeHyperZapperDescription")),
-                Badge.Zapper => (resourceLoader.GetString("Insights_BadgeZapperName"), resourceLoader.GetString("Insights_BadgeZapperDescription")),
-                Badge.Obsessed => (resourceLoader.GetString("Insights_BadgeObsessedName"), resourceLoader.GetString("Insights_BadgeObsessedDescription")),
-                Badge.ReplayLover => (resourceLoader.GetString("Insights_BadgeReplayLoverName"), resourceLoader.GetString("Insights_BadgeReplayLoverDescription")),
-                Badge.FreshSeeker => (resourceLoader.GetString("Insights_BadgeFreshSeekerName"), resourceLoader.GetString("Insights_BadgeFreshSeekerDescription")),
-                Badge.Explorer => (resourceLoader.GetString("Insights_BadgeExplorerName"), resourceLoader.GetString("Insights_BadgeExplorerDescription")),
-                Badge.Curious => (resourceLoader.GetString("Insights_BadgeCuriousName"), resourceLoader.GetString("Insights_BadgeCuriousDescription")),
-                Badge.RestrictedCircle => (resourceLoader.GetString("Insights_BadgeRestrictedCircleName"), resourceLoader.GetString("Insights_BadgeRestrictedCircleDescription")),
-                Badge.UltraFocus => (resourceLoader.GetString("Insights_BadgeUltraFocusName"), resourceLoader.GetString("Insights_BadgeUltraFocusDescription")),
-                Badge.DeepListener => (resourceLoader.GetString("Insights_BadgeDeepListenerName"), resourceLoader.GetString("Insights_BadgeDeepListenerDescription")),
-                Badge.LongPlayer => (resourceLoader.GetString("Insights_BadgeLongPlayerName"), resourceLoader.GetString("Insights_BadgeLongPlayerDescription")),
-                Badge.ShortSessions => (resourceLoader.GetString("Insights_BadgeShortSessionsName"), resourceLoader.GetString("Insights_BadgeShortSessionsDescription")),
-                Badge.NightOwl => (resourceLoader.GetString("Insights_BadgeNightOwlName"), resourceLoader.GetString("Insights_BadgeNightOwlDescription")),
-                Badge.Nocturne => (resourceLoader.GetString("Insights_BadgeNocturneName"), resourceLoader.GetString("Insights_BadgeNocturneDescription")),
-                Badge.EarlyBird => (resourceLoader.GetString("Insights_BadgeEarlyBirdName"), resourceLoader.GetString("Insights_BadgeEarlyBirdDescription")),
-                Badge.Afterwork => (resourceLoader.GetString("Insights_BadgeAfterworkName"), resourceLoader.GetString("Insights_BadgeAfterworkDescription")),
-                Badge.UltraLoyal => (resourceLoader.GetString("Insights_BadgeUltraLoyalName"), resourceLoader.GetString("Insights_BadgeUltraLoyalDescription")),
-                Badge.Loyal => (resourceLoader.GetString("Insights_BadgeLoyalName"), resourceLoader.GetString("Insights_BadgeLoyalDescription")),
-                Badge.Eclectic => (resourceLoader.GetString("Insights_BadgeEclecticName"), resourceLoader.GetString("Insights_BadgeEclecticDescription")),
-                _ => (string.Empty, string.Empty)
-            };
-            return new BadgeViewModel(b.Icon, name, description);
-        }).ToList();
+        return ListeningProfileTexts.BuildBadges(badges, resourceLoader);
     }
 
     private static SessionStatsViewModel BuildSessionStats(SessionStatsDto stats, IResourceService resourceLoader)

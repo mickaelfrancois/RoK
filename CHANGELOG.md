@@ -6,6 +6,7 @@
 
 - add a library health tab to the settings (#417)
 - replace an album with a new rip from the quality view (#578)
+- add a yearly listening recap (#583)
 
 ## [2.0.6] Store – 29 novembre 2026
 

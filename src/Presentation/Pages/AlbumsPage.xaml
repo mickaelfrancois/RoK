@@ -132,6 +132,7 @@
         <Grid.RowDefinitions>
             <RowDefinition Height="{StaticResource HeaderListRowHeight}" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
         
@@ -195,8 +196,15 @@
             </CommandBar.Content>
         </CommandBar>
 
+        <!-- Yearly recap banner, opened by code-behind once the recap years are known -->
+        <InfoBar x:Name="recapBanner" Grid.Row="1" Severity="Informational" IsOpen="False" IsClosable="True" Margin="12,0,12,6" CloseButtonClick="RecapBanner_CloseButtonClick">
+            <InfoBar.ActionButton>
+                <Button x:Uid="Recap_BannerOpen" Click="RecapBannerOpen_Click" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+
         <!-- Active filters, one chip each -->
-        <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" ColumnSpacing="{StaticResource SpacingSmall}" Padding="12,2,12,6">
+        <Grid Grid.Row="2" Visibility="{x:Bind ViewModel.HasActiveFilters, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" ColumnSpacing="{StaticResource SpacingSmall}" Padding="12,2,12,6">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -225,7 +233,7 @@
             <HyperlinkButton Grid.Column="1" x:Uid="filtersClearAll" Command="{x:Bind ViewModel.FilterByCommand}" CommandParameter="" Visibility="{x:Bind ViewModel.HasSeveralFilters, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" VerticalAlignment="Center" />
         </Grid>
 
-        <Grid Grid.Row="2" Style="{StaticResource GridListStyle}">
+        <Grid Grid.Row="3" Style="{StaticResource GridListStyle}">
             <SemanticZoom x:Name="GridZoom" ScrollViewer.ZoomMode="Enabled" IsZoomOutButtonEnabled="True">
                 <SemanticZoom.ZoomedInView>
                     <common:GridViewExtended x:Name="grid"

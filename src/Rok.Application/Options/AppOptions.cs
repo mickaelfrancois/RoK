@@ -108,6 +108,8 @@ public class AppOptions : IAppOptions
 
     public DateTimeOffset? ReviewLastPromptDate { get; set; } = null;
 
+    public string RecapBannerDismissedKey { get; set; } = string.Empty;
+
     public AppOptions()
     {
     }
@@ -187,5 +189,6 @@ public class AppOptions : IAppOptions
         TotalTracksListened = options.TotalTracksListened;
         HasRated = options.HasRated;
         ReviewLastPromptDate = options.ReviewLastPromptDate;
+        RecapBannerDismissedKey = options.RecapBannerDismissedKey;
     }
 }

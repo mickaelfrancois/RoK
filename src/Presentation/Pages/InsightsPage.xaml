@@ -5,7 +5,7 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Rok.Pages"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:controls="using:CommunityToolkit.WinUI.Controls" xmlns:models="using:Rok.Application.Features.Insights" xmlns:viewmodels="using:Rok.ViewModels.Insights"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:controls="using:CommunityToolkit.WinUI.Controls" xmlns:models="using:Rok.Application.Features.Insights" xmlns:viewmodels="using:Rok.ViewModels.Insights" xmlns:recap="using:Rok.ViewModels.Recap" xmlns:common="using:Rok.Commons"
     mc:Ignorable="d">
 
     <Page.Resources>
@@ -18,7 +18,66 @@
         </Style>
     </Page.Resources>
 
-    <Grid>
+    <Grid RowDefinitions="Auto,*">
+
+    <StackPanel Grid.Row="0" Margin="24,24,24,0" Spacing="12">
+
+    <!-- Yearly recap panel: December (preview) and January (final) -->
+    <Border Style="{StaticResource MetricCardStyle}" Visibility="{x:Bind ViewModel.HasRecapPanel, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+        <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Border Grid.ColumnSpan="3" Margin="-20" Background="{ThemeResource BrandPrimaryBrush}" Opacity="0.22" IsHitTestVisible="False" />
+            <ItemsRepeater Grid.Column="0" Width="132" Height="132" VerticalAlignment="Center" ItemsSource="{x:Bind ViewModel.RecapPanelCovers, Mode=OneWay}"
+                           AutomationProperties.AccessibilityView="Raw">
+                <ItemsRepeater.Layout>
+                    <UniformGridLayout MinItemWidth="63" MinItemHeight="63" MinColumnSpacing="6" MinRowSpacing="6" MaximumRowsOrColumns="2" Orientation="Horizontal" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="recap:RecapCoverViewModel">
+                        <Border Width="63" Height="63" CornerRadius="6">
+                            <common:PictureControl Width="63" Height="63" IsHoverEnabled="False"
+                                                   Cover="{x:Bind CoverPath, Converter={StaticResource FilePathToImageSourceConverter}}" />
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
+                <TextBlock Text="{x:Bind ViewModel.RecapPanelKicker, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                <TextBlock Text="{x:Bind ViewModel.RecapPanelTitle, Mode=OneWay}" Style="{StaticResource InsightTitleTextBlockStyle}" TextWrapping="Wrap" />
+                <TextBlock Text="{x:Bind ViewModel.RecapPanelBody, Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                <Button x:Uid="Insights_RecapPanelOpen" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.OpenRecapPanelCommand}" />
+                <Button x:Uid="Insights_RecapPanelPrevious" Visibility="{x:Bind ViewModel.HasRecap, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Button.Flyout>
+                        <Flyout>
+                            <StackPanel Spacing="8">
+                                <ComboBox x:Uid="Insights_RecapPickerYears" ItemsSource="{x:Bind ViewModel.RecapYears, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRecapYear, Mode=TwoWay}" MinWidth="140" />
+                                <Button x:Uid="Insights_RecapPickerOpen" Command="{x:Bind ViewModel.OpenRecapCommand}" HorizontalAlignment="Stretch" />
+                            </StackPanel>
+                        </Flyout>
+                    </Button.Flyout>
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Border>
+
+    <!-- Discreet picker of the previous recaps, outside December and January -->
+    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Visibility="{x:Bind ViewModel.ShowRecapPicker, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+        <TextBlock x:Uid="Insights_RecapPickerLabel" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
+        <ComboBox x:Uid="Insights_RecapPickerYears" ItemsSource="{x:Bind ViewModel.RecapYears, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRecapYear, Mode=TwoWay}" MinWidth="100" VerticalAlignment="Center" />
+        <Button x:Uid="Insights_RecapOpen" Command="{x:Bind ViewModel.OpenRecapCommand}" VerticalAlignment="Center">
+            <FontIcon Glyph="&#xE72A;" FontSize="14" />
+        </Button>
+    </StackPanel>
+
+    </StackPanel>
+
+        <Grid Grid.Row="1">
 
         <!-- Loading state -->
         <ProgressRing IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}"
@@ -390,5 +449,6 @@
             </Border>
         </StackPanel>        
     </ScrollViewer>
+        </Grid>
     </Grid>
 </Page>
