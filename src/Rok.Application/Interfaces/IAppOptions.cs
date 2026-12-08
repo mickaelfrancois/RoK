@@ -108,6 +108,9 @@ public interface IAppOptions
     /// <summary>Key of the yearly recap banner the user closed (for example "2026-preview" or "2026-final"); empty when none was closed.</summary>
     string RecapBannerDismissedKey { get; set; }
 
+    /// <summary>Key of the highlighted yearly recap the user already opened (for example "2026-preview"); the Insights menu badge stays hidden for it.</summary>
+    string RecapNavBadgeSeenKey { get; set; }
+
     void SetCachePath(string path);
 
     void CopyFrom(IAppOptions options);

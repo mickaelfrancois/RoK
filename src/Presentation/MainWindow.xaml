@@ -134,6 +134,9 @@
                             <NavigationViewItem.Icon>
                                 <FontIcon Glyph="&#xE1CE;" FontFamily="Segoe Fluent Icons" />
                             </NavigationViewItem.Icon>
+                            <NavigationViewItem.InfoBadge>
+                                <InfoBadge x:Name="insightsBadge" Style="{ThemeResource AttentionDotInfoBadgeStyle}" Visibility="Collapsed" />
+                            </NavigationViewItem.InfoBadge>
                         </NavigationViewItem>
 
                     </NavigationView.MenuItems>

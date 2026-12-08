@@ -64,6 +64,40 @@ public class YearRecapViewModelTests
         Assert.Empty(_playlistMessages);
     }
 
+    [Fact(DisplayName = "loading_a_recap_announces_its_year_and_status")]
+    public async Task LoadAsync_Success_SendsTheViewedMessage()
+    {
+        // Arrange
+        List<YearRecapViewedMessage> viewed = [];
+        using IDisposable subscription = _messenger.Subscribe<YearRecapViewedMessage>(viewed.Add);
+        GivenRecap(FinalRecap());
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        YearRecapViewedMessage message = Assert.Single(viewed);
+        Assert.Equal(new YearRecapViewedMessage(2026, true), message);
+    }
+
+    [Fact(DisplayName = "a_missing_recap_is_not_announced_as_viewed")]
+    public async Task LoadAsync_NotFound_SendsNoViewedMessage()
+    {
+        // Arrange
+        List<YearRecapViewedMessage> viewed = [];
+        using IDisposable subscription = _messenger.Subscribe<YearRecapViewedMessage>(viewed.Add);
+        _mediator.Setup<GetYearRecapRequest, Result<YearRecapDto>>()
+            .Returns(Result<YearRecapDto>.Fail(new NotFoundError("recap.not_found", "not found")));
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Empty(viewed);
+    }
+
     [Fact(DisplayName = "create_top_playlist_sends_one_request_and_a_playlist_message")]
     public async Task CreateTopPlaylist_Success_SendsOneRequestAndTheMessage()
     {

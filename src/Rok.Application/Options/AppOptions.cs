@@ -110,6 +110,8 @@ public class AppOptions : IAppOptions
 
     public string RecapBannerDismissedKey { get; set; } = string.Empty;
 
+    public string RecapNavBadgeSeenKey { get; set; } = string.Empty;
+
     public AppOptions()
     {
     }
@@ -190,5 +192,6 @@ public class AppOptions : IAppOptions
         HasRated = options.HasRated;
         ReviewLastPromptDate = options.ReviewLastPromptDate;
         RecapBannerDismissedKey = options.RecapBannerDismissedKey;
+        RecapNavBadgeSeenKey = options.RecapNavBadgeSeenKey;
     }
 }
