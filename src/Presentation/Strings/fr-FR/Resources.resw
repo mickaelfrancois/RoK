@@ -3810,6 +3810,21 @@
   <data name="libraryHealthEmptyQualitySuspect" xml:space="preserve">
     <value>Aucun FLAC n'a un débit anormalement bas.</value>
   </data>
+  <data name="libraryHealthHelpQualityAll" xml:space="preserve">
+    <value>MP3 sous 128 kb/s, MP3 à 128 kb/s et FLAC au débit anormalement bas. Cliquez sur une pastille pour ne garder qu'un type, recliquez pour tout revoir.</value>
+  </data>
+  <data name="libraryHealthEmptyQualityAll" xml:space="preserve">
+    <value>Aucun problème de qualité détecté.</value>
+  </data>
+  <data name="libraryHealthQualityBadgeLow" xml:space="preserve">
+    <value>Débit faible</value>
+  </data>
+  <data name="libraryHealthQualityBadgeMedium" xml:space="preserve">
+    <value>128 kb/s</value>
+  </data>
+  <data name="libraryHealthQualityBadgeSuspect" xml:space="preserve">
+    <value>FLAC suspect</value>
+  </data>
   <data name="libraryHealthQualitySubtitle" xml:space="preserve">
     <value>{0} · {1}/{2} pistes · {3} kb/s</value>
   </data>

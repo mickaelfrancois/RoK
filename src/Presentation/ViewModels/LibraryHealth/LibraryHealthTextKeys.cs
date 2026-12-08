@@ -48,6 +48,21 @@ public static class LibraryHealthTextKeys
     /// <summary>Empty state of the suspect lossless list.</summary>
     public const string EmptyQualitySuspect = "libraryHealthEmptyQualitySuspect";
 
+    /// <summary>Help of the quality list while every kind is listed.</summary>
+    public const string HelpQualityAll = "libraryHealthHelpQualityAll";
+
+    /// <summary>Empty state of the quality list while every kind is listed.</summary>
+    public const string EmptyQualityAll = "libraryHealthEmptyQualityAll";
+
+    /// <summary>Badge of a row with lossy files under 128 kb/s.</summary>
+    public const string QualityBadgeLow = "libraryHealthQualityBadgeLow";
+
+    /// <summary>Badge of a row with lossy files at 128 kb/s.</summary>
+    public const string QualityBadgeMedium = "libraryHealthQualityBadgeMedium";
+
+    /// <summary>Badge of a row with suspect lossless files.</summary>
+    public const string QualityBadgeSuspect = "libraryHealthQualityBadgeSuspect";
+
     /// <summary>Sub-title of a low quality album. Takes the artist, the affected tracks, the album tracks and the lowest bitrate.</summary>
     public const string QualitySubtitle = "libraryHealthQualitySubtitle";
 
@@ -408,6 +423,11 @@ public static class LibraryHealthTextKeys
         EmptyQualityLow,
         EmptyQualityMedium,
         EmptyQualitySuspect,
+        HelpQualityAll,
+        EmptyQualityAll,
+        QualityBadgeLow,
+        QualityBadgeMedium,
+        QualityBadgeSuspect,
         QualitySubtitle,
         NoAlbum,
         Compilation,

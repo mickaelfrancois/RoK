@@ -86,9 +86,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         ];
         _qualityPills =
         [
-            new HealthChoiceItem(() => QualityFilter = EQualityIssueKind.Low),
-            new HealthChoiceItem(() => QualityFilter = EQualityIssueKind.Medium),
-            new HealthChoiceItem(() => QualityFilter = EQualityIssueKind.SuspectLossless)
+            new HealthChoiceItem(() => ToggleQualityFilter(EQualityIssueKind.Low)),
+            new HealthChoiceItem(() => ToggleQualityFilter(EQualityIssueKind.Medium)),
+            new HealthChoiceItem(() => ToggleQualityFilter(EQualityIssueKind.SuspectLossless))
         ];
 
         FixAllCommand = new AsyncRelayCommand(FixAllAsync, () => PendingIssues().Count > 0);
@@ -110,10 +110,10 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets the six summary cards: duplicates, quality, missing covers, incomplete tags, artists, consistency.</summary>
     public IReadOnlyList<HealthChoiceItem> Cards => _cards;
 
-    /// <summary>Gets the pills of the quality section.</summary>
+    /// <summary>Gets the pills of the quality section: each one keeps a single kind in the list, a second click shows every kind again.</summary>
     public IReadOnlyList<HealthChoiceItem> QualityPills => _qualityPills;
 
-    /// <summary>Gets the low quality albums of the chosen pill.</summary>
+    /// <summary>Gets the low quality albums of every kind, or of the chosen pill, ordered by kind.</summary>
     public RangeObservableCollection<LowQualityAlbumItem> CurrentLowQualityAlbums { get; } = [];
 
     /// <summary>Gets whether the quality section is shown.</summary>
@@ -215,8 +215,9 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     [ObservableProperty]
     public partial EConsistencyFilter ConsistencyFilter { get; set; } = EConsistencyFilter.Folders;
 
+    /// <summary>Gets or sets the kind of quality issue the list keeps; null keeps every kind.</summary>
     [ObservableProperty]
-    public partial EQualityIssueKind QualityFilter { get; set; } = EQualityIssueKind.Low;
+    public partial EQualityIssueKind? QualityFilter { get; set; }
 
     /// <summary>Gets or sets the text that filters every list; the counts of the cards and pills ignore it.</summary>
     [ObservableProperty]
@@ -255,7 +256,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         UpdateView();
     }
 
-    partial void OnQualityFilterChanged(EQualityIssueKind value)
+    partial void OnQualityFilterChanged(EQualityIssueKind? value)
     {
         ApplyQualityFilter();
         UpdateView();
@@ -360,7 +361,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             .. report.PlaylistsWithMissingTracks.Select(playlist => ConsistencyIssueItem.ForPlaylist(playlist, _texts, _actions, OnIssueFixed)),
             .. report.MissingTrackFiles.Select(file => ConsistencyIssueItem.ForMissingFile(file, _texts, _actions, OnIssueFixed, AnalyzeAsync))
         ];
-        _lowQualityAlbums = [.. report.LowQualityAlbums.Select(album => new LowQualityAlbumItem(album, _texts, _actions, AnalyzeAsync, _replaceEnabled))];
+        _lowQualityAlbums = [.. report.LowQualityAlbums.OrderBy(album => album.Kind).Select(album => new LowQualityAlbumItem(album, _texts, _actions, AnalyzeAsync, _replaceEnabled))];
         ApplyFilters();
 
         IsBusy = false;
@@ -436,7 +437,12 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     {
         var search = Search;
 
-        CurrentLowQualityAlbums.InitWithAddRange(_lowQualityAlbums.Where(album => album.Kind == QualityFilter && (search.Length == 0 || album.Matches(search))));
+        CurrentLowQualityAlbums.InitWithAddRange(_lowQualityAlbums.Where(album => (QualityFilter is null || album.Kind == QualityFilter) && (search.Length == 0 || album.Matches(search))));
+    }
+
+    private void ToggleQualityFilter(EQualityIssueKind kind)
+    {
+        QualityFilter = QualityFilter == kind ? null : kind;
     }
 
     private int CountQuality(EQualityIssueKind kind) => _lowQualityAlbums.Count(album => album.Kind == kind);
@@ -564,7 +570,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             _consistencyPills[index].IsSelected = index == (int)ConsistencyFilter;
 
         for (var index = 0; index < _qualityPills.Length; index++)
-            _qualityPills[index].IsSelected = index == (int)QualityFilter;
+            _qualityPills[index].IsSelected = QualityFilter == (EQualityIssueKind)index;
 
         FixAllCommand.NotifyCanExecuteChanged();
 
@@ -604,7 +610,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         return SelectedSection switch
         {
             ELibraryHealthSection.Duplicates => _duplicates.Count,
-            ELibraryHealthSection.Quality => CountQuality(QualityFilter),
+            ELibraryHealthSection.Quality => QualityFilter is { } kind ? CountQuality(kind) : _lowQualityAlbums.Count,
             ELibraryHealthSection.Covers => _missingCovers.Count,
             ELibraryHealthSection.Tags => CountTags(TagFilter),
             ELibraryHealthSection.Consistency => _consistencyIssues.Count(issue => issue.Kind == ConsistencyFilter),
@@ -619,6 +625,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             ELibraryHealthSection.Duplicates => LibraryHealthTextKeys.EmptyDuplicates,
             ELibraryHealthSection.Quality => QualityFilter switch
             {
+                null => LibraryHealthTextKeys.EmptyQualityAll,
                 EQualityIssueKind.Low => LibraryHealthTextKeys.EmptyQualityLow,
                 EQualityIssueKind.Medium => LibraryHealthTextKeys.EmptyQualityMedium,
                 _ => LibraryHealthTextKeys.EmptyQualitySuspect
@@ -648,6 +655,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
             ELibraryHealthSection.Duplicates => _texts.Get(LibraryHealthTextKeys.HelpSameAlbum),
             ELibraryHealthSection.Quality => _texts.Get(QualityFilter switch
             {
+                null => LibraryHealthTextKeys.HelpQualityAll,
                 EQualityIssueKind.Low => LibraryHealthTextKeys.HelpQualityLow,
                 EQualityIssueKind.Medium => LibraryHealthTextKeys.HelpQualityMedium,
                 _ => LibraryHealthTextKeys.HelpQualitySuspect

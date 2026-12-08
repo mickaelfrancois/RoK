@@ -3734,6 +3734,21 @@
   <data name="libraryHealthEmptyQualitySuspect" xml:space="preserve">
     <value>Жоден FLAC не має аномально низького бітрейту.</value>
   </data>
+  <data name="libraryHealthHelpQualityAll" xml:space="preserve">
+    <value>MP3 нижче 128 кбіт/с, MP3 на 128 кбіт/с і FLAC з аномально низьким бітрейтом. Натисніть на мітку, щоб залишити лише один тип, натисніть ще раз, щоб побачити всі.</value>
+  </data>
+  <data name="libraryHealthEmptyQualityAll" xml:space="preserve">
+    <value>Проблем з якістю не виявлено.</value>
+  </data>
+  <data name="libraryHealthQualityBadgeLow" xml:space="preserve">
+    <value>Низький бітрейт</value>
+  </data>
+  <data name="libraryHealthQualityBadgeMedium" xml:space="preserve">
+    <value>128 кбіт/с</value>
+  </data>
+  <data name="libraryHealthQualityBadgeSuspect" xml:space="preserve">
+    <value>Підозрілий FLAC</value>
+  </data>
   <data name="libraryHealthQualitySubtitle" xml:space="preserve">
     <value>{0} · треків: {1}/{2} · {3} кбіт/с</value>
   </data>

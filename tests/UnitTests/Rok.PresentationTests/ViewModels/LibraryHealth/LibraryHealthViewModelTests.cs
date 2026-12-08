@@ -1131,8 +1131,37 @@ public class LibraryHealthViewModelTests
         Assert.Equal(LibraryHealthTextKeys.PillQualityLow, viewModel.QualityPills[0].Label);
     }
 
-    [Fact(DisplayName = "quality_pill_switches_the_listed_albums")]
-    public async Task QualityPill_SwitchesTheListedAlbums()
+    [Fact(DisplayName = "quality_list_shows_every_kind_ordered_by_kind_by_default")]
+    public async Task QualityList_ShowsEveryKindOrderedByKindByDefault()
+    {
+        // Arrange
+        var report = Report(quality:
+        [
+            QualityAlbum(EQualityIssueKind.SuspectLossless, 1),
+            QualityAlbum(EQualityIssueKind.Low, 2),
+            QualityAlbum(EQualityIssueKind.Medium, 3),
+            QualityAlbum(EQualityIssueKind.Low, 1)
+        ]);
+
+        // Act
+        var viewModel = await AnalyzedAsync(report);
+        viewModel.Cards[1].SelectCommand.Execute(null);
+
+        // Assert
+        Assert.True(viewModel.ShowQuality);
+        Assert.Null(viewModel.QualityFilter);
+        Assert.Equal(
+            [(EQualityIssueKind.Low, 2L), (EQualityIssueKind.Low, 1L), (EQualityIssueKind.Medium, 3L), (EQualityIssueKind.SuspectLossless, 1L)],
+            viewModel.CurrentLowQualityAlbums.Select(album => (album.Kind, album.AlbumId!.Value)));
+        Assert.Equal(
+            [LibraryHealthTextKeys.QualityBadgeLow, LibraryHealthTextKeys.QualityBadgeLow, LibraryHealthTextKeys.QualityBadgeMedium, LibraryHealthTextKeys.QualityBadgeSuspect],
+            viewModel.CurrentLowQualityAlbums.Select(album => album.KindText));
+        Assert.Equal(LibraryHealthTextKeys.HelpQualityAll, viewModel.HelpText);
+        Assert.All(viewModel.QualityPills, pill => Assert.False(pill.IsSelected));
+    }
+
+    [Fact(DisplayName = "quality_pill_keeps_its_kind_only")]
+    public async Task QualityPill_KeepsItsKindOnly()
     {
         // Arrange
         var report = Report(quality:
@@ -1143,22 +1172,90 @@ public class LibraryHealthViewModelTests
         ]);
         var viewModel = await AnalyzedAsync(report);
         viewModel.Cards[1].SelectCommand.Execute(null);
-        var defaultAlbums = viewModel.CurrentLowQualityAlbums.Select(album => album.AlbumId).ToList();
-        var defaultHelp = viewModel.HelpText;
 
         // Act
         viewModel.QualityPills[2].SelectCommand.Execute(null);
 
         // Assert
-        Assert.True(viewModel.ShowQuality);
-        Assert.False(viewModel.ShowDuplicates);
-        Assert.Equal([1L], defaultAlbums.Select(id => id!.Value));
-        Assert.Equal(LibraryHealthTextKeys.HelpQualityLow, defaultHelp);
         Assert.Equal(EQualityIssueKind.SuspectLossless, viewModel.QualityFilter);
         Assert.Equal(3, Assert.Single(viewModel.CurrentLowQualityAlbums).AlbumId);
         Assert.Equal(LibraryHealthTextKeys.HelpQualitySuspect, viewModel.HelpText);
         Assert.True(viewModel.QualityPills[2].IsSelected);
         Assert.False(viewModel.QualityPills[0].IsSelected);
+    }
+
+    [Fact(DisplayName = "second_click_on_the_quality_pill_lists_every_kind_again")]
+    public async Task SecondClickOnTheQualityPill_ListsEveryKindAgain()
+    {
+        // Arrange
+        var report = Report(quality:
+        [
+            QualityAlbum(EQualityIssueKind.Low, 1),
+            QualityAlbum(EQualityIssueKind.Medium, 2),
+            QualityAlbum(EQualityIssueKind.SuspectLossless, 3)
+        ]);
+        var viewModel = await AnalyzedAsync(report);
+        viewModel.QualityPills[1].SelectCommand.Execute(null);
+
+        // Act
+        viewModel.QualityPills[1].SelectCommand.Execute(null);
+
+        // Assert
+        Assert.Null(viewModel.QualityFilter);
+        Assert.Equal([1L, 2L, 3L], viewModel.CurrentLowQualityAlbums.Select(album => album.AlbumId!.Value));
+        Assert.All(viewModel.QualityPills, pill => Assert.False(pill.IsSelected));
+    }
+
+    [Fact(DisplayName = "another_quality_pill_switches_the_kind_kept")]
+    public async Task AnotherQualityPill_SwitchesTheKindKept()
+    {
+        // Arrange
+        var report = Report(quality: [QualityAlbum(EQualityIssueKind.Low, 1), QualityAlbum(EQualityIssueKind.Medium, 2)]);
+        var viewModel = await AnalyzedAsync(report);
+        viewModel.QualityPills[0].SelectCommand.Execute(null);
+
+        // Act
+        viewModel.QualityPills[1].SelectCommand.Execute(null);
+
+        // Assert
+        Assert.Equal(EQualityIssueKind.Medium, viewModel.QualityFilter);
+        Assert.Equal(2, Assert.Single(viewModel.CurrentLowQualityAlbums).AlbumId);
+    }
+
+    [Fact(DisplayName = "search_spans_every_quality_kind_when_no_pill_is_chosen")]
+    public async Task Search_SpansEveryQualityKindWhenNoPillIsChosen()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString(LibraryHealthTextKeys.SearchCount)).Returns("{0} of {1}");
+        var report = Report(quality:
+        [
+            new LowQualityAlbum(EQualityIssueKind.Low, 1, "Lemonade", 7, "Beyoncé", false, 12, 12, 96, 96, []),
+            new LowQualityAlbum(EQualityIssueKind.SuspectLossless, 2, "Renaissance", 7, "Beyoncé", false, 16, 16, 150, 150, []),
+            QualityAlbum(EQualityIssueKind.Medium, 3)
+        ]);
+        var viewModel = await AnalyzedAsync(report);
+        viewModel.SelectedSection = ELibraryHealthSection.Quality;
+
+        // Act
+        viewModel.SearchText = "beyonce";
+
+        // Assert
+        Assert.Equal([1L, 2L], viewModel.CurrentLowQualityAlbums.Select(album => album.AlbumId!.Value));
+        Assert.Equal("2 of 3", viewModel.SearchCountText);
+    }
+
+    [Fact(DisplayName = "empty_quality_list_shows_the_empty_state_of_every_kind")]
+    public async Task EmptyQualityList_ShowsTheEmptyStateOfEveryKind()
+    {
+        // Arrange
+        var viewModel = await AnalyzedAsync(Report());
+
+        // Act
+        viewModel.SelectedSection = ELibraryHealthSection.Quality;
+
+        // Assert
+        Assert.True(viewModel.IsEmpty);
+        Assert.Equal(LibraryHealthTextKeys.EmptyQualityAll, viewModel.EmptyText);
     }
 
     [Fact(DisplayName = "empty_quality_pill_shows_its_empty_state")]
@@ -1224,6 +1321,25 @@ public class LibraryHealthViewModelTests
         Assert.Equal(LibraryHealthTextKeys.NoAlbum, album.Title);
         _actions.Verify(a => a.OpenArtist(3), Times.Once);
         _actions.Verify(a => a.OpenAlbum(It.IsAny<long>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "restored_state_brings_back_the_list_of_every_quality_kind")]
+    public async Task RestoreState_BringsBackTheListOfEveryQualityKind()
+    {
+        // Arrange
+        var report = Report(quality: [QualityAlbum(EQualityIssueKind.Low, 1), QualityAlbum(EQualityIssueKind.Medium, 2)]);
+        var source = await AnalyzedAsync(report);
+        var restored = await AnalyzedAsync(report);
+        restored.QualityPills[1].SelectCommand.Execute(null);
+        var state = source.CaptureState();
+
+        // Act
+        restored.RestoreState(state);
+
+        // Assert
+        Assert.Null(state.QualityFilter);
+        Assert.Null(restored.QualityFilter);
+        Assert.Equal(2, restored.CurrentLowQualityAlbums.Count);
     }
 
     [Fact(DisplayName = "restored_state_brings_back_the_quality_pill")]
