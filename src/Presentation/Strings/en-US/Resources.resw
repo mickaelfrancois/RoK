@@ -4153,6 +4153,9 @@
   <data name="Recap_NoReturning.Text" xml:space="preserve">
     <value>No returning artist yet: it needs at least two earlier years.</value>
   </data>
+  <data name="Recap_LoyaltyUnavailable.Text" xml:space="preserve">
+    <value>Your faithful and returning artists will appear here next year, once this year is part of your history.</value>
+  </data>
   <data name="Recap_SectionDecades.Text" xml:space="preserve">
     <value>Decades</value>
   </data>

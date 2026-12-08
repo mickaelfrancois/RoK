@@ -4076,6 +4076,9 @@
   <data name="Recap_NoReturning.Text" xml:space="preserve">
     <value>Поки немає виконавців, що повернулися: потрібно щонайменше два попередні роки.</value>
   </data>
+  <data name="Recap_LoyaltyUnavailable.Text" xml:space="preserve">
+    <value>Ваші вірні виконавці та ті, що повернулися, з'являться тут наступного року, коли цей рік стане частиною вашої історії.</value>
+  </data>
   <data name="Recap_SectionDecades.Text" xml:space="preserve">
     <value>Десятиліття</value>
   </data>

@@ -44,7 +44,7 @@ public static class YearRecapBuilder
             ArtistRace = BuildArtistRace(counted, topArtists),
             CalendarDays = BuildCalendarDays(counted),
             Rhythms = BuildRhythms(counted),
-            Discoveries = BuildDiscoveries(source, counted, year),
+            Discoveries = BuildDiscoveries(source, counted, year, periodStart),
             Loyalty = BuildLoyalty(source, counted, year),
             Decades = BuildDecades(counted),
             Profile = BuildProfile(all, isFinal, periodStart, periodEnd),
@@ -182,9 +182,9 @@ public static class YearRecapBuilder
             PlayedAtLocal = e.Sample.PlayedAtLocal
         };
 
-    private static RecapDiscoveriesDto BuildDiscoveries(YearRecapSource source, List<RecapListeningEvent> counted, int year)
+    private static RecapDiscoveriesDto BuildDiscoveries(YearRecapSource source, List<RecapListeningEvent> counted, int year, DateTime periodStart)
     {
-        if (source.PreviousSnapshot is null)
+        if (source.PreviousSnapshot is null && !HasHistoryBefore(source, periodStart))
         {
             return new RecapDiscoveriesDto { AddedTracks = source.AddedTracks, AddedAlbums = source.AddedAlbums };
         }
@@ -202,6 +202,10 @@ public static class YearRecapBuilder
             NewAlbumCount = newAlbumEvents.Select(e => e.Sample.AlbumId).Distinct().Count()
         };
     }
+
+    private static bool HasHistoryBefore(YearRecapSource source, DateTime periodStart)
+        => source.FirstListenByArtist.Values.Any(first => first < periodStart)
+            || source.FirstListenByAlbum.Values.Any(first => first < periodStart);
 
     private static bool IsFirstListenInYear(IReadOnlyDictionary<long, DateTime> firstListens, long? id, int year)
         => id.HasValue && firstListens.TryGetValue(id.Value, out DateTime first) && first.Year == year;
