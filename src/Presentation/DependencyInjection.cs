@@ -252,6 +252,7 @@ public static class DependencyInjection
         services.AddSingleton<InsightsViewModel>();
         services.AddTransient<YearRecapViewModel>();
         services.AddSingleton<RecapBannerViewModel>();
+        services.AddSingleton<RecapNavBadgeViewModel>();
 
         // Shared message handlers
         services.AddSingleton<LibraryRefreshMessageHandler>();

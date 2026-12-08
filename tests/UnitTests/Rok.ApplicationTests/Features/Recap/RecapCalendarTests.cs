@@ -41,6 +41,18 @@ public class RecapCalendarTests
         Assert.Null(window);
     }
 
+    [Theory(DisplayName = "highlight_window_key_separates_the_preview_from_the_final_recap")]
+    [InlineData(2026, false, "2026-preview")]
+    [InlineData(2026, true, "2026-final")]
+    public void HighlightWindowKey_SeparatesPreviewAndFinal(int year, bool isFinal, string expected)
+    {
+        // Act
+        string key = new RecapHighlightWindow(year, isFinal).Key;
+
+        // Assert
+        Assert.Equal(expected, key);
+    }
+
     [Fact(DisplayName = "preview_is_not_available_on_30_november_local")]
     public void IsPreviewAvailable_30November_False()
     {

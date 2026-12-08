@@ -12,6 +12,7 @@ using Rok.Services.Accessibility;
 using Rok.Services.Diagnostics;
 using Rok.ViewModels.Main;
 using Rok.ViewModels.Player;
+using Rok.ViewModels.Recap;
 using Windows.Graphics;
 using Windows.System;
 using Windows.UI.Core;
@@ -26,6 +27,7 @@ public sealed partial class MainWindow : Window, IReviewPromptView
     private readonly IMessenger _messenger;
     private readonly ICrashBreadcrumbs _breadcrumbs;
     private readonly List<IDisposable> _subscriptions = new();
+    private readonly RecapNavBadgeViewModel _recapBadge;
 
     private PointInt32? _compactModeAppPosition;
     private PointInt32? _normalModeAppPosition;
@@ -69,7 +71,7 @@ public sealed partial class MainWindow : Window, IReviewPromptView
 
 
 
-    public MainWindow(NavigationService navigationService, ITelemetryClient telemetryClient, ResourceLoader resourceLoader, IAppDbContext dbContext, IAppOptions appOptions, IReviewPromptService reviewPromptService, IMessenger messenger, ICrashBreadcrumbs breadcrumbs)
+    public MainWindow(NavigationService navigationService, ITelemetryClient telemetryClient, ResourceLoader resourceLoader, IAppDbContext dbContext, IAppOptions appOptions, IReviewPromptService reviewPromptService, IMessenger messenger, ICrashBreadcrumbs breadcrumbs, RecapNavBadgeViewModel recapBadge)
     {
         _navigationService = Guard.NotNull(navigationService);
         _telemetryClient = Guard.NotNull(telemetryClient);
@@ -79,6 +81,7 @@ public sealed partial class MainWindow : Window, IReviewPromptView
         _reviewPromptService = Guard.NotNull(reviewPromptService);
         _messenger = Guard.NotNull(messenger);
         _breadcrumbs = Guard.NotNull(breadcrumbs);
+        _recapBadge = Guard.NotNull(recapBadge);
 
         this.InitializeComponent();
 
@@ -97,6 +100,9 @@ public sealed partial class MainWindow : Window, IReviewPromptView
         _subscriptions.Add(_messenger.Subscribe<LibraryRefreshMessage>((message) => LibraryRefreshHandle(message)));
         _subscriptions.Add(_messenger.Subscribe<SearchNoResultMessage>(async (message) => await SearchNoResultHandleAsync()));
         _subscriptions.Add(_messenger.Subscribe<CompactModeMessage>((message) => ToggleCompactMode()));
+
+        _recapBadge.PropertyChanged += RecapBadge_PropertyChanged;
+        _subscriptions.Add(_messenger.Subscribe<YearRecapViewedMessage>((message) => _dispatcherQueue.TryEnqueue(async () => await _recapBadge.MarkSeenAsync(message.Year, message.IsFinal))));
 
         _navigationService.MainFrame = ContentFrame;
         ContentFrame.Navigated += ContentFrame_Navigated;
@@ -171,6 +177,22 @@ public sealed partial class MainWindow : Window, IReviewPromptView
         }
 
         AttachGlobalShortcuts();
+        _ = _recapBadge.RefreshAsync();
+    }
+
+
+    private void RecapBadge_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(RecapNavBadgeViewModel.IsVisible))
+            return;
+
+        if (!_dispatcherQueue.HasThreadAccess)
+        {
+            _dispatcherQueue.TryEnqueue(() => insightsBadge.Visibility = _recapBadge.IsVisible ? Visibility.Visible : Visibility.Collapsed);
+            return;
+        }
+
+        insightsBadge.Visibility = _recapBadge.IsVisible ? Visibility.Visible : Visibility.Collapsed;
     }
 
 

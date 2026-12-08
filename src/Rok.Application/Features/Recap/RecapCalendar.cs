@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Rok.Application.Features.Recap;
 
 /// <summary>
@@ -6,7 +8,11 @@ namespace Rok.Application.Features.Recap;
 public sealed record RecapPeriod(DateTime StartLocal, DateTime EndLocal, DateTime StartUtc, DateTime EndUtc, bool IsFinal);
 
 /// <summary>The recap put forward by the application: the December preview of the running year or the final recap of the previous year in January.</summary>
-public sealed record RecapHighlightWindow(int Year, bool IsFinal);
+public sealed record RecapHighlightWindow(int Year, bool IsFinal)
+{
+    /// <summary>Stable key of the window, for example "2026-preview" or "2026-final": the preview and the final recap of a year are two distinct news.</summary>
+    public string Key => string.Create(CultureInfo.InvariantCulture, $"{Year}-{(IsFinal ? "final" : "preview")}");
+}
 
 /// <summary>
 /// Pure date rules of the yearly recap. Every calendar computation uses the time zone given by the caller.

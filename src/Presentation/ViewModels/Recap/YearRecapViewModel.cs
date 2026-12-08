@@ -187,6 +187,8 @@ public partial class YearRecapViewModel(
 
         HasData = true;
         IsLoading = false;
+
+        messenger.Send(new YearRecapViewedMessage(result.Value.Year, result.Value.IsFinal));
     }
 
     private bool CanCreateTopPlaylist() => HasTopTracks && !IsCreatingPlaylist;

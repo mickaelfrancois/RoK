@@ -40,7 +40,7 @@ public partial class RecapBannerViewModel(
 
         int year = window.Year;
         bool isFinal = window.IsFinal;
-        string key = BuildKey(year, isFinal);
+        string key = window.Key;
 
         if (string.Equals(appOptions.RecapBannerDismissedKey, key, StringComparison.Ordinal))
             return;
@@ -82,7 +82,4 @@ public partial class RecapBannerViewModel(
             logger.LogWarning(ex, "Unable to save the closed recap banner.");
         }
     }
-
-    private static string BuildKey(int year, bool isFinal)
-        => string.Create(CultureInfo.InvariantCulture, $"{year}-{(isFinal ? "final" : "preview")}");
 }
