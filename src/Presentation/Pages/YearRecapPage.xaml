@@ -402,107 +402,131 @@
                     </Border>
                 </StackPanel>
 
-                <!-- Rhythms -->
-                <StackPanel Spacing="8">
-                    <TextBlock x:Uid="Recap_SectionRhythms" Style="{StaticResource InsightTitleTextBlockStyle}" />
-                    <Border Style="{StaticResource RecapCardStyle}">
-                        <StackPanel Spacing="16">
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rhythms, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="8" />
-                                </ItemsRepeater.Layout>
-                            </ItemsRepeater>
-                            <TextBlock x:Uid="Recap_Seasons" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Seasons, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="8" />
-                                </ItemsRepeater.Layout>
-                            </ItemsRepeater>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- Discoveries -->
-                <StackPanel Spacing="8">
-                    <TextBlock x:Uid="Recap_SectionDiscoveries" Style="{StaticResource InsightTitleTextBlockStyle}" />
-                    <Border Style="{StaticResource RecapCardStyle}">
-                        <StackPanel Spacing="16">
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.LibraryAdditions, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="8" />
-                                </ItemsRepeater.Layout>
-                            </ItemsRepeater>
-                            <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.ShowDiscoveries, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                <StackPanel Spacing="8">
-                                    <TextBlock Text="{x:Bind ViewModel.NewArtistsHeader, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.NewArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Orientation="Vertical" Spacing="6" />
-                                        </ItemsRepeater.Layout>
-                                    </ItemsRepeater>
-                                </StackPanel>
-                                <StackPanel Spacing="8">
-                                    <TextBlock Text="{x:Bind ViewModel.NewAlbumsHeader, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.NewAlbums, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
-                                        <ItemsRepeater.Layout>
-                                            <StackLayout Orientation="Vertical" Spacing="6" />
-                                        </ItemsRepeater.Layout>
-                                    </ItemsRepeater>
+                <!-- Rhythms, discoveries, decades and loyalty -->
+                <Grid ColumnSpacing="12" RowSpacing="24">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Grid.Column="0" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" x:Uid="Recap_SectionRhythms" Style="{StaticResource InsightTitleTextBlockStyle}" />
+                        <Border Grid.Row="1" Style="{StaticResource RecapCardStyle}">
+                            <StackPanel Spacing="16">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rhythms, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Vertical" Spacing="8" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                                <TextBlock x:Uid="Recap_Seasons" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.Seasons, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Vertical" Spacing="8" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                    <Grid Grid.Row="0" Grid.Column="1" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" x:Uid="Recap_SectionDiscoveries" Style="{StaticResource InsightTitleTextBlockStyle}" />
+                        <Border Grid.Row="1" Style="{StaticResource RecapCardStyle}">
+                            <StackPanel Spacing="16">
+                                <ItemsRepeater ItemsSource="{x:Bind ViewModel.LibraryAdditions, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                                    <ItemsRepeater.Layout>
+                                        <StackLayout Orientation="Vertical" Spacing="8" />
+                                    </ItemsRepeater.Layout>
+                                </ItemsRepeater>
+                                <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.ShowDiscoveries, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{x:Bind ViewModel.NewArtistsHeader, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.NewArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                                            <ItemsRepeater.Layout>
+                                                <StackLayout Orientation="Vertical" Spacing="6" />
+                                            </ItemsRepeater.Layout>
+                                        </ItemsRepeater>
+                                    </StackPanel>
+                                    <StackPanel Spacing="8">
+                                        <TextBlock Text="{x:Bind ViewModel.NewAlbumsHeader, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.NewAlbums, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                                            <ItemsRepeater.Layout>
+                                                <StackLayout Orientation="Vertical" Spacing="6" />
+                                            </ItemsRepeater.Layout>
+                                        </ItemsRepeater>
+                                    </StackPanel>
                                 </StackPanel>
                             </StackPanel>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- Faithful and returning -->
-                <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.ShowLoyalty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <TextBlock x:Uid="Recap_SectionLoyalty" Style="{StaticResource InsightTitleTextBlockStyle}" />
-                    <Border Style="{StaticResource RecapCardStyle}">
-                        <StackPanel Spacing="16">
-                            <TextBlock x:Uid="Recap_Faithful" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.FaithfulArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                        </Border>
+                    </Grid>
+                    <Grid Grid.Row="1" Grid.Column="0" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" x:Uid="Recap_SectionDecades" Style="{StaticResource InsightTitleTextBlockStyle}" />
+                        <Border Grid.Row="1" Style="{StaticResource RecapCardStyle}">
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Decades, Mode=OneWay}">
                                 <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="6" />
+                                    <StackLayout Orientation="Vertical" Spacing="12" />
                                 </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="recap:RecapDecadeViewModel">
+                                        <StackPanel Spacing="4">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Grid.Column="0" Text="{x:Bind Label}" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind PercentText}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}" />
+                                            </Grid>
+                                            <ProgressBar Value="{x:Bind Percent}" Maximum="100" Height="6" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
                             </ItemsRepeater>
-                            <TextBlock x:Uid="Recap_Returning" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.ReturningArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
-                                <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="6" />
-                                </ItemsRepeater.Layout>
-                            </ItemsRepeater>
-                            <TextBlock x:Uid="Recap_NoReturning" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                       Visibility="{x:Bind ViewModel.HasNoReturningArtists, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-
-                <!-- Decades -->
-                <StackPanel Spacing="8">
-                    <TextBlock x:Uid="Recap_SectionDecades" Style="{StaticResource InsightTitleTextBlockStyle}" />
-                    <Border Style="{StaticResource RecapCardStyle}">
-                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Decades, Mode=OneWay}">
-                            <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Vertical" Spacing="12" />
-                            </ItemsRepeater.Layout>
-                            <ItemsRepeater.ItemTemplate>
-                                <DataTemplate x:DataType="recap:RecapDecadeViewModel">
-                                    <StackPanel Spacing="4">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <TextBlock Grid.Column="0" Text="{x:Bind Label}" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                            <TextBlock Grid.Column="1" Text="{x:Bind PercentText}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}" />
-                                        </Grid>
-                                        <ProgressBar Value="{x:Bind Percent}" Maximum="100" Height="6" />
-                                    </StackPanel>
-                                </DataTemplate>
-                            </ItemsRepeater.ItemTemplate>
-                        </ItemsRepeater>
-                    </Border>
-                </StackPanel>
+                        </Border>
+                    </Grid>
+                    <Grid Grid.Row="1" Grid.Column="1" RowSpacing="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" x:Uid="Recap_SectionLoyalty" Style="{StaticResource InsightTitleTextBlockStyle}" />
+                        <Border Grid.Row="1" Style="{StaticResource RecapCardStyle}">
+                            <Grid>
+                                <TextBlock x:Uid="Recap_LoyaltyUnavailable" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
+                                           Visibility="{x:Bind ViewModel.ShowLoyalty, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" />
+                                <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.ShowLoyalty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <TextBlock x:Uid="Recap_Faithful" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.FaithfulArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Orientation="Vertical" Spacing="6" />
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                    <TextBlock x:Uid="Recap_Returning" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                    <ItemsRepeater ItemsSource="{x:Bind ViewModel.ReturningArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
+                                        <ItemsRepeater.Layout>
+                                            <StackLayout Orientation="Vertical" Spacing="6" />
+                                        </ItemsRepeater.Layout>
+                                    </ItemsRepeater>
+                                    <TextBlock x:Uid="Recap_NoReturning" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               Visibility="{x:Bind ViewModel.HasNoReturningArtists, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Grid>
 
                 <!-- Profile -->
                 <StackPanel Spacing="8">

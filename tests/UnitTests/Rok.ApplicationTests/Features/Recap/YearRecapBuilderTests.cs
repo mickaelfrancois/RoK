@@ -334,6 +334,28 @@ public class YearRecapBuilderTests
         Assert.Equal(3, recap.Discoveries.AddedAlbums);
     }
 
+    [Fact(DisplayName = "build_discoveries_without_previous_snapshot_use_the_listening_history_before_the_year")]
+    public void Build_Discoveries_WithoutPreviousSnapshot_UsesEarlierHistory()
+    {
+        // Arrange
+        YearRecapSource source = Source(
+            [
+                Event(1, new DateTime(2026, 4, 1, 10, 0, 0), artistId: 1, albumId: 1),
+                Event(2, new DateTime(2026, 4, 2, 10, 0, 0), artistId: 2, albumId: 2)
+            ],
+            firstByArtist: new Dictionary<long, DateTime> { [1] = new DateTime(2019, 6, 1), [2] = new DateTime(2026, 4, 2, 10, 0, 0) },
+            firstByAlbum: new Dictionary<long, DateTime> { [1] = new DateTime(2019, 6, 1), [2] = new DateTime(2026, 4, 2, 10, 0, 0) });
+
+        // Act
+        YearRecapDto recap = Build(source);
+
+        // Assert
+        Assert.Equal([2L], recap.Discoveries.NewArtists!.Select(a => a.Id));
+        Assert.Equal([2L], recap.Discoveries.NewAlbums!.Select(a => a.Id));
+        Assert.Equal(1, recap.Discoveries.NewAlbumCount);
+        Assert.Null(recap.Loyalty);
+    }
+
     [Fact(DisplayName = "build_loyalty_lists_faithful_and_returning_artists_from_snapshots")]
     public void Build_Loyalty_FaithfulAndReturning()
     {
