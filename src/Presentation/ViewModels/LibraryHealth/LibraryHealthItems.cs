@@ -138,6 +138,12 @@ public sealed class LowQualityAlbumItem
     public LowQualityAlbumItem(LowQualityAlbum album, LibraryHealthTexts texts, ILibraryHealthActions actions, Func<Task> onDeleted, bool replaceEnabled = false)
     {
         Kind = album.Kind;
+        KindText = texts.Get(album.Kind switch
+        {
+            EQualityIssueKind.Low => LibraryHealthTextKeys.QualityBadgeLow,
+            EQualityIssueKind.Medium => LibraryHealthTextKeys.QualityBadgeMedium,
+            _ => LibraryHealthTextKeys.QualityBadgeSuspect
+        });
         AlbumId = album.AlbumId;
         _artistName = album.ArtistName;
         Title = string.IsNullOrWhiteSpace(album.AlbumName) ? texts.Get(LibraryHealthTextKeys.NoAlbum) : album.AlbumName;
@@ -275,6 +281,9 @@ public sealed class LowQualityAlbumItem
     }
 
     public EQualityIssueKind Kind { get; }
+
+    /// <summary>Gets the short label of the kind, shown as a badge since the list mixes every kind.</summary>
+    public string KindText { get; }
 
     public long? AlbumId { get; }
 
