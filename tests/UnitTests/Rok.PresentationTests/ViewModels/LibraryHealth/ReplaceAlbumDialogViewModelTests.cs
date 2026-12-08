@@ -216,7 +216,7 @@ public class ReplaceAlbumDialogViewModelTests
     public async Task ImportAsync_PassesPlanKeyForcedPairingsAndName()
     {
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
-        var rips = new[] { RipOf("Intro", 1, 100, album: "Album (Remaster)") };
+        var rips = new[] { RipOf("Intro", 1, 100, album: "Album Remaster") };
         SetupPreview(album, rips);
         _actions
             .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
@@ -243,12 +243,12 @@ public class ReplaceAlbumDialogViewModelTests
                 new AlbumReplacementPreviewResult(Preview(album, rips, forced) with { Cover = cover }, null, null));
     }
 
-    [Theory(DisplayName = "cover_choice_is_checked_at_first_only_when_the_rip_cover_file_is_lighter")]
-    [InlineData(1_048_576, true, "1200×1200, 512 KB|2000×2000, libraryHealthSizeMb")]
-    [InlineData(262_144, false, "1200×1200, 512 KB|2000×2000, 256 KB")]
-    [InlineData(47_315, false, "1200×1200, 512 KB|2000×2000, 46 KB")]
-    [InlineData(0, true, "1200×1200, 512 KB|replaceAlbumCoverNone")]
-    public async Task LoadAsync_RipCover_ChecksTheCopyWhenLighter(long currentBytes, bool expected, string expectedText)
+    [Theory(DisplayName = "cover_choice_is_checked_at_first_whatever_the_cover_sizes")]
+    [InlineData(1_048_576, "1200×1200, 512 KB|2000×2000, libraryHealthSizeMb")]
+    [InlineData(262_144, "1200×1200, 512 KB|2000×2000, 256 KB")]
+    [InlineData(47_315, "1200×1200, 512 KB|2000×2000, 46 KB")]
+    [InlineData(0, "1200×1200, 512 KB|replaceAlbumCoverNone")]
+    public async Task LoadAsync_RipCover_ChecksTheCopy(long currentBytes, string expectedText)
     {
         // Arrange
         _resources.Setup(r => r.GetString("replaceAlbumCoverSizes")).Returns("{0}|{1}");
@@ -263,7 +263,7 @@ public class ReplaceAlbumDialogViewModelTests
 
         // Assert
         Assert.True(viewModel.HasCoverChoice);
-        Assert.Equal(expected, viewModel.CopyCover);
+        Assert.True(viewModel.CopyCover);
         Assert.Equal(expectedText, viewModel.CoverText);
     }
 
@@ -331,9 +331,9 @@ public class ReplaceAlbumDialogViewModelTests
     public async Task KeepCurrentName_RipNameTaken_LiftsTheNameBlocker()
     {
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
-        var rips = new[] { RipOf("Intro", 1, 100, album: "Album (Remaster)") };
+        var rips = new[] { RipOf("Intro", 1, 100, album: "Album Remaster") };
         var preview = Preview(album, rips);
-        var blocked = preview with { Plan = preview.Plan with { Blockers = [new ReplaceBlocker(EReplaceBlocker.AlbumNameTaken, "Album (Remaster)")] } };
+        var blocked = preview with { Plan = preview.Plan with { Blockers = [new ReplaceBlocker(EReplaceBlocker.AlbumNameTaken, "Album Remaster")] } };
         _actions
             .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>()))
             .ReturnsAsync(new AlbumReplacementPreviewResult(blocked, null, null));

@@ -35,15 +35,19 @@ public class ReplaceAlbumPlannerTests
         Assert.Equal(expected, normalized);
     }
 
-    [Theory(DisplayName = "clean_title_drops_ripper_markers_only")]
+    [Theory(DisplayName = "clean_title_drops_every_bracketed_part_after_the_text")]
     [InlineData("Shades of Grey (Live)", "Shades of Grey")]
-    [InlineData("Victory (Reprise) [Live]", "Victory (Reprise)")]
+    [InlineData("Victory (Reprise) [Live]", "Victory")]
     [InlineData("Resist [Explicit]", "Resist")]
-    [InlineData("New World Disorder [feat. Sticky Fingaz] [Explicit]", "New World Disorder [feat. Sticky Fingaz]")]
-    [InlineData("6 In Tha Morning - 2020 [Bonus Track] (Unreleased Demo)", "6 In Tha Morning - 2020 (Unreleased Demo)")]
+    [InlineData("New World Disorder [feat. Sticky Fingaz] [Explicit]", "New World Disorder")]
+    [InlineData("6 In Tha Morning - 2020 [Bonus Track] (Unreleased Demo)", "6 In Tha Morning - 2020")]
     [InlineData("Live Wire", "Live Wire")]
-    [InlineData("Alive (Remastered)", "Alive (Remastered)")]
-    public void CleanTitle_DropsMarkersOnly(string title, string expected)
+    [InlineData("Alive (Remastered)", "Alive")]
+    [InlineData("Enter Sandman (Remastered 2021)", "Enter Sandman")]
+    [InlineData("Song (Live (2009))", "Song")]
+    [InlineData("(Anesthesia) Pulling Teeth (Remastered)", "(Anesthesia) Pulling Teeth")]
+    [InlineData("[Explicit]", "[Explicit]")]
+    public void CleanTitle_DropsBracketedParts(string title, string expected)
     {
         // Act
         string cleaned = TitleMatcher.CleanTitle(title);
@@ -225,7 +229,7 @@ public class ReplaceAlbumPlannerTests
 
     [Theory(DisplayName = "album_key_change_is_detected_beyond_letter_case")]
     [InlineData("Sword's Song", false)]
-    [InlineData("Album (Deluxe)", true)]
+    [InlineData("Other Album", true)]
     public void Plan_AlbumKeyChange(string ripAlbum, bool expected)
     {
         // Arrange
@@ -244,7 +248,7 @@ public class ReplaceAlbumPlannerTests
     public void WithAlbumName_Library_NoKeyChange()
     {
         // Arrange
-        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: "Album (Deluxe)")];
+        RipFile[] rips = [Rip("01 - A.mp3", "A", 1, 100, album: "Other (Deluxe)")];
         ReplaceAlbumPlan plan = Plan(rips, Album(Track(1, "01 - a.mp3", "A", 1, 100)));
 
         // Act
@@ -253,14 +257,15 @@ public class ReplaceAlbumPlannerTests
         // Assert
         Assert.True(plan.AlbumNameDiffers);
         Assert.Equal("album", chosen.NewAlbumName);
-        Assert.Equal("Album (Deluxe)", chosen.RipAlbumName);
+        Assert.Equal("Other", chosen.RipAlbumName);
         Assert.False(chosen.AlbumKeyChanges);
     }
 
-    [Theory(DisplayName = "rip_album_name_drops_ripper_markers")]
+    [Theory(DisplayName = "rip_album_name_drops_bracketed_parts")]
     [InlineData("Gravity [Explicit]", "Gravity")]
     [InlineData("Gravity (Clean)", "Gravity")]
-    [InlineData("[Explicit]", "album")]
+    [InlineData("Kill 'Em All (Remastered)", "Kill 'Em All")]
+    [InlineData("Stranger than Fiction (Deluxe Edition) [Remastered]", "Stranger than Fiction")]
     public void Plan_RipAlbumName_DropsMarkers(string ripAlbum, string expected)
     {
         // Arrange

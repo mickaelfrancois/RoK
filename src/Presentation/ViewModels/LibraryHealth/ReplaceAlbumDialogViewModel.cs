@@ -230,7 +230,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     [ObservableProperty]
     public partial bool HasCoverChoice { get; set; }
 
-    /// <summary>Gets or sets whether the rip cover replaces the album cover; checked at first when the rip cover file is lighter.</summary>
+    /// <summary>Gets or sets whether the rip cover replaces the album cover; checked at first.</summary>
     [ObservableProperty]
     public partial bool CopyCover { get; set; }
 
@@ -481,7 +481,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         CoverText = _texts.Format(ReplaceAlbumTextKeys.CoverSizes, Size(cover.Rip), current);
 
         if (!_coverShown)
-            CopyCover = cover.RipIsLighter;
+            CopyCover = true;
 
         _coverShown = true;
     }
