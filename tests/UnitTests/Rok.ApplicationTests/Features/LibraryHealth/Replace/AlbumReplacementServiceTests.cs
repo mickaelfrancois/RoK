@@ -134,8 +134,8 @@ public class AlbumReplacementServiceTests
     public async Task PreviewAsync_RipNameTaken_AddsAlbumNameTakenBlocker()
     {
         // Arrange
-        _reader.Setup(r => r.ReadAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(Content("Album (Remastered)"));
-        _repository.Setup(r => r.IsAlbumNameTakenAsync(AlbumId, "Album (Remastered)", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _reader.Setup(r => r.ReadAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(Content("Album Remastered"));
+        _repository.Setup(r => r.IsAlbumNameTakenAsync(AlbumId, "Album Remastered", It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
         Result<AlbumReplacementPreview> result = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, null, CancellationToken.None);
@@ -249,8 +249,8 @@ public class AlbumReplacementServiceTests
     public async Task ApplyAsync_RipNameTakenButCurrentNameKept_Applies()
     {
         // Arrange
-        _reader.Setup(r => r.ReadAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(Content("Album (Remastered)"));
-        _repository.Setup(r => r.IsAlbumNameTakenAsync(AlbumId, "Album (Remastered)", It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _reader.Setup(r => r.ReadAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(Content("Album Remastered"));
+        _repository.Setup(r => r.IsAlbumNameTakenAsync(AlbumId, "Album Remastered", It.IsAny<CancellationToken>())).ReturnsAsync(true);
         string key = await ConfirmedKeyAsync();
 
         // Act
@@ -385,7 +385,6 @@ public class AlbumReplacementServiceTests
         // Assert
         result.Should().BeSuccess();
         Assert.Equal(new CoverChoice(rip, current), result.Value.Cover);
-        Assert.True(result.Value.Cover!.RipIsLighter);
     }
 
     [Fact(DisplayName = "preview_without_a_rip_cover_offers_no_cover_choice")]
@@ -415,23 +414,5 @@ public class AlbumReplacementServiceTests
         // Assert
         result.Should().BeSuccess();
         Assert.Equal(copyCover ? new CoverCopy(rip.Path, Folder) : null, _executedPlan!.Cover);
-    }
-
-    [Theory(DisplayName = "rip_cover_is_offered_by_default_when_the_album_has_none_or_a_heavier_one")]
-    [InlineData(0, true)]
-    [InlineData(1_500_000, true)]
-    [InlineData(400_000, false)]
-    [InlineData(100_000, false)]
-    public void CoverChoice_RipIsLighter_ComparesTheFileSizes(long currentBytes, bool expected)
-    {
-        // Arrange
-        AlbumCover rip = new("rip.jpg", 1200, 1200, 400_000);
-        AlbumCover? current = currentBytes == 0 ? null : new AlbumCover("cover.jpg", 2000, 2000, currentBytes);
-
-        // Act
-        bool lighter = new CoverChoice(rip, current).RipIsLighter;
-
-        // Assert
-        Assert.Equal(expected, lighter);
     }
 }

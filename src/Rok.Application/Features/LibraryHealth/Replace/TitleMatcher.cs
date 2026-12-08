@@ -23,14 +23,24 @@ public static partial class TitleMatcher
     }
 
     /// <summary>
-    /// The title to write in the tag: the ripper markers "(Live)", "[Explicit]", "(Clean)", "[Bonus Track]" are dropped,
-    /// the rest of the title is kept as is.
+    /// The title to write in the tag: every part in brackets or parentheses that follows some text is dropped
+    /// ("(Remastered)", "[Explicit]", "(feat. X)"…). A part that opens the title, as in "(Anesthesia) Pulling Teeth", is kept.
     /// </summary>
     public static string CleanTitle(string title)
     {
-        string cleaned = MarkerRegex().Replace(title, string.Empty);
+        string cleaned = title;
+        string previous;
 
-        return SpacesRegex().Replace(cleaned, " ").Trim();
+        do
+        {
+            previous = cleaned;
+            cleaned = BracketedPartRegex().Replace(cleaned, string.Empty);
+        }
+        while (cleaned != previous);
+
+        cleaned = SpacesRegex().Replace(cleaned, " ").Trim();
+
+        return cleaned.Length == 0 ? title.Trim() : cleaned;
     }
 
     /// <summary>Like <see cref="NormalizeTitle"/>, but also drops every trailing bracketed part ("(Deluxe Edition)", "(Live in Europe)").</summary>
@@ -130,8 +140,8 @@ public static partial class TitleMatcher
     [GeneratedRegex(@"(\bno\.\s*|#\s*)(?=\d)", RegexOptions.IgnoreCase)]
     private static partial Regex NumberSignRegex();
 
-    [GeneratedRegex(@"\s*[\(\[]\s*(live|explicit|clean|bonus track)\s*[\)\]]", RegexOptions.IgnoreCase)]
-    private static partial Regex MarkerRegex();
+    [GeneratedRegex(@"(?<=\S[^\(\[]*?)\s*[\(\[][^\(\)\[\]]*[\)\]]")]
+    private static partial Regex BracketedPartRegex();
 
     [GeneratedRegex(@"\s{2,}")]
     private static partial Regex SpacesRegex();
