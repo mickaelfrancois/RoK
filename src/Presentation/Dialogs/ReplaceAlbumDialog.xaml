@@ -104,8 +104,8 @@
         <Grid ColumnSpacing="8" RowSpacing="2">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
-                <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -117,7 +117,7 @@
                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                        VerticalAlignment="Center" />
             <TextBlock Grid.Row="0"
-                       Grid.Column="1"
+                       Grid.Column="2"
                        Text="{x:Bind ViewModel.RipFolder, Mode=OneWay}"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        VerticalAlignment="Center"
@@ -125,7 +125,7 @@
                        IsTextSelectionEnabled="True"
                        ToolTipService.ToolTip="{x:Bind ViewModel.RipFolder, Mode=OneWay}" />
             <Button Grid.Row="0"
-                    Grid.Column="2"
+                    Grid.Column="1"
                     Padding="6,4"
                     Background="Transparent"
                     BorderThickness="0"
@@ -143,7 +143,7 @@
                        VerticalAlignment="Center"
                        Visibility="{x:Bind ViewModel.HasAlbumFolder, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
             <TextBlock Grid.Row="1"
-                       Grid.Column="1"
+                       Grid.Column="2"
                        Text="{x:Bind ViewModel.AlbumFolder, Mode=OneWay}"
                        Style="{StaticResource CaptionTextBlockStyle}"
                        VerticalAlignment="Center"
@@ -152,7 +152,7 @@
                        ToolTipService.ToolTip="{x:Bind ViewModel.AlbumFolder, Mode=OneWay}"
                        Visibility="{x:Bind ViewModel.HasAlbumFolder, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
             <Button Grid.Row="1"
-                    Grid.Column="2"
+                    Grid.Column="1"
                     Padding="6,4"
                     Background="Transparent"
                     BorderThickness="0"
