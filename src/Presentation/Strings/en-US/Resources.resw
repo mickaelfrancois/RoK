@@ -3955,6 +3955,18 @@
   <data name="replaceAlbumReasonLowerQuality" xml:space="preserve">
     <value>Lower bitrate than the current track</value>
   </data>
+  <data name="replaceAlbumStateRemoved" xml:space="preserve">
+    <value>Removed</value>
+  </data>
+  <data name="replaceAlbumChoiceRemove" xml:space="preserve">
+    <value>Remove the current track</value>
+  </data>
+  <data name="replaceAlbumWholeAlbum" xml:space="preserve">
+    <value>Take the rip as it is (tracks without a file in the rip are removed)</value>
+  </data>
+  <data name="replaceAlbumCheckRemoved" xml:space="preserve">
+    <value>Without a file in the rip (removed, files sent to the Recycle Bin): {0}</value>
+  </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
     <value>Keep the current track</value>
   </data>

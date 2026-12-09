@@ -12,10 +12,12 @@ namespace Rok.Application.Features.LibraryHealth.Requests;
 /// <param name="AlbumName">Album name the user chose, null to take the rip's name.</param>
 /// <param name="ConfirmedKey">Plan key shown to the user in the preview.</param>
 /// <param name="CopyCover">Whether the rip cover replaces the album cover.</param>
+/// <param name="ReplaceWholeAlbum">Whether the rip is taken as it is and the tracks without a ripped file are removed.</param>
 public sealed record ReplaceAlbumFromRipRequest(
     long AlbumId,
     string RipFolder,
     IReadOnlyDictionary<long, string?> ForcedPairings,
     string? AlbumName,
     string ConfirmedKey,
-    bool CopyCover = false) : IRequest<Result<AlbumReplacementOutcome>>;
+    bool CopyCover = false,
+    bool ReplaceWholeAlbum = false) : IRequest<Result<AlbumReplacementOutcome>>;

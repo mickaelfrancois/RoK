@@ -1,5 +1,6 @@
 using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Interfaces.Repositories;
+using Rok.Infrastructure.Repositories.Sql;
 using Rok.Shared.Extensions;
 
 namespace Rok.Infrastructure.Repositories;
@@ -86,6 +87,17 @@ public class AlbumReplacementRepository(IDbConnection connection, TimeProvider t
 
                 if (updated != 1)
                     throw new InvalidOperationException($"Track {replacement.Track.Id} not found.");
+            }
+
+            if (plan.RemovedTracks.Count > 0)
+            {
+                long[] removedIds = [.. plan.RemovedTracks.Select(t => t.Id)];
+                int deleted = await TrackDeletionSql.DeleteAsync(connection, removedIds, transaction, cancellationToken);
+
+                if (deleted != removedIds.Length)
+                    throw new InvalidOperationException($"{removedIds.Length - deleted} removed tracks of album {plan.Album?.Id} not found.");
+
+                await LibraryCounterSql.RecountAllAsync(connection, transaction, cancellationToken);
             }
 
             if (plan.Album is not null && !string.Equals(plan.Album.Name, plan.NewAlbumName, StringComparison.Ordinal))

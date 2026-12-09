@@ -32,6 +32,7 @@ internal static class ReplaceAlbumCommand
         string ripsRoot = args[1];
         bool apply = args.Contains("--apply");
         bool allowLower = args.Contains("--allow-lower");
+        bool whole = args.Contains("--whole");
         long? albumId = ReadAlbumId(args);
         string? albumNameChoice = ReadOption(args, "--album-name");
 
@@ -117,14 +118,18 @@ internal static class ReplaceAlbumCommand
 
             LibraryAlbum? full = candidates.Count == 1 ? await library.GetAlbumAsync(candidates[0].Id).ConfigureAwait(false) : null;
 
+            ReplacePlanOptions planOptions = new(allowLower) { ReplaceWholeAlbum = whole };
             ReplaceAlbumPlan plan = full is not null
-                ? ReplaceAlbumPlanner.Plan(ripFolder, rips, full, File.Exists, allowLower)
+                ? ReplaceAlbumPlanner.Plan(ripFolder, rips, full, File.Exists, planOptions)
                 : ReplaceAlbumPlanner.Unresolved(ripFolder, rips, candidates);
 
             if (unreadable.Count > 0)
                 plan = plan with { Blockers = [.. plan.Blockers, new ReplaceBlocker(EReplaceBlocker.UnreadableRipFiles, string.Join(", ", unreadable))] };
 
             PrintPlan(plan);
+
+            if (ReplaceAlbumPlanner.SuggestsWholeReplacement(plan, rips.Count))
+                Console.WriteLine("   HINT: the rip differs a lot from the library album; --whole takes it as it is\n");
 
             if (!plan.CanApply)
             {
@@ -280,6 +285,9 @@ internal static class ReplaceAlbumCommand
         foreach (LibraryTrack t in plan.KeptTracks.Where(t => plan.SkippedLowerQuality.All(s => s.Track.Id != t.Id)))
             Console.WriteLine($"   KEEP    {Path.GetFileName(t.MusicFile)} ({Kbps(t.Bitrate)}): no ripped file matches");
 
+        foreach (LibraryTrack t in plan.RemovedTracks)
+            Console.WriteLine($"   REMOVE  {Path.GetFileName(t.MusicFile)} ({Kbps(t.Bitrate)}): no ripped file matches, goes to the Recycle Bin");
+
         foreach (ReplaceBlocker blocker in plan.Blockers)
             Console.WriteLine($"   BLOCKED: {FormatBlocker(blocker)}");
 
@@ -305,7 +313,7 @@ internal static class ReplaceAlbumCommand
 
     private static void PrintUsage()
     {
-        Console.WriteLine("Usage: Rok.MetadataTool replace-album <database.sqlite> <rips folder> [--apply] [--allow-lower] [--album-id N] [--album-name library|rip]");
+        Console.WriteLine("Usage: Rok.MetadataTool replace-album <database.sqlite> <rips folder> [--apply] [--allow-lower] [--whole] [--album-id N] [--album-name library|rip]");
         Console.WriteLine();
         Console.WriteLine("  Replaces the files of library albums by a new rip. Each folder of audio files under");
         Console.WriteLine("  <rips folder> is one album. The rip is matched to the library album of the same artist");
@@ -322,6 +330,8 @@ internal static class ReplaceAlbumCommand
         Console.WriteLine("  Run a library scan in Rok afterwards.");
         Console.WriteLine();
         Console.WriteLine("  --allow-lower   Also replace a track when the new file has a lower bitrate.");
+        Console.WriteLine("  --whole         Take the rip as it is: every ripped file goes in, tracks are paired on their");
+        Console.WriteLine("                  title alone (listens and scores kept), the other library tracks are removed.");
         Console.WriteLine("  --album-id N    Library album to replace, when the rip folder matches none or several.");
         Console.WriteLine("  --album-name X  Album name to keep when the names differ: library or rip (no question asked).");
     }

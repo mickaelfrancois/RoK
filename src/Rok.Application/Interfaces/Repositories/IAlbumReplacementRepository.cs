@@ -15,7 +15,8 @@ public interface IAlbumReplacementRepository
     Task<bool> IsAlbumNameTakenAsync(long albumId, string name, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// In one transaction: points the replaced tracks at their new file and renames the album when its name changes.
+    /// In one transaction: points the replaced tracks at their new file, deletes the removed tracks and recounts the library counters,
+    /// and renames the album when its name changes.
     /// Rolled back, then rethrown, on failure. Never touches <c>tracks.fileDate</c>: the import must still read the new files.
     /// </summary>
     Task RecordAsync(ReplaceAlbumPlan plan, CancellationToken cancellationToken = default);

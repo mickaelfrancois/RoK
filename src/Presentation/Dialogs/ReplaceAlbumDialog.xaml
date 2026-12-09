@@ -175,6 +175,10 @@
                                Style="{StaticResource CaptionTextBlockStyle}"
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </StackPanel>
+                <CheckBox MinWidth="0"
+                          Content="{x:Bind ViewModel.WholeAlbumText}"
+                          IsChecked="{x:Bind ViewModel.ReplaceWholeAlbum, Mode=TwoWay}"
+                          IsEnabled="{x:Bind ViewModel.CanChangeMode, Mode=OneWay}" />
             </StackPanel>
         </Border>
 

@@ -223,6 +223,52 @@ public sealed class AlbumReplacementExecutorTests : IDisposable
         Assert.Equal(["broken.mp3"], content.Unreadable);
     }
 
+    [Fact(DisplayName = "apply_whole_album_should_recycle_the_removed_track_and_its_lyrics_and_free_its_name")]
+    public async Task ApplyAsync_WholeAlbum_ShouldRecycleTheRemovedTrack()
+    {
+        string oldFile = CreateAudio(Path.Combine(_libraryFolder, "old.flac"), AudioFixtureFormat.Flac, "Old title", "Library Artist", GenreName, "Old album");
+        string removedFile = CreateAudio(Path.Combine(_libraryFolder, "01 - Song.flac"), AudioFixtureFormat.Flac, "Extra", "Library Artist", GenreName, "Old album");
+        string removedLyrics = Path.Combine(_libraryFolder, "01 - Song.lrc");
+        await File.WriteAllTextAsync(removedLyrics, "removed lyrics");
+        CreateAudio(Path.Combine(_ripFolder, "rip.flac"), AudioFixtureFormat.Flac, "Song", "Rip Artist", "Rock", "Rip album");
+        ReplaceAlbumPlan plan = WithRemoved(await BuildPlanAsync(oldFile), removedFile);
+
+        ReplaceAlbumResult result = await _runner.ApplyAsync(plan);
+
+        Assert.True(result.Applied);
+        Assert.Empty(result.Warnings);
+        Assert.Equal(removedFile, plan.Replacements[0].Destination);
+        _recycleBin.Verify(r => r.SendToRecycleBinAsync(removedFile + ".rokold", It.IsAny<CancellationToken>()), Times.Once);
+        _recycleBin.Verify(r => r.SendToRecycleBinAsync(removedLyrics, It.IsAny<CancellationToken>()), Times.Once);
+
+        using TagLib.File placed = TagLib.File.Create(removedFile);
+        Assert.Equal("Song", placed.Tag.Title);
+    }
+
+    [Fact(DisplayName = "apply_whole_album_should_restore_the_removed_track_when_the_database_record_fails")]
+    public async Task ApplyAsync_WholeAlbum_ShouldRestoreTheRemovedTrack_WhenTheDatabaseRecordFails()
+    {
+        string oldFile = CreateAudio(Path.Combine(_libraryFolder, "old.flac"), AudioFixtureFormat.Flac, "Old title", "Library Artist", GenreName, "Old album");
+        string removedFile = CreateAudio(Path.Combine(_libraryFolder, "extra.flac"), AudioFixtureFormat.Flac, "Extra", "Library Artist", GenreName, "Old album");
+        CreateAudio(Path.Combine(_ripFolder, "rip.flac"), AudioFixtureFormat.Flac, "Song", "Rip Artist", "Rock", "Rip album");
+        ReplaceAlbumPlan plan = WithRemoved(await BuildPlanAsync(oldFile), removedFile);
+        _repository.Setup(r => r.RecordAsync(It.IsAny<ReplaceAlbumPlan>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("database failure"));
+
+        ReplaceAlbumResult result = await _runner.ApplyAsync(plan);
+
+        Assert.False(result.Applied);
+        Assert.DoesNotContain("ROLLBACK INCOMPLETE", result.Error);
+        Assert.Equal([oldFile, removedFile], Directory.EnumerateFiles(_libraryFolder).Order(StringComparer.OrdinalIgnoreCase).ToArray());
+        _recycleBin.Verify(r => r.SendToRecycleBinAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static ReplaceAlbumPlan WithRemoved(ReplaceAlbumPlan plan, string removedFile)
+    {
+        LibraryTrack removed = new(2, "Extra", 2, 2, 128000, removedFile, ArtistName, GenreName);
+
+        return plan with { Album = plan.Album! with { Tracks = [.. plan.Album.Tracks, removed] }, ReplacesWholeAlbum = true, RemovedTracks = [removed] };
+    }
+
     private async Task<ReplaceAlbumPlan> BuildPlanAsync(string oldFile)
     {
         RipFolderContent content = await _reader.ReadAsync(_ripFolder);

@@ -15,6 +15,9 @@ public sealed record AlbumReplacementPreview(ReplaceAlbumPlan Plan, RipFolderCon
 {
     /// <summary>Gets the rip cover and the current one; <see langword="null"/> when the rip folder has no readable cover.</summary>
     public CoverChoice? Cover { get; init; }
+
+    /// <summary>Gets whether the rip differs so much from the album that taking it as it is should be offered first.</summary>
+    public bool WholeReplacementSuggested { get; init; }
 }
 
 /// <summary>Outcome of a replacement that was applied.</summary>
