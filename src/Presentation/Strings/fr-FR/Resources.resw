@@ -4240,10 +4240,10 @@
     <value>Comparé à {0}</value>
   </data>
   <data name="Recap_TitleFinal" xml:space="preserve">
-    <value>Votre {0} en musique</value>
+    <value>Votre année {0} en musique</value>
   </data>
   <data name="Recap_TitlePreview" xml:space="preserve">
-    <value>Votre {0} jusqu'ici (au {1})</value>
+    <value>Votre année {0} jusqu'ici (au {1})</value>
   </data>
   <data name="Recap_DecadeUnknown" xml:space="preserve">
     <value>Inconnue</value>
@@ -4313,6 +4313,15 @@
   </data>
   <data name="Recap_AddedAlbums" xml:space="preserve">
     <value>Albums ajoutés à la bibliothèque</value>
+  </data>
+  <data name="Recap_AddedArtists" xml:space="preserve">
+    <value>Artistes ajoutés à la bibliothèque</value>
+  </data>
+  <data name="Recap_AddedGenres" xml:space="preserve">
+    <value>Genres ajoutés à la bibliothèque</value>
+  </data>
+  <data name="Recap_CreatedPlaylists" xml:space="preserve">
+    <value>Playlists créées</value>
   </data>
   <data name="Recap_NewArtistsHeader" xml:space="preserve">
     <value>Nouveaux artistes ({0})</value>

@@ -4238,6 +4238,15 @@
   <data name="Recap_AddedAlbums" xml:space="preserve">
     <value>Альбоми, додані до бібліотеки</value>
   </data>
+  <data name="Recap_AddedArtists" xml:space="preserve">
+    <value>Виконавці, додані до бібліотеки</value>
+  </data>
+  <data name="Recap_AddedGenres" xml:space="preserve">
+    <value>Жанри, додані до бібліотеки</value>
+  </data>
+  <data name="Recap_CreatedPlaylists" xml:space="preserve">
+    <value>Створені плейлисти</value>
+  </data>
   <data name="Recap_NewArtistsHeader" xml:space="preserve">
     <value>Нові виконавці ({0})</value>
   </data>

@@ -30,7 +30,7 @@ public abstract class RecapRequestHandlerTestBase
     {
         ListeningEvents
             .Setup(r => r.GetYearRecapSourceAsync(It.IsAny<DateTime>(), It.IsAny<DateTime>()))
-            .ReturnsAsync(new YearRecapSource([], new Dictionary<long, DateTime>(), new Dictionary<long, DateTime>(), 0, 0, null, []));
+            .ReturnsAsync(new YearRecapSource([], new Dictionary<long, DateTime>(), new Dictionary<long, DateTime>(), 0, 0, 0, 0, 0, null, []));
     }
 
     protected void SetupFrozen(params int[] years)

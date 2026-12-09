@@ -4315,6 +4315,15 @@
   <data name="Recap_AddedAlbums" xml:space="preserve">
     <value>Albums added to the library</value>
   </data>
+  <data name="Recap_AddedArtists" xml:space="preserve">
+    <value>Artists added to the library</value>
+  </data>
+  <data name="Recap_AddedGenres" xml:space="preserve">
+    <value>Genres added to the library</value>
+  </data>
+  <data name="Recap_CreatedPlaylists" xml:space="preserve">
+    <value>Playlists created</value>
+  </data>
   <data name="Recap_NewArtistsHeader" xml:space="preserve">
     <value>New artists ({0})</value>
   </data>

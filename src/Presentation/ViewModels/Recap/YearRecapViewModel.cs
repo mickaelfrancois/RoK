@@ -8,6 +8,7 @@ using Rok.Application.Features.Recap;
 using Rok.Application.Features.Recap.Requests;
 using Rok.Application.Interfaces.Pictures;
 using Rok.ViewModels.Insights;
+using RelayCommand = CommunityToolkit.Mvvm.Input.RelayCommand;
 
 namespace Rok.ViewModels.Recap;
 
@@ -23,6 +24,7 @@ public partial class YearRecapViewModel(
     private const int TopCount = 5;
     private const double CalendarCellPitch = 16;
     private const int ListedDiscoveries = 10;
+    private const int ListedNewItems = 5;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEmpty))]
@@ -255,9 +257,9 @@ public partial class YearRecapViewModel(
             : Format("Recap_TitlePreview", recap.Year, recap.PeriodEndLocal.AddDays(-1).ToString("d", CultureInfo.CurrentCulture));
 
         Totals = BuildTotals(recap);
-        TopTracks = BuildRanked(recap.TopTracks, covers);
-        TopArtists = BuildRanked(recap.TopArtists, covers);
-        TopAlbums = BuildRanked(recap.TopAlbums, covers);
+        TopTracks = BuildRanked(recap.TopTracks, covers, null);
+        TopArtists = BuildRanked(recap.TopArtists, covers, OpenArtist);
+        TopAlbums = BuildRanked(recap.TopAlbums, covers, OpenAlbum);
         FeaturedAlbum = TopAlbums.Count > 0 ? TopAlbums[0] : null;
         OtherTopAlbums = TopAlbums.Skip(1).ToList();
 
@@ -321,23 +323,23 @@ public partial class YearRecapViewModel(
         return
         [
             new RecapStatViewModel(resources.GetString("Recap_StatMinutes"), FormatMinutes(totals.Minutes),
-                previous is null ? string.Empty : SignedMinutes(totals.Minutes - previous.Minutes)),
+                previous is null ? string.Empty : SignedMinutes(totals.Minutes - previous.Minutes), "\uE916"),
             new RecapStatViewModel(resources.GetString("Recap_StatListens"), totals.Listens.ToString(CultureInfo.CurrentCulture),
-                previous is null ? string.Empty : Signed(totals.Listens - previous.Listens)),
+                previous is null ? string.Empty : Signed(totals.Listens - previous.Listens), "\uE768"),
             new RecapStatViewModel(resources.GetString("Recap_StatTracks"), totals.Tracks.ToString(CultureInfo.CurrentCulture),
-                full ? Signed(totals.Tracks - previous!.Tracks) : string.Empty),
+                full ? Signed(totals.Tracks - previous!.Tracks) : string.Empty, "\uE8D6"),
             new RecapStatViewModel(resources.GetString("Recap_StatArtists"), totals.Artists.ToString(CultureInfo.CurrentCulture),
-                full ? Signed(totals.Artists - previous!.Artists) : string.Empty),
+                full ? Signed(totals.Artists - previous!.Artists) : string.Empty, "\uE716"),
             new RecapStatViewModel(resources.GetString("Recap_StatAlbums"), totals.Albums.ToString(CultureInfo.CurrentCulture),
-                full ? Signed(totals.Albums - previous!.Albums) : string.Empty),
+                full ? Signed(totals.Albums - previous!.Albums) : string.Empty, "\uE93C"),
             new RecapStatViewModel(resources.GetString("Recap_StatGenres"), totals.Genres.ToString(CultureInfo.CurrentCulture),
-                full ? Signed(totals.Genres - previous!.Genres) : string.Empty),
+                full ? Signed(totals.Genres - previous!.Genres) : string.Empty, "\uE8EC"),
             new RecapStatViewModel(resources.GetString("Recap_StatActiveDays"), totals.ActiveDays.ToString(CultureInfo.CurrentCulture),
-                full ? Signed(totals.ActiveDays - previous!.ActiveDays) : string.Empty)
+                full ? Signed(totals.ActiveDays - previous!.ActiveDays) : string.Empty, "\uE787")
         ];
     }
 
-    private List<RecapRankItemViewModel> BuildRanked(IReadOnlyList<RecapRankedItemDto> items, Dictionary<long, string?> covers)
+    private List<RecapRankItemViewModel> BuildRanked(IReadOnlyList<RecapRankedItemDto> items, Dictionary<long, string?> covers, Func<long, IRelayCommand>? open)
     {
         return items.Take(TopCount)
             .Select((item, index) => new RecapRankItemViewModel(
@@ -345,9 +347,18 @@ public partial class YearRecapViewModel(
                 item.Name,
                 item.Subtitle,
                 Format("Recap_ListensFormat", item.Listens),
-                item.AlbumId is { } albumId && covers.TryGetValue(albumId, out string? cover) ? cover : null))
+                item.AlbumId is { } albumId && covers.TryGetValue(albumId, out string? cover) ? cover : null)
+            {
+                OpenCommand = open?.Invoke(item.Id)
+            })
             .ToList();
     }
+
+    private IRelayCommand OpenArtist(long artistId)
+        => new RelayCommand(() => navigationService.NavigateToArtist(artistId), () => artistId > 0);
+
+    private IRelayCommand OpenAlbum(long albumId)
+        => new RelayCommand(() => navigationService.NavigateToAlbum(albumId), () => albumId > 0);
 
     private void BuildMonthsAndRace(YearRecapDto recap)
     {
@@ -361,7 +372,10 @@ public partial class YearRecapViewModel(
                 Format("Recap_ListensFormat", m.Listens),
                 m.TopArtist is { } top ? Format("Recap_MonthTopArtistFormat", top.Name, top.Listens) : string.Empty,
                 (double)m.Listens / maxListens,
-                m.Listens == 0))
+                m.Listens == 0)
+            {
+                OpenTopArtistCommand = m.TopArtist is { } topArtist ? OpenArtist(topArtist.Id) : null
+            })
             .ToList();
 
         RaceMonthLabels = Enumerable.Range(1, 12).Select(m => format.GetAbbreviatedMonthName(m)).ToList();
@@ -378,7 +392,10 @@ public partial class YearRecapViewModel(
                         listens > 0 ? listens.ToString(CultureInfo.CurrentCulture) : "·",
                         listens == 0 ? 0 : Math.Max(0.15, (double)listens / maxMonthListens),
                         $"{format.GetMonthName(index + 1)} · {Format("Recap_ListensFormat", listens)}"))
-                    .ToList()))
+                    .ToList())
+            {
+                OpenCommand = OpenArtist(artist.ArtistId)
+            })
             .ToList();
     }
 
@@ -487,24 +504,38 @@ public partial class YearRecapViewModel(
     {
         RecapDiscoveriesDto discoveries = recap.Discoveries;
 
-        LibraryAdditions =
+        List<RecapFactViewModel> additions =
         [
             new RecapFactViewModel(resources.GetString("Recap_AddedTracks"), discoveries.AddedTracks.ToString(CultureInfo.CurrentCulture)),
             new RecapFactViewModel(resources.GetString("Recap_AddedAlbums"), discoveries.AddedAlbums.ToString(CultureInfo.CurrentCulture))
         ];
+        AddFactWhenKnown(additions, "Recap_AddedArtists", discoveries.AddedArtists);
+        AddFactWhenKnown(additions, "Recap_AddedGenres", discoveries.AddedGenres);
+        AddFactWhenKnown(additions, "Recap_CreatedPlaylists", discoveries.CreatedPlaylists);
+        LibraryAdditions = additions;
 
         ShowDiscoveries = discoveries.NewArtists is not null || discoveries.NewAlbums is not null;
         NewArtistsHeader = Format("Recap_NewArtistsHeader", discoveries.NewArtistCount);
         NewAlbumsHeader = Format("Recap_NewAlbumsHeader", discoveries.NewAlbumCount);
-        NewArtists = ToFacts(discoveries.NewArtists);
-        NewAlbums = ToFacts(discoveries.NewAlbums);
+        NewArtists = ToFacts(discoveries.NewArtists, OpenArtist);
+        NewAlbums = ToFacts(discoveries.NewAlbums, OpenAlbum);
     }
 
-    private List<RecapFactViewModel> ToFacts(IReadOnlyList<RecapRankedItemDto>? items)
+    private void AddFactWhenKnown(List<RecapFactViewModel> facts, string labelKey, int? value)
+    {
+        if (value is null)
+        {
+            return;
+        }
+
+        facts.Add(new RecapFactViewModel(resources.GetString(labelKey), value.Value.ToString(CultureInfo.CurrentCulture)));
+    }
+
+    private List<RecapFactViewModel> ToFacts(IReadOnlyList<RecapRankedItemDto>? items, Func<long, IRelayCommand> open)
     {
         return (items ?? [])
-            .Take(ListedDiscoveries)
-            .Select(i => new RecapFactViewModel(i.Name, Format("Recap_ListensFormat", i.Listens)))
+            .Take(ListedNewItems)
+            .Select(i => new RecapFactViewModel(i.Name, Format("Recap_ListensFormat", i.Listens)) { OpenCommand = open(i.Id) })
             .ToList();
     }
 
@@ -515,11 +546,11 @@ public partial class YearRecapViewModel(
         ShowLoyalty = loyalty is not null;
         FaithfulArtists = (loyalty?.Faithful ?? [])
             .Take(ListedDiscoveries)
-            .Select(a => new RecapFactViewModel(a.Name, Format("Recap_ConsecutiveYears", a.ConsecutiveYears)))
+            .Select(a => new RecapFactViewModel(a.Name, Format("Recap_ConsecutiveYears", a.ConsecutiveYears)) { OpenCommand = OpenArtist(a.ArtistId) })
             .ToList();
         ReturningArtists = (loyalty?.Returning ?? [])
             .Take(ListedDiscoveries)
-            .Select(a => new RecapFactViewModel(a.Name, Format("Recap_LastSeenYear", a.LastSeenYear)))
+            .Select(a => new RecapFactViewModel(a.Name, Format("Recap_LastSeenYear", a.LastSeenYear)) { OpenCommand = OpenArtist(a.ArtistId) })
             .ToList();
         HasNoReturningArtists = loyalty is not null && loyalty.Returning.Count == 0;
     }

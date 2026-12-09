@@ -293,6 +293,142 @@ public class YearRecapViewModelTests
         Assert.Equal("+20", sut.Totals[1].Diff);
     }
 
+    [Fact(DisplayName = "discoveries_list_at_most_five_new_artists_and_five_new_albums")]
+    public async Task LoadAsync_ManyNewItems_ListsFiveOfEach()
+    {
+        // Arrange
+        List<RecapRankedItemDto> items = Enumerable.Range(1, 10).Select(i => new RecapRankedItemDto { Id = i, Name = $"Item {i}", Listens = 20 - i }).ToList();
+        GivenRecap(FinalRecap() with { Discoveries = new RecapDiscoveriesDto { NewArtists = items, NewArtistCount = 10, NewAlbums = items, NewAlbumCount = 10 } });
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Equal(["Item 1", "Item 2", "Item 3", "Item 4", "Item 5"], sut.NewArtists.Select(f => f.Label));
+        Assert.Equal(5, sut.NewAlbums.Count);
+    }
+
+    [Fact(DisplayName = "library_additions_list_tracks_albums_artists_genres_and_playlists")]
+    public async Task LoadAsync_AllAdditionCounts_ListsFiveFacts()
+    {
+        // Arrange
+        GivenRecap(FinalRecap() with { Discoveries = new RecapDiscoveriesDto { AddedTracks = 40, AddedAlbums = 4, AddedArtists = 3, AddedGenres = 2, CreatedPlaylists = 1 } });
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Equal(["Recap_AddedTracks", "Recap_AddedAlbums", "Recap_AddedArtists", "Recap_AddedGenres", "Recap_CreatedPlaylists"], sut.LibraryAdditions.Select(f => f.Label));
+        Assert.Equal(["40", "4", "3", "2", "1"], sut.LibraryAdditions.Select(f => f.Value));
+    }
+
+    [Fact(DisplayName = "a_recap_frozen_without_the_new_counts_lists_only_tracks_and_albums")]
+    public async Task LoadAsync_UnknownAdditionCounts_ListsTracksAndAlbumsOnly()
+    {
+        // Arrange
+        GivenRecap(FinalRecap() with { Discoveries = new RecapDiscoveriesDto { AddedTracks = 40, AddedAlbums = 4 } });
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Equal(["Recap_AddedTracks", "Recap_AddedAlbums"], sut.LibraryAdditions.Select(f => f.Label));
+    }
+
+    [Fact(DisplayName = "every_total_card_has_its_own_icon")]
+    public async Task LoadAsync_Totals_EachHasADistinctGlyph()
+    {
+        // Arrange
+        GivenRecap(FinalRecap());
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.All(sut.Totals, stat => Assert.False(string.IsNullOrEmpty(stat.Glyph)));
+        Assert.Equal(sut.Totals.Count, sut.Totals.Select(stat => stat.Glyph).Distinct().Count());
+    }
+
+    private static YearRecapDto RecapWithLinks() => FinalRecap() with
+    {
+        TopArtists = [new RecapRankedItemDto { Id = 11, Name = "Top artist", Listens = 9 }],
+        TopAlbums = [new RecapRankedItemDto { Id = 21, Name = "Top album", AlbumId = 21, Listens = 8 }, new RecapRankedItemDto { Id = 22, Name = "Second album", AlbumId = 22, Listens = 7 }],
+        Months = [new RecapMonthDto { Month = 1, Listens = 3, TopArtist = new RecapRankedItemDto { Id = 12, Name = "January artist", Listens = 3 } }, new RecapMonthDto { Month = 2 }],
+        ArtistRace = [new RecapArtistRaceDto { ArtistId = 13, Name = "Racer", MonthlyListens = [1, 2] }],
+        Discoveries = new RecapDiscoveriesDto
+        {
+            NewArtists = [new RecapRankedItemDto { Id = 14, Name = "New artist", Listens = 2 }],
+            NewAlbums = [new RecapRankedItemDto { Id = 23, Name = "New album", Listens = 2 }]
+        },
+        Loyalty = new RecapLoyaltyDto
+        {
+            Faithful = [new RecapLoyalArtistDto { ArtistId = 15, Name = "Faithful", ConsecutiveYears = 3 }],
+            Returning = [new RecapLoyalArtistDto { ArtistId = 16, Name = "Returning", LastSeenYear = 2020 }]
+        }
+    };
+
+    [Fact(DisplayName = "every_artist_of_the_recap_opens_its_page")]
+    public async Task LoadAsync_ArtistLinks_OpenTheArtistPage()
+    {
+        // Arrange
+        GivenRecap(RecapWithLinks());
+        YearRecapViewModel sut = BuildSut();
+        await sut.LoadAsync(2026);
+
+        // Act
+        sut.TopArtists[0].OpenCommand!.Execute(null);
+        sut.Months[0].OpenTopArtistCommand!.Execute(null);
+        sut.ArtistRace[0].OpenCommand!.Execute(null);
+        sut.NewArtists[0].OpenCommand!.Execute(null);
+        sut.FaithfulArtists[0].OpenCommand!.Execute(null);
+        sut.ReturningArtists[0].OpenCommand!.Execute(null);
+
+        // Assert
+        foreach (long artistId in new long[] { 11, 12, 13, 14, 15, 16 })
+        {
+            _navigation.Verify(n => n.NavigateToArtist(artistId), Times.Once);
+        }
+    }
+
+    [Fact(DisplayName = "every_album_of_the_recap_opens_its_page")]
+    public async Task LoadAsync_AlbumLinks_OpenTheAlbumPage()
+    {
+        // Arrange
+        GivenRecap(RecapWithLinks());
+        YearRecapViewModel sut = BuildSut();
+        await sut.LoadAsync(2026);
+
+        // Act
+        sut.FeaturedAlbum!.OpenCommand!.Execute(null);
+        sut.OtherTopAlbums[0].OpenCommand!.Execute(null);
+        sut.NewAlbums[0].OpenCommand!.Execute(null);
+
+        // Assert
+        foreach (long albumId in new long[] { 21, 22, 23 })
+        {
+            _navigation.Verify(n => n.NavigateToAlbum(albumId), Times.Once);
+        }
+    }
+
+    [Fact(DisplayName = "tracks_and_quiet_months_have_no_link")]
+    public async Task LoadAsync_TracksAndQuietMonths_HaveNoLink()
+    {
+        // Arrange
+        GivenRecap(RecapWithLinks());
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Null(sut.TopTracks[0].OpenCommand);
+        Assert.Null(sut.Months[1].OpenTopArtistCommand);
+    }
+
     [Fact(DisplayName = "not_found_error_gives_the_empty_state")]
     public async Task LoadAsync_NotFound_SetsTheEmptyState()
     {
