@@ -45,7 +45,7 @@ public class YearRecapRepositoryTests
             FirstListen = new RecapMomentDto { TrackId = 1, Title = "t1", ArtistName = "a1", AlbumId = 104, PlayedAtLocal = new DateTime(year, 1, 1, 8, 0, 0) },
             LastListen = new RecapMomentDto { TrackId = 2, Title = "t2", ArtistName = "a1", PlayedAtLocal = new DateTime(year, 12, 31, 23, 0, 0) },
         },
-        Discoveries = new RecapDiscoveriesDto { AddedTracks = 9, AddedAlbums = 2, NewArtists = [Item(3, "a1")], NewArtistCount = 1, NewAlbums = null, NewAlbumCount = 0 },
+        Discoveries = new RecapDiscoveriesDto { AddedTracks = 9, AddedAlbums = 2, AddedArtists = 3, AddedGenres = 1, CreatedPlaylists = 2, NewArtists = [Item(3, "a1")], NewArtistCount = 1, NewAlbums = null, NewAlbumCount = 0 },
         Loyalty = new RecapLoyaltyDto
         {
             Faithful = [new RecapLoyalArtistDto { ArtistId = 3, Name = "a1", Listens = 5, ConsecutiveYears = 2, LastSeenYear = year }],
@@ -154,6 +154,25 @@ public class YearRecapRepositoryTests
         Assert.Null(read.PreviousTotals);
         Assert.Null(read.Loyalty);
         Assert.Equal(0, read.Totals.Listens);
+    }
+
+    [Fact(DisplayName = "when_a_recap_was_frozen_before_the_artist_genre_and_playlist_counts_they_read_back_null")]
+    public async Task GetAsync_DiscoveriesWithoutNewCounts_ReadNull()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        YearRecapRepository repository = CreateRepository(fixture);
+        await InsertRawAsync(fixture, 2026, 1, """{"year":2026,"discoveries":{"addedTracks":9,"addedAlbums":2}}""");
+
+        // Act
+        YearRecapDto? read = await repository.GetAsync(2026);
+
+        // Assert
+        Assert.NotNull(read);
+        Assert.Equal(9, read.Discoveries.AddedTracks);
+        Assert.Null(read.Discoveries.AddedArtists);
+        Assert.Null(read.Discoveries.AddedGenres);
+        Assert.Null(read.Discoveries.CreatedPlaylists);
     }
 
     [Fact(DisplayName = "when_the_payload_is_not_valid_json_the_recap_is_unavailable")]

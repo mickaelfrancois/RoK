@@ -151,6 +151,15 @@ public sealed record RecapDiscoveriesDto
     public int AddedTracks { get; init; }
     public int AddedAlbums { get; init; }
 
+    /// <summary>Artists added to the library during the year. Null in a recap frozen before this count existed.</summary>
+    public int? AddedArtists { get; init; }
+
+    /// <summary>Genres added to the library during the year. Null in a recap frozen before this count existed.</summary>
+    public int? AddedGenres { get; init; }
+
+    /// <summary>Playlists created during the year. Null in a recap frozen before this count existed.</summary>
+    public int? CreatedPlaylists { get; init; }
+
     /// <summary>Artists first listened to during the year. Null when the previous year has no snapshot.</summary>
     public IReadOnlyList<RecapRankedItemDto>? NewArtists { get; init; }
 

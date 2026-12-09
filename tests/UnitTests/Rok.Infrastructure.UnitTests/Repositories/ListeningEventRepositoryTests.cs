@@ -1126,6 +1126,28 @@ public class ListeningEventRepositoryTests
         Assert.Equal(1, source.AddedAlbums);
     }
 
+    [Fact(DisplayName = "GetYearRecapSourceAsync should count the artists, genres and playlists created in the period")]
+    public async Task GetYearRecapSourceAsync_ShouldCountAddedArtistsGenresAndPlaylists()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ListeningEventRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET creatDate = @date WHERE id = 1", new { date = Year2026StartUtc.AddDays(3) });
+        await fixture.Connection.ExecuteAsync("UPDATE Artists SET creatDate = @date WHERE id = 2", new { date = Year2027StartUtc });
+        await fixture.Connection.ExecuteAsync("UPDATE Genres SET creatDate = @date", new { date = Year2026StartUtc.AddDays(10) });
+        await fixture.Connection.ExecuteAsync(
+            "INSERT INTO Playlists(name, type, creatDate, trackCount, duration) VALUES ('In', 0, @inside, 0, 0), ('Before', 0, @before, 0, 0), ('Legacy', 0, @legacy, 0, 0)",
+            new { inside = Year2026StartUtc.AddDays(40), before = Year2026StartUtc.AddTicks(-1), legacy = DateTime.MinValue });
+
+        // Act
+        YearRecapSource source = await repo.GetYearRecapSourceAsync(Year2026StartUtc, Year2027StartUtc);
+
+        // Assert
+        Assert.Equal(1, source.AddedArtists);
+        Assert.Equal(2, source.AddedGenres);
+        Assert.Equal(1, source.CreatedPlaylists);
+    }
+
     [Fact(DisplayName = "GetAlbumListeningStatsAsync should count completed listens per track excluding skipped and partial listens")]
     public async Task GetAlbumListeningStatsAsync_ShouldCountCompletedListensPerTrack()
     {

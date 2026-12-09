@@ -186,22 +186,29 @@ public static class YearRecapBuilder
     {
         if (source.PreviousSnapshot is null && !HasHistoryBefore(source, periodStart))
         {
-            return new RecapDiscoveriesDto { AddedTracks = source.AddedTracks, AddedAlbums = source.AddedAlbums };
+            return LibraryAdditions(source);
         }
 
         List<RecapListeningEvent> newArtistEvents = counted.Where(e => IsFirstListenInYear(source.FirstListenByArtist, e.Sample.ArtistId, year)).ToList();
         List<RecapListeningEvent> newAlbumEvents = counted.Where(e => IsFirstListenInYear(source.FirstListenByAlbum, e.Sample.AlbumId, year)).ToList();
 
-        return new RecapDiscoveriesDto
+        return LibraryAdditions(source) with
         {
-            AddedTracks = source.AddedTracks,
-            AddedAlbums = source.AddedAlbums,
             NewArtists = Top(newArtistEvents, e => e.Sample.ArtistId, ArtistItem, ListCap),
             NewArtistCount = newArtistEvents.Select(e => e.Sample.ArtistId).Distinct().Count(),
             NewAlbums = Top(newAlbumEvents, e => e.Sample.AlbumId, AlbumItem, ListCap),
             NewAlbumCount = newAlbumEvents.Select(e => e.Sample.AlbumId).Distinct().Count()
         };
     }
+
+    private static RecapDiscoveriesDto LibraryAdditions(YearRecapSource source) => new()
+    {
+        AddedTracks = source.AddedTracks,
+        AddedAlbums = source.AddedAlbums,
+        AddedArtists = source.AddedArtists,
+        AddedGenres = source.AddedGenres,
+        CreatedPlaylists = source.CreatedPlaylists
+    };
 
     private static bool HasHistoryBefore(YearRecapSource source, DateTime periodStart)
         => source.FirstListenByArtist.Values.Any(first => first < periodStart)

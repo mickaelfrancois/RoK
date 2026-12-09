@@ -83,12 +83,15 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
         IEnumerable<RawFirstListen> albumFirsts = await _connection.QueryAsync<RawFirstListen>(FirstListenByAlbumSql);
         int addedTracks = await _connection.ExecuteScalarAsync<int>(AddedTracksSql, new { startUtc, endUtc });
         int addedAlbums = await _connection.ExecuteScalarAsync<int>(AddedAlbumsSql, new { startUtc, endUtc });
+        int addedArtists = await _connection.ExecuteScalarAsync<int>(AddedArtistsSql, new { startUtc, endUtc });
+        int addedGenres = await _connection.ExecuteScalarAsync<int>(AddedGenresSql, new { startUtc, endUtc });
+        int createdPlaylists = await _connection.ExecuteScalarAsync<int>(CreatedPlaylistsSql, new { startUtc, endUtc });
 
         List<RecapListeningEvent> events = rows.Select(e => e.ToRecapEvent(ToLocal(e.PlayedAt))).ToList();
         Dictionary<long, DateTime> firstByArtist = artistFirsts.ToDictionary(f => f.Id, f => ToLocal(f.FirstPlayedAt));
         Dictionary<long, DateTime> firstByAlbum = albumFirsts.ToDictionary(f => f.Id, f => ToLocal(f.FirstPlayedAt));
 
-        return new YearRecapSource(events, firstByArtist, firstByAlbum, addedTracks, addedAlbums, null, []);
+        return new YearRecapSource(events, firstByArtist, firstByAlbum, addedTracks, addedAlbums, addedArtists, addedGenres, createdPlaylists, null, []);
     }
 
     public async Task<ListeningStatsDto> GetAlbumListeningStatsAsync(long albumId)
@@ -415,6 +418,12 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
     private const string AddedTracksSql = "SELECT COUNT(*) FROM Tracks WHERE CreatDate >= @startUtc AND CreatDate < @endUtc;";
 
     private const string AddedAlbumsSql = "SELECT COUNT(*) FROM Albums WHERE CreatDate >= @startUtc AND CreatDate < @endUtc;";
+
+    private const string AddedArtistsSql = "SELECT COUNT(*) FROM Artists WHERE CreatDate >= @startUtc AND CreatDate < @endUtc;";
+
+    private const string AddedGenresSql = "SELECT COUNT(*) FROM Genres WHERE CreatDate >= @startUtc AND CreatDate < @endUtc;";
+
+    private const string CreatedPlaylistsSql = "SELECT COUNT(*) FROM Playlists WHERE CreatDate >= @startUtc AND CreatDate < @endUtc;";
 
     private const string AlbumListeningEventsSql =
         """

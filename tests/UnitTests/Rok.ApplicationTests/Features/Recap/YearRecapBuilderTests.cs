@@ -32,13 +32,19 @@ public class YearRecapBuilderTests
         Dictionary<long, DateTime>? firstByArtist = null,
         Dictionary<long, DateTime>? firstByAlbum = null,
         int addedTracks = 0,
-        int addedAlbums = 0)
+        int addedAlbums = 0,
+        int addedArtists = 0,
+        int addedGenres = 0,
+        int createdPlaylists = 0)
         => new(
             events.ToList(),
             firstByArtist ?? [],
             firstByAlbum ?? [],
             addedTracks,
             addedAlbums,
+            addedArtists,
+            addedGenres,
+            createdPlaylists,
             previous,
             older ?? []);
 
@@ -301,7 +307,10 @@ public class YearRecapBuilderTests
             firstByArtist: new Dictionary<long, DateTime> { [1] = new DateTime(2025, 6, 1), [2] = new DateTime(2026, 4, 2, 10, 0, 0) },
             firstByAlbum: new Dictionary<long, DateTime> { [1] = new DateTime(2025, 6, 1), [2] = new DateTime(2026, 4, 2, 10, 0, 0) },
             addedTracks: 7,
-            addedAlbums: 2);
+            addedAlbums: 2,
+            addedArtists: 4,
+            addedGenres: 1,
+            createdPlaylists: 3);
 
         // Act
         YearRecapDto recap = YearRecapBuilder.Build(source, 2026, Start2026, End2026, true);
@@ -312,6 +321,9 @@ public class YearRecapBuilderTests
         Assert.Equal(1, recap.Discoveries.NewArtistCount);
         Assert.Equal(7, recap.Discoveries.AddedTracks);
         Assert.Equal(2, recap.Discoveries.AddedAlbums);
+        Assert.Equal(4, recap.Discoveries.AddedArtists);
+        Assert.Equal(1, recap.Discoveries.AddedGenres);
+        Assert.Equal(3, recap.Discoveries.CreatedPlaylists);
     }
 
     [Fact(DisplayName = "build_discoveries_without_previous_snapshot_keep_only_library_additions")]
@@ -322,7 +334,10 @@ public class YearRecapBuilderTests
             [Event(1, new DateTime(2026, 4, 1, 10, 0, 0))],
             firstByArtist: new Dictionary<long, DateTime> { [1] = new DateTime(2026, 4, 1, 10, 0, 0) },
             addedTracks: 12,
-            addedAlbums: 3);
+            addedAlbums: 3,
+            addedArtists: 5,
+            addedGenres: 2,
+            createdPlaylists: 1);
 
         // Act
         YearRecapDto recap = Build(source);
@@ -332,6 +347,9 @@ public class YearRecapBuilderTests
         Assert.Null(recap.Discoveries.NewAlbums);
         Assert.Equal(12, recap.Discoveries.AddedTracks);
         Assert.Equal(3, recap.Discoveries.AddedAlbums);
+        Assert.Equal(5, recap.Discoveries.AddedArtists);
+        Assert.Equal(2, recap.Discoveries.AddedGenres);
+        Assert.Equal(1, recap.Discoveries.CreatedPlaylists);
     }
 
     [Fact(DisplayName = "build_discoveries_without_previous_snapshot_use_the_listening_history_before_the_year")]

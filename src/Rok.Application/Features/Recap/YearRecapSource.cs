@@ -21,6 +21,9 @@ public sealed record RecapListeningEvent(
 /// <param name="FirstListenByAlbum">The local time of the very first listen of each album, over the whole history.</param>
 /// <param name="AddedTracks">The number of tracks added to the library during the year.</param>
 /// <param name="AddedAlbums">The number of albums added to the library during the year.</param>
+/// <param name="AddedArtists">The number of artists added to the library during the year.</param>
+/// <param name="AddedGenres">The number of genres added to the library during the year.</param>
+/// <param name="CreatedPlaylists">The number of playlists created during the year.</param>
 /// <param name="PreviousSnapshot">The frozen recap of the previous year, or null.</param>
 /// <param name="OlderSnapshots">The frozen recaps older than the previous year.</param>
 public sealed record YearRecapSource(
@@ -29,5 +32,8 @@ public sealed record YearRecapSource(
     IReadOnlyDictionary<long, DateTime> FirstListenByAlbum,
     int AddedTracks,
     int AddedAlbums,
+    int AddedArtists,
+    int AddedGenres,
+    int CreatedPlaylists,
     YearRecapDto? PreviousSnapshot,
     IReadOnlyList<YearRecapDto> OlderSnapshots);
