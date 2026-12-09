@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Services;
 
@@ -297,6 +298,22 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     /// <summary>Gets the folder of the rip.</summary>
     public string RipFolder => _ripFolder;
 
+    /// <summary>Gets the library folder of the album, empty when the album has no single folder.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAlbumFolder))]
+    public partial string AlbumFolder { get; set; } = string.Empty;
+
+    /// <summary>Gets whether the album has a single library folder to show.</summary>
+    public bool HasAlbumFolder => AlbumFolder.Length > 0;
+
+    /// <summary>Opens the folder of the rip in the file explorer.</summary>
+    [RelayCommand]
+    private Task OpenRipFolderAsync() => _actions.OpenAlbumFolderAsync(_ripFolder);
+
+    /// <summary>Opens the library folder of the album in the file explorer.</summary>
+    [RelayCommand]
+    private Task OpenAlbumFolderAsync() => HasAlbumFolder ? _actions.OpenAlbumFolderAsync(AlbumFolder) : Task.CompletedTask;
+
     public bool HasBlockers => Blockers.Count > 0;
 
     public bool HasError => ErrorText.Length > 0;
@@ -310,6 +327,12 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     public string ImportText => _texts.Get(ReplaceAlbumTextKeys.Import);
 
     public string WholeAlbumText => _texts.Get(ReplaceAlbumTextKeys.WholeAlbum);
+
+    public string RipFolderLabel => _texts.Get(ReplaceAlbumTextKeys.RipFolderLabel);
+
+    public string AlbumFolderLabel => _texts.Get(ReplaceAlbumTextKeys.AlbumFolderLabel);
+
+    public string OpenFolderText => _texts.Get(LibraryHealthTextKeys.OpenFolderTip);
 
     public string CancelText => _texts.Get(ReplaceAlbumTextKeys.Cancel);
 
@@ -460,6 +483,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             Checks = BuildChecks(album.Tracks.Count, preview.Rips.Rips.Count);
         }
 
+        AlbumFolder = plan.TargetFolder;
         RipName = plan.RipAlbumName;
         HasNameChoice = plan.AlbumNameDiffers;
         ShowCover(preview.Cover);

@@ -99,6 +99,12 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Check box that takes the rip as it is and removes the tracks without a ripped file.</summary>
     public const string WholeAlbum = "replaceAlbumWholeAlbum";
 
+    /// <summary>Label of the rip folder in the header.</summary>
+    public const string RipFolderLabel = "replaceAlbumRipFolderLabel";
+
+    /// <summary>Label of the library folder of the album in the header.</summary>
+    public const string AlbumFolderLabel = "replaceAlbumAlbumFolderLabel";
+
     /// <summary>Choice that keeps the current track.</summary>
     public const string ChoiceKeep = "replaceAlbumChoiceKeep";
 
@@ -228,6 +234,8 @@ public static class ReplaceAlbumTextKeys
         ChoiceKeep,
         ChoiceRemove,
         WholeAlbum,
+        RipFolderLabel,
+        AlbumFolderLabel,
         ChoiceLabel,
         CheckCountSame,
         CheckCountDiffers,

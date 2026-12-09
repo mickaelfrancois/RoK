@@ -3829,6 +3829,12 @@
   <data name="replaceAlbumWholeAlbum" xml:space="preserve">
     <value>Tomar el rip tal cual (se eliminan las pistas sin archivo en el rip)</value>
   </data>
+  <data name="replaceAlbumRipFolderLabel" xml:space="preserve">
+    <value>Rip</value>
+  </data>
+  <data name="replaceAlbumAlbumFolderLabel" xml:space="preserve">
+    <value>Biblioteca</value>
+  </data>
   <data name="replaceAlbumCheckRemoved" xml:space="preserve">
     <value>Sin archivo en el rip (eliminadas, archivos a la Papelera de reciclaje): {0}</value>
   </data>

@@ -3887,6 +3887,12 @@
   <data name="replaceAlbumWholeAlbum" xml:space="preserve">
     <value>Взяти рип як є (треки без файлу в рипі буде видалено)</value>
   </data>
+  <data name="replaceAlbumRipFolderLabel" xml:space="preserve">
+    <value>Рип</value>
+  </data>
+  <data name="replaceAlbumAlbumFolderLabel" xml:space="preserve">
+    <value>Бібліотека</value>
+  </data>
   <data name="replaceAlbumCheckRemoved" xml:space="preserve">
     <value>Без файлу в рипі (видалено, файли в Кошик): {0}</value>
   </data>

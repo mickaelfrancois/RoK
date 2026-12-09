@@ -50,6 +50,26 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.True(viewModel.CanImport);
     }
 
+    [Fact(DisplayName = "header_shows_the_album_folder_and_opens_both_folders")]
+    public async Task OpenFolderCommands_OpenTheRipAndTheAlbumFolders()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1)]);
+        SetupPreview(album, [RipOf("Intro", 1)]);
+        _actions.Setup(a => a.OpenAlbumFolderAsync(It.IsAny<string>())).ReturnsAsync(true);
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Act
+        await viewModel.OpenRipFolderCommand.ExecuteAsync(null);
+        await viewModel.OpenAlbumFolderCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal((LibraryFolder, true), (viewModel.AlbumFolder, viewModel.HasAlbumFolder));
+        _actions.Verify(a => a.OpenAlbumFolderAsync(RipFolder), Times.Once);
+        _actions.Verify(a => a.OpenAlbumFolderAsync(LibraryFolder), Times.Once);
+    }
+
     [Fact(DisplayName = "matching_rip_shows_only_green_checks")]
     public async Task LoadAsync_MatchingRip_ShowsOnlyGreenChecks()
     {

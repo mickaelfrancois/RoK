@@ -101,16 +101,70 @@
     </ContentDialog.Resources>
 
     <StackPanel Spacing="12">
-        <StackPanel Orientation="Horizontal" Spacing="8">
-            <FontIcon Glyph="&#xE838;"
-                      FontFamily="{ThemeResource SymbolThemeFontFamily}"
-                      FontSize="14" />
-            <TextBlock Text="{x:Bind ViewModel.RipFolder}"
+        <Grid ColumnSpacing="8" RowSpacing="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Grid.Row="0"
+                       Text="{x:Bind ViewModel.RipFolderLabel}"
                        Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       VerticalAlignment="Center" />
+            <TextBlock Grid.Row="0"
+                       Grid.Column="1"
+                       Text="{x:Bind ViewModel.RipFolder, Mode=OneWay}"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       VerticalAlignment="Center"
                        TextTrimming="CharacterEllipsis"
                        IsTextSelectionEnabled="True"
-                       ToolTipService.ToolTip="{x:Bind ViewModel.RipFolder}" />
-        </StackPanel>
+                       ToolTipService.ToolTip="{x:Bind ViewModel.RipFolder, Mode=OneWay}" />
+            <Button Grid.Row="0"
+                    Grid.Column="2"
+                    Padding="6,4"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.OpenFolderText}"
+                    AutomationProperties.Name="{x:Bind ViewModel.OpenFolderText}"
+                    Command="{x:Bind ViewModel.OpenRipFolderCommand}">
+                <FontIcon Glyph="&#xE838;"
+                          FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                          FontSize="14" />
+            </Button>
+            <TextBlock Grid.Row="1"
+                       Text="{x:Bind ViewModel.AlbumFolderLabel}"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                       VerticalAlignment="Center"
+                       Visibility="{x:Bind ViewModel.HasAlbumFolder, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <TextBlock Grid.Row="1"
+                       Grid.Column="1"
+                       Text="{x:Bind ViewModel.AlbumFolder, Mode=OneWay}"
+                       Style="{StaticResource CaptionTextBlockStyle}"
+                       VerticalAlignment="Center"
+                       TextTrimming="CharacterEllipsis"
+                       IsTextSelectionEnabled="True"
+                       ToolTipService.ToolTip="{x:Bind ViewModel.AlbumFolder, Mode=OneWay}"
+                       Visibility="{x:Bind ViewModel.HasAlbumFolder, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <Button Grid.Row="1"
+                    Grid.Column="2"
+                    Padding="6,4"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    ToolTipService.ToolTip="{x:Bind ViewModel.OpenFolderText}"
+                    AutomationProperties.Name="{x:Bind ViewModel.OpenFolderText}"
+                    Command="{x:Bind ViewModel.OpenAlbumFolderCommand}"
+                    Visibility="{x:Bind ViewModel.HasAlbumFolder, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <FontIcon Glyph="&#xE838;"
+                          FontFamily="{ThemeResource SymbolThemeFontFamily}"
+                          FontSize="14" />
+            </Button>
+        </Grid>
 
         <ItemsControl ItemsSource="{x:Bind ViewModel.Blockers, Mode=OneWay}"
                       Visibility="{x:Bind ViewModel.HasBlockers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
