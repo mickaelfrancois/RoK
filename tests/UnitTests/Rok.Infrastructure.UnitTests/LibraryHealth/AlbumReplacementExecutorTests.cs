@@ -258,7 +258,7 @@ public sealed class AlbumReplacementExecutorTests : IDisposable
 
         Assert.False(result.Applied);
         Assert.DoesNotContain("ROLLBACK INCOMPLETE", result.Error);
-        Assert.Equal([oldFile, removedFile], Directory.EnumerateFiles(_libraryFolder).Order(StringComparer.OrdinalIgnoreCase).ToArray());
+        Assert.Equal(new[] { oldFile, removedFile }.Order(StringComparer.OrdinalIgnoreCase), Directory.EnumerateFiles(_libraryFolder).Order(StringComparer.OrdinalIgnoreCase));
         _recycleBin.Verify(r => r.SendToRecycleBinAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
