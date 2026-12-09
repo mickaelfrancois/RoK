@@ -252,6 +252,8 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.True(viewModel.ReplaceWholeAlbum);
         var removed = viewModel.Rows.Single(pair => pair.CurrentTitle == "Extra").After;
         Assert.Equal((ERowState.Removed, "replaceAlbumStateRemoved"), (removed.State, removed.StateText));
+        Assert.Equal(("—", "—", string.Empty, string.Empty), (removed.Number, removed.Title, removed.FileName, removed.Quality));
+        Assert.Same(removed, viewModel.Rows[^1].After);
         Assert.Contains("removed 1", viewModel.Checks.Select(check => check.Text));
         _actions.Verify(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), true), Times.Once);
     }

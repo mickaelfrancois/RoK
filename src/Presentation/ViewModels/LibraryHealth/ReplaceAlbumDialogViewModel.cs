@@ -727,7 +727,21 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     /// <summary>A track without a ripped file: kept as it is, or removed when the rip is taken as it is.</summary>
     private AfterTrackRow UnpairedRow(LibraryTrack track, bool isRemoved)
     {
-        var state = isRemoved ? ERowState.Removed : ERowState.Unchanged;
+        if (isRemoved)
+        {
+            return new AfterTrackRow
+            {
+                TrackId = track.Id,
+                Number = LibraryHealthTexts.Dash,
+                Title = LibraryHealthTexts.Dash,
+                FileName = string.Empty,
+                Quality = string.Empty,
+                State = ERowState.Removed,
+                StateText = _texts.State(ERowState.Removed)
+            };
+        }
+
+        var state = ERowState.Unchanged;
 
         return new AfterTrackRow
         {
@@ -803,5 +817,11 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
     private static int OrderOf(LibraryTrack track) => track.TrackNumber is > 0 ? track.TrackNumber.Value : int.MaxValue;
 
-    private static int OrderOf(AfterTrackRow row, LibraryTrack track) => int.TryParse(row.Number, out var number) && number > 0 ? number : OrderOf(track);
+    private static int OrderOf(AfterTrackRow row, LibraryTrack track)
+    {
+        if (row.State == ERowState.Removed)
+            return int.MaxValue;
+
+        return int.TryParse(row.Number, out var number) && number > 0 ? number : OrderOf(track);
+    }
 }
