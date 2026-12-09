@@ -503,6 +503,9 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         {
             ListeningStatsDto stats = await _dataLoader.LoadListeningStatsAsync(Album.Id);
             ListeningStats.SetStats(stats);
+            ListeningStats.SetListenCount(ListeningStatsViewModel.ComputeFullAlbumPlayCount(
+                Tracks.Select(t => (t.Track.Id, t.Track.ListenCount)),
+                stats.CompletedListenCountByTrackId));
             listenedTrackIds = stats.ListenedTrackIds.ToHashSet();
         }
         catch (Exception ex)

@@ -1962,9 +1962,6 @@
   <data name="albumStatsNeverListened.Text" xml:space="preserve">
     <value>Jamais écouté</value>
   </data>
-  <data name="albumStatsListensLabel.Text" xml:space="preserve">
-    <value>écoutes complètes</value>
-  </data>
   <data name="albumStatsDurationLabel.Text" xml:space="preserve">
     <value>temps d'écoute</value>
   </data>
@@ -1982,6 +1979,24 @@
   </data>
   <data name="artistStatsPanel.ProgressionUnitText" xml:space="preserve">
     <value>albums écoutés</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>écoute de l'album entier</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>écoutes de l'album entier</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>Nombre de fois où toutes les pistes de l'album ont été écoutées. Une piste compte quand elle est jouée au moins à moitié.</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>lecture de piste</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>lectures de piste</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>Une piste compte quand elle est jouée au moins à moitié.</value>
   </data>
   <data name="gridListModeButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Basculer entre l'affichage grille et liste</value>

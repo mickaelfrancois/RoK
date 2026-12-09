@@ -29,6 +29,9 @@ public class ListeningStatsDto
     /// <summary>Ids of the albums having at least one completed listen.</summary>
     public List<long> ListenedAlbumIds { get; set; } = [];
 
+    /// <summary>Number of completed listens per track id; tracks without completed listen are absent.</summary>
+    public Dictionary<long, int> CompletedListenCountByTrackId { get; set; } = [];
+
     public string PeakHourRange => PeakHour >= 0
         ? $"{PeakHour:D2}h - {(PeakHour + 3) % 24:D2}h"
         : string.Empty;

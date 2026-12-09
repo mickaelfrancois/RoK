@@ -37,4 +37,36 @@ public sealed partial class ListeningStatsPanel : UserControl
         get => (string)GetValue(ProgressionUnitTextProperty);
         set => SetValue(ProgressionUnitTextProperty, value);
     }
+
+    public static readonly DependencyProperty ListenCountUnitOneProperty =
+        DependencyProperty.Register(nameof(ListenCountUnitOne), typeof(string), typeof(ListeningStatsPanel), new PropertyMetadata(string.Empty));
+
+    public string ListenCountUnitOne
+    {
+        get => (string)GetValue(ListenCountUnitOneProperty);
+        set => SetValue(ListenCountUnitOneProperty, value);
+    }
+
+    public static readonly DependencyProperty ListenCountUnitOtherProperty =
+        DependencyProperty.Register(nameof(ListenCountUnitOther), typeof(string), typeof(ListeningStatsPanel), new PropertyMetadata(string.Empty));
+
+    public string ListenCountUnitOther
+    {
+        get => (string)GetValue(ListenCountUnitOtherProperty);
+        set => SetValue(ListenCountUnitOtherProperty, value);
+    }
+
+    public static readonly DependencyProperty ListenCountHelpTextProperty =
+        DependencyProperty.Register(nameof(ListenCountHelpText), typeof(string), typeof(ListeningStatsPanel), new PropertyMetadata(string.Empty));
+
+    public string ListenCountHelpText
+    {
+        get => (string)GetValue(ListenCountHelpTextProperty);
+        set => SetValue(ListenCountHelpTextProperty, value);
+    }
+
+    public string SelectListenCountUnit(bool isSingular, string one, string other)
+    {
+        return isSingular ? one : other;
+    }
 }

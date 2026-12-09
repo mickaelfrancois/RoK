@@ -1853,9 +1853,6 @@
   <data name="albumStatsNeverListened.Text" xml:space="preserve">
     <value>Ще не прослухано</value>
   </data>
-  <data name="albumStatsListensLabel.Text" xml:space="preserve">
-    <value>повних прослуховувань</value>
-  </data>
   <data name="albumStatsDurationLabel.Text" xml:space="preserve">
     <value>час прослуховування</value>
   </data>
@@ -1873,6 +1870,24 @@
   </data>
   <data name="artistStatsPanel.ProgressionUnitText" xml:space="preserve">
     <value>прослухані альбоми</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>прослуховування всього альбому</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>прослуховувань всього альбому</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>Скільки разів було прослухано всі треки альбому. Трек зараховується, коли відтворено щонайменше половину.</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>відтворення треку</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>відтворень треків</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>Трек зараховується, коли відтворено щонайменше половину.</value>
   </data>
   <data name="gridListModeButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Перемкнути між сіткою та списком</value>
