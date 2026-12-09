@@ -27,16 +27,18 @@ public sealed class AlbumReplacementService(
     /// <param name="albumId">The library album.</param>
     /// <param name="ripFolder">Folder of the rip.</param>
     /// <param name="forcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
+    /// <param name="replaceWholeAlbum">Whether the rip is taken as it is and the tracks without a ripped file are removed.</param>
     /// <param name="cachedRips">Files already read from <paramref name="ripFolder"/>, to skip reading it again.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
     public async Task<Result<AlbumReplacementPreview>> PreviewAsync(
         long albumId,
         string ripFolder,
         IReadOnlyDictionary<long, string?> forcedPairings,
+        bool replaceWholeAlbum,
         RipFolderContent? cachedRips,
         CancellationToken cancellationToken)
     {
-        Result<Built> built = await BuildAsync(albumId, ripFolder, forcedPairings, cachedRips, null, cancellationToken);
+        Result<Built> built = await BuildAsync(albumId, ripFolder, forcedPairings, replaceWholeAlbum, cachedRips, null, cancellationToken);
 
         if (built.IsFailure)
             return Result<AlbumReplacementPreview>.Fail(built.Errors);
@@ -51,7 +53,8 @@ public sealed class AlbumReplacementService(
             BitrateOf(plan.Album!.Tracks.Select(t => t.Bitrate)),
             BitrateOf(AfterBitrates(plan)))
         {
-            Cover = cover
+            Cover = cover,
+            WholeReplacementSuggested = ReplaceAlbumPlanner.SuggestsWholeReplacement(plan, built.Value.Rips.Rips.Count)
         });
     }
 
@@ -59,6 +62,7 @@ public sealed class AlbumReplacementService(
     /// <param name="albumId">The library album.</param>
     /// <param name="ripFolder">Folder of the rip.</param>
     /// <param name="forcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
+    /// <param name="replaceWholeAlbum">Whether the rip is taken as it is and the tracks without a ripped file are removed.</param>
     /// <param name="albumName">Album name the user chose, <c>null</c> to take the rip's name. Not part of the confirmed key.</param>
     /// <param name="copyCover">Whether the rip cover replaces the album cover. Not part of the confirmed key.</param>
     /// <param name="confirmedKey">The <see cref="AlbumReplacementPreview.PlanKey"/> the user confirmed.</param>
@@ -67,6 +71,7 @@ public sealed class AlbumReplacementService(
         long albumId,
         string ripFolder,
         IReadOnlyDictionary<long, string?> forcedPairings,
+        bool replaceWholeAlbum,
         string? albumName,
         bool copyCover,
         string confirmedKey,
@@ -80,7 +85,7 @@ public sealed class AlbumReplacementService(
             if (import.UpdateInProgress || !libraryWriteGate.TryEnter(out lease))
                 return Result<AlbumReplacementOutcome>.Fail(new ConflictError("album.replace.busy", "A library import or another change is running."));
 
-            result = await ApplyLockedAsync(albumId, ripFolder, forcedPairings, albumName, copyCover, confirmedKey, cancellationToken);
+            result = await ApplyLockedAsync(albumId, ripFolder, forcedPairings, replaceWholeAlbum, albumName, copyCover, confirmedKey, cancellationToken);
         }
         finally
         {
@@ -97,12 +102,13 @@ public sealed class AlbumReplacementService(
         long albumId,
         string ripFolder,
         IReadOnlyDictionary<long, string?> forcedPairings,
+        bool replaceWholeAlbum,
         string? albumName,
         bool copyCover,
         string confirmedKey,
         CancellationToken cancellationToken)
     {
-        Result<Built> built = await BuildAsync(albumId, ripFolder, forcedPairings, null, albumName, cancellationToken);
+        Result<Built> built = await BuildAsync(albumId, ripFolder, forcedPairings, replaceWholeAlbum, null, albumName, cancellationToken);
 
         if (built.IsFailure)
             return Result<AlbumReplacementOutcome>.Fail(built.Errors);
@@ -132,6 +138,7 @@ public sealed class AlbumReplacementService(
         long albumId,
         string ripFolder,
         IReadOnlyDictionary<long, string?> forcedPairings,
+        bool replaceWholeAlbum,
         RipFolderContent? cachedRips,
         string? albumName,
         CancellationToken cancellationToken)
@@ -143,7 +150,7 @@ public sealed class AlbumReplacementService(
 
         RipFolderContent content = cachedRips ?? await ripReader.ReadAsync(ripFolder, cancellationToken);
         IReadOnlyList<string> roots = await GetLibraryRootsAsync();
-        ReplacePlanOptions planOptions = new(false, forcedPairings, roots);
+        ReplacePlanOptions planOptions = new(AllowLowerQuality: true, forcedPairings, roots) { ReplaceWholeAlbum = replaceWholeAlbum };
         ReplaceAlbumPlan plan = ReplaceAlbumPlanner.Plan(ripFolder, content.Rips, album, fileSystem.FileExists, planOptions);
         string key = ReplaceAlbumPlanner.PlanKey(plan);
 

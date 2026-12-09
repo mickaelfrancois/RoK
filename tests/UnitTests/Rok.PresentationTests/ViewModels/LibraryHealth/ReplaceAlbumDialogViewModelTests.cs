@@ -21,12 +21,12 @@ public class ReplaceAlbumDialogViewModelTests
         return new ReplaceAlbumDialogViewModel(_actions.Object, new ReplaceAlbumTexts(new LibraryHealthTexts(_resources.Object)));
     }
 
-    private void SetupPreview(LibraryAlbum album, IReadOnlyList<RipFile> rips)
+    private void SetupPreview(LibraryAlbum album, IReadOnlyList<RipFile> rips, bool suggestWhole = false)
     {
         _actions
-            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>()))
-            .ReturnsAsync((long _, string _, IReadOnlyDictionary<long, string?> forced, RipFolderContent? _) =>
-                new AlbumReplacementPreviewResult(Preview(album, rips, forced), null, null));
+            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), It.IsAny<bool>()))
+            .ReturnsAsync((long _, string _, IReadOnlyDictionary<long, string?> forced, RipFolderContent? _, bool whole) =>
+                new AlbumReplacementPreviewResult(Preview(album, rips, forced, whole, suggestWhole), null, null));
     }
 
     [Fact(DisplayName = "rows_show_replaced_added_and_unchanged_states_with_the_cleaned_title")]
@@ -48,6 +48,26 @@ public class ReplaceAlbumDialogViewModelTests
             pair => Assert.Equal((ERowState.Unchanged, "Zeta", "Zeta"), (pair.After.State, pair.After.Title, pair.CurrentTitle)));
         Assert.Null(viewModel.Rows.Single(pair => pair.After.State == ERowState.Added).Current);
         Assert.True(viewModel.CanImport);
+    }
+
+    [Fact(DisplayName = "header_shows_the_album_folder_and_opens_both_folders")]
+    public async Task OpenFolderCommands_OpenTheRipAndTheAlbumFolders()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1)]);
+        SetupPreview(album, [RipOf("Intro", 1)]);
+        _actions.Setup(a => a.OpenAlbumFolderAsync(It.IsAny<string>())).ReturnsAsync(true);
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Act
+        await viewModel.OpenRipFolderCommand.ExecuteAsync(null);
+        await viewModel.OpenAlbumFolderCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal((LibraryFolder, true), (viewModel.AlbumFolder, viewModel.HasAlbumFolder));
+        _actions.Verify(a => a.OpenAlbumFolderAsync(RipFolder), Times.Once);
+        _actions.Verify(a => a.OpenAlbumFolderAsync(LibraryFolder), Times.Once);
     }
 
     [Fact(DisplayName = "matching_rip_shows_only_green_checks")]
@@ -109,7 +129,7 @@ public class ReplaceAlbumDialogViewModelTests
     public async Task LoadAsync_Refused_SetsLoadError()
     {
         _actions
-            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null))
+            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementPreviewResult(null, "album.replace.busy", null));
         var viewModel = CreateViewModel();
 
@@ -165,7 +185,7 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.False(row.Options[0].IsSelected);
         Assert.Contains(nameof(ReplaceChoiceOption.IsSelected), ripChanged);
         _actions.Verify(
-            a => a.PreviewReplacementAsync(10, RipFolder, It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 1 && forced[1] == null), It.IsAny<RipFolderContent?>()),
+            a => a.PreviewReplacementAsync(10, RipFolder, It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 1 && forced[1] == null), It.IsAny<RipFolderContent?>(), It.IsAny<bool>()),
             Times.Once);
         var updated = Assert.Single(viewModel.Rows).After;
         Assert.Null(updated.SelectedChoice!.Path);
@@ -203,9 +223,10 @@ public class ReplaceAlbumDialogViewModelTests
                 10,
                 RipFolder,
                 It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 1 && forced[1] == rip.Path),
-                It.Is<RipFolderContent?>(cache => cache != null && cache.Rips.Count == 1)),
+                It.Is<RipFolderContent?>(cache => cache != null && cache.Rips.Count == 1),
+                It.IsAny<bool>()),
             Times.Once);
-        _actions.Verify(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null), Times.Once);
+        _actions.Verify(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>()), Times.Once);
         var updated = Assert.Single(viewModel.Rows).After;
         Assert.Equal(ERowState.ToReview, updated.State);
         Assert.Equal(rip.Path, updated.SelectedChoice!.Path);
@@ -219,7 +240,7 @@ public class ReplaceAlbumDialogViewModelTests
         var rips = new[] { RipOf("Intro", 1, 100, album: "Album Remaster") };
         SetupPreview(album, rips);
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, ["warning"]), null, null));
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync(10, RipFolder);
@@ -231,16 +252,118 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.True(viewModel.HasNameChoice);
         Assert.Equal(["warning"], viewModel.Outcome!.Warnings);
         _actions.Verify(
-            a => a.ReplaceAlbumAsync(10, RipFolder, It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 0), "Album", false, Preview(album, rips).PlanKey),
+            a => a.ReplaceAlbumAsync(10, RipFolder, It.Is<IReadOnlyDictionary<long, string?>>(forced => forced.Count == 0), "Album", false, Preview(album, rips).PlanKey, It.IsAny<bool>()),
+            Times.Once);
+    }
+
+    [Fact(DisplayName = "a_rip_that_differs_a_lot_checks_the_whole_album_box_and_shows_the_removed_tracks")]
+    public async Task LoadAsync_WholeSuggested_ChecksTheBoxAndShowsRemovedRows()
+    {
+        // Arrange
+        _resources.Setup(r => r.GetString("replaceAlbumCheckRemoved")).Returns("removed {0}");
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100), TrackOf(2, "Extra", 2, 300)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100)], suggestWhole: true);
+        var viewModel = CreateViewModel();
+
+        // Act
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Assert
+        Assert.True(viewModel.ReplaceWholeAlbum);
+        var removed = viewModel.Rows.Single(pair => pair.CurrentTitle == "Extra").After;
+        Assert.Equal((ERowState.Removed, "replaceAlbumStateRemoved"), (removed.State, removed.StateText));
+        Assert.Equal(("—", "—", string.Empty, string.Empty), (removed.Number, removed.Title, removed.FileName, removed.Quality));
+        Assert.Same(removed, viewModel.Rows[^1].After);
+        Assert.Contains("removed 1", viewModel.Checks.Select(check => check.Text));
+        _actions.Verify(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), true), Times.Once);
+    }
+
+    [Fact(DisplayName = "a_rip_close_to_the_album_leaves_the_whole_album_box_unchecked")]
+    public async Task LoadAsync_WholeNotSuggested_LeavesTheBoxUnchecked()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100)]);
+        var viewModel = CreateViewModel();
+
+        // Act
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Assert
+        Assert.False(viewModel.ReplaceWholeAlbum);
+        _actions.Verify(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), true), Times.Never);
+    }
+
+    [Fact(DisplayName = "unchecking_the_whole_album_box_previews_again_and_keeps_the_extra_tracks")]
+    public async Task ReplaceWholeAlbum_Unchecked_PreviewsAgainInPairedMode()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100), TrackOf(2, "Extra", 2, 300)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100)], suggestWhole: true);
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Act
+        viewModel.ReplaceWholeAlbum = false;
+
+        // Assert
+        Assert.False(viewModel.ReplaceWholeAlbum);
+        Assert.Equal(ERowState.Unchanged, viewModel.Rows.Single(pair => pair.CurrentTitle == "Extra").After.State);
+        Assert.True(viewModel.CanImport);
+        _actions.Verify(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), false), Times.Exactly(2));
+    }
+
+    [Fact(DisplayName = "a_refused_whole_album_preview_unchecks_the_box_and_keeps_the_previous_rows")]
+    public async Task ReplaceWholeAlbum_RefusedPreview_RevertsTheBox()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100), TrackOf(2, "Extra", 2, 300)]);
+        SetupPreview(album, [RipOf("Intro", 1, 100)]);
+        _actions
+            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), true))
+            .ReturnsAsync(new AlbumReplacementPreviewResult(null, "album.replace.busy", "busy"));
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Act
+        viewModel.ReplaceWholeAlbum = true;
+
+        // Assert
+        Assert.False(viewModel.ReplaceWholeAlbum);
+        Assert.True(viewModel.HasError);
+        Assert.Equal(ERowState.Unchanged, viewModel.Rows.Single(pair => pair.CurrentTitle == "Extra").After.State);
+        Assert.False(viewModel.IsBusy);
+    }
+
+    [Fact(DisplayName = "import_sends_the_whole_album_mode_the_user_saw")]
+    public async Task ImportAsync_WholeAlbum_SendsTheMode()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100), TrackOf(2, "Extra", 2, 300)]);
+        var rips = new[] { RipOf("Intro", 1, 100) };
+        SetupPreview(album, rips, suggestWhole: true);
+        _actions
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool>()))
+            .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
+        var viewModel = CreateViewModel();
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Act
+        var imported = await viewModel.ImportAsync();
+
+        // Assert
+        Assert.True(imported);
+        _actions.Verify(
+            a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), Preview(album, rips, null, true).PlanKey, true),
             Times.Once);
     }
 
     private void SetupPreviewWithCover(LibraryAlbum album, IReadOnlyList<RipFile> rips, CoverChoice cover)
     {
         _actions
-            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>()))
-            .ReturnsAsync((long _, string _, IReadOnlyDictionary<long, string?> forced, RipFolderContent? _) =>
-                new AlbumReplacementPreviewResult(Preview(album, rips, forced) with { Cover = cover }, null, null));
+            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), It.IsAny<bool>()))
+            .ReturnsAsync((long _, string _, IReadOnlyDictionary<long, string?> forced, RipFolderContent? _, bool whole) =>
+                new AlbumReplacementPreviewResult(Preview(album, rips, forced, whole) with { Cover = cover }, null, null));
     }
 
     [Theory(DisplayName = "cover_choice_is_checked_at_first_whatever_the_cover_sizes")]
@@ -274,7 +397,7 @@ public class ReplaceAlbumDialogViewModelTests
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
         SetupPreviewWithCover(album, [RipOf("Intro", 1, 100)], new CoverChoice(new AlbumCover("rip.jpg", 600, 600, 900_000), new AlbumCover("cover.jpg", 2000, 2000, 300_000)));
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync(10, RipFolder);
@@ -284,7 +407,7 @@ public class ReplaceAlbumDialogViewModelTests
         await viewModel.ImportAsync();
 
         // Assert
-        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), true, It.IsAny<string>()), Times.Once);
+        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), true, It.IsAny<string>(), It.IsAny<bool>()), Times.Once);
     }
 
     [Fact(DisplayName = "rip_without_cover_offers_no_cover_choice_and_copies_nothing")]
@@ -294,7 +417,7 @@ public class ReplaceAlbumDialogViewModelTests
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
         SetupPreview(album, [RipOf("Intro", 1, 100)]);
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync(10, RipFolder);
@@ -305,7 +428,7 @@ public class ReplaceAlbumDialogViewModelTests
 
         // Assert
         Assert.False(viewModel.HasCoverChoice);
-        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), false, It.IsAny<string>()), Times.Once);
+        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), false, It.IsAny<string>(), It.IsAny<bool>()), Times.Once);
     }
 
     [Fact(DisplayName = "import_takes_the_rip_name_when_the_user_does_not_keep_the_current_one")]
@@ -314,7 +437,7 @@ public class ReplaceAlbumDialogViewModelTests
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
         SetupPreview(album, [RipOf("Intro", 1, 100)]);
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<string?>(), It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(null, "album.replace.plan_changed", null));
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync(10, RipFolder);
@@ -324,7 +447,7 @@ public class ReplaceAlbumDialogViewModelTests
         Assert.False(imported);
         Assert.Equal("replaceAlbumErrorPlanChanged", viewModel.ErrorText);
         Assert.Null(viewModel.Outcome);
-        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>(), It.IsAny<string>()), Times.Once);
+        _actions.Verify(a => a.ReplaceAlbumAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool>()), Times.Once);
     }
 
     [Fact(DisplayName = "keeping_the_current_name_lifts_the_name_taken_blocker_of_the_rip_name")]
@@ -335,7 +458,7 @@ public class ReplaceAlbumDialogViewModelTests
         var preview = Preview(album, rips);
         var blocked = preview with { Plan = preview.Plan with { Blockers = [new ReplaceBlocker(EReplaceBlocker.AlbumNameTaken, "Album Remaster")] } };
         _actions
-            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>()))
+            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementPreviewResult(blocked, null, null));
         var viewModel = CreateViewModel();
         await viewModel.LoadAsync(10, RipFolder);

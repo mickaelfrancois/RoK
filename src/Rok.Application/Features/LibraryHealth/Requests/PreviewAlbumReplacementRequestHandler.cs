@@ -6,6 +6,6 @@ public sealed class PreviewAlbumReplacementRequestHandler(AlbumReplacementServic
 {
     public Task<Result<AlbumReplacementPreview>> Handle(PreviewAlbumReplacementRequest request, CancellationToken cancellationToken)
     {
-        return service.PreviewAsync(request.AlbumId, request.RipFolder, request.ForcedPairings, request.CachedRips, cancellationToken);
+        return service.PreviewAsync(request.AlbumId, request.RipFolder, request.ForcedPairings, request.ReplaceWholeAlbum, request.CachedRips, cancellationToken);
     }
 }

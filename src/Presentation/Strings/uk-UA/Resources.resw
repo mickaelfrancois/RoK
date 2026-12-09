@@ -3893,6 +3893,24 @@
   <data name="replaceAlbumReasonLowerQuality" xml:space="preserve">
     <value>Бітрейт нижчий за поточну композицію</value>
   </data>
+  <data name="replaceAlbumStateRemoved" xml:space="preserve">
+    <value>Видалено</value>
+  </data>
+  <data name="replaceAlbumChoiceRemove" xml:space="preserve">
+    <value>Видалити поточний трек</value>
+  </data>
+  <data name="replaceAlbumWholeAlbum" xml:space="preserve">
+    <value>Взяти рип як є (треки без файлу в рипі буде видалено)</value>
+  </data>
+  <data name="replaceAlbumRipFolderLabel" xml:space="preserve">
+    <value>Рип</value>
+  </data>
+  <data name="replaceAlbumAlbumFolderLabel" xml:space="preserve">
+    <value>Бібліотека</value>
+  </data>
+  <data name="replaceAlbumCheckRemoved" xml:space="preserve">
+    <value>Без файлу в рипі (видалено, файли в Кошик): {0}</value>
+  </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
     <value>Залишити поточну доріжку</value>
   </data>

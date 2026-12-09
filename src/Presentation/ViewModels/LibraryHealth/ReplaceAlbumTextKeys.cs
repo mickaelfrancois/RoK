@@ -78,6 +78,9 @@ public static class ReplaceAlbumTextKeys
     /// <summary>State: the track stays as it is.</summary>
     public const string StateUnchanged = "replaceAlbumStateUnchanged";
 
+    /// <summary>State: the track has no file in the rip and is removed.</summary>
+    public const string StateRemoved = "replaceAlbumStateRemoved";
+
     /// <summary>State: the pairing needs the user's check.</summary>
     public const string StateToReview = "replaceAlbumStateToReview";
 
@@ -89,6 +92,18 @@ public static class ReplaceAlbumTextKeys
 
     /// <summary>Why a row is to check: the rip has a lower bitrate.</summary>
     public const string ReasonLowerQuality = "replaceAlbumReasonLowerQuality";
+
+    /// <summary>Choice that removes the current track, when the rip is taken as it is.</summary>
+    public const string ChoiceRemove = "replaceAlbumChoiceRemove";
+
+    /// <summary>Check box that takes the rip as it is and removes the tracks without a ripped file.</summary>
+    public const string WholeAlbum = "replaceAlbumWholeAlbum";
+
+    /// <summary>Label of the rip folder in the header.</summary>
+    public const string RipFolderLabel = "replaceAlbumRipFolderLabel";
+
+    /// <summary>Label of the library folder of the album in the header.</summary>
+    public const string AlbumFolderLabel = "replaceAlbumAlbumFolderLabel";
 
     /// <summary>Choice that keeps the current track.</summary>
     public const string ChoiceKeep = "replaceAlbumChoiceKeep";
@@ -113,6 +128,9 @@ public static class ReplaceAlbumTextKeys
 
     /// <summary>Check: {0} tracks have no file in the rip and stay as they are.</summary>
     public const string CheckWithoutFile = "replaceAlbumCheckWithoutFile";
+
+    /// <summary>Check: {0} tracks have no file in the rip and are removed.</summary>
+    public const string CheckRemoved = "replaceAlbumCheckRemoved";
 
     /// <summary>Tooltip of a row whose title changes; {0} is the current title.</summary>
     public const string TitleChanged = "replaceAlbumTitleChanged";
@@ -208,11 +226,16 @@ public static class ReplaceAlbumTextKeys
         StateReplaced,
         StateAdded,
         StateUnchanged,
+        StateRemoved,
         StateToReview,
         ReasonAmbiguous,
         ReasonDurationGap,
         ReasonLowerQuality,
         ChoiceKeep,
+        ChoiceRemove,
+        WholeAlbum,
+        RipFolderLabel,
+        AlbumFolderLabel,
         ChoiceLabel,
         CheckCountSame,
         CheckCountDiffers,
@@ -220,6 +243,7 @@ public static class ReplaceAlbumTextKeys
         CheckTitlesDiffer,
         CheckToReview,
         CheckWithoutFile,
+        CheckRemoved,
         TitleChanged,
         UnchangedBody,
         Notice,

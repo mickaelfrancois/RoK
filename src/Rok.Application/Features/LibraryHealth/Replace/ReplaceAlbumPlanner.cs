@@ -114,10 +114,19 @@ public sealed record PairingReview(LibraryTrack Track, TrackReplacement? Current
 
 /// <summary>What the user decided about the plan.</summary>
 /// <param name="AllowLowerQuality">Replace a track even when the new file has a lower bitrate.</param>
-/// <param name="ForcedPairings">Track id to ripped file path. A <c>null</c> path keeps the current track and drops the candidates of that track.</param>
+/// <param name="ForcedPairings">
+/// Track id to ripped file path. A <c>null</c> path keeps the current track and drops the candidates of that track; when the whole album
+/// is replaced, it removes the track and the candidates are added.
+/// </param>
 /// <param name="LibraryRoots">Library root folders, to refuse a rip that lives inside the library.</param>
 public sealed record ReplacePlanOptions(bool AllowLowerQuality, IReadOnlyDictionary<long, string?> ForcedPairings, IReadOnlyList<string> LibraryRoots)
 {
+    /// <summary>
+    /// Takes the rip as it is: every ripped file goes into the album, tracks are paired on their title alone to keep their history,
+    /// and the library tracks left without a ripped file are removed. A forced <c>null</c> pairing then removes the track.
+    /// </summary>
+    public bool ReplaceWholeAlbum { get; init; }
+
     /// <summary>Options with no forced pairing and no library root.</summary>
     /// <param name="allowLowerQuality">Replace a track even when the new file has a lower bitrate.</param>
     public ReplacePlanOptions(bool allowLowerQuality)
@@ -133,7 +142,7 @@ public sealed record ReplacePlanOptions(bool AllowLowerQuality, IReadOnlyDiction
 /// <param name="NewAlbumName">Album name after the replacement (the rip's album tag).</param>
 /// <param name="Replacements">Tracks whose file is replaced.</param>
 /// <param name="Additions">Ripped files added to the album.</param>
-/// <param name="KeptTracks">Library tracks left as they are.</param>
+/// <param name="KeptTracks">Library tracks left as they are; always empty when the whole album is replaced.</param>
 /// <param name="SkippedLowerQuality">Pairings left out because the new file has a lower bitrate.</param>
 /// <param name="Blockers">Reasons why the album cannot be replaced.</param>
 public sealed record ReplaceAlbumPlan(
@@ -165,6 +174,12 @@ public sealed record ReplaceAlbumPlan(
     /// <summary>Pairings the user should check.</summary>
     public IReadOnlyList<PairingReview> Reviews { get; init; } = [];
 
+    /// <summary>Whether the rip is taken as it is: see <see cref="ReplacePlanOptions.ReplaceWholeAlbum"/>.</summary>
+    public bool ReplacesWholeAlbum { get; init; }
+
+    /// <summary>Library tracks without a ripped file when the whole album is replaced: their file goes to the Recycle Bin and their row is deleted.</summary>
+    public IReadOnlyList<LibraryTrack> RemovedTracks { get; init; } = [];
+
     /// <summary>The same plan with the album name the user chose; the ripped files then get this name in their tag.</summary>
     public ReplaceAlbumPlan WithAlbumName(string name) => this with { NewAlbumName = name };
 
@@ -178,8 +193,27 @@ public static class ReplaceAlbumPlanner
     /// <summary>Duration difference, in seconds, above which an accepted pairing is shown for review.</summary>
     public const int ReviewDurationGapSeconds = 4;
 
+    /// <summary>Lowest title similarity that pairs a ripped file with a track when the whole album is replaced.</summary>
+    public const double WholeAlbumMinimumTitleScore = 0.7;
+
     private const double MinimumAcceptedScore = 0.5;
     private const double AmbiguityMargin = 0.02;
+    private const long WholeAlbumSameDurationSeconds = 4;
+    private const double WholeAlbumSameDurationBonus = 0.1;
+
+    /// <summary>
+    /// Whether the rip differs so much from the library album that taking it as it is should be offered first:
+    /// the track counts differ, or library tracks stay without a ripped file while ripped files have no track.
+    /// </summary>
+    /// <param name="plan">A plan built without <see cref="ReplacePlanOptions.ReplaceWholeAlbum"/>.</param>
+    /// <param name="ripCount">Number of audio files in the rip folder.</param>
+    public static bool SuggestsWholeReplacement(ReplaceAlbumPlan plan, int ripCount)
+    {
+        if (plan.Album is null || plan.ReplacesWholeAlbum)
+            return false;
+
+        return plan.Album.Tracks.Count != ripCount || (plan.KeptTracks.Count > 0 && plan.Additions.Count > 0);
+    }
 
     /// <summary>Finds the library albums a ripped album can replace: same artist, same album name once decorations are dropped.</summary>
     public static IReadOnlyList<LibraryAlbum> FindCandidates(IReadOnlyList<RipFile> rips, IEnumerable<LibraryAlbum> albums)
@@ -254,11 +288,14 @@ public static class ReplaceAlbumPlanner
         HashSet<long> outOfPoolTracks = [];
         List<RipFile> excluded = [];
 
-        ApplyForcedPairings(rips, album, targetFolder, options.ForcedPairings, replacements, replacedIds, replacedRips, pairedRips, outOfPoolRips, outOfPoolTracks, excluded);
+        bool whole = options.ReplaceWholeAlbum;
+        bool allowLowerQuality = options.AllowLowerQuality || whole;
+
+        ApplyForcedPairings(rips, album, targetFolder, options.ForcedPairings, whole, replacements, replacedIds, replacedRips, pairedRips, outOfPoolRips, outOfPoolTracks, excluded);
 
         List<RipFile> poolRips = rips.Where(r => !outOfPoolRips.Contains(r)).ToList();
         List<LibraryTrack> poolTracks = album.Tracks.Where(t => !outOfPoolTracks.Contains(t.Id)).ToList();
-        MatchResult match = MatchDetailed(poolRips, poolTracks);
+        MatchResult match = whole ? MatchByTitle(poolRips, poolTracks) : MatchDetailed(poolRips, poolTracks);
 
         foreach ((RipFile rip, LibraryTrack track, double titleScore) in match.Pairs)
         {
@@ -266,7 +303,7 @@ public static class ReplaceAlbumPlanner
             bool lower = rip.Bitrate < track.Bitrate;
             TrackReplacement replacement = new(rip, track, Path.Combine(targetFolder, Path.GetFileName(rip.Path)), titleScore, lower);
 
-            if (lower && !options.AllowLowerQuality)
+            if (lower && !allowLowerQuality)
             {
                 skipped.Add(replacement);
                 reviews.Add(new PairingReview(track, replacement, [rip], EReviewReason.LowerQuality));
@@ -277,28 +314,32 @@ public static class ReplaceAlbumPlanner
             replacedIds.Add(track.Id);
             replacedRips.Add(rip);
 
-            if (Math.Abs(rip.DurationSeconds - track.DurationSeconds) > ReviewDurationGapSeconds)
+            if (!whole && Math.Abs(rip.DurationSeconds - track.DurationSeconds) > ReviewDurationGapSeconds)
                 reviews.Add(new PairingReview(track, replacement, [rip], EReviewReason.DurationGap));
         }
 
         reviews.AddRange(AmbiguousReviews(match.Ambiguous, replacedIds, replacedRips));
 
-        HashSet<RipFile> heldRips = [.. match.Ambiguous.Select(a => a.Rip)];
+        HashSet<RipFile> heldRips = whole ? [] : [.. match.Ambiguous.Select(a => a.Rip)];
 
         List<TrackAddition> additions = rips
             .Where(r => !pairedRips.Contains(r) && !heldRips.Contains(r) && !outOfPoolRips.Contains(r))
             .Select(r => new TrackAddition(r, Path.Combine(targetFolder, Path.GetFileName(r.Path))))
             .ToList();
 
-        List<LibraryTrack> kept = album.Tracks.Where(t => !replacedIds.Contains(t.Id)).ToList();
+        List<LibraryTrack> unpaired = album.Tracks.Where(t => !replacedIds.Contains(t.Id)).ToList();
+        List<LibraryTrack> kept = whole ? [] : unpaired;
+        List<LibraryTrack> removed = whole ? unpaired : [];
 
         if (targetFolder.Length > 0)
-            blockers.AddRange(DestinationConflicts(replacements, additions, kept, existingFiles));
+            blockers.AddRange(DestinationConflicts(replacements, additions, kept, removed, existingFiles));
 
         return new ReplaceAlbumPlan(ripFolder, album, targetFolder, newAlbumName, replacements, additions, kept, skipped, blockers)
         {
             ExcludedRips = excluded,
-            Reviews = reviews
+            Reviews = reviews,
+            ReplacesWholeAlbum = whole,
+            RemovedTracks = removed
         };
     }
 
@@ -315,7 +356,7 @@ public static class ReplaceAlbumPlanner
     }
 
     /// <summary>
-    /// A stable key of what the plan does: the pairings, the additions, the excluded files and the final album name.
+    /// A stable key of what the plan does: the mode, the pairings, the additions, the removed tracks, the excluded files and the final album name.
     /// Two plans with the same key do the same thing.
     /// </summary>
     public static string PlanKey(ReplaceAlbumPlan plan)
@@ -323,10 +364,13 @@ public static class ReplaceAlbumPlanner
         IEnumerable<string> pairs = plan.Replacements.Select(r => $"R:{r.Track.Id}|{r.Rip.Path}");
         IEnumerable<string> additions = plan.Additions.Select(a => $"A:{a.Rip.Path}");
         IEnumerable<string> excluded = plan.ExcludedRips.Select(r => $"X:{r.Path}");
+        IEnumerable<string> removed = plan.RemovedTracks.Select(t => $"D:{t.Id}");
+        string mode = plan.ReplacesWholeAlbum ? "mode:whole" : "mode:pair";
 
-        IEnumerable<string> lines = new[] { $"album:{plan.Album?.Id}", $"name:{plan.NewAlbumName}" }
+        IEnumerable<string> lines = new[] { $"album:{plan.Album?.Id}", $"name:{plan.NewAlbumName}", mode }
             .Concat(pairs.Order(StringComparer.Ordinal))
             .Concat(additions.Order(StringComparer.Ordinal))
+            .Concat(removed.Order(StringComparer.Ordinal))
             .Concat(excluded.Order(StringComparer.Ordinal));
 
         return string.Join('\n', lines);
@@ -370,7 +414,28 @@ public static class ReplaceAlbumPlanner
         return score;
     }
 
-    private static MatchResult MatchDetailed(IReadOnlyList<RipFile> rips, IReadOnlyList<LibraryTrack> tracks)
+    private static MatchResult MatchDetailed(IReadOnlyList<RipFile> rips, IReadOnlyList<LibraryTrack> tracks) =>
+        PairBest(rips, tracks, ScorePair);
+
+    /// <summary>
+    /// Pairs on the title, for a rip taken as it is: the library album may hold mislabelled or truncated files, so neither the
+    /// duration nor the track number decides a pairing. The same duration only breaks a tie between close titles, such as a
+    /// misspelt copy of the same recording.
+    /// </summary>
+    private static MatchResult MatchByTitle(IReadOnlyList<RipFile> rips, IReadOnlyList<LibraryTrack> tracks) =>
+        PairBest(rips, tracks, (rip, track) =>
+        {
+            double titleScore = TitleScore(rip, track);
+
+            if (titleScore < WholeAlbumMinimumTitleScore)
+                return (titleScore, null);
+
+            bool sameDuration = Math.Abs(rip.DurationSeconds - track.DurationSeconds) <= WholeAlbumSameDurationSeconds;
+
+            return (titleScore, sameDuration ? titleScore + WholeAlbumSameDurationBonus : titleScore);
+        });
+
+    private static MatchResult PairBest(IReadOnlyList<RipFile> rips, IReadOnlyList<LibraryTrack> tracks, Func<RipFile, LibraryTrack, (double TitleScore, double? Score)> scorer)
     {
         List<(RipFile Rip, LibraryTrack Track, double TitleScore, double Score)> candidates = [];
 
@@ -378,7 +443,7 @@ public static class ReplaceAlbumPlanner
         {
             foreach (LibraryTrack track in tracks)
             {
-                (double titleScore, double? score) = ScorePair(rip, track);
+                (double titleScore, double? score) = scorer(rip, track);
 
                 if (score is { } value)
                     candidates.Add((rip, track, titleScore, value));
@@ -420,9 +485,12 @@ public static class ReplaceAlbumPlanner
         return new MatchResult(result, ambiguousPairs);
     }
 
+    private static double TitleScore(RipFile rip, LibraryTrack track) =>
+        TitleMatcher.Similarity(TitleMatcher.NormalizeTitle(rip.Title), TitleMatcher.NormalizeTitle(track.Title));
+
     private static (double TitleScore, double? Score) ScorePair(RipFile rip, LibraryTrack track)
     {
-        double titleScore = TitleMatcher.Similarity(TitleMatcher.NormalizeTitle(rip.Title), TitleMatcher.NormalizeTitle(track.Title));
+        double titleScore = TitleScore(rip, track);
         double? score = Score(titleScore, Math.Abs(rip.DurationSeconds - track.DurationSeconds), rip.TrackNumber, track.TrackNumber);
 
         return (titleScore, score);
@@ -433,6 +501,7 @@ public static class ReplaceAlbumPlanner
         LibraryAlbum album,
         string targetFolder,
         IReadOnlyDictionary<long, string?> forced,
+        bool whole,
         List<TrackReplacement> replacements,
         HashSet<long> replacedIds,
         HashSet<RipFile> replacedRips,
@@ -466,6 +535,9 @@ public static class ReplaceAlbumPlanner
                 continue;
 
             outOfPoolTracks.Add(track.Id);
+
+            if (whole)
+                continue;
 
             foreach (RipFile rip in rips.Where(r => !outOfPoolRips.Contains(r) && ScorePair(r, track).Score is not null).ToList())
             {
@@ -525,9 +597,10 @@ public static class ReplaceAlbumPlanner
         IReadOnlyList<TrackReplacement> replacements,
         IReadOnlyList<TrackAddition> additions,
         IReadOnlyList<LibraryTrack> kept,
+        IReadOnlyList<LibraryTrack> removed,
         Func<string, bool> existingFiles)
     {
-        HashSet<string> replacedPaths = new(replacements.Select(r => r.Track.MusicFile), StringComparer.OrdinalIgnoreCase);
+        HashSet<string> replacedPaths = new(replacements.Select(r => r.Track.MusicFile).Concat(removed.Select(t => t.MusicFile)), StringComparer.OrdinalIgnoreCase);
         HashSet<string> keptPaths = new(kept.Select(t => t.MusicFile), StringComparer.OrdinalIgnoreCase);
 
         foreach (string destination in replacements.Select(r => r.Destination).Concat(additions.Select(a => a.Destination)))

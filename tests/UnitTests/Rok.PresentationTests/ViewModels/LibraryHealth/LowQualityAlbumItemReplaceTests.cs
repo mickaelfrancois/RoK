@@ -41,7 +41,7 @@ public class LowQualityAlbumItemReplaceTests
         var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
 
         _actions
-            .Setup(a => a.PreviewReplacementAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null))
+            .Setup(a => a.PreviewReplacementAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementPreviewResult(Preview(album, [RipOf("Intro", 1, 100)]), null, null));
     }
 
@@ -62,7 +62,7 @@ public class LowQualityAlbumItemReplaceTests
     public async Task ReplaceCommand_OffersLastFolderThenSavesTheChosenOne()
     {
         _actions
-            .Setup(a => a.PreviewReplacementAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null))
+            .Setup(a => a.PreviewReplacementAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementPreviewResult(null, "album.not_found", null));
         var item = CreateItem(LowQuality(10, "C:\\Music\\a.mp3"), true);
 
@@ -83,7 +83,7 @@ public class LowQualityAlbumItemReplaceTests
         await item.ReplaceCommand.ExecuteAsync(null);
 
         _actions.Verify(a => a.SaveLastReplaceAlbumFolderAsync(It.IsAny<string>()), Times.Never);
-        _actions.Verify(a => a.PreviewReplacementAsync(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>()), Times.Never);
+        _actions.Verify(a => a.PreviewReplacementAsync(It.IsAny<long>(), It.IsAny<string>(), It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), It.IsAny<bool>()), Times.Never);
     }
 
     [Fact(DisplayName = "closed_dialog_without_import_releases_the_import_subscription")]
@@ -103,7 +103,7 @@ public class LowQualityAlbumItemReplaceTests
     {
         SetupPreview();
         _actions
-            .Setup(a => a.ReplaceAlbumAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>(), It.IsAny<string>()))
+            .Setup(a => a.ReplaceAlbumAsync(10, NewFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>(), It.IsAny<string>(), It.IsAny<bool>()))
             .ReturnsAsync(new AlbumReplacementApplyResult(new AlbumReplacementOutcome(true, []), null, null));
         _actions
             .Setup(a => a.ShowReplaceAlbumDialogAsync(It.IsAny<ReplaceAlbumDialogViewModel>()))

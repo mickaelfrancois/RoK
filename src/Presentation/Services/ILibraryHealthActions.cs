@@ -167,8 +167,9 @@ public interface ILibraryHealthActions
     /// <param name="ripFolder">The folder of the rip.</param>
     /// <param name="forcedPairings">Track id to ripped file path chosen by the user; a null path keeps the current track.</param>
     /// <param name="cachedRips">The files already read from the folder, to skip reading it again.</param>
+    /// <param name="replaceWholeAlbum">Whether the rip is taken as it is and the tracks without a ripped file are removed.</param>
     /// <returns>The preview, or the code of the refusal.</returns>
-    Task<AlbumReplacementPreviewResult> PreviewReplacementAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, RipFolderContent? cachedRips);
+    Task<AlbumReplacementPreviewResult> PreviewReplacementAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, RipFolderContent? cachedRips, bool replaceWholeAlbum);
 
     /// <summary>Replaces the files of an album by those of a rip, starts an import to read them and tells the app.</summary>
     /// <param name="albumId">The album.</param>
@@ -177,8 +178,9 @@ public interface ILibraryHealthActions
     /// <param name="albumName">The album name the user chose, <see langword="null"/> to take the rip's name.</param>
     /// <param name="copyCover">Whether the rip cover replaces the album cover.</param>
     /// <param name="confirmedKey">The plan key of the preview the user confirmed.</param>
+    /// <param name="replaceWholeAlbum">Whether the rip is taken as it is and the tracks without a ripped file are removed.</param>
     /// <returns>What was done, or the code of the refusal.</returns>
-    Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, bool copyCover, string confirmedKey);
+    Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, bool copyCover, string confirmedKey, bool replaceWholeAlbum);
 
     /// <summary>Shows the dialog that replaces an album by a rip; the import button runs the replacement through the view model.</summary>
     /// <param name="viewModel">The view model of the dialog, already loaded.</param>

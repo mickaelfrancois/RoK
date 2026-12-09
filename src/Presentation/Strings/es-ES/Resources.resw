@@ -3835,6 +3835,24 @@
   <data name="replaceAlbumReasonLowerQuality" xml:space="preserve">
     <value>Tasa más baja que la pista actual</value>
   </data>
+  <data name="replaceAlbumStateRemoved" xml:space="preserve">
+    <value>Eliminada</value>
+  </data>
+  <data name="replaceAlbumChoiceRemove" xml:space="preserve">
+    <value>Eliminar la pista actual</value>
+  </data>
+  <data name="replaceAlbumWholeAlbum" xml:space="preserve">
+    <value>Tomar el rip tal cual (se eliminan las pistas sin archivo en el rip)</value>
+  </data>
+  <data name="replaceAlbumRipFolderLabel" xml:space="preserve">
+    <value>Rip</value>
+  </data>
+  <data name="replaceAlbumAlbumFolderLabel" xml:space="preserve">
+    <value>Biblioteca</value>
+  </data>
+  <data name="replaceAlbumCheckRemoved" xml:space="preserve">
+    <value>Sin archivo en el rip (eliminadas, archivos a la Papelera de reciclaje): {0}</value>
+  </data>
   <data name="replaceAlbumChoiceKeep" xml:space="preserve">
     <value>Mantener la pista actual</value>
   </data>

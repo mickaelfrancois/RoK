@@ -666,11 +666,11 @@ public class LibraryHealthActions(
         }
     }
 
-    public async Task<AlbumReplacementPreviewResult> PreviewReplacementAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, RipFolderContent? cachedRips)
+    public async Task<AlbumReplacementPreviewResult> PreviewReplacementAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, RipFolderContent? cachedRips, bool replaceWholeAlbum)
     {
         try
         {
-            Result<AlbumReplacementPreview> result = await mediator.Send(new PreviewAlbumReplacementRequest(albumId, ripFolder, forcedPairings, cachedRips));
+            Result<AlbumReplacementPreview> result = await mediator.Send(new PreviewAlbumReplacementRequest(albumId, ripFolder, forcedPairings, cachedRips, replaceWholeAlbum));
 
             if (result.IsFailure)
             {
@@ -691,11 +691,11 @@ public class LibraryHealthActions(
         }
     }
 
-    public async Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, bool copyCover, string confirmedKey)
+    public async Task<AlbumReplacementApplyResult> ReplaceAlbumAsync(long albumId, string ripFolder, IReadOnlyDictionary<long, string?> forcedPairings, string? albumName, bool copyCover, string confirmedKey, bool replaceWholeAlbum)
     {
         try
         {
-            Result<AlbumReplacementOutcome> result = await mediator.Send(new ReplaceAlbumFromRipRequest(albumId, ripFolder, forcedPairings, albumName, confirmedKey, copyCover));
+            Result<AlbumReplacementOutcome> result = await mediator.Send(new ReplaceAlbumFromRipRequest(albumId, ripFolder, forcedPairings, albumName, confirmedKey, copyCover, replaceWholeAlbum));
 
             if (result.IsFailure)
             {

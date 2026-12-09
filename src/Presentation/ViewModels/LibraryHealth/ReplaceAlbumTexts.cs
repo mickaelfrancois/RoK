@@ -45,6 +45,7 @@ public sealed class ReplaceAlbumTexts(LibraryHealthTexts texts)
             ERowState.Replaced => ReplaceAlbumTextKeys.StateReplaced,
             ERowState.Added => ReplaceAlbumTextKeys.StateAdded,
             ERowState.Unchanged => ReplaceAlbumTextKeys.StateUnchanged,
+            ERowState.Removed => ReplaceAlbumTextKeys.StateRemoved,
             _ => ReplaceAlbumTextKeys.StateToReview
         });
     }

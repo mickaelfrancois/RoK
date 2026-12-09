@@ -42,11 +42,11 @@ public sealed class AlbumReplacementExecutor(ITagService tagService, IRecycleBin
         foreach (TrackAddition addition in plan.Additions)
             placement.Prepared.Add(Prepare(addition.Rip, addition.Destination, plan.Album!.ArtistName, plan.Album.GenreName, plan));
 
-        foreach (TrackReplacement replacement in plan.Replacements)
+        foreach (LibraryTrack track in plan.Replacements.Select(r => r.Track).Concat(plan.RemovedTracks))
         {
-            string aside = replacement.Track.MusicFile + AsideSuffix;
-            File.Move(replacement.Track.MusicFile, aside);
-            placement.MovedAside.Add((replacement.Track.MusicFile, aside));
+            string aside = track.MusicFile + AsideSuffix;
+            File.Move(track.MusicFile, aside);
+            placement.MovedAside.Add((track.MusicFile, aside));
         }
 
         foreach (PreparedReplacementFile file in placement.Prepared)
@@ -63,6 +63,9 @@ public sealed class AlbumReplacementExecutor(ITagService tagService, IRecycleBin
 
         foreach (string destination in placement.Placed)
             Try(warnings, $"set the date of '{destination}'", () => File.SetLastWriteTimeUtc(destination, now));
+
+        foreach (LibraryTrack track in plan.RemovedTracks)
+            await RecycleSidecarsAsync(track, warnings, cancellationToken).ConfigureAwait(false);
 
         foreach (TrackReplacement replacement in plan.Replacements)
             await MoveSidecarsAsync(replacement, warnings, cancellationToken).ConfigureAwait(false);
@@ -242,6 +245,26 @@ public sealed class AlbumReplacementExecutor(ITagService tagService, IRecycleBin
                 warnings.Add($"lyrics '{target}' already exist: the rip lyrics '{ripSidecar}' were not copied");
             else
                 Try(warnings, $"copy lyrics '{ripSidecar}'", () => File.Copy(ripSidecar, target));
+        }
+    }
+
+    /// <summary>The lyrics of a removed track go to the Recycle Bin with it, before the new files take their names.</summary>
+    private async Task RecycleSidecarsAsync(LibraryTrack track, List<string> warnings, CancellationToken cancellationToken)
+    {
+        string folder = Path.GetDirectoryName(track.MusicFile)!;
+        string baseName = Path.GetFileNameWithoutExtension(track.MusicFile);
+
+        foreach (string extension in SidecarExtensions)
+        {
+            string sidecar = Path.Combine(folder, baseName + extension);
+
+            if (!File.Exists(sidecar))
+                continue;
+
+            RecycleResult result = await recycleBin.SendToRecycleBinAsync(sidecar, cancellationToken).ConfigureAwait(false);
+
+            if (!result.Succeeded)
+                warnings.Add($"lyrics '{sidecar}' of a removed track could not go to the Recycle Bin (code {result.ErrorCode}): delete them by hand");
         }
     }
 

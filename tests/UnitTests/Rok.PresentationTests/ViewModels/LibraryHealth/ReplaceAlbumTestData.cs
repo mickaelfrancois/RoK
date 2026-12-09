@@ -26,9 +26,11 @@ internal static class ReplaceAlbumTestData
     public static AlbumReplacementPreview Preview(
         LibraryAlbum album,
         IReadOnlyList<RipFile> rips,
-        IReadOnlyDictionary<long, string?>? forced = null)
+        IReadOnlyDictionary<long, string?>? forced = null,
+        bool whole = false,
+        bool suggestWhole = false)
     {
-        var options = new ReplacePlanOptions(false, forced ?? new Dictionary<long, string?>(), []);
+        var options = new ReplacePlanOptions(false, forced ?? new Dictionary<long, string?>(), []) { ReplaceWholeAlbum = whole };
         var plan = ReplaceAlbumPlanner.Plan(RipFolder, rips, album, _ => false, options);
 
         return new AlbumReplacementPreview(
@@ -36,6 +38,9 @@ internal static class ReplaceAlbumTestData
             new RipFolderContent(rips, []),
             ReplaceAlbumPlanner.PlanKey(plan),
             new BitrateRange(128, 128),
-            new BitrateRange(128, 320));
+            new BitrateRange(128, 320))
+        {
+            WholeReplacementSuggested = suggestWhole && !whole
+        };
     }
 }

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Services;
 
@@ -12,6 +13,7 @@ public enum ERowState
     Replaced,
     Added,
     Unchanged,
+    Removed,
     ToReview
 }
 
@@ -189,6 +191,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     private AlbumReplacementPreview? _preview;
     private IReadOnlyList<ReplaceBlocker> _planBlockers = [];
     private bool _coverShown;
+    private bool _modeSetByCode;
 
     /// <summary>Creates the view model.</summary>
     /// <param name="actions">The actions that preview and apply the replacement.</param>
@@ -238,6 +241,13 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     [ObservableProperty]
     public partial string CoverText { get; set; } = string.Empty;
 
+    /// <summary>
+    /// Gets or sets whether the rip is taken as it is: every ripped file goes in and the tracks without a ripped file are removed.
+    /// Checked at first when the rip differs a lot from the album; a change by the user previews again.
+    /// </summary>
+    [ObservableProperty]
+    public partial bool ReplaceWholeAlbum { get; set; }
+
     /// <summary>Gets the artist line: the artist does not change.</summary>
     [ObservableProperty]
     public partial string ArtistText { get; set; } = string.Empty;
@@ -271,6 +281,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     /// <summary>Gets whether a preview or the replacement is running.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanImport))]
+    [NotifyPropertyChangedFor(nameof(CanChangeMode))]
     public partial bool IsBusy { get; set; }
 
     /// <summary>Gets the message of the last refusal, empty when there is none.</summary>
@@ -287,6 +298,22 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     /// <summary>Gets the folder of the rip.</summary>
     public string RipFolder => _ripFolder;
 
+    /// <summary>Gets the library folder of the album, empty when the album has no single folder.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasAlbumFolder))]
+    public partial string AlbumFolder { get; set; } = string.Empty;
+
+    /// <summary>Gets whether the album has a single library folder to show.</summary>
+    public bool HasAlbumFolder => AlbumFolder.Length > 0;
+
+    /// <summary>Opens the folder of the rip in the file explorer.</summary>
+    [RelayCommand]
+    private Task OpenRipFolderAsync() => _actions.OpenAlbumFolderAsync(_ripFolder);
+
+    /// <summary>Opens the library folder of the album in the file explorer.</summary>
+    [RelayCommand]
+    private Task OpenAlbumFolderAsync() => HasAlbumFolder ? _actions.OpenAlbumFolderAsync(AlbumFolder) : Task.CompletedTask;
+
     public bool HasBlockers => Blockers.Count > 0;
 
     public bool HasError => ErrorText.Length > 0;
@@ -294,7 +321,18 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     /// <summary>Gets whether the "Import" button is available: a preview is shown, nothing blocks it and nothing is running.</summary>
     public bool CanImport => _preview is not null && Blockers.Count == 0 && !IsBusy;
 
+    /// <summary>Gets whether the user can switch <see cref="ReplaceWholeAlbum"/>: a preview is shown and nothing is running.</summary>
+    public bool CanChangeMode => _preview is not null && !IsBusy;
+
     public string ImportText => _texts.Get(ReplaceAlbumTextKeys.Import);
+
+    public string WholeAlbumText => _texts.Get(ReplaceAlbumTextKeys.WholeAlbum);
+
+    public string RipFolderLabel => _texts.Get(ReplaceAlbumTextKeys.RipFolderLabel);
+
+    public string AlbumFolderLabel => _texts.Get(ReplaceAlbumTextKeys.AlbumFolderLabel);
+
+    public string OpenFolderText => _texts.Get(LibraryHealthTextKeys.OpenFolderTip);
 
     public string CancelText => _texts.Get(ReplaceAlbumTextKeys.Cancel);
 
@@ -330,7 +368,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
         try
         {
-            var result = await _actions.PreviewReplacementAsync(albumId, ripFolder, new Dictionary<long, string?>(_forced), null);
+            var result = await _actions.PreviewReplacementAsync(albumId, ripFolder, new Dictionary<long, string?>(_forced), null, ReplaceWholeAlbum);
 
             if (result.Preview is not { } preview)
             {
@@ -340,6 +378,10 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             }
 
             _rips = preview.Rips;
+
+            if (preview.WholeReplacementSuggested)
+                preview = await WholeAlbumPreviewAsync(preview);
+
             Show(await WithRipChosenAsync(preview));
 
             return true;
@@ -368,7 +410,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
         try
         {
-            var result = await _actions.PreviewReplacementAsync(_albumId, _ripFolder, new Dictionary<long, string?>(_forced), _rips);
+            var result = await _actions.PreviewReplacementAsync(_albumId, _ripFolder, new Dictionary<long, string?>(_forced), _rips, ReplaceWholeAlbum);
 
             if (result.Preview is not { } preview)
             {
@@ -404,7 +446,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         try
         {
             var name = KeepCurrentName && HasNameChoice ? CurrentName : null;
-            var result = await _actions.ReplaceAlbumAsync(_albumId, _ripFolder, new Dictionary<long, string?>(_forced), name, CopyCover && HasCoverChoice, preview.PlanKey);
+            var result = await _actions.ReplaceAlbumAsync(_albumId, _ripFolder, new Dictionary<long, string?>(_forced), name, CopyCover && HasCoverChoice, preview.PlanKey, ReplaceWholeAlbum);
 
             if (result.Outcome is not { } outcome)
             {
@@ -441,20 +483,115 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             Checks = BuildChecks(album.Tracks.Count, preview.Rips.Rips.Count);
         }
 
+        AlbumFolder = plan.TargetFolder;
         RipName = plan.RipAlbumName;
         HasNameChoice = plan.AlbumNameDiffers;
         ShowCover(preview.Cover);
         QualityText = _texts.Format(ReplaceAlbumTextKeys.Quality, _texts.Bitrate(preview.Before), _texts.Bitrate(preview.After));
         NoticeText = _texts.Format(
             ReplaceAlbumTextKeys.Notice,
-            LibraryHealthTexts.Number(plan.Replacements.Count),
+            LibraryHealthTexts.Number(plan.Replacements.Count + plan.RemovedTracks.Count),
             LibraryHealthTexts.Number(plan.Replacements.Count + plan.Additions.Count))
             + " " + _texts.Get(ReplaceAlbumTextKeys.UnchangedBody);
         _planBlockers = plan.Blockers;
         RefreshBlockers();
         OnPropertyChanged(nameof(CanImport));
+        OnPropertyChanged(nameof(CanChangeMode));
         OnPropertyChanged(nameof(CurrentNameText));
         OnPropertyChanged(nameof(RipNameText));
+    }
+
+    partial void OnReplaceWholeAlbumChanged(bool value)
+    {
+        if (!_modeSetByCode)
+            _ = ChangeModeAsync(value);
+    }
+
+    /// <summary>
+    /// Previews again in the other mode. The pairings the user forced are dropped: "keep the track" in one mode is "remove it" in the other.
+    /// Falls back to the previous mode when the new preview is refused.
+    /// </summary>
+    private async Task ChangeModeAsync(bool whole)
+    {
+        if (_preview is not { } previous || IsBusy)
+        {
+            SetModeByCode(!whole);
+
+            return;
+        }
+
+        var forced = new Dictionary<long, string?>(_forced);
+        var reviews = new Dictionary<long, (EReviewReason Reason, IReadOnlyList<RipFile> Candidates)>(_reviews);
+
+        _forced.Clear();
+        _reviews.Clear();
+        ErrorText = string.Empty;
+        IsBusy = true;
+
+        try
+        {
+            var result = await _actions.PreviewReplacementAsync(_albumId, _ripFolder, new Dictionary<long, string?>(), _rips, whole);
+
+            if (result.Preview is not { } preview)
+            {
+                Restore(_texts.Error(result.ErrorCode, result.ErrorMessage));
+
+                return;
+            }
+
+            Show(await WithRipChosenAsync(preview));
+        }
+        catch (Exception ex)
+        {
+            Restore(_texts.Error(null, ex.Message));
+        }
+        finally
+        {
+            IsBusy = false;
+        }
+
+        void Restore(string error)
+        {
+            _forced.Clear();
+            _reviews.Clear();
+
+            foreach (var pair in forced)
+                _forced[pair.Key] = pair.Value;
+
+            foreach (var pair in reviews)
+                _reviews[pair.Key] = pair.Value;
+
+            SetModeByCode(!whole);
+            ErrorText = error;
+            Show(previous);
+        }
+    }
+
+    /// <summary>Previews with the rip taken as it is and checks the box; keeps <paramref name="preview"/> when that preview is refused.</summary>
+    private async Task<AlbumReplacementPreview> WholeAlbumPreviewAsync(AlbumReplacementPreview preview)
+    {
+        var result = await _actions.PreviewReplacementAsync(_albumId, _ripFolder, new Dictionary<long, string?>(_forced), _rips, true);
+
+        if (result.Preview is not { } whole)
+            return preview;
+
+        SetModeByCode(true);
+
+        return whole;
+    }
+
+    private void SetModeByCode(bool whole)
+    {
+        _modeSetByCode = true;
+
+        try
+        {
+            ReplaceWholeAlbum = whole;
+        }
+        finally
+        {
+            _modeSetByCode = false;
+        }
     }
 
     partial void OnKeepCurrentNameChanged(bool value)
@@ -494,6 +631,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         var titlesDiffer = Rows.Count(pair => pair.After.TitleDiffers);
         var toReview = Rows.Count(pair => pair.After.State == ERowState.ToReview);
         var withoutFile = Rows.Count(pair => pair.After.State == ERowState.Unchanged);
+        var removed = Rows.Count(pair => pair.After.State == ERowState.Removed);
 
         List<ReplaceCheck> checks =
         [
@@ -511,6 +649,9 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         if (withoutFile > 0)
             checks.Add(new ReplaceCheck(false, _texts.Format(ReplaceAlbumTextKeys.CheckWithoutFile, number(withoutFile))));
 
+        if (removed > 0)
+            checks.Add(new ReplaceCheck(false, _texts.Format(ReplaceAlbumTextKeys.CheckRemoved, number(removed))));
+
         return checks;
     }
 
@@ -518,6 +659,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
     {
         var replacements = plan.Replacements.ToDictionary(replacement => replacement.Track.Id);
         var reviewed = plan.Reviews.Select(review => review.Track.Id).ToHashSet();
+        var removed = plan.RemovedTracks.Select(track => track.Id).ToHashSet();
         var after = new List<(int Order, CurrentTrackRow? Current, AfterTrackRow Row)>();
 
         foreach (var track in album.Tracks.OrderBy(OrderOf).ThenBy(track => track.Title, StringComparer.OrdinalIgnoreCase))
@@ -526,8 +668,8 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             replacements.TryGetValue(track.Id, out var replacement);
 
             var row = reviewed.Contains(track.Id) || _forced.ContainsKey(track.Id)
-                ? ReviewRow(track, replacement)
-                : replacement is null ? KeptRow(track) : ReplacedRow(replacement, ERowState.Replaced);
+                ? ReviewRow(track, replacement, removed.Contains(track.Id), plan.ReplacesWholeAlbum)
+                : replacement is null ? UnpairedRow(track, removed.Contains(track.Id)) : ReplacedRow(replacement, ERowState.Replaced);
 
             after.Add((OrderOf(row, track), currentRow, row));
         }
@@ -550,13 +692,13 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         Rows = [.. after.OrderBy(item => item.Order).ThenBy(item => item.Row.Title, StringComparer.OrdinalIgnoreCase).Select(item => new ReplaceRowPair(item.Current, item.Row))];
     }
 
-    private AfterTrackRow ReviewRow(LibraryTrack track, TrackReplacement? replacement)
+    private AfterTrackRow ReviewRow(LibraryTrack track, TrackReplacement? replacement, bool isRemoved, bool replacesWholeAlbum)
     {
         var known = _reviews.TryGetValue(track.Id, out var review);
         IReadOnlyList<RipFile> candidates = known ? review.Candidates : replacement is null ? [] : [replacement.Rip];
         var choices = candidates
             .Select(rip => new ReplaceChoice(rip.Path, $"{RipTitle(rip)} · {_texts.Quality(rip.Bitrate, rip.DurationSeconds)}"))
-            .Append(new ReplaceChoice(null, _texts.Get(ReplaceAlbumTextKeys.ChoiceKeep)))
+            .Append(new ReplaceChoice(null, _texts.Get(replacesWholeAlbum ? ReplaceAlbumTextKeys.ChoiceRemove : ReplaceAlbumTextKeys.ChoiceKeep)))
             .ToList();
 
         var selected = replacement is null
@@ -564,7 +706,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             : choices.FirstOrDefault(choice => string.Equals(choice.Path, replacement.Rip.Path, StringComparison.OrdinalIgnoreCase)) ?? choices[^1];
 
         var gap = replacement is null ? 0 : Math.Abs((int)(replacement.Rip.DurationSeconds - track.DurationSeconds));
-        var shown = replacement is null ? KeptRow(track) : ReplacedRow(replacement, ERowState.ToReview);
+        var shown = replacement is null ? UnpairedRow(track, isRemoved) : ReplacedRow(replacement, ERowState.ToReview);
         var row = new AfterTrackRow(OnChoice)
         {
             TrackId = track.Id,
@@ -606,8 +748,25 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         };
     }
 
-    private AfterTrackRow KeptRow(LibraryTrack track)
+    /// <summary>A track without a ripped file: kept as it is, or removed when the rip is taken as it is.</summary>
+    private AfterTrackRow UnpairedRow(LibraryTrack track, bool isRemoved)
     {
+        if (isRemoved)
+        {
+            return new AfterTrackRow
+            {
+                TrackId = track.Id,
+                Number = LibraryHealthTexts.Dash,
+                Title = LibraryHealthTexts.Dash,
+                FileName = string.Empty,
+                Quality = string.Empty,
+                State = ERowState.Removed,
+                StateText = _texts.State(ERowState.Removed)
+            };
+        }
+
+        var state = ERowState.Unchanged;
+
         return new AfterTrackRow
         {
             TrackId = track.Id,
@@ -615,8 +774,8 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
             Title = track.Title,
             FileName = Path.GetFileName(track.MusicFile),
             Quality = _texts.Quality(track.Bitrate, track.DurationSeconds),
-            State = ERowState.Unchanged,
-            StateText = _texts.State(ERowState.Unchanged)
+            State = state,
+            StateText = _texts.State(state)
         };
     }
 
@@ -663,7 +822,7 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
         foreach (var pair in chosen)
             forced[pair.Key] = pair.Value;
 
-        var result = await _actions.PreviewReplacementAsync(_albumId, _ripFolder, forced, _rips);
+        var result = await _actions.PreviewReplacementAsync(_albumId, _ripFolder, forced, _rips, ReplaceWholeAlbum);
 
         if (result.Preview is not { } chosenPreview)
             return preview;
@@ -682,5 +841,11 @@ public sealed partial class ReplaceAlbumDialogViewModel : ObservableObject
 
     private static int OrderOf(LibraryTrack track) => track.TrackNumber is > 0 ? track.TrackNumber.Value : int.MaxValue;
 
-    private static int OrderOf(AfterTrackRow row, LibraryTrack track) => int.TryParse(row.Number, out var number) && number > 0 ? number : OrderOf(track);
+    private static int OrderOf(AfterTrackRow row, LibraryTrack track)
+    {
+        if (row.State == ERowState.Removed)
+            return int.MaxValue;
+
+        return int.TryParse(row.Number, out var number) && number > 0 ? number : OrderOf(track);
+    }
 }

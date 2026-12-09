@@ -19,10 +19,6 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
     private const string UpdateTagFieldsAndFileInfoSql = "UPDATE tracks SET title = @title, trackNumber = @trackNumber, disc = @disc, composers = @composers, bpm = @bpm, fileDate = @fileDate, size = @size, editDate = @editDate WHERE id = @id";
     private const string UpdateGetLyricsLastAttemptSql = "UPDATE tracks SET getLyricsLastAttempt = @lastAttemptDate WHERE id = @id";
     private const string UpdateImportedFieldsSql = "UPDATE tracks SET artistId = @ArtistId, albumId = @AlbumId, genreId = @GenreId, title = @Title, trackNumber = @TrackNumber, duration = @Duration, size = @Size, bitrate = @Bitrate, fileDate = @FileDate, disc = @Disc, bpm = @Bpm, composers = @Composers, sampleRate = @SampleRate, bitsPerSample = @BitsPerSample, channels = @Channels, replayGainTrackGain = @ReplayGainTrackGain, replayGainTrackPeak = @ReplayGainTrackPeak, hasCompilationFlag = @HasCompilationFlag, editDate = @EditDate WHERE id = @Id";
-    private const string SelectPlaylistsOfTracksSql = "SELECT DISTINCT playlistId FROM playlistTracks WHERE trackId IN @ids";
-    private const string DeletePlaylistTracksOfTracksSql = "DELETE FROM playlistTracks WHERE trackId IN @ids";
-    private const string DeleteTracksSql = "DELETE FROM tracks WHERE id IN @ids";
-    private const int DeleteChunkSize = 500;
     private const string DefaultGroupBy = " GROUP BY tracks.id ";
     private const string SelectPendingTagWritesSql = "SELECT p.trackId AS TrackId, p.fields AS Fields FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId";
 
@@ -205,22 +201,7 @@ public class TrackRepository(IDbConnection db, [FromKeyedServices("BackgroundCon
 
         try
         {
-            int deleted = 0;
-            HashSet<long> playlistIds = [];
-
-            foreach (long[] chunk in trackIds.Chunk(DeleteChunkSize))
-            {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                playlistIds.UnionWith(await localConnection.QueryAsync<long>(SelectPlaylistsOfTracksSql, new { ids = chunk }, transaction));
-                await localConnection.ExecuteAsync(DeletePlaylistTracksOfTracksSql, new { ids = chunk }, transaction);
-                deleted += await localConnection.ExecuteAsync(DeleteTracksSql, new { ids = chunk }, transaction);
-            }
-
-            foreach (long[] chunk in playlistIds.Chunk(DeleteChunkSize))
-            {
-                await localConnection.ExecuteAsync(LibraryCounterSql.RefreshPlaylistsSql, new { ids = chunk }, transaction);
-            }
+            int deleted = await TrackDeletionSql.DeleteAsync(localConnection, trackIds, transaction, cancellationToken);
 
             transaction.Commit();
 

@@ -116,6 +116,53 @@ public class AlbumReplacementRepositoryTests
         Assert.Equal(Now.UtcDateTime, DateTime.Parse(fixture.Connection.ExecuteScalar<string>("SELECT editDate FROM Albums WHERE id = 1")!, null, System.Globalization.DateTimeStyles.AdjustToUniversal));
     }
 
+    [Fact(DisplayName = "record_deletes_the_removed_tracks_their_playlist_entries_and_recounts_the_album")]
+    public async Task RecordAsync_RemovedTracks_AreDeletedAndCountersRecounted()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        AlbumReplacementRepository repo = CreateRepository(fixture);
+        long playlistId = fixture.Connection.ExecuteScalar<long>(
+            "INSERT INTO Playlists(name, picture, trackMaximum, durationMaximum, trackCount, duration, groupsJson, type, creatDate) VALUES ('p', '', 0, 0, 2, 380, '', 0, @now); SELECT last_insert_rowid();",
+            new { now = Now.UtcDateTime });
+        fixture.Connection.Execute(
+            "INSERT INTO PlaylistTracks(playlistId, trackId, position, listened, creatDate) VALUES (@playlistId, 1, 1, 0, @now), (@playlistId, 2, 2, 0, @now)",
+            new { playlistId, now = Now.UtcDateTime });
+        LibraryAlbum album = (await repo.GetAlbumAsync(1))!;
+        LibraryTrack kept = album.Tracks.Single(t => t.Id == 1);
+        LibraryTrack removed = album.Tracks.Single(t => t.Id == 2);
+        ReplaceAlbumPlan plan = CreatePlan(album, album.Name, Replace(kept, "/lib/new1.flac")) with { ReplacesWholeAlbum = true, RemovedTracks = [removed] };
+
+        // Act
+        await repo.RecordAsync(plan);
+
+        // Assert
+        Assert.Equal(0, fixture.Connection.ExecuteScalar<int>("SELECT COUNT(*) FROM Tracks WHERE id = 2"));
+        Assert.Equal("/lib/new1.flac", fixture.Connection.ExecuteScalar<string>("SELECT musicFile FROM Tracks WHERE id = 1"));
+        Assert.Equal([1L], fixture.Connection.Query<long>("SELECT trackId FROM PlaylistTracks WHERE playlistId = @playlistId", new { playlistId }));
+        Assert.Equal(1, fixture.Connection.ExecuteScalar<int>("SELECT trackCount FROM Playlists WHERE id = @playlistId", new { playlistId }));
+        Assert.Equal(1, fixture.Connection.ExecuteScalar<int>("SELECT trackCount FROM Albums WHERE id = 1"));
+        Assert.Equal(180, fixture.Connection.ExecuteScalar<int>("SELECT duration FROM Albums WHERE id = 1"));
+    }
+
+    [Fact(DisplayName = "record_rolls_back_when_a_removed_track_is_already_gone")]
+    public async Task RecordAsync_RemovedTrackMissing_RollsBack()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        AlbumReplacementRepository repo = CreateRepository(fixture);
+        LibraryAlbum album = (await repo.GetAlbumAsync(1))!;
+        LibraryTrack kept = album.Tracks.Single(t => t.Id == 1);
+        LibraryTrack ghost = new(999, "ghost", 9, 100, 128, "/ghost", "Artist A", null);
+        ReplaceAlbumPlan plan = CreatePlan(album, album.Name, Replace(kept, "/lib/new1.flac")) with { ReplacesWholeAlbum = true, RemovedTracks = [ghost] };
+
+        // Act
+        await Assert.ThrowsAsync<InvalidOperationException>(() => repo.RecordAsync(plan));
+
+        // Assert
+        Assert.Equal("/f1", fixture.Connection.ExecuteScalar<string>("SELECT musicFile FROM Tracks WHERE id = 1"));
+    }
+
     [Fact(DisplayName = "record_with_an_unchanged_name_leaves_the_album_row_alone")]
     public async Task RecordAsync_UnchangedName_DoesNotTouchTheAlbum()
     {
