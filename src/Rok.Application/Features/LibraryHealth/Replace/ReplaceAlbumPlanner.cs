@@ -198,6 +198,8 @@ public static class ReplaceAlbumPlanner
 
     private const double MinimumAcceptedScore = 0.5;
     private const double AmbiguityMargin = 0.02;
+    private const long WholeAlbumSameDurationSeconds = 4;
+    private const double WholeAlbumSameDurationBonus = 0.1;
 
     /// <summary>
     /// Whether the rip differs so much from the library album that taking it as it is should be offered first:
@@ -416,15 +418,21 @@ public static class ReplaceAlbumPlanner
         PairBest(rips, tracks, ScorePair);
 
     /// <summary>
-    /// Pairs on the title alone, for a rip taken as it is: the library album may hold mislabelled or truncated files, so neither the
-    /// duration nor the track number can be trusted.
+    /// Pairs on the title, for a rip taken as it is: the library album may hold mislabelled or truncated files, so neither the
+    /// duration nor the track number decides a pairing. The same duration only breaks a tie between close titles, such as a
+    /// misspelt copy of the same recording.
     /// </summary>
     private static MatchResult MatchByTitle(IReadOnlyList<RipFile> rips, IReadOnlyList<LibraryTrack> tracks) =>
         PairBest(rips, tracks, (rip, track) =>
         {
             double titleScore = TitleScore(rip, track);
 
-            return (titleScore, titleScore >= WholeAlbumMinimumTitleScore ? titleScore : null);
+            if (titleScore < WholeAlbumMinimumTitleScore)
+                return (titleScore, null);
+
+            bool sameDuration = Math.Abs(rip.DurationSeconds - track.DurationSeconds) <= WholeAlbumSameDurationSeconds;
+
+            return (titleScore, sameDuration ? titleScore + WholeAlbumSameDurationBonus : titleScore);
         });
 
     private static MatchResult PairBest(IReadOnlyList<RipFile> rips, IReadOnlyList<LibraryTrack> tracks, Func<RipFile, LibraryTrack, (double TitleScore, double? Score)> scorer)

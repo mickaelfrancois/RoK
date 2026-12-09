@@ -37,6 +37,38 @@ public class ReplaceAlbumPlannerWholeAlbumTests
         Assert.Empty(whole.KeptTracks);
     }
 
+    [Fact(DisplayName = "whole_album_prefers_the_track_with_the_same_duration_when_two_titles_are_close")]
+    public void Plan_WholeAlbum_BreaksCloseTitlesByDuration()
+    {
+        // Arrange
+        LibraryTrack typo = Track(1, "01 - nothig else matters.mp3", "Nothig else matters", 1, 406);
+        LibraryTrack mislabelled = Track(11, "11 - nothing else matters.mp3", "Nothing else matters", 11, 540);
+        RipFile rip = Rip("12 - Nothing Else Matters (Live).mp3", "Nothing Else Matters (Live)", 12, 407);
+
+        // Act
+        ReplaceAlbumPlan plan = Plan([rip], Album(typo, mislabelled), whole: true);
+
+        // Assert
+        Assert.Equal(1L, Assert.Single(plan.Replacements).Track.Id);
+        Assert.Equal(11L, Assert.Single(plan.RemovedTracks).Id);
+        Assert.Empty(plan.Reviews);
+    }
+
+    [Fact(DisplayName = "whole_album_keeps_the_exact_title_when_the_other_title_is_far_whatever_the_duration")]
+    public void Plan_WholeAlbum_DurationDoesNotBeatAFarTitle()
+    {
+        // Arrange
+        LibraryTrack exact = Track(1, "01 - fuel.mp3", "Fuel", 1, 300);
+        LibraryTrack other = Track(2, "02 - fuels.mp3", "Fuels", 2, 275);
+        RipFile rip = Rip("06 - Fuel (Live).mp3", "Fuel (Live)", 6, 276);
+
+        // Act
+        ReplaceAlbumPlan plan = Plan([rip], Album(exact, other), whole: true);
+
+        // Assert
+        Assert.Equal(1L, Assert.Single(plan.Replacements).Track.Id);
+    }
+
     [Fact(DisplayName = "whole_album_does_not_pair_a_different_title_at_the_same_position_and_duration")]
     public void Plan_WholeAlbum_RefusesADifferentTitle()
     {
