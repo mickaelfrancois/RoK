@@ -1125,4 +1125,27 @@ public class ListeningEventRepositoryTests
         Assert.Equal(2, source.AddedTracks);
         Assert.Equal(1, source.AddedAlbums);
     }
+
+    [Fact(DisplayName = "GetAlbumListeningStatsAsync should count completed listens per track excluding skipped and partial listens")]
+    public async Task GetAlbumListeningStatsAsync_ShouldCountCompletedListensPerTrack()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        FakeTimeProvider timeProvider = new(new DateTimeOffset(2026, 4, 15, 12, 0, 0, TimeSpan.Zero));
+        ListeningEventRepository repo = CreateRepository(fixture, timeProvider);
+        DateTime apr5 = new(2026, 4, 5, 14, 0, 0, DateTimeKind.Utc);
+        await InsertEventAsync(fixture, trackId: 1, artistId: 1, albumId: 1, genreId: 1, playedAt: apr5);
+        await InsertEventAsync(fixture, trackId: 1, artistId: 1, albumId: 1, genreId: 1, playedAt: apr5.AddHours(1));
+        await InsertEventAsync(fixture, trackId: 1, artistId: 1, albumId: 1, genreId: 1, playedAt: apr5.AddHours(2), wasSkipped: true);
+        await InsertEventAsync(fixture, trackId: 2, artistId: 1, albumId: 1, genreId: 2, playedAt: apr5.AddMinutes(5), wasSkipped: true);
+        await InsertEventAsync(fixture, trackId: 3, artistId: 1, albumId: 1, genreId: 1, playedAt: apr5.AddMinutes(10), durationPlayed: 60, durationTotal: 180);
+
+        // Act
+        ListeningStatsDto stats = await repo.GetAlbumListeningStatsAsync(1);
+
+        // Assert
+        KeyValuePair<long, int> entry = Assert.Single(stats.CompletedListenCountByTrackId);
+        Assert.Equal(1, entry.Key);
+        Assert.Equal(2, entry.Value);
+    }
 }

@@ -1,3 +1,4 @@
+using System.Globalization;
 using Rok.Application.Features.ListeningEvents;
 using Rok.ViewModels.Common;
 
@@ -132,5 +133,167 @@ public class ListeningStatsViewModelTests
 
         // Assert
         Assert.False(sut.ShowProgression);
+    }
+
+    [Fact(DisplayName = "full_album_play_count_is_zero_for_an_album_without_track")]
+    public void ComputeFullAlbumPlayCount_ShouldReturnZero_WhenNoTrack()
+    {
+        // Arrange
+        Dictionary<long, int> completed = new() { [1] = 3 };
+
+        // Act
+        int count = ListeningStatsViewModel.ComputeFullAlbumPlayCount([], completed);
+
+        // Assert
+        Assert.Equal(0, count);
+    }
+
+    [Fact(DisplayName = "full_album_play_count_is_zero_when_one_track_was_never_played")]
+    public void ComputeFullAlbumPlayCount_ShouldReturnZero_WhenOneTrackNeverPlayed()
+    {
+        // Arrange
+        Dictionary<long, int> completed = new() { [1] = 4 };
+
+        // Act
+        int count = ListeningStatsViewModel.ComputeFullAlbumPlayCount([(1, 2), (2, 0)], completed);
+
+        // Assert
+        Assert.Equal(0, count);
+    }
+
+    [Fact(DisplayName = "full_album_play_count_takes_for_each_track_the_highest_of_legacy_counter_and_completed_events")]
+    public void ComputeFullAlbumPlayCount_ShouldTakeMinimumOfPerTrackMaximum()
+    {
+        // Arrange
+        Dictionary<long, int> completed = new() { [1] = 2, [3] = 1 };
+
+        // Act
+        int count = ListeningStatsViewModel.ComputeFullAlbumPlayCount([(1, 0), (2, 1), (3, 5)], completed);
+
+        // Assert
+        Assert.Equal(1, count);
+    }
+
+    [Fact(DisplayName = "full_album_play_count_is_at_least_one_when_every_track_was_listened")]
+    public void ComputeFullAlbumPlayCount_ShouldBeAtLeastOne_WhenEveryTrackListened()
+    {
+        // Arrange
+        Dictionary<long, int> completed = new() { [1] = 3, [2] = 2 };
+
+        // Act
+        int count = ListeningStatsViewModel.ComputeFullAlbumPlayCount([(1, 0), (2, 0)], completed);
+
+        // Assert
+        Assert.Equal(2, count);
+    }
+
+    [Theory(DisplayName = "french_uses_the_singular_for_zero_and_one")]
+    [InlineData(0, true)]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    public void IsSingular_ShouldUseSingularForZeroAndOne_InFrench(int count, bool expected)
+    {
+        // Arrange
+        CultureInfo culture = CultureInfo.GetCultureInfo("fr-FR");
+
+        // Act
+        bool isSingular = ListeningStatsViewModel.IsSingular(count, culture);
+
+        // Assert
+        Assert.Equal(expected, isSingular);
+    }
+
+    [Theory(DisplayName = "english_and_spanish_use_the_singular_for_one_only")]
+    [InlineData("en-US", 0, false)]
+    [InlineData("en-US", 1, true)]
+    [InlineData("en-US", 2, false)]
+    [InlineData("es-ES", 0, false)]
+    [InlineData("es-ES", 1, true)]
+    [InlineData("es-ES", 2, false)]
+    public void IsSingular_ShouldUseSingularForOneOnly_InOtherLanguages(string cultureName, int count, bool expected)
+    {
+        // Arrange
+        CultureInfo culture = CultureInfo.GetCultureInfo(cultureName);
+
+        // Act
+        bool isSingular = ListeningStatsViewModel.IsSingular(count, culture);
+
+        // Assert
+        Assert.Equal(expected, isSingular);
+    }
+
+    [Fact(DisplayName = "set_listen_count_replaces_the_displayed_count")]
+    public void SetListenCount_ShouldReplaceDisplayedCount()
+    {
+        // Arrange
+        ListeningStatsViewModel sut = new();
+        sut.SetStats(BuildStats(listenCount: 47));
+
+        // Act
+        sut.SetListenCount(0);
+
+        // Assert
+        Assert.Equal("0", sut.ListenCountValue);
+        Assert.True(sut.ShowStats);
+    }
+
+    [Fact(DisplayName = "never_listened_is_shown_only_when_there_is_no_completed_event_and_no_listened_item")]
+    public void ShowNeverListened_ShouldBeTrue_WhenBothSourcesAreEmpty()
+    {
+        // Arrange
+        ListeningStatsViewModel sut = new();
+
+        // Act
+        sut.SetStats(new ListeningStatsDto());
+        sut.SetProgression(0, 12);
+
+        // Assert
+        Assert.True(sut.ShowNeverListened);
+        Assert.False(sut.ShowStats);
+        Assert.True(sut.ShowProgression);
+    }
+
+    [Fact(DisplayName = "an_item_listened_through_the_legacy_counter_only_hides_never_listened")]
+    public void ShowNeverListened_ShouldBeFalse_WhenOnlyLegacyListensExist()
+    {
+        // Arrange
+        ListeningStatsViewModel sut = new();
+
+        // Act
+        sut.SetStats(new ListeningStatsDto());
+        sut.SetProgression(3, 12);
+
+        // Assert
+        Assert.False(sut.ShowNeverListened);
+        Assert.True(sut.ShowStats);
+    }
+
+    [Fact(DisplayName = "a_completed_event_hides_never_listened_even_without_listened_item")]
+    public void ShowNeverListened_ShouldBeFalse_WhenCompletedEventsExist()
+    {
+        // Arrange
+        ListeningStatsViewModel sut = new();
+
+        // Act
+        sut.SetStats(BuildStats(listenCount: 2));
+        sut.SetProgression(0, 0);
+
+        // Assert
+        Assert.False(sut.ShowNeverListened);
+        Assert.True(sut.ShowStats);
+    }
+
+    [Fact(DisplayName = "nothing_is_shown_while_the_stats_are_not_loaded")]
+    public void ShowNeverListened_ShouldBeFalse_WhenStatsNotLoaded()
+    {
+        // Arrange
+        ListeningStatsViewModel sut = new();
+
+        // Act
+        sut.SetProgression(0, 12);
+
+        // Assert
+        Assert.False(sut.ShowNeverListened);
+        Assert.False(sut.ShowStats);
     }
 }

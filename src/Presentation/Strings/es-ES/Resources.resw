@@ -1795,9 +1795,6 @@
   <data name="albumStatsNeverListened.Text" xml:space="preserve">
     <value>Nunca escuchado</value>
   </data>
-  <data name="albumStatsListensLabel.Text" xml:space="preserve">
-    <value>escuchas completas</value>
-  </data>
   <data name="albumStatsDurationLabel.Text" xml:space="preserve">
     <value>tiempo de escucha</value>
   </data>
@@ -1815,6 +1812,24 @@
   </data>
   <data name="artistStatsPanel.ProgressionUnitText" xml:space="preserve">
     <value>álbumes escuchados</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>escucha del álbum completo</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>escuchas del álbum completo</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>Número de veces que se han escuchado todas las pistas del álbum. Una pista cuenta cuando se reproduce al menos la mitad.</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>reproducción de pista</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>reproducciones de pistas</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>Una pista cuenta cuando se reproduce al menos la mitad.</value>
   </data>
   <data name="gridListModeButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Cambiar entre vista de cuadrícula y lista</value>

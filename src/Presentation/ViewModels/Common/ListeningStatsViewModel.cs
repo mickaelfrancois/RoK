@@ -26,6 +26,9 @@ public partial class ListeningStatsViewModel : ObservableObject
     public partial string ListenCountValue { get; set; } = string.Empty;
 
     [ObservableProperty]
+    public partial bool IsListenCountSingular { get; set; }
+
+    [ObservableProperty]
     public partial string DurationValue { get; set; } = string.Empty;
 
     [ObservableProperty]
@@ -45,17 +48,31 @@ public partial class ListeningStatsViewModel : ObservableObject
 
     public ObservableCollection<MonthlyBarViewModel> MonthlyBars { get; } = [];
 
+    private bool _isStatsLoaded;
+    private int _completedListenCount;
+    private int _listenedItemCount;
+
     public void SetStats(ListeningStatsDto stats)
     {
-        ShowStats = stats.CompletedListenCount > 0;
-        ShowNeverListened = stats.CompletedListenCount == 0;
+        _isStatsLoaded = true;
+        _completedListenCount = stats.CompletedListenCount;
 
-        ListenCountValue = stats.CompletedListenCount.ToString();
+        SetListenCount(stats.CompletedListenCount);
         DurationValue = FormatDuration(stats.TotalDurationPlayedSeconds);
         SinceValue = stats.FirstListenedAt?.ToLocalTime().ToString("MMMM yyyy", CultureInfo.CurrentCulture) ?? string.Empty;
         PeakHourValue = stats.PeakHourRange;
 
         UpdateMonthlyBars(stats.MonthlyListens);
+        UpdateVisibility();
+    }
+
+    /// <summary>
+    /// Replaces the displayed listen count (e.g. full album plays instead of track plays).
+    /// </summary>
+    public void SetListenCount(int count)
+    {
+        ListenCountValue = count.ToString(CultureInfo.CurrentCulture);
+        IsListenCountSingular = IsSingular(count, CultureInfo.CurrentUICulture);
     }
 
     public void SetProgression(int listenedItemCount, int totalItemCount)
@@ -65,6 +82,48 @@ public partial class ListeningStatsViewModel : ObservableObject
         ListenedItemCount = listenedItemCount;
         ProgressionLabel = $"{listenedItemCount}/{totalItemCount}";
         ShowProgression = totalItemCount > 0;
+
+        _listenedItemCount = listenedItemCount;
+        UpdateVisibility();
+    }
+
+    /// <summary>
+    /// Number of times every track of an album has been played: the minimum, over all tracks,
+    /// of the plays of each track, a track play being the highest of its legacy counter and
+    /// its number of completed listening events. Zero for an album without track.
+    /// </summary>
+    public static int ComputeFullAlbumPlayCount(IEnumerable<(long TrackId, int LegacyListenCount)> tracks, IReadOnlyDictionary<long, int> completedListenCountByTrackId)
+    {
+        int? minimum = null;
+
+        foreach ((long trackId, int legacyListenCount) in tracks)
+        {
+            int completedCount = completedListenCountByTrackId.TryGetValue(trackId, out int count) ? count : 0;
+            int trackPlays = Math.Max(legacyListenCount, completedCount);
+
+            minimum = minimum is null ? trackPlays : Math.Min(minimum.Value, trackPlays);
+        }
+
+        return minimum ?? 0;
+    }
+
+    /// <summary>
+    /// Whether a count takes the singular form: French uses it for 0 and 1, other languages for 1 only.
+    /// </summary>
+    public static bool IsSingular(int count, CultureInfo culture)
+    {
+        if (culture.TwoLetterISOLanguageName == "fr")
+            return count is 0 or 1;
+
+        return count == 1;
+    }
+
+    private void UpdateVisibility()
+    {
+        bool isNeverListened = _completedListenCount == 0 && _listenedItemCount == 0;
+
+        ShowNeverListened = _isStatsLoaded && isNeverListened;
+        ShowStats = _isStatsLoaded && !isNeverListened;
     }
 
     private void UpdateMonthlyBars(List<MonthlyListenCountDto> monthlyListens)

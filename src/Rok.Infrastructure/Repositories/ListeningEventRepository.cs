@@ -119,7 +119,8 @@ public class ListeningEventRepository(IDbConnection connection, [FromKeyedServic
             PeakHour = GetScopedPeakHour(playedEvents),
             MonthlyListens = GetMonthlyListens(completedEvents),
             ListenedTrackIds = completedEvents.Select(e => e.TrackId).Distinct().ToList(),
-            ListenedAlbumIds = completedEvents.Where(e => e.AlbumId.HasValue).Select(e => e.AlbumId!.Value).Distinct().ToList()
+            ListenedAlbumIds = completedEvents.Where(e => e.AlbumId.HasValue).Select(e => e.AlbumId!.Value).Distinct().ToList(),
+            CompletedListenCountByTrackId = completedEvents.GroupBy(e => e.TrackId).ToDictionary(g => g.Key, g => g.Count())
         };
     }
 

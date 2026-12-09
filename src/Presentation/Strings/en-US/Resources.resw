@@ -1963,9 +1963,6 @@
   <data name="albumStatsNeverListened.Text" xml:space="preserve">
     <value>Never listened</value>
   </data>
-  <data name="albumStatsListensLabel.Text" xml:space="preserve">
-    <value>completed listens</value>
-  </data>
   <data name="albumStatsDurationLabel.Text" xml:space="preserve">
     <value>time listened</value>
   </data>
@@ -1983,6 +1980,24 @@
   </data>
   <data name="artistStatsPanel.ProgressionUnitText" xml:space="preserve">
     <value>albums listened</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>full album play</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>full album plays</value>
+  </data>
+  <data name="albumStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>How many times every track of the album has been played. A track counts when at least half of it is played.</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOne" xml:space="preserve">
+    <value>track play</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountUnitOther" xml:space="preserve">
+    <value>track plays</value>
+  </data>
+  <data name="artistStatsPanel.ListenCountHelpText" xml:space="preserve">
+    <value>A track counts when at least half of it is played.</value>
   </data>
   <data name="gridListModeButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Switch between grid and list view</value>
