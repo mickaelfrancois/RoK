@@ -11,8 +11,8 @@
     <PackageReference Include="CleanArch.DevKit.Mediator.Results" Version="1.1.1" />
     <PackageReference Include="CleanArch.DevKit.Mediator.Validation" Version="1.1.1" />
     <PackageReference Include="Dapper" Version="2.1.100" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.1" />
     <PackageReference Include="CleanArch.DevKit.Messaging" Version="1.1.1" />
     <PackageReference Include="CleanArch.DevKit.Guards" Version="1.1.1" />
   </ItemGroup>

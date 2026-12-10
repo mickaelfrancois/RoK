@@ -8,19 +8,20 @@
 	<ItemGroup>
 		<PackageReference Include="Dapper" Version="2.1.100" />
 		<PackageReference Include="DiscordRichPresence" Version="1.6.1.70" />
-		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.0" />
-		<PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+		<PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Http" Version="11.0.1" />
+		<PackageReference Include="Microsoft.Extensions.Logging" Version="11.0.1" />
 		<PackageReference Include="CleanArch.DevKit.Guards" Version="1.1.1" />
 		<PackageReference Include="NAudio" Version="3.3.0" />
 		<PackageReference Include="SoundTouch.Net" Version="2.3.2" />
-		<PackageReference Include="Serilog.Extensions.Logging" Version="11.0.0" />
-		<PackageReference Include="Serilog.Settings.Configuration" Version="11.0.0" />
-		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
-		<PackageReference Include="Serilog.Sinks.Debug" Version="3.0.0" />
-		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+		<PackageReference Include="Serilog.Extensions.Logging" Version="11.0.1" />
+		<PackageReference Include="Serilog.Settings.Configuration" Version="11.0.1" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
+		<PackageReference Include="Serilog.Sinks.Debug" Version="3.0.1" />
+		<PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
+		<PackageReference Include="System.Text.Json" Version="11.0.1" />
 		<PackageReference Include="TagLibSharp" Version="2.3.0" />
 	</ItemGroup>
 
