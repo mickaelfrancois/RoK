@@ -26,6 +26,8 @@ public sealed class DialogService(ResourceLoader resourceLoader, ITranslateServi
             IsLock = current.IsLock,
             Biography = current.Biography,
             LastFmUrl = current.LastFmUrl,
+            Label = current.Label,
+            ReleaseFormat = current.ReleaseFormat,
 
             XamlRoot = App.MainWindow.Content.XamlRoot
         };
@@ -88,7 +90,9 @@ public sealed class DialogService(ResourceLoader resourceLoader, ITranslateServi
             ReleaseGroupMusicBrainzID = dialog.ReleaseGroupMusicBrainzId,
             IsLock = dialog.IsLock,
             Biography = dialog.Biography,
-            LastFmUrl = dialog.LastFmUrl
+            LastFmUrl = dialog.LastFmUrl,
+            Label = dialog.Label,
+            ReleaseFormat = dialog.ReleaseFormat
         };
     }
 

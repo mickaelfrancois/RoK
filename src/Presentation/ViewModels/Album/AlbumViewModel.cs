@@ -257,8 +257,20 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
 
     public bool ShowGenreSeparator => HasArtist && HasGenre;
 
-    /// <summary>Record label and release format, joined, when the album carries them.</summary>
-    public string HeaderDetails => string.Join(" · ", new[] { Album.Label, Album.ReleaseFormat }.Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value!.Trim()));
+    /// <summary>Label and release format; a format that only repeats a badge or contradicts the album flags (a best of tagged "Compilation" by the metadata API) is left out.</summary>
+    public string HeaderDetails => string.Join(" · ", new[] { Album.Label, DisplayedReleaseFormat }.Where(value => !string.IsNullOrWhiteSpace(value)).Select(value => value!.Trim()));
+
+    private string? DisplayedReleaseFormat => IsRedundantReleaseFormat(Album.ReleaseFormat) ? null : Album.ReleaseFormat;
+
+    private bool IsRedundantReleaseFormat(string? releaseFormat)
+    {
+        string? format = releaseFormat?.Trim();
+
+        if (string.Equals(format, "Compilation", StringComparison.OrdinalIgnoreCase))
+            return true;
+
+        return Album.IsLive && string.Equals(format, "Live", StringComparison.OrdinalIgnoreCase);
+    }
 
     public bool HasDetails => HeaderDetails.Length > 0;
 

@@ -4378,4 +4378,10 @@
   <data name="Recap_BannerOpen.Content" xml:space="preserve">
     <value>View</value>
   </data>
+  <data name="albumLabelInput.Header" xml:space="preserve">
+    <value>Label</value>
+  </data>
+  <data name="albumReleaseFormatInput.Header" xml:space="preserve">
+    <value>Release format</value>
+  </data>
 </root>

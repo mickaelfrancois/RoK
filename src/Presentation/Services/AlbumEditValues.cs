@@ -33,4 +33,8 @@ public sealed record AlbumEditValues
     public string? Biography { get; init; }
 
     public string? LastFmUrl { get; init; }
+
+    public string? Label { get; init; }
+
+    public string? ReleaseFormat { get; init; }
 }
