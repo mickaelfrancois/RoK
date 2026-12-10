@@ -25,6 +25,13 @@ public class GetLyricsStatisticsRequestHandler(IFolderResolver _folderResolver, 
 
                 foreach (string folder in folderPaths)
                 {
+                    if (!Directory.Exists(folder))
+                    {
+                        _logger.LogWarning("The library folder '{Folder}' does not exist, it is left out of the lyrics statistics.", folder);
+
+                        continue;
+                    }
+
                     statisticsDto.TotalSyncLyrics += Directory.GetFiles(folder, "*.lrc", SearchOption.AllDirectories).Length;
                     statisticsDto.TotalRawLyrics += Directory.GetFiles(folder, "*.txt", SearchOption.AllDirectories).Length;
                 }
