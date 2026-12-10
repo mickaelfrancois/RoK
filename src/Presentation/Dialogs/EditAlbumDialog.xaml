@@ -52,17 +52,51 @@
             <MenuFlyoutSeparator></MenuFlyoutSeparator>
         </StackPanel>
 
-        <StackPanel Orientation="Horizontal">
+        <Grid ColumnSpacing="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
             <ToggleSwitch x:Uid="liveSwitch"
+                          Grid.Row="0"
+                          Grid.Column="0"
+                          MinWidth="0"
                           IsOn="{x:Bind IsLive, Mode=TwoWay}"></ToggleSwitch>
             <ToggleSwitch x:Uid="bestOfSwitch"
+                          Grid.Row="0"
+                          Grid.Column="1"
+                          MinWidth="0"
                           IsOn="{x:Bind IsBestOf, Mode=TwoWay}"></ToggleSwitch>
             <ToggleSwitch x:Uid="compilationSwitch"
+                          Grid.Row="1"
+                          Grid.Column="0"
+                          MinWidth="0"
                           IsOn="{x:Bind IsCompilation, Mode=TwoWay}"></ToggleSwitch>
             <ToggleSwitch x:Uid="lockSwitch"
+                          Grid.Row="1"
+                          Grid.Column="1"
+                          MinWidth="0"
                           IsOn="{x:Bind IsLock, Mode=TwoWay}"></ToggleSwitch>
-        </StackPanel>
+        </Grid>
         <MenuFlyoutSeparator></MenuFlyoutSeparator>
+
+        <StackPanel Orientation="Horizontal"
+                    Spacing="16"
+                    Margin="0,8,0,0">
+            <TextBox x:Uid="albumLabelInput"
+                     Header=""
+                     Width="260"
+                     Text="{x:Bind Label, Mode=TwoWay}" />
+            <TextBox x:Uid="albumReleaseFormatInput"
+                     Header=""
+                     Width="200"
+                     Text="{x:Bind ReleaseFormat, Mode=TwoWay}" />
+        </StackPanel>
 
         <TextBlock x:Uid="musicBrainzId"
                    Margin="0,8,0,0"

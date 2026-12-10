@@ -41,7 +41,9 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
             ReleaseGroupMusicBrainzID = album.ReleaseGroupMusicBrainzID,
             IsLock = album.IsLock,
             Biography = album.Biography,
-            LastFmUrl = album.LastFmUrl
+            LastFmUrl = album.LastFmUrl,
+            Label = album.Label,
+            ReleaseFormat = album.ReleaseFormat
         };
 
         _validated = null;
@@ -63,6 +65,8 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
         command.Biography.Set(edited.Biography);
         command.IsLock.Set(edited.IsLock);
         command.LastFmUrl.Set(edited.LastFmUrl);
+        command.Label.Set(NullIfBlank(edited.Label));
+        command.ReleaseFormat.Set(NullIfBlank(edited.ReleaseFormat));
 
         Result<bool> updated = await mediator.Send(command);
 
@@ -79,6 +83,8 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
         album.Biography = edited.Biography;
         album.IsLock = edited.IsLock;
         album.LastFmUrl = edited.LastFmUrl;
+        album.Label = NullIfBlank(edited.Label);
+        album.ReleaseFormat = NullIfBlank(edited.ReleaseFormat);
 
         (bool proceed, AlbumTagWriteOutcome? taggedOutcome) = await ApplyTaggedEditAsync(album, mode, genreLocked, edited);
 
@@ -89,6 +95,8 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
 
         return new AlbumEditResult(true, MergeOutcomes(taggedOutcome, compilationOutcome));
     }
+
+    private static string? NullIfBlank(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 
     private static AlbumTagWriteOutcome? MergeOutcomes(AlbumTagWriteOutcome? first, AlbumTagWriteOutcome? second)
     {

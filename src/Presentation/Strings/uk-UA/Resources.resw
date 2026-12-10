@@ -4301,4 +4301,10 @@
   <data name="Recap_BannerOpen.Content" xml:space="preserve">
     <value>Переглянути</value>
   </data>
+  <data name="albumLabelInput.Header" xml:space="preserve">
+    <value>Лейбл</value>
+  </data>
+  <data name="albumReleaseFormatInput.Header" xml:space="preserve">
+    <value>Формат випуску</value>
+  </data>
 </root>

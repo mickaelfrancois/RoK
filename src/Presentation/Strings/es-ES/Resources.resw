@@ -4243,4 +4243,10 @@
   <data name="Recap_BannerOpen.Content" xml:space="preserve">
     <value>Ver</value>
   </data>
+  <data name="albumLabelInput.Header" xml:space="preserve">
+    <value>Sello discográfico</value>
+  </data>
+  <data name="albumReleaseFormatInput.Header" xml:space="preserve">
+    <value>Formato de lanzamiento</value>
+  </data>
 </root>

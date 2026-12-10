@@ -21,6 +21,10 @@ public sealed partial class EditAlbumDialog : ContentDialog
 
     public string? LastFmUrl { get; set; }
 
+    public string? Label { get; set; }
+
+    public string? ReleaseFormat { get; set; }
+
     public string? Biography { get; set; }
 
     /// <summary>Gets or sets the typed album name.</summary>
