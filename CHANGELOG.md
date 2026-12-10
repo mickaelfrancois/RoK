@@ -1,5 +1,25 @@
 ﻿# ChangeLog
 
+## [2.2.0] Store – 10 décembre 2026
+
+### Ajouté
+
+- Remplacement d'un album par un rip pris tel quel, avec suppression des pistes qui lui manquent (#594)
+- Liste Qualité unique de l'onglet Santé, filtrée par les pastilles (#593)
+- Pastille sur le menu Insights tant que le récap mis en avant n'a pas été consulté (#592)
+- Récap annuel : liens vers les albums et les artistes, comptage de tous les ajouts à la bibliothèque (artistes, genres, playlists) et icônes (#596)
+
+### Corrigé
+
+- Les écoutes complètes de l'album s'affichent sur la page album et celles des pistes sur la page artiste (#595)
+- Récap annuel : cartes de faits sur une grille 2x2 et découvertes tirées de l'historique d'écoute (#590)
+- Remplacement d'album : retrait de toutes les parties entre crochets des titres du rip et pochette du rip cochée par défaut (#591)
+- Boîte d'édition d'album : interrupteurs qui débordaient, format de sortie redondant et libellé d'édition masqués (#597)
+- Import : un dossier de bibliothèque inexistant est ignoré (#598)
+- Mise à jour des dépendances NuGet et correction d'une vulnérabilité de System.Text.Json (#600)
+
+--
+
 ## [2.1.0] Store – 7 décembre 2026
 
 ### Ajouté
