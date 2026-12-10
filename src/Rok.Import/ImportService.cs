@@ -227,7 +227,8 @@ ILogger<ImportService> logger) : IImport
 
         if (!Directory.Exists(path))
         {
-            _logger.LogWarning("The library folder '{Path}' does not exist or is unreachable (disconnected drive or share?), it is skipped and the clean step will be skipped.", path);
+            _logger.LogWarning("The library folder '{Path}' does not exist or is unreachable (disconnected drive or share?), it is skipped and so are the clean, dominant color and API enrichment steps.", path);
+            _ = telemetryClient.CaptureEventAsync("import", "missing_library_folder");
 
             return true;
         }

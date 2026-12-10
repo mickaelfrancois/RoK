@@ -121,6 +121,7 @@ public class ImportServiceTests
 
         // Assert
         _telemetry.Verify(t => t.CaptureExceptionAsync(It.IsAny<Exception>()), Times.Never);
+        _telemetry.Verify(t => t.CaptureEventAsync("import", "missing_library_folder", null), Times.Once);
         _cleanLibrary.Verify(c => c.CleanAsync(It.IsAny<IEnumerable<long>>(), It.IsAny<ImportStatisticsDto>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
