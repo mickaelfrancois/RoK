@@ -20,6 +20,9 @@ public class ImportServiceTests
     private readonly Mock<ITrackRepository> _trackRepository = new();
     private readonly TaskCompletionSource _importStarted = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly SemaphoreSlim _releaseImport = new(0, 1);
+    private readonly Mock<IFolderResolver> _folderResolver = new();
+    private readonly Mock<ICleanLibrary> _cleanLibrary = new();
+    private readonly Mock<ITelemetryClient> _telemetry = new();
     private readonly ImportService _sut;
 
     public ImportServiceTests()
@@ -27,7 +30,7 @@ public class ImportServiceTests
         Mock<IAppOptions> options = new();
         options.SetupGet(o => o.LibraryTokens).Returns(["token"]);
 
-        Mock<IFolderResolver> folderResolver = new();
+        Mock<IFolderResolver> folderResolver = _folderResolver;
         folderResolver.Setup(f => f.GetPathFromTokenAsync(It.IsAny<string>())).ReturnsAsync([]);
 
         _trackRepository.Setup(r => r.GetAllAsync(It.IsAny<RepositoryConnectionKind>()))
@@ -58,8 +61,8 @@ public class ImportServiceTests
             genreImport,
             albumImport,
             artistImport,
-            Mock.Of<ICleanLibrary>(),
-            Mock.Of<ITelemetryClient>(),
+            _cleanLibrary.Object,
+            _telemetry.Object,
             new ImportProgressService(messenger.Object),
             new ImportTrackingService(),
             new FileSystemService(NullLogger<FileSystemService>.Instance),
@@ -100,6 +103,25 @@ public class ImportServiceTests
 
         await _importStarted.Task.WaitAsync(Timeout);
         await WaitUntilIdleAsync();
+    }
+
+    [Fact(DisplayName = "when_a_library_folder_does_not_exist_it_is_skipped_without_crash_report_nor_clean")]
+    public async Task Start_LibraryFolderMissing_SkipsWithoutTelemetryNorClean()
+    {
+        // Arrange
+        string missing = Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"));
+
+        _folderResolver.Setup(f => f.GetPathFromTokenAsync(It.IsAny<string>())).ReturnsAsync([missing]);
+        _releaseImport.Release();
+
+        // Act
+        _sut.Start(0);
+        await _importStarted.Task.WaitAsync(Timeout);
+        await WaitUntilIdleAsync();
+
+        // Assert
+        _telemetry.Verify(t => t.CaptureExceptionAsync(It.IsAny<Exception>()), Times.Never);
+        _cleanLibrary.Verify(c => c.CleanAsync(It.IsAny<IEnumerable<long>>(), It.IsAny<ImportStatisticsDto>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact(DisplayName = "while_the_import_runs_it_holds_the_gate_and_releases_it_at_the_end")]

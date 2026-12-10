@@ -225,6 +225,13 @@ ILogger<ImportService> logger) : IImport
         int folderRead = 0;
         int lastProgression = 0;
 
+        if (!Directory.Exists(path))
+        {
+            _logger.LogWarning("The library folder '{Path}' does not exist or is unreachable (disconnected drive or share?), it is skipped and the clean step will be skipped.", path);
+
+            return true;
+        }
+
         try
         {
             await _folderProcessor.ImportFolderAsync(path, Statistics, cancellationToken);
