@@ -9,6 +9,8 @@
     <NoWarn>$(NoWarn);VSTHRD100;VSTHRD101;AsyncFixer03</NoWarn>
     <!-- Synchronous blocking and Cancel() are intentional in some WinUI 3 patterns -->
     <NoWarn>$(NoWarn);VSTHRD002;VSTHRD103</NoWarn>
+    <!-- CsWinRT1032 (Windows SDK projection 10.0.26100.87+) only matters for trimmed or AOT builds; PublishTrimmed is off and PublishAot is not used -->
+    <NoWarn>$(NoWarn);CsWinRT1032</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
