@@ -386,7 +386,7 @@
                 <RelativePanel VerticalAlignment="Bottom">
 
                     <TextBlock x:Name="title"
-                               Text="{x:Bind PlayerViewModel.CurrentTrack.Title, Mode=OneWay}"
+                               Text="{x:Bind PlayerViewModel.CurrentTrack.DisplayTitle, Mode=OneWay}"
                                VerticalAlignment="Bottom"
                                Margin="340,0,0,80"
                                FontSize="30"

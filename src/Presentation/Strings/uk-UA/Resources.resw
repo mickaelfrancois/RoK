@@ -4307,4 +4307,19 @@
   <data name="albumReleaseFormatInput.Header" xml:space="preserve">
     <value>Формат випуску</value>
   </data>
+  <data name="OptionsTitleCasingLabel.Text" xml:space="preserve">
+    <value>Великі літери в назвах треків і альбомів</value>
+  </data>
+  <data name="OptionsTitleCasingDescription.Text" xml:space="preserve">
+    <value>Уніфікує відображення назв треків і альбомів. Ваші файли не змінюються.</value>
+  </data>
+  <data name="OptionsTitleCasingAsTaggedItem.Text" xml:space="preserve">
+    <value>Як у файлах</value>
+  </data>
+  <data name="OptionsTitleCasingSentenceItem.Text" xml:space="preserve">
+    <value>Лише перша літера велика</value>
+  </data>
+  <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
+    <value>Кожне слово з великої літери (англійський стиль)</value>
+  </data>
 </root>

@@ -44,6 +44,9 @@ public interface IAppOptions
     /// <summary>Last rip folder chosen to replace an album, reopened by the folder picker; null until one is chosen.</summary>
     string? LastReplaceAlbumFolder { get; set; }
 
+    /// <summary>Casing applied to titles at display time; null follows the interface language.</summary>
+    ETitleCasing? TitleCasing { get; set; }
+
     /// <summary>Repeat mode of the player, restored at startup.</summary>
     ERepeatMode RepeatMode { get; set; }
 

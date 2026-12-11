@@ -4383,4 +4383,19 @@
   <data name="albumReleaseFormatInput.Header" xml:space="preserve">
     <value>Format de sortie</value>
   </data>
+  <data name="OptionsTitleCasingLabel.Text" xml:space="preserve">
+    <value>Majuscules des titres et albums</value>
+  </data>
+  <data name="OptionsTitleCasingDescription.Text" xml:space="preserve">
+    <value>Harmonise l'affichage des titres et des albums. Vos fichiers ne sont pas modifiés.</value>
+  </data>
+  <data name="OptionsTitleCasingAsTaggedItem.Text" xml:space="preserve">
+    <value>Comme dans les fichiers</value>
+  </data>
+  <data name="OptionsTitleCasingSentenceItem.Text" xml:space="preserve">
+    <value>Majuscule au début seulement</value>
+  </data>
+  <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
+    <value>Majuscule à chaque mot (style anglais)</value>
+  </data>
 </root>

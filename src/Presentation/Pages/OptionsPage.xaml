@@ -41,6 +41,36 @@
                                         </DataTemplate>
                                     </ComboBox.ItemTemplate>
                                 </ComboBox>
+
+                                <!-- Title casing -->
+                                <StackPanel Spacing="8">
+                                    <TextBlock x:Uid="OptionsTitleCasingLabel" />
+                                    <TextBlock x:Uid="OptionsTitleCasingDescription"
+                                               Style="{ThemeResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextWrapping="WrapWholeWords" />
+                                    <RadioButtons x:Name="TitleCasingRadioButtons"
+                                                  SelectedIndex="{x:Bind TitleCasing.SelectedIndex, Mode=TwoWay}">
+                                        <StackPanel Spacing="2">
+                                            <TextBlock x:Uid="OptionsTitleCasingAsTaggedItem" />
+                                            <TextBlock Text="Too Dumb To Die → Too Dumb To Die"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock x:Uid="OptionsTitleCasingSentenceItem" />
+                                            <TextBlock Text="Too Dumb To Die → Too dumb to die"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock x:Uid="OptionsTitleCasingTitleItem" />
+                                            <TextBlock Text="set the world on fire → Set the World on Fire"
+                                                       Style="{ThemeResource CaptionTextBlockStyle}"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                        </StackPanel>
+                                    </RadioButtons>
+                                </StackPanel>
                             </StackPanel>
                         </Border>
                         <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"

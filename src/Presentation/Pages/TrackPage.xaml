@@ -60,13 +60,13 @@
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                 <TextBlock x:Name="kickerText" x:Uid="trackKicker" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
-                <TextBlock Style="{StaticResource HeaderTitleTextStyle}" Text="{x:Bind ViewModel.Track.Title, Mode=OneWay}" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource HeaderTitleTextStyle}" Text="{x:Bind ViewModel.DisplayTitle, Mode=OneWay}" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
 
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Uid="genByLabel" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <HyperlinkButton Content="{x:Bind ViewModel.ArtistName, Mode=OneWay}" Command="{x:Bind ViewModel.ArtistOpenCommand}" FontSize="{StaticResource FontSizeMedium}" FontWeight="SemiBold" Padding="0" Style="{StaticResource HeaderHyperlinkStyle}" />
                     <TextBlock x:Uid="genOnLabel" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                    <HyperlinkButton Content="{x:Bind ViewModel.AlbumName, Mode=OneWay}" Command="{x:Bind ViewModel.AlbumOpenCommand}" FontSize="{StaticResource FontSizeMedium}" Padding="0" Style="{StaticResource HeaderHyperlinkStyle}" />
+                    <HyperlinkButton Content="{x:Bind ViewModel.DisplayAlbumName, Mode=OneWay}" Command="{x:Bind ViewModel.AlbumOpenCommand}" FontSize="{StaticResource FontSizeMedium}" Padding="0" Style="{StaticResource HeaderHyperlinkStyle}" />
                 </StackPanel>
 
                 <TextBlock x:Name="summaryText" Text="{x:Bind ViewModel.HeaderSummary, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />

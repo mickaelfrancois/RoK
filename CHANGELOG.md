@@ -1,5 +1,11 @@
 ﻿# ChangeLog
 
+## [Unreleased]
+
+### Added
+
+- add automatic capitalization option for track and album titles (#602)
+
 ## [2.2.0] Store – 10 décembre 2026
 
 ### Ajouté

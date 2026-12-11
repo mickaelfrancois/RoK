@@ -397,6 +397,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
         _subscriptions.Add(_messenger.Subscribe<BufferingChanged>(OnBufferingChanged));
         _subscriptions.Add(_messenger.Subscribe<AudioOutputStateChanged>(OnAudioOutputStateChanged));
         _subscriptions.Add(_messenger.Subscribe<CompactModeMessage>(_ => OnCompactModeToggled()));
+        _subscriptions.Add(_messenger.Subscribe<TitleCasingChanged>(_ => _stateManager.ExecuteOnUIThread(() => CurrentTrack?.RefreshDisplayCasing())));
     }
 
     private void OnCompactModeToggled()

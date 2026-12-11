@@ -22,6 +22,7 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
     private readonly IPlayerSleepModeService _playerSleepModeService;
     private readonly PlayerStateManager _stateManager;
     private readonly IMessenger _messenger;
+    private readonly ITitleCasingService _titleCasing;
     private readonly ListeningSleepTimerTracker _sleepTimerTracker;
     private readonly TimeProvider _timeProvider;
     private readonly List<IDisposable> _subscriptions = new();
@@ -33,6 +34,8 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
     public TrackViewModel? CurrentTrack => _playlistManager.CurrentTrack;
     public bool IsSleepModeActive => _playerSleepModeService.IsSleepTimerActive;
     public TrackDto? HeaderTrack { get; private set; }
+    public string HeaderTitle { get; private set; } = string.Empty;
+    public string HeaderAlbumName { get; private set; } = string.Empty;
     public ListeningHeaderState HeaderState { get; private set; } = ListeningHeaderState.From(null, null, null);
     public string QueueOverviewText { get; private set; } = string.Empty;
     public string QueueEndText { get; private set; } = string.Empty;
@@ -56,6 +59,7 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
         PlayerStateManager stateManager,
         IPlayerSleepModeService playerSleepModeService,
         IMessenger messenger,
+        ITitleCasingService titleCasing,
         ListeningSleepTimerTracker sleepTimerTracker,
         TimeProvider timeProvider,
         ResourceLoader resourceLoader,
@@ -68,6 +72,7 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
         _stateManager = Guard.NotNull(stateManager);
         _navigationService = Guard.NotNull(navigationService);
         _messenger = Guard.NotNull(messenger);
+        _titleCasing = Guard.NotNull(titleCasing);
         _sleepTimerTracker = Guard.NotNull(sleepTimerTracker);
         _timeProvider = Guard.NotNull(timeProvider);
         _resourceLoader = Guard.NotNull(resourceLoader);
@@ -85,6 +90,7 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
     {
         _subscriptions.Add(_messenger.Subscribe<MediaChangedMessage>(async (message) => await MediaChangedAsync(message)));
         _subscriptions.Add(_messenger.Subscribe<PlaylistChanged>(async (message) => await PlaylistChangedAsync(message)));
+        _subscriptions.Add(_messenger.Subscribe<TitleCasingChanged>(_ => _stateManager.ExecuteOnUIThread(RefreshHeaderCasing)));
     }
 
     private void SubscribeToEvents()
@@ -141,6 +147,7 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
         TrackDto? track = _playlistManager.DisplayedTrack;
 
         HeaderTrack = track;
+        ApplyHeaderCasing(track);
         HeaderState = ListeningHeaderState.From(track, Artist?.Artist, Album?.Album);
 
         UpdateQueueSummary();
@@ -148,10 +155,26 @@ public sealed partial class ListeningViewModel : ObservableObject, IDisposable
         UpdateFavoriteLabels();
 
         OnPropertyChanged(nameof(HeaderTrack));
+        OnPropertyChanged(nameof(HeaderTitle));
+        OnPropertyChanged(nameof(HeaderAlbumName));
         OnPropertyChanged(nameof(HeaderState));
         OnPropertyChanged(nameof(AlbumYear));
         OnPropertyChanged(nameof(HasUpcoming));
         ClearUpcomingCommand.NotifyCanExecuteChanged();
+    }
+
+    /// <summary>Recomputes the displayed header title and album name after the casing mode changed.</summary>
+    public void RefreshHeaderCasing()
+    {
+        ApplyHeaderCasing(HeaderTrack);
+        OnPropertyChanged(nameof(HeaderTitle));
+        OnPropertyChanged(nameof(HeaderAlbumName));
+    }
+
+    private void ApplyHeaderCasing(TrackDto? track)
+    {
+        HeaderTitle = _titleCasing.Apply(track?.Title);
+        HeaderAlbumName = _titleCasing.Apply(track?.AlbumName);
     }
 
     private void UpdateQueueSummary()

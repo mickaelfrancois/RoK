@@ -28,6 +28,8 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     private readonly IBackdropLoader _backdropLoader;
     private readonly IDialogService _dialogService;
     private readonly IAppOptions _appOptions;
+    private readonly ITitleCasingService _titleCasing;
+    private CasedText _displayName;
 
     private readonly AlbumDataLoader _dataLoader;
     private readonly AlbumPictureService _pictureService;
@@ -159,6 +161,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     /// </summary>
     private void NotifyAlbumDerivedProperties()
     {
+        OnPropertyChanged(nameof(DisplayName));
         OnPropertyChanged(nameof(SubTitle));
         OnPropertyChanged(nameof(ReleaseDateYear));
         OnPropertyChanged(nameof(DurationTotal));
@@ -188,6 +191,9 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
             return string.Empty;
         return Album.Name;
     }
+
+    /// <summary>Gets the album name as displayed (capitalization applied). <c>Album.Name</c> stays raw.</summary>
+    public string DisplayName => _displayName.Get(_titleCasing, Album.Name);
 
     public string SubTitle
     {
@@ -330,6 +336,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         IDominantColorCalculator dominantColorCalculator,
         AlbumEditService editService,
         IAppOptions appOptions,
+        ITitleCasingService titleCasing,
         IDialogService dialogService,
         IPlaylistMenuService playlistMenuService,
         IMessenger messenger,
@@ -348,6 +355,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         _dominantColorCalculator = Guard.NotNull(dominantColorCalculator);
         _editService = Guard.NotNull(editService);
         _appOptions = Guard.NotNull(appOptions);
+        _titleCasing = Guard.NotNull(titleCasing);
         _dialogService = Guard.NotNull(dialogService);
         PlaylistMenuService = Guard.NotNull(playlistMenuService);
         _timeProvider = Guard.NotNull(timeProvider);
@@ -798,6 +806,6 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         string? rawLanguage = Windows.Globalization.ApplicationLanguages.Languages.FirstOrDefault();
         string language = LanguageHelpers.NormalizeLanguageCode(rawLanguage, "fr");
 
-        await _dialogService.ShowTextAsync(Album.Name, Album.Biography, showTranslateButton: _appOptions.NovaApiEnabled, language);
+        await _dialogService.ShowTextAsync(DisplayName, Album.Biography, showTranslateButton: _appOptions.NovaApiEnabled, language);
     }
 }

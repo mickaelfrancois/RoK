@@ -4384,4 +4384,19 @@
   <data name="albumReleaseFormatInput.Header" xml:space="preserve">
     <value>Release format</value>
   </data>
+  <data name="OptionsTitleCasingLabel.Text" xml:space="preserve">
+    <value>Track and album capitalization</value>
+  </data>
+  <data name="OptionsTitleCasingDescription.Text" xml:space="preserve">
+    <value>Harmonizes how track and album titles are displayed. Your files are not changed.</value>
+  </data>
+  <data name="OptionsTitleCasingAsTaggedItem.Text" xml:space="preserve">
+    <value>As tagged</value>
+  </data>
+  <data name="OptionsTitleCasingSentenceItem.Text" xml:space="preserve">
+    <value>Sentence case</value>
+  </data>
+  <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
+    <value>Title Case (English style)</value>
+  </data>
 </root>

@@ -4249,4 +4249,19 @@
   <data name="albumReleaseFormatInput.Header" xml:space="preserve">
     <value>Formato de lanzamiento</value>
   </data>
+  <data name="OptionsTitleCasingLabel.Text" xml:space="preserve">
+    <value>Mayúsculas de títulos y álbumes</value>
+  </data>
+  <data name="OptionsTitleCasingDescription.Text" xml:space="preserve">
+    <value>Armoniza cómo se muestran los títulos de las pistas y los álbumes. Tus archivos no se modifican.</value>
+  </data>
+  <data name="OptionsTitleCasingAsTaggedItem.Text" xml:space="preserve">
+    <value>Como en los archivos</value>
+  </data>
+  <data name="OptionsTitleCasingSentenceItem.Text" xml:space="preserve">
+    <value>Solo mayúscula inicial</value>
+  </data>
+  <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
+    <value>Mayúscula en cada palabra (estilo inglés)</value>
+  </data>
 </root>

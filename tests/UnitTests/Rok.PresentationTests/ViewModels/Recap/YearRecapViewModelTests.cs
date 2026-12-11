@@ -27,14 +27,17 @@ public class YearRecapViewModelTests
     public YearRecapViewModelTests()
     {
         _resources.Setup(r => r.GetString(It.IsAny<string>())).Returns<string>(key => key);
+        _titleCasing.Setup(t => t.Apply(It.IsAny<string?>())).Returns<string?>(v => (v ?? string.Empty).ToUpperInvariant());
         _messenger.Subscribe<PlaylistUpdatedMessage>(m => _playlistMessages.Add(m));
         _mediator.Setup<GetAllPlaylistsRequest, IEnumerable<PlaylistHeaderDto>>().Returns([]);
         _mediator.Setup<GetAlbumByIdRequest, Result<AlbumDto>>()
             .Returns(Result<AlbumDto>.Fail(new NotFoundError("album.not_found", "not found")));
     }
 
+    private readonly Mock<ITitleCasingService> _titleCasing = new();
+
     private YearRecapViewModel BuildSut()
-        => new(_mediator, _messenger, _resources.Object, _pictures.Object, _navigation.Object, NullLogger<YearRecapViewModel>.Instance);
+        => new(_mediator, _messenger, _resources.Object, _pictures.Object, _navigation.Object, _titleCasing.Object, NullLogger<YearRecapViewModel>.Instance);
 
     private void GivenRecap(YearRecapDto recap)
         => _mediator.Setup<GetYearRecapRequest, Result<YearRecapDto>>().Returns(Result<YearRecapDto>.Ok(recap));
@@ -226,7 +229,7 @@ public class YearRecapViewModelTests
 
         // Assert
         Assert.True(sut.HasFeaturedAlbum);
-        Assert.Equal("Album 1", sut.FeaturedAlbum!.Name);
+        Assert.Equal("ALBUM 1", sut.FeaturedAlbum!.Name);
         Assert.Equal([2, 3, 4, 5], sut.OtherTopAlbums.Select(a => a.Rank));
     }
 
@@ -475,7 +478,7 @@ public class YearRecapViewModelTests
         // Assert
         RecapRankItemViewModel track = Assert.Single(sut.TopTracks);
         Assert.Null(track.CoverPath);
-        Assert.Equal("Track", track.Name);
+        Assert.Equal("TRACK", track.Name);
     }
 
     [Fact(DisplayName = "an_existing_album_cover_is_exposed_as_a_file_path")]
@@ -621,5 +624,77 @@ public class YearRecapViewModelTests
         // Assert
         Assert.Equal("Artist of the month: Snoop Dogg · 25 listens", sut.Months[0].TopArtist);
         Assert.Equal(string.Empty, sut.Months[1].TopArtist);
+    }
+
+    [Fact(DisplayName = "recap_tracks_and_albums_are_cased_while_artists_and_subtitles_stay_raw")]
+    public async Task LoadAsync_RankedItems_CasesTracksAndAlbumsOnly()
+    {
+        // Arrange
+        YearRecapDto recap = FinalRecap() with
+        {
+            TopTracks = [new RecapRankedItemDto { Id = 1, Name = "my track", Subtitle = "an artist", AlbumId = 5, Listens = 12 }],
+            TopAlbums = [new RecapRankedItemDto { Id = 2, Name = "my album", Subtitle = "an artist", Listens = 8 }],
+            TopArtists = [new RecapRankedItemDto { Id = 3, Name = "some artist", Listens = 20 }]
+        };
+        GivenRecap(recap);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Equal("MY TRACK", sut.TopTracks[0].Name);
+        Assert.Equal("1. MY TRACK", sut.TopTracks[0].RankedName);
+        Assert.Equal("an artist", sut.TopTracks[0].Subtitle);
+        Assert.Equal("MY ALBUM", sut.TopAlbums[0].Name);
+        Assert.Equal("MY ALBUM", sut.FeaturedAlbum!.Name);
+        Assert.Equal("an artist", sut.TopAlbums[0].Subtitle);
+        Assert.Equal("some artist", sut.TopArtists[0].Name);
+    }
+
+    [Fact(DisplayName = "recap_new_albums_are_cased_while_new_artists_stay_raw")]
+    public async Task LoadAsync_NewItems_CasesAlbumsOnly()
+    {
+        // Arrange
+        YearRecapDto recap = FinalRecap() with
+        {
+            Discoveries = new RecapDiscoveriesDto
+            {
+                NewArtists = [new RecapRankedItemDto { Id = 1, Name = "new artist", Listens = 2 }],
+                NewAlbums = [new RecapRankedItemDto { Id = 2, Name = "new album", Listens = 2 }]
+            }
+        };
+        GivenRecap(recap);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        Assert.Equal("new artist", sut.NewArtists[0].Label);
+        Assert.Equal("NEW ALBUM", sut.NewAlbums[0].Label);
+    }
+
+    [Fact(DisplayName = "recap_moment_title_is_cased_but_artist_stays_raw")]
+    public async Task LoadAsync_Moment_CasesTheTitleOnly()
+    {
+        // Arrange
+        YearRecapDto recap = FinalRecap() with
+        {
+            Rhythms = new RecapRhythmsDto
+            {
+                PeakHour = -1,
+                FirstListen = new RecapMomentDto { TrackId = 1, Title = "first song", ArtistName = "the artist", PlayedAtLocal = new DateTime(2026, 1, 2) }
+            }
+        };
+        GivenRecap(recap);
+        YearRecapViewModel sut = BuildSut();
+
+        // Act
+        await sut.LoadAsync(2026);
+
+        // Assert
+        RecapFactViewModel fact = Assert.Single(sut.Rhythms, f => f.Label == "Recap_RhythmFirstListen");
+        Assert.StartsWith("FIRST SONG · the artist · ", fact.Value);
     }
 }

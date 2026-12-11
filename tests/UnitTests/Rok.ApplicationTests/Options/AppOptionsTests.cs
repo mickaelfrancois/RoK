@@ -3,6 +3,7 @@ using System.Reflection;
 using Rok.Application.Options;
 using Rok.Application.Player;
 using Rok.Application.Player.Output;
+using Rok.Shared.Enums;
 
 namespace Rok.ApplicationTests.Options;
 
@@ -86,6 +87,34 @@ public class AppOptionsTests
         // Assert
         Assert.Null(new AppOptions().LastReplaceAlbumFolder);
         Assert.Equal(@"D:\Rips\Album", target.LastReplaceAlbumFolder);
+    }
+
+    [Fact(DisplayName = "title_casing_defaults_to_null")]
+    public void TitleCasing_DefaultsToNull()
+    {
+        // Act
+        AppOptions options = new();
+
+        // Assert
+        Assert.Null(options.TitleCasing);
+    }
+
+    [Theory(DisplayName = "copy_from_preserves_title_casing")]
+    [InlineData(ETitleCasing.AsTagged)]
+    [InlineData(ETitleCasing.SentenceCase)]
+    [InlineData(ETitleCasing.TitleCase)]
+    [InlineData(null)]
+    public void CopyFrom_PreservesTitleCasing(ETitleCasing? casing)
+    {
+        // Arrange
+        AppOptions source = new() { TitleCasing = casing };
+        AppOptions target = new() { TitleCasing = casing is null ? ETitleCasing.TitleCase : null };
+
+        // Act
+        target.CopyFrom(source);
+
+        // Assert
+        Assert.Equal(casing, target.TitleCasing);
     }
 
     [Fact(DisplayName = "copy_from_preserves_review_fields")]

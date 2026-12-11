@@ -246,6 +246,8 @@ public static class DependencyInjection
         services.AddSingleton<RadioPictureService>(sp => (RadioPictureService)sp.GetRequiredService<IRadioPictureService>());
         services.AddTransient<SearchRadioStationsViewModel>();
         services.AddSingleton<IRegionProvider, WindowsRegionProvider>();
+        services.AddSingleton<IUiLanguageProvider, WindowsUiLanguageProvider>();
+        services.AddSingleton<ITitleCasingService, TitleCasingService>();
         services.AddTransient<RadioSuggestionsService>();
 
         // Insights ViewModel and services

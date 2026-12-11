@@ -455,6 +455,52 @@ public class SettingsFileServiceTests
         Assert.Equal(folder, restored.LastReplaceAlbumFolder);
     }
 
+    [Theory(DisplayName = "title_casing_survives_save_load_and_copy")]
+    [InlineData(ETitleCasing.SentenceCase)]
+    [InlineData(null)]
+    public async Task TitleCasing_SurvivesSaveLoadAndCopy(ETitleCasing? casing)
+    {
+        // Arrange
+        AppOptions options = new() { TitleCasing = casing };
+        string? capturedJson = null;
+
+        Mock<IFileSystem> fs = CreateFileSystemMock();
+        fs.Setup(f => f.WriteAllTextAsync(SettingsFilePath, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback<string, string, CancellationToken>((_, json, _) => capturedJson = json)
+            .Returns(Task.CompletedTask);
+        fs.Setup(f => f.FileExists(SettingsFilePath)).Returns(true);
+        fs.Setup(f => f.ReadAllTextAsync(SettingsFilePath, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => capturedJson!);
+        SettingsFileService sut = new(ApplicationPath, CreateFolderResolverMock().Object, fs.Object);
+
+        // Act
+        await sut.SaveAsync(options);
+        IAppOptions? loaded = await sut.LoadAsync<AppOptions>();
+        AppOptions restored = new();
+        restored.CopyFrom(loaded!);
+
+        // Assert
+        Assert.Equal(casing, restored.TitleCasing);
+    }
+
+    [Fact(DisplayName = "title_casing_is_null_when_key_is_absent_from_settings_file")]
+    public async Task TitleCasing_IsNullWhenKeyIsAbsentFromSettingsFile()
+    {
+        // Arrange
+        Mock<IFileSystem> fs = CreateFileSystemMock();
+        fs.Setup(f => f.FileExists(SettingsFilePath)).Returns(true);
+        fs.Setup(f => f.ReadAllTextAsync(SettingsFilePath, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("{ \"WebApiPort\": 5075 }");
+        SettingsFileService sut = new(ApplicationPath, CreateFolderResolverMock().Object, fs.Object);
+
+        // Act
+        IAppOptions? loaded = await sut.LoadAsync<AppOptions>();
+
+        // Assert
+        Assert.NotNull(loaded);
+        Assert.Null(loaded.TitleCasing);
+    }
+
     [Fact]
     public Task SaveAsync_WithNullOptions_ThrowsArgumentNullException()
     {

@@ -39,6 +39,7 @@ public class AlbumViewModelTests
     private readonly Mock<IPlaylistMenuService> _playlistMenu = new();
     private readonly Mock<IDialogService> _dialogService = new();
     private readonly Mock<IAppOptions> _appOptions = new();
+    private readonly Mock<ITitleCasingService> _titleCasing = new();
     private readonly Mock<ILastFmClient> _lastFm = new();
     private readonly IMessenger _messenger = new Messenger();
 
@@ -66,6 +67,7 @@ public class AlbumViewModelTests
             _dominantColor.Object,
             new AlbumEditService(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, NullLogger<AlbumEditService>.Instance),
             _appOptions.Object,
+            _titleCasing.Object,
             _dialogService.Object,
             _playlistMenu.Object,
             _messenger,
@@ -663,5 +665,41 @@ public class AlbumViewModelTests
 
         // Assert
         Assert.Equal(expected, sut.HasCountry);
+    }
+
+    [Fact(DisplayName = "when_an_album_is_displayed_then_the_display_name_is_cased_and_the_raw_name_is_kept")]
+    public void DisplayName_ShouldApplyCasing_WithoutChangingTheDto()
+    {
+        // Arrange
+        _titleCasing.SetupGet(t => t.Mode).Returns(ETitleCasing.SentenceCase);
+        _titleCasing.Setup(t => t.Apply("Too Dumb To Die")).Returns("Too dumb to die");
+        AlbumViewModel sut = BuildViewModel();
+        AlbumDto album = new() { Id = 42, Name = "Too Dumb To Die" };
+
+        // Act
+        sut.SetData(album);
+
+        // Assert
+        Assert.Equal("Too dumb to die", sut.DisplayName);
+        Assert.Equal("Too Dumb To Die", album.Name);
+    }
+
+    [Fact(DisplayName = "when_the_mode_changes_then_the_display_name_is_recomputed_on_the_next_read")]
+    public void DisplayName_ModeChanged_ShouldRecompute()
+    {
+        // Arrange
+        _titleCasing.SetupGet(t => t.Mode).Returns(ETitleCasing.SentenceCase);
+        _titleCasing.Setup(t => t.Apply("Name")).Returns("sentence");
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42, Name = "Name" });
+        _ = sut.DisplayName;
+        _titleCasing.SetupGet(t => t.Mode).Returns(ETitleCasing.TitleCase);
+        _titleCasing.Setup(t => t.Apply("Name")).Returns("title");
+
+        // Act
+        string name = sut.DisplayName;
+
+        // Assert
+        Assert.Equal("title", name);
     }
 }
