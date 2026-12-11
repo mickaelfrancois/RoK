@@ -215,7 +215,7 @@
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <Button Grid.Column="0" Style="{StaticResource RecapTileButtonStyle}" VerticalAlignment="Top"
+                                    <Button Grid.Column="0" Style="{StaticResource RecapTileButtonStyle}" VerticalAlignment="Stretch"
                                             Command="{x:Bind ViewModel.FeaturedAlbum.OpenCommand, Mode=OneWay}"
                                             Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                             AutomationProperties.Name="{x:Bind ViewModel.FeaturedAlbum.AccessibleName, Mode=OneWay}"
