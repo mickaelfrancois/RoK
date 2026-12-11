@@ -50,8 +50,9 @@
                             <TextBlock Text="{x:Bind Rank}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </Border>
                     </Grid>
-                    <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind Subtitle}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
+                               LineHeight="20" LineStackingStrategy="BlockLineHeight" Height="40" ToolTipService.ToolTip="{x:Bind Name}" />
+                    <TextBlock Text="{x:Bind Subtitle}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" />
                 </StackPanel>
             </Border>
@@ -66,7 +67,8 @@
                                            Cover="{x:Bind CoverPath, Converter={StaticResource FilePathToImageSourceConverter}}" />
                 </Border>
                 <TextBlock Text="{x:Bind RankText}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" TextAlignment="Center" HorizontalAlignment="Center" />
+                <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" TextAlignment="Center" HorizontalAlignment="Center"
+                           LineHeight="20" LineStackingStrategy="BlockLineHeight" Height="40" ToolTipService.ToolTip="{x:Bind Name}" />
                 <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" HorizontalAlignment="Center" />
             </StackPanel>
             </Button>
