@@ -19,6 +19,9 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     private readonly IDialogService _dialogService;
     private readonly IBackdropLoader _backdropLoader;
     private readonly IAppOptions _appOptions;
+    private readonly ITitleCasingService _titleCasing;
+    private CasedText _displayTitle;
+    private CasedText _displayAlbumName;
     private readonly TrackDetailDataLoader _dataLoader;
     private readonly TrackLyricsService _lyricsService;
     private readonly TrackScoreService _scoreService;
@@ -148,7 +151,23 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         }
     }
 
+    /// <summary>Gets the title as displayed (capitalization applied, <c>noTitle</c> fallback for an empty one). <see cref="Title"/> stays raw.</summary>
+    public string DisplayTitle
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(Track.Title))
+                return _resourceLoader.GetString("noTitle");
+
+            return _displayTitle.Get(_titleCasing, Track.Title);
+        }
+    }
+
     public string AlbumName => Track.AlbumName;
+
+    /// <summary>Gets the album name as displayed (capitalization applied). <see cref="AlbumName"/> stays raw.</summary>
+    public string DisplayAlbumName => _displayAlbumName.Get(_titleCasing, Track.AlbumName);
+
     public string ArtistName => Track.ArtistName;
 
     public string PlainLyrics => _lyrics?.PlainLyrics ?? string.Empty;
@@ -205,6 +224,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         TrackEditService editService,
         TrackNavigationService navigationService,
         IAppOptions appOptions,
+        ITitleCasingService titleCasing,
         IMessenger messenger,
         ILogger<TrackViewModel> logger)
     {
@@ -219,6 +239,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         _editService = Guard.NotNull(editService);
         _navigationService = Guard.NotNull(navigationService);
         _appOptions = Guard.NotNull(appOptions);
+        _titleCasing = Guard.NotNull(titleCasing);
         _messenger = Guard.NotNull(messenger);
         _logger = Guard.NotNull(logger);
 
@@ -256,6 +277,13 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     public void SetData(TrackDto track)
     {
         Track = track;
+    }
+
+    /// <summary>Raises the change notifications of the displayed title and album name, after the casing mode changed.</summary>
+    public void RefreshDisplayCasing()
+    {
+        OnPropertyChanged(nameof(DisplayTitle));
+        OnPropertyChanged(nameof(DisplayAlbumName));
     }
 
     private void TrackScoreUpdateMessageHandle(TrackScoreUpdateMessage message)
@@ -360,7 +388,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
             string? rawLanguage = Windows.Globalization.ApplicationLanguages.Languages.FirstOrDefault();
             string language = LanguageHelpers.NormalizeLanguageCode(rawLanguage, "fr");
 
-            await _dialogService.ShowTextAsync($"{ArtistName} - {Title}", lyrics, showTranslateButton: _appOptions.NovaApiEnabled, language);
+            await _dialogService.ShowTextAsync($"{ArtistName} - {DisplayTitle}", lyrics, showTranslateButton: _appOptions.NovaApiEnabled, language);
         }
     }
 
@@ -382,6 +410,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         Track.Size = saved.Size;
 
         OnPropertyChanged(nameof(Title));
+        OnPropertyChanged(nameof(DisplayTitle));
         OnPropertyChanged(nameof(TrackNumber));
         OnPropertyChanged(nameof(TrackNumberStr));
         OnPropertyChanged(nameof(SizeStr));

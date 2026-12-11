@@ -61,7 +61,7 @@
 
                     <!-- Title shadow + text -->
                     <Grid>
-                        <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.Title, Mode=OneWay}"
+                        <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.DisplayTitle, Mode=OneWay}"
                                    Foreground="#AA000000"
                                    FontWeight="Bold"
                                    FontSize="24"
@@ -70,7 +70,7 @@
                                    MaxWidth="260"
                                    HorizontalAlignment="Center"
                                    Margin="8,2,8,0" />
-                        <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.Title, Mode=OneWay}"
+                        <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.DisplayTitle, Mode=OneWay}"
                                    Foreground="#FFFFFFFF"
                                    FontWeight="Bold"
                                    FontSize="24"

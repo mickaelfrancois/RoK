@@ -86,7 +86,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Style="{StaticResource HeaderTitleTextStyle}" Text="{x:Bind ViewModel.Album.Name, Mode=OneWay}" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource HeaderTitleTextStyle}" Text="{x:Bind ViewModel.DisplayName, Mode=OneWay}" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
 
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" Visibility="{x:Bind ViewModel.HasArtist, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">

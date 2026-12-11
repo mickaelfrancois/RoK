@@ -67,7 +67,7 @@
             <!-- Infos -->
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
                 <TextBlock x:Uid="listeningNowPlayingLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <TextBlock Text="{x:Bind ViewModel.HeaderTrack.Title, Mode=OneWay}" FontSize="{StaticResource FontSizeHeading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{x:Bind ViewModel.HeaderTitle, Mode=OneWay}" FontSize="{StaticResource FontSizeHeading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
 
                 <StackPanel Orientation="Horizontal" Spacing="4">
                     <StackPanel Orientation="Horizontal" Visibility="{x:Bind ViewModel.HeaderState.HasArtist, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
@@ -86,7 +86,7 @@
 
                     <StackPanel Orientation="Horizontal" Visibility="{x:Bind ViewModel.HeaderState.HasAlbum, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <HyperlinkButton Command="{x:Bind ViewModel.AlbumOpenCommand}" Padding="0" Margin="0" Style="{StaticResource HeaderHyperlinkStyle}">
-                            <TextBlock Text="{x:Bind ViewModel.HeaderTrack.AlbumName, Mode=OneWay}" MaxWidth="320" FontSize="{StaticResource FontSizeMedium}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{x:Bind ViewModel.HeaderAlbumName, Mode=OneWay}" MaxWidth="320" FontSize="{StaticResource FontSizeMedium}" TextTrimming="CharacterEllipsis" />
                         </HyperlinkButton>
                         <common:FavoriteButton Visibility="{x:Bind ViewModel.HeaderState.ShowAlbumFavorite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                                                VerticalAlignment="Center"

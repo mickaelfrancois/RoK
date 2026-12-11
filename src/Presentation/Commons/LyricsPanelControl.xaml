@@ -42,7 +42,7 @@
         </Grid>
 
         <StackPanel Grid.Row="1">
-            <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.Title, Mode=OneWay, FallbackValue=''}"
+            <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.DisplayTitle, Mode=OneWay, FallbackValue=''}"
                        FontWeight="SemiBold"
                        TextTrimming="CharacterEllipsis" />
             <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.ArtistName, Mode=OneWay, FallbackValue=''}"

@@ -157,7 +157,7 @@
                                         <ColumnDefinition Width="{StaticResource FavoriteButtonColumnWidth}" />
                                     </Grid.ColumnDefinitions>
 
-                                    <HyperlinkButton Content="{x:Bind Album.Name}" x:Phase="0" Command="{x:Bind AlbumOpenCommand}" Style="{StaticResource GridCoverButtonStyle}" />
+                                    <HyperlinkButton Content="{x:Bind DisplayName, Mode=OneWay}" x:Phase="0" Command="{x:Bind AlbumOpenCommand}" Style="{StaticResource GridCoverButtonStyle}" />
 
                                     <TextBlock x:Name="albumSubTitle" Grid.Row="1" Style="{StaticResource GridCoverBottomSecondLineStyle}" Margin="{StaticResource CoverSubtitleMargin}" Text="{x:Bind SubTitle, Mode=OneWay}" Opacity="1" x:Phase="1" />
                                     <HyperlinkButton x:Name="albumArtistName" Grid.Row="1" IsTabStop="False" Style="{StaticResource GridCoverButtonStyle}" Content="{x:Bind Album.ArtistName, Mode=OneWay}" Command="{x:Bind ArtistOpenCommand}" Opacity="0" x:Phase="1" />

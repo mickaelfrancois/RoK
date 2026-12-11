@@ -1176,7 +1176,7 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Title}"/>
+                    <TextBlock Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding DisplayTitle}"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>
@@ -1247,7 +1247,7 @@
         <Setter Property="ContentTemplate">
             <Setter.Value>
                 <DataTemplate>
-                    <TextBlock Text="{Binding Track.AlbumName}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding Track.AlbumName}"/>
+                    <TextBlock Text="{Binding DisplayAlbumName}" TextTrimming="CharacterEllipsis" ToolTipService.ToolTip="{Binding DisplayAlbumName}"/>
                 </DataTemplate>
             </Setter.Value>
         </Setter>

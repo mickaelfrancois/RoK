@@ -50,6 +50,9 @@ public class AppOptions : IAppOptions
 
     public string? LastReplaceAlbumFolder { get; set; }
 
+    /// <inheritdoc />
+    public ETitleCasing? TitleCasing { get; set; }
+
     public ERepeatMode RepeatMode { get; set; } = ERepeatMode.Off;
 
     public bool ShuffleEnabled { get; set; }
@@ -165,6 +168,7 @@ public class AppOptions : IAppOptions
         OutputDeviceId = options.OutputDeviceId;
         OutputMode = options.OutputMode;
         LastReplaceAlbumFolder = options.LastReplaceAlbumFolder;
+        TitleCasing = options.TitleCasing;
         RepeatMode = options.RepeatMode;
         ShuffleEnabled = options.ShuffleEnabled;
         WebApiPort = options.WebApiPort;

@@ -38,6 +38,7 @@ public sealed class TrackViewModelFactoryTests : IDisposable
         services.AddSingleton(Mock.Of<IDialogService>());
         services.AddSingleton(Mock.Of<IPlayerService>());
         services.AddSingleton(Mock.Of<IAppOptions>());
+        services.AddSingleton(Mock.Of<ITitleCasingService>());
         services.AddTransient<TrackViewModel>();
         services.AddTransient<ITrackViewModelFactory, TrackViewModelFactory>();
         _provider = services.BuildServiceProvider();

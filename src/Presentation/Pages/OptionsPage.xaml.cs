@@ -18,6 +18,8 @@ public sealed partial class OptionsPage : Page
 {
     public IAppOptions Options { get; }
 
+    public TitleCasingSelection TitleCasing { get; }
+
     private readonly ObservableCollection<PathItem> _paths = [];
     public ObservableCollection<PathItem> Paths { get => _paths; }
 
@@ -89,6 +91,7 @@ public sealed partial class OptionsPage : Page
     public double ReplayGainPreampStep => ReplayGainCalculator.PreampStepDb;
 
     private readonly IMessenger _messenger;
+    private readonly ITitleCasingService _titleCasingService;
     private readonly IFolderResolver _folderResolver;
     private readonly ResourceLoader _resourceLoader;
     private readonly ILogger<OptionsPage> _logger;
@@ -115,6 +118,8 @@ public sealed partial class OptionsPage : Page
         InitializeComponent();
 
         Options = App.ServiceProvider.GetRequiredService<IAppOptions>();
+        _titleCasingService = App.ServiceProvider.GetRequiredService<ITitleCasingService>();
+        TitleCasing = new TitleCasingSelection(Options, _titleCasingService);
         _messenger = App.ServiceProvider.GetRequiredService<IMessenger>();
         _folderResolver = App.ServiceProvider.GetRequiredService<IFolderResolver>();
         _resourceLoader = App.ServiceProvider.GetRequiredService<ResourceLoader>();
@@ -382,6 +387,9 @@ public sealed partial class OptionsPage : Page
                 Options.Language = value;
                 Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = value;
             }
+
+            _titleCasingService.Refresh();
+            TitleCasingRadioButtons.SelectedIndex = TitleCasing.SelectedIndex;
         }
     }
 

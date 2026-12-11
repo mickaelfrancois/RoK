@@ -19,6 +19,7 @@ public partial class YearRecapViewModel(
     IResourceService resources,
     IAlbumPictureService pictureService,
     NavigationService navigationService,
+    ITitleCasingService titleCasing,
     ILogger<YearRecapViewModel> logger) : ObservableObject
 {
     private const int TopCount = 5;
@@ -257,9 +258,9 @@ public partial class YearRecapViewModel(
             : Format("Recap_TitlePreview", recap.Year, recap.PeriodEndLocal.AddDays(-1).ToString("d", CultureInfo.CurrentCulture));
 
         Totals = BuildTotals(recap);
-        TopTracks = BuildRanked(recap.TopTracks, covers, null);
+        TopTracks = BuildRanked(recap.TopTracks, covers, null, titleCasing.Apply);
         TopArtists = BuildRanked(recap.TopArtists, covers, OpenArtist);
-        TopAlbums = BuildRanked(recap.TopAlbums, covers, OpenAlbum);
+        TopAlbums = BuildRanked(recap.TopAlbums, covers, OpenAlbum, titleCasing.Apply);
         FeaturedAlbum = TopAlbums.Count > 0 ? TopAlbums[0] : null;
         OtherTopAlbums = TopAlbums.Skip(1).ToList();
 
@@ -339,12 +340,12 @@ public partial class YearRecapViewModel(
         ];
     }
 
-    private List<RecapRankItemViewModel> BuildRanked(IReadOnlyList<RecapRankedItemDto> items, Dictionary<long, string?> covers, Func<long, IRelayCommand>? open)
+    private List<RecapRankItemViewModel> BuildRanked(IReadOnlyList<RecapRankedItemDto> items, Dictionary<long, string?> covers, Func<long, IRelayCommand>? open, Func<string, string>? transformName = null)
     {
         return items.Take(TopCount)
             .Select((item, index) => new RecapRankItemViewModel(
                 index + 1,
-                item.Name,
+                transformName is null ? item.Name : transformName(item.Name),
                 item.Subtitle,
                 Format("Recap_ListensFormat", item.Listens),
                 item.AlbumId is { } albumId && covers.TryGetValue(albumId, out string? cover) ? cover : null)
@@ -497,8 +498,8 @@ public partial class YearRecapViewModel(
             .ToList();
     }
 
-    private static string Moment(RecapMomentDto moment)
-        => $"{moment.Title} · {moment.ArtistName} · {moment.PlayedAtLocal.ToString("d", CultureInfo.CurrentCulture)}";
+    private string Moment(RecapMomentDto moment)
+        => $"{titleCasing.Apply(moment.Title)} · {moment.ArtistName} · {moment.PlayedAtLocal.ToString("d", CultureInfo.CurrentCulture)}";
 
     private void BuildDiscoveries(YearRecapDto recap)
     {
@@ -517,8 +518,8 @@ public partial class YearRecapViewModel(
         ShowDiscoveries = discoveries.NewArtists is not null || discoveries.NewAlbums is not null;
         NewArtistsHeader = Format("Recap_NewArtistsHeader", discoveries.NewArtistCount);
         NewAlbumsHeader = Format("Recap_NewAlbumsHeader", discoveries.NewAlbumCount);
-        NewArtists = ToFacts(discoveries.NewArtists, OpenArtist);
-        NewAlbums = ToFacts(discoveries.NewAlbums, OpenAlbum);
+        NewArtists = ToFacts(discoveries.NewArtists, OpenArtist, null);
+        NewAlbums = ToFacts(discoveries.NewAlbums, OpenAlbum, titleCasing.Apply);
     }
 
     private void AddFactWhenKnown(List<RecapFactViewModel> facts, string labelKey, int? value)
@@ -531,11 +532,11 @@ public partial class YearRecapViewModel(
         facts.Add(new RecapFactViewModel(resources.GetString(labelKey), value.Value.ToString(CultureInfo.CurrentCulture)));
     }
 
-    private List<RecapFactViewModel> ToFacts(IReadOnlyList<RecapRankedItemDto>? items, Func<long, IRelayCommand> open)
+    private List<RecapFactViewModel> ToFacts(IReadOnlyList<RecapRankedItemDto>? items, Func<long, IRelayCommand> open, Func<string?, string>? casing)
     {
         return (items ?? [])
             .Take(ListedNewItems)
-            .Select(i => new RecapFactViewModel(i.Name, Format("Recap_ListensFormat", i.Listens)) { OpenCommand = open(i.Id) })
+            .Select(i => new RecapFactViewModel(casing is null ? i.Name : casing(i.Name),Format("Recap_ListensFormat", i.Listens)) { OpenCommand = open(i.Id) })
             .ToList();
     }
 
