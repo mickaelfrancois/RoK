@@ -4,8 +4,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Rok.Application.Dto;
 using Rok.Application.Errors;
+using Rok.Application.Features.Playlists.PlaylistMenu;
 using Rok.Application.Features.Playlists.Requests;
 using Rok.Application.Features.Tracks.Requests;
+using Rok.Application.Features.Tracks.Services;
 using Rok.Application.Interfaces;
 using Rok.Application.Player;
 using Rok.Services;
@@ -13,6 +15,7 @@ using Rok.Shared.Enums;
 using Rok.ViewModels.Playlist;
 using Rok.ViewModels.Playlist.Services;
 using Rok.ViewModels.Track;
+using Rok.ViewModels.Track.Services;
 using Rok.ViewModels.Tracks.Interfaces;
 
 namespace Rok.PresentationTests.ViewModels.Playlist;
@@ -28,6 +31,22 @@ public class PlaylistViewModelTests
 
     private static T Placeholder<T>()
         where T : class => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+
+    private static TrackViewModel CreateRow() => new(
+        Mock.Of<IBackdropLoader>(),
+        Mock.Of<IPlaylistMenuService>(),
+        Placeholder<Windows.ApplicationModel.Resources.ResourceLoader>(),
+        Mock.Of<IDialogService>(),
+        Mock.Of<IPlayerService>(),
+        Placeholder<TrackDetailDataLoader>(),
+        Placeholder<TrackLyricsService>(),
+        Placeholder<TrackScoreService>(),
+        Placeholder<TrackEditService>(),
+        Placeholder<TrackNavigationService>(),
+        Mock.Of<IAppOptions>(),
+        Mock.Of<ITitleCasingService>(),
+        Mock.Of<ITrackScoreRegistry>(),
+        NullLogger<TrackViewModel>.Instance);
 
     private static PlaylistViewModel Build(NavigationService navigation) => new(
         Mock.Of<IBackdropLoader>(),
@@ -62,7 +81,7 @@ public class PlaylistViewModelTests
         public OrderHarness(bool saveSucceeds = true)
         {
             Mock<ITrackViewModelFactory> factory = new();
-            factory.Setup(f => f.Create()).Returns(() => Placeholder<TrackViewModel>());
+            factory.Setup(f => f.Create()).Returns(CreateRow);
             _mediator.Setup<GetTracksByPlaylistIdRequest, Result<IEnumerable<TrackDto>>>()
                 .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto> { new() { Id = 1 }, new() { Id = 2 }, new() { Id = 3 } }));
             _mediator.Setup<MovePlaylistTracksRequest, Result<bool>>()

@@ -21,7 +21,7 @@ public class TracksDataLoader(IMediator mediator, ITrackViewModelFactory trackVi
 
             using (new PerfLogger(logger).Parameters($"Tracks: VM create ({trackList.Count})"))
             {
-                ViewModels = TrackViewModelMap.CreateViewModels(trackList, trackViewModelFactory);
+                ReplaceViewModels(TrackViewModelMap.CreateViewModels(trackList, trackViewModelFactory));
             }
         }
     }
@@ -36,13 +36,27 @@ public class TracksDataLoader(IMediator mediator, ITrackViewModelFactory trackVi
     {
         using (PerfLogger perfLogger = new PerfLogger(logger).Parameters("Tracks loaded"))
         {
-            ViewModels = TrackViewModelMap.CreateViewModels(tracks, trackViewModelFactory);
+            ReplaceViewModels(TrackViewModelMap.CreateViewModels(tracks, trackViewModelFactory));
         }
     }
 
     public void Clear()
     {
+        DisposeRows(ViewModels);
         ViewModels.Clear();
         Genres.Clear();
+    }
+
+    private void ReplaceViewModels(List<TrackViewModel> newRows)
+    {
+        List<TrackViewModel> previousRows = ViewModels;
+        ViewModels = newRows;
+        DisposeRows(previousRows);
+    }
+
+    private static void DisposeRows(List<TrackViewModel> rows)
+    {
+        foreach (TrackViewModel row in rows)
+            row.Dispose();
     }
 }

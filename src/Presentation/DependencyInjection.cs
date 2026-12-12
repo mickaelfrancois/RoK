@@ -174,6 +174,7 @@ public static class DependencyInjection
         // Track detail services (for TrackViewModel - single track)
         services.AddTransient<TrackViewModel>();
         services.AddTransient<TrackDetailDataLoader>();
+        services.AddSingleton<ITrackScoreRegistry, TrackScoreRegistry>();
         services.AddTransient<TrackScoreService>();
         services.AddTransient<TrackEditService>();
         services.AddTransient<TrackNavigationService>();

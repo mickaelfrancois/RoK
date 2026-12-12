@@ -12,7 +12,7 @@ using Rok.ViewModels.Track.Services;
 
 namespace Rok.ViewModels.Track;
 
-public partial class TrackViewModel : ObservableObject, IDisposable, IFilterableTrack, IGroupableTrack
+public partial class TrackViewModel : ObservableObject, IDisposable, IFilterableTrack, IGroupableTrack, ITrackScoreTarget
 {
     private readonly ResourceLoader _resourceLoader;
     private readonly IPlayerService _playerService;
@@ -27,9 +27,9 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     private readonly TrackScoreService _scoreService;
     private readonly TrackEditService _editService;
     private readonly TrackNavigationService _navigationService;
-    private readonly IMessenger _messenger;
+    private readonly ITrackScoreRegistry _scoreRegistry;
     private readonly ILogger<TrackViewModel> _logger;
-    private readonly IDisposable _trackScoreUpdateSubscription;
+    private long _registeredTrackId;
     private LyricsModel? _lyrics;
     private ELyricsType? _lyricsType;
     public IPlaylistMenuService PlaylistMenuService { get; }
@@ -225,7 +225,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         TrackNavigationService navigationService,
         IAppOptions appOptions,
         ITitleCasingService titleCasing,
-        IMessenger messenger,
+        ITrackScoreRegistry scoreRegistry,
         ILogger<TrackViewModel> logger)
     {
         _backdropLoader = Guard.NotNull(backdropLoader);
@@ -240,10 +240,8 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         _navigationService = Guard.NotNull(navigationService);
         _appOptions = Guard.NotNull(appOptions);
         _titleCasing = Guard.NotNull(titleCasing);
-        _messenger = Guard.NotNull(messenger);
+        _scoreRegistry = Guard.NotNull(scoreRegistry);
         _logger = Guard.NotNull(logger);
-
-        _trackScoreUpdateSubscription = new WeakScoreSubscription(this, _messenger);
     }
 
     public async Task LoadDataAsync(long trackId)
@@ -253,6 +251,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
             return;
 
         Track = track;
+        RegisterForScoreUpdates();
         LoadBackdrop();
         _lyricsType = _lyricsService.CheckLyricsType(Track.MusicFile);
 
@@ -277,6 +276,7 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     public void SetData(TrackDto track)
     {
         Track = track;
+        RegisterForScoreUpdates();
     }
 
     /// <summary>Raises the change notifications of the displayed title and album name, after the casing mode changed.</summary>
@@ -286,13 +286,24 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
         OnPropertyChanged(nameof(DisplayAlbumName));
     }
 
-    private void TrackScoreUpdateMessageHandle(TrackScoreUpdateMessage message)
+    void ITrackScoreTarget.ApplyScore(int score)
     {
-        if (message.TrackId != Track.Id)
+        Track.Score = score;
+        OnPropertyChanged(nameof(Score));
+    }
+
+    private void RegisterForScoreUpdates()
+    {
+        if (disposedValue || _registeredTrackId == Track.Id)
             return;
 
-        Track.Score = message.Score;
-        OnPropertyChanged(nameof(Score));
+        if (_registeredTrackId != 0)
+            _scoreRegistry.Unregister(_registeredTrackId, this);
+
+        _registeredTrackId = Track.Id;
+
+        if (_registeredTrackId != 0)
+            _scoreRegistry.Register(_registeredTrackId, this);
     }
 
     private Task SetScoreAsync(int score)
@@ -432,8 +443,11 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     {
         if (!disposedValue)
         {
-            if (disposing)
-                _trackScoreUpdateSubscription.Dispose();
+            if (disposing && _registeredTrackId != 0)
+            {
+                _scoreRegistry.Unregister(_registeredTrackId, this);
+                _registeredTrackId = 0;
+            }
 
             disposedValue = true;
         }
@@ -443,34 +457,5 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     {
         Dispose(true);
         GC.SuppressFinalize(this);
-    }
-
-    /// <summary>
-    /// Relays score updates without letting the singleton messenger keep the row alive: rows
-    /// that nobody disposes are collected, and their entry is removed at the next message.
-    /// </summary>
-    private sealed class WeakScoreSubscription : IDisposable
-    {
-        private readonly WeakReference<TrackViewModel> _target;
-        private IDisposable? _token;
-
-        public WeakScoreSubscription(TrackViewModel target, IMessenger messenger)
-        {
-            _target = new WeakReference<TrackViewModel>(target);
-            _token = messenger.Subscribe<TrackScoreUpdateMessage>(OnMessage);
-        }
-
-        private void OnMessage(TrackScoreUpdateMessage message)
-        {
-            if (_target.TryGetTarget(out TrackViewModel? target))
-                target.TrackScoreUpdateMessageHandle(message);
-            else
-                Dispose();
-        }
-
-        public void Dispose()
-        {
-            Interlocked.Exchange(ref _token, null)?.Dispose();
-        }
     }
 }

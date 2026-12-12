@@ -44,7 +44,7 @@ public class TrackViewModelDisplayTests
             Placeholder<TrackNavigationService>(),
             Mock.Of<IAppOptions>(),
             _casing,
-            _messenger,
+            Mock.Of<ITrackScoreRegistry>(),
             NullLogger<TrackViewModel>.Instance);
         sut.SetData(track);
 
