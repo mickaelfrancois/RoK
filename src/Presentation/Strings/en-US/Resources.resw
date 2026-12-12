@@ -4060,6 +4060,9 @@
   <data name="replaceAlbumBlockerUnreadableRipFiles" xml:space="preserve">
     <value>Unreadable rip files: {0}</value>
   </data>
+  <data name="replaceAlbumBlockerRipCaptureInProgress" xml:space="preserve">
+    <value>This rip is still being captured.</value>
+  </data>
   <data name="replaceAlbumBlockerNoRipFile" xml:space="preserve">
     <value>The folder holds no audio file.</value>
   </data>

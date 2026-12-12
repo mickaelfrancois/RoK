@@ -125,6 +125,7 @@ public sealed class ReplaceAlbumTexts(LibraryHealthTexts texts)
             EReplaceBlocker.UnreadableRipFiles => texts.Format(ReplaceAlbumTextKeys.BlockerUnreadableRipFiles, detail),
             EReplaceBlocker.NoRipFile => texts.Get(ReplaceAlbumTextKeys.BlockerNoRipFile),
             EReplaceBlocker.Unresolved => texts.Get(ReplaceAlbumTextKeys.BlockerUnresolved),
+            EReplaceBlocker.RipCaptureInProgress => texts.Get(ReplaceAlbumTextKeys.BlockerRipCaptureInProgress),
             _ => texts.Get(ReplaceAlbumTextKeys.BlockerGeneric)
         };
     }

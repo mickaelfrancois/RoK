@@ -415,4 +415,75 @@ public class AlbumReplacementServiceTests
         result.Should().BeSuccess();
         Assert.Equal(copyCover ? new CoverCopy(rip.Path, Folder) : null, _executedPlan!.Cover);
     }
+
+    [Fact(DisplayName = "apply_is_refused_as_blocked_while_the_rip_is_still_being_captured")]
+    public async Task ApplyAsync_RipStillBeingCaptured_ReturnsBlockedWithoutRunning()
+    {
+        // Arrange
+        RipFolderContent partialRip = new([Rip("01.flac", "Song One", 1)], []) { CaptureInProgress = true };
+        _reader.Setup(r => r.ReadAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(partialRip);
+        Result<AlbumReplacementPreview> preview = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, true, null, CancellationToken.None);
+
+        // Act
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, true, null, false, preview.Value.PlanKey, CancellationToken.None);
+
+        // Assert
+        result.Should().BeFailure().And.HaveErrorWithCode("album.replace.blocked");
+        Assert.Empty(_calls);
+        _import.Verify(i => i.Start(It.IsAny<int>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "preview_blocks_when_the_rip_is_still_being_captured")]
+    public async Task PreviewAsync_RipStillBeingCaptured_AddsRipCaptureInProgressBlocker()
+    {
+        // Arrange
+        _reader.Setup(r => r.ReadAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(Content() with { CaptureInProgress = true });
+
+        // Act
+        Result<AlbumReplacementPreview> result = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, false, null, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Contains(result.Value.Plan.Blockers, b => b.Kind == EReplaceBlocker.RipCaptureInProgress);
+        Assert.False(result.Value.Plan.CanApply);
+    }
+
+    [Fact(DisplayName = "preview_with_cached_rips_still_being_captured_is_blocked")]
+    public async Task PreviewAsync_CachedRipsStillBeingCaptured_AddsBlockerWithoutReading()
+    {
+        // Act
+        Result<AlbumReplacementPreview> result = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, false, Content() with { CaptureInProgress = true }, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Contains(result.Value.Plan.Blockers, b => b.Kind == EReplaceBlocker.RipCaptureInProgress);
+        _reader.Verify(r => r.ReadAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "apply_is_refused_as_blocked_when_the_capture_starts_after_the_preview")]
+    public async Task ApplyAsync_CaptureStartsAfterThePreview_ReturnsBlockedWithoutRunning()
+    {
+        // Arrange
+        string key = await ConfirmedKeyAsync();
+        _reader.Setup(r => r.ReadAsync(RipFolder, It.IsAny<CancellationToken>())).ReturnsAsync(Content() with { CaptureInProgress = true });
+
+        // Act
+        Result<AlbumReplacementOutcome> result = await _sut.ApplyAsync(AlbumId, RipFolder, NoForced, false, null, false, key, CancellationToken.None);
+
+        // Assert
+        result.Should().BeFailure().And.HaveErrorWithCode("album.replace.blocked");
+        Assert.Empty(_calls);
+    }
+
+    [Fact(DisplayName = "the_capture_blocker_leaves_the_plan_key_unchanged")]
+    public async Task PreviewAsync_CaptureInProgress_KeepsThePlanKey()
+    {
+        // Act
+        Result<AlbumReplacementPreview> idle = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, false, Content(), CancellationToken.None);
+        Result<AlbumReplacementPreview> capturing = await _sut.PreviewAsync(AlbumId, RipFolder, NoForced, false, Content() with { CaptureInProgress = true }, CancellationToken.None);
+
+        // Assert
+        Assert.Equal(idle.Value.PlanKey, capturing.Value.PlanKey);
+        Assert.Empty(idle.Value.Plan.Blockers);
+    }
 }

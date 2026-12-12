@@ -22,6 +22,7 @@ public sealed class RipFolderReader(ITagService tagService) : IRipFolderReader
 
     private RipFolderContent Read(string folder, CancellationToken cancellationToken)
     {
+        bool captureInProgress = File.Exists(Path.Combine(folder, RipFolderMarker.CaptureInProgressMarker));
         List<RipFile> rips = [];
         List<string> unreadable = [];
 
@@ -41,6 +42,6 @@ public sealed class RipFolderReader(ITagService tagService) : IRipFolderReader
             }
         }
 
-        return new RipFolderContent(rips, unreadable);
+        return new RipFolderContent(rips, unreadable) { CaptureInProgress = captureInProgress };
     }
 }

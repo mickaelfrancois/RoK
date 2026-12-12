@@ -165,6 +165,9 @@ public static class ReplaceAlbumTextKeys
     /// <summary>Blocker; {0} lists the files.</summary>
     public const string BlockerUnreadableRipFiles = "replaceAlbumBlockerUnreadableRipFiles";
 
+    /// <summary>Blocker: the rip is still being captured.</summary>
+    public const string BlockerRipCaptureInProgress = "replaceAlbumBlockerRipCaptureInProgress";
+
     /// <summary>Blocker: no audio file in the folder.</summary>
     public const string BlockerNoRipFile = "replaceAlbumBlockerNoRipFile";
 
@@ -255,6 +258,7 @@ public static class ReplaceAlbumTextKeys
         BlockerPendingTagWrites,
         BlockerAlbumNameTaken,
         BlockerUnreadableRipFiles,
+        BlockerRipCaptureInProgress,
         BlockerNoRipFile,
         BlockerUnresolved,
         BlockerGeneric,
