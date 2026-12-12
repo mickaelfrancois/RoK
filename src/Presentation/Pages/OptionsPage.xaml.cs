@@ -1,8 +1,10 @@
 using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
+using Rok.Application.Features.Scrobbling;
 using Rok.Application.Player;
 using Rok.Application.Player.Output;
 using Rok.Services;
+using Rok.ViewModels.Scrobbling;
 using Rok.ViewModels.Statistics;
 using Windows.ApplicationModel;
 using Windows.Storage;
@@ -99,9 +101,12 @@ public sealed partial class OptionsPage : Page
     private readonly IPlayerEngine _playerEngine;
     private readonly OptionsNavigationState _navigationState;
     private IDisposable? _outputStateSubscription;
+    private IDisposable? _scrobbleStateSubscription;
     private bool _isLoadingDevices;
 
     private StatisticsViewModel StatisticsViewModel { get; }
+
+    public ScrobblingSettingsViewModel ScrobblingViewModel { get; }
 
     public string AppVersionString
     {
@@ -115,8 +120,6 @@ public sealed partial class OptionsPage : Page
 
     public OptionsPage()
     {
-        InitializeComponent();
-
         Options = App.ServiceProvider.GetRequiredService<IAppOptions>();
         _titleCasingService = App.ServiceProvider.GetRequiredService<ITitleCasingService>();
         TitleCasing = new TitleCasingSelection(Options, _titleCasingService);
@@ -129,6 +132,9 @@ public sealed partial class OptionsPage : Page
         _navigationState = App.ServiceProvider.GetRequiredService<OptionsNavigationState>();
 
         StatisticsViewModel = App.ServiceProvider.GetRequiredService<StatisticsViewModel>();
+        ScrobblingViewModel = App.ServiceProvider.GetRequiredService<ScrobblingSettingsViewModel>();
+
+        InitializeComponent();
     }
 
     protected override async void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
@@ -149,6 +155,10 @@ public sealed partial class OptionsPage : Page
         _outputStateSubscription = _messenger.Subscribe<AudioOutputStateChanged>(message =>
             DispatcherQueue.TryEnqueue(() => ShowOutputStatus(message.State, message.IsLive)));
         ShowOutputStatus(_playerEngine.OutputState, _playerEngine.IsLive);
+
+        ScrobblingViewModel.Refresh();
+        _scrobbleStateSubscription = _messenger.Subscribe<ScrobbleAccountStateChanged>(_ =>
+            DispatcherQueue.TryEnqueue(ScrobblingViewModel.Refresh));
 
         try
         {
@@ -179,6 +189,8 @@ public sealed partial class OptionsPage : Page
         HealthView.CancelAnalysis();
         _outputStateSubscription?.Dispose();
         _outputStateSubscription = null;
+        _scrobbleStateSubscription?.Dispose();
+        _scrobbleStateSubscription = null;
 
         base.OnNavigatedFrom(e);
     }
@@ -234,6 +246,13 @@ public sealed partial class OptionsPage : Page
     }
 
     private sealed record OutputDeviceItem(string Id, string Name);
+
+    private void ConnectListenBrainzButton_Click(object sender, RoutedEventArgs e)
+    {
+        string token = ListenBrainzTokenBox.Password;
+        ListenBrainzTokenBox.Password = string.Empty;
+        ScrobblingViewModel.ConnectListenBrainzCommand.Execute(token);
+    }
 
     private void GitHubPageButton_Click(object sender, RoutedEventArgs e)
     {

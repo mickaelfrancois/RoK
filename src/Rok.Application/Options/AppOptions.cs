@@ -75,6 +75,10 @@ public class AppOptions : IAppOptions
 
     public bool DiscordRichPresenceEnabled { get; set; } = true;
 
+    public bool ListenBrainzScrobblingEnabled { get; set; }
+
+    public string? ListenBrainzUserName { get; set; }
+
     public string? Language { get; set; } = null;
 
     public string CachePath { get; set; } = string.Empty;
@@ -157,6 +161,8 @@ public class AppOptions : IAppOptions
         TelemetryEnabled = options.TelemetryEnabled;
         NovaApiEnabled = options.NovaApiEnabled;
         DiscordRichPresenceEnabled = options.DiscordRichPresenceEnabled;
+        ListenBrainzScrobblingEnabled = options.ListenBrainzScrobblingEnabled;
+        ListenBrainzUserName = options.ListenBrainzUserName;
         PauseOnCall = options.PauseOnCall;
         WriteTagsEnabled = options.WriteTagsEnabled;
         CrossFade = options.CrossFade;

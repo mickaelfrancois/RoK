@@ -483,6 +483,56 @@ public class SettingsFileServiceTests
         Assert.Equal(casing, restored.TitleCasing);
     }
 
+    [Fact(DisplayName = "scrobbling_options_survive_save_load_and_copy")]
+    public async Task ScrobblingOptions_SurviveSaveLoadAndCopy()
+    {
+        // Arrange
+        AppOptions options = new()
+        {
+            ListenBrainzScrobblingEnabled = true,
+            ListenBrainzUserName = "lb-user",
+        };
+        string? capturedJson = null;
+
+        Mock<IFileSystem> fs = CreateFileSystemMock();
+        fs.Setup(f => f.WriteAllTextAsync(SettingsFilePath, It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .Callback<string, string, CancellationToken>((_, json, _) => capturedJson = json)
+            .Returns(Task.CompletedTask);
+        fs.Setup(f => f.FileExists(SettingsFilePath)).Returns(true);
+        fs.Setup(f => f.ReadAllTextAsync(SettingsFilePath, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(() => capturedJson!);
+        SettingsFileService sut = new(ApplicationPath, CreateFolderResolverMock().Object, fs.Object);
+
+        // Act
+        await sut.SaveAsync(options);
+        IAppOptions? loaded = await sut.LoadAsync<AppOptions>();
+        AppOptions restored = new();
+        restored.CopyFrom(loaded!);
+
+        // Assert
+        Assert.True(restored.ListenBrainzScrobblingEnabled);
+        Assert.Equal("lb-user", restored.ListenBrainzUserName);
+    }
+
+    [Fact(DisplayName = "scrobbling_options_default_when_keys_are_absent_from_settings_file")]
+    public async Task ScrobblingOptions_DefaultWhenKeysAreAbsentFromSettingsFile()
+    {
+        // Arrange
+        Mock<IFileSystem> fs = CreateFileSystemMock();
+        fs.Setup(f => f.FileExists(SettingsFilePath)).Returns(true);
+        fs.Setup(f => f.ReadAllTextAsync(SettingsFilePath, It.IsAny<CancellationToken>()))
+            .ReturnsAsync("{ \"WebApiPort\": 5075 }");
+        SettingsFileService sut = new(ApplicationPath, CreateFolderResolverMock().Object, fs.Object);
+
+        // Act
+        IAppOptions? loaded = await sut.LoadAsync<AppOptions>();
+
+        // Assert
+        Assert.NotNull(loaded);
+        Assert.False(loaded.ListenBrainzScrobblingEnabled);
+        Assert.Null(loaded.ListenBrainzUserName);
+    }
+
     [Fact(DisplayName = "title_casing_is_null_when_key_is_absent_from_settings_file")]
     public async Task TitleCasing_IsNullWhenKeyIsAbsentFromSettingsFile()
     {

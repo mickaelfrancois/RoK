@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Moq;
 using Rok.Application;
 using Rok.Application.Features.Albums.Compilation;
 using Rok.Application.Features.Albums.Edit;
@@ -7,7 +8,11 @@ using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Requests;
+using Rok.Application.Features.Scrobbling;
 using Rok.Application.Features.Tags;
+using Rok.Application.Interfaces;
+using Rok.Application.Interfaces.Repositories;
+using Rok.Application.Player;
 using Rok.Application.Player.Mix;
 
 namespace Rok.ApplicationTests;
@@ -184,5 +189,48 @@ public class DependencyInjectionTests
         // Assert
         Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetAlbumMergePreviewRequest, Result<AlbumMergePreview>>));
         Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<MergeAlbumsRequest, Result<AlbumTagWriteOutcome>>));
+    }
+
+    [Fact(DisplayName = "scrobbling_services_are_registered_as_singletons")]
+    public void AddApplication_RegistersScrobblingServicesAsSingletons()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        Assert.Equal(ServiceLifetime.Singleton, Assert.Single(services, d => d.ServiceType == typeof(ScrobbleCoordinator)).Lifetime);
+        Assert.Equal(ServiceLifetime.Singleton, Assert.Single(services, d => d.ServiceType == typeof(ScrobbleQueueFlusher)).Lifetime);
+        Assert.Equal(ServiceLifetime.Singleton, Assert.Single(services, d => d.ServiceType == typeof(ScrobbleAccountService)).Lifetime);
+        Assert.Equal(ServiceLifetime.Singleton, Assert.Single(services, d => d.ServiceType == typeof(IScrobbleQueueFlusher)).Lifetime);
+    }
+
+    [Fact(DisplayName = "scrobbling_services_are_resolvable_and_share_one_flusher")]
+    public void AddApplication_ScrobblingServices_AreResolvable()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+        services.AddApplication();
+        services.AddLogging();
+        services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(new Mock<IPlayerService>().Object);
+        services.AddSingleton(new Mock<IScrobbleQueueRepository>().Object);
+        services.AddSingleton(new Mock<IScrobbleCredentialStore>().Object);
+        services.AddSingleton(new Mock<IListenBrainzAuthClient>().Object);
+        services.AddSingleton(new Mock<INetworkStatusProvider>().Object);
+        services.AddSingleton(new Mock<IScrobbleServiceClient>().Object);
+        using ServiceProvider provider = services.BuildServiceProvider();
+
+        // Act
+        var coordinator = provider.GetRequiredService<ScrobbleCoordinator>();
+        var flusher = provider.GetRequiredService<ScrobbleQueueFlusher>();
+        var account = provider.GetRequiredService<ScrobbleAccountService>();
+
+        // Assert
+        Assert.NotNull(coordinator);
+        Assert.NotNull(account);
+        Assert.Same(flusher, provider.GetRequiredService<IScrobbleQueueFlusher>());
     }
 }

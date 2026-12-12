@@ -16,6 +16,7 @@ using Rok.Application.Features.LibraryHealth.Deletion;
 using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.Playlists;
 using Rok.Application.Features.Recap;
+using Rok.Application.Features.Scrobbling;
 using Rok.Application.Features.Tags;
 using Rok.Application.Features.Tracks.Services;
 using Rok.Application.Interfaces;
@@ -40,6 +41,10 @@ public static class DependencyInjection
         services.AddSingleton<IReviewPromptService, ReviewPromptService>();
         services.AddSingleton<IEqualizerPresetResolver, EqualizerPresetResolver>();
         services.AddSingleton<ILibraryWriteGate, LibraryWriteGate>();
+        services.AddSingleton<ScrobbleAccountService>();
+        services.AddSingleton<ScrobbleQueueFlusher>();
+        services.AddSingleton<IScrobbleQueueFlusher>(sp => sp.GetRequiredService<ScrobbleQueueFlusher>());
+        services.AddSingleton<ScrobbleCoordinator>();
 
         services.AddSingleton<IPlayerSleepModeService, PlayerSleepModeService>();
 

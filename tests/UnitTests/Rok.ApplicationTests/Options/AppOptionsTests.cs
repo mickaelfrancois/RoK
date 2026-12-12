@@ -208,6 +208,36 @@ public class AppOptionsTests
         Assert.True(target.ShuffleEnabled);
     }
 
+    [Fact(DisplayName = "copy_from_keeps_scrobbling_options")]
+    public void CopyFrom_KeepsScrobblingOptions()
+    {
+        // Arrange
+        AppOptions source = new()
+        {
+            ListenBrainzScrobblingEnabled = true,
+            ListenBrainzUserName = "lb-user",
+        };
+        AppOptions target = new();
+
+        // Act
+        target.CopyFrom(source);
+
+        // Assert
+        Assert.True(target.ListenBrainzScrobblingEnabled);
+        Assert.Equal("lb-user", target.ListenBrainzUserName);
+    }
+
+    [Fact(DisplayName = "scrobbling_options_default_to_disabled_without_user_name")]
+    public void ScrobblingOptions_DefaultToDisabledWithoutUserName()
+    {
+        // Act
+        AppOptions options = new();
+
+        // Assert
+        Assert.False(options.ListenBrainzScrobblingEnabled);
+        Assert.Null(options.ListenBrainzUserName);
+    }
+
     [Fact(DisplayName = "copy_from_copies_every_interface_property")]
     public void CopyFrom_CopiesEveryInterfaceProperty()
     {

@@ -4419,4 +4419,40 @@
   <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
     <value>Majuscule à chaque mot (style anglais)</value>
   </data>
+  <data name="OptionsSectionScrobbling.Text" xml:space="preserve">
+    <value>Scrobbling</value>
+  </data>
+  <data name="ScrobblingDescription.Text" xml:space="preserve">
+    <value>Envoie vos écoutes à ListenBrainz. Les écoutes faites hors ligne sont conservées et envoyées plus tard. Les radios ne sont jamais envoyées.</value>
+  </data>
+  <data name="ScrobblingListenBrainzTitle.Text" xml:space="preserve">
+    <value>ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectedAs.Text" xml:space="preserve">
+    <value>Connecté en tant que</value>
+  </data>
+  <data name="ScrobblingReconnectRequired.Text" xml:space="preserve">
+    <value>Le service a refusé les identifiants enregistrés. Reconnectez-vous ; les écoutes en attente sont conservées.</value>
+  </data>
+  <data name="ScrobblingListenBrainzEnabledSwitch.Header" xml:space="preserve">
+    <value>Envoyer les écoutes à ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectButton.Content" xml:space="preserve">
+    <value>Connecter</value>
+  </data>
+  <data name="ScrobblingDisconnectButton.Content" xml:space="preserve">
+    <value>Déconnecter</value>
+  </data>
+  <data name="ScrobblingFailed.Text" xml:space="preserve">
+    <value>La connexion a échoué. Vérifiez votre réseau et réessayez.</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.Header" xml:space="preserve">
+    <value>Jeton utilisateur ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.PlaceholderText" xml:space="preserve">
+    <value>Collez le jeton de votre profil ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
+    <value>Ce jeton n'a pas été accepté par ListenBrainz.</value>
+  </data>
 </root>

@@ -41,6 +41,7 @@ using Rok.ViewModels.Playlists.Services;
 using Rok.ViewModels.Radio;
 using Rok.ViewModels.Radio.Services;
 using Rok.ViewModels.Recap;
+using Rok.ViewModels.Scrobbling;
 using Rok.ViewModels.Search;
 using Rok.ViewModels.SmartPlaylistEditor;
 using Rok.ViewModels.SmartPlaylistEditor.Services;
@@ -157,6 +158,7 @@ public static class DependencyInjection
         services.AddTransient<ILibraryHealthActions, LibraryHealthActions>();
         services.AddTransient<LibraryHealthViewModel>();
         services.AddSingleton<OptionsNavigationState>();
+        services.AddTransient<ScrobblingSettingsViewModel>();
 
         // Tracks ViewModel, services and handlers
         services.AddSingleton<TracksViewModel>(CreateTracksViewModel);

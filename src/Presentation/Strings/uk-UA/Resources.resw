@@ -4343,4 +4343,40 @@
   <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
     <value>Кожне слово з великої літери (англійський стиль)</value>
   </data>
+  <data name="OptionsSectionScrobbling.Text" xml:space="preserve">
+    <value>Скробблінг</value>
+  </data>
+  <data name="ScrobblingDescription.Text" xml:space="preserve">
+    <value>Надсилайте те, що ви слухаєте, до ListenBrainz. Прослуховування офлайн зберігаються й надсилаються пізніше. Радіо ніколи не надсилається.</value>
+  </data>
+  <data name="ScrobblingListenBrainzTitle.Text" xml:space="preserve">
+    <value>ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectedAs.Text" xml:space="preserve">
+    <value>Підключено як</value>
+  </data>
+  <data name="ScrobblingReconnectRequired.Text" xml:space="preserve">
+    <value>Сервіс відхилив збережені облікові дані. Підключіться знову; прослуховування в черзі збережено.</value>
+  </data>
+  <data name="ScrobblingListenBrainzEnabledSwitch.Header" xml:space="preserve">
+    <value>Надсилати прослуховування до ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectButton.Content" xml:space="preserve">
+    <value>Підключити</value>
+  </data>
+  <data name="ScrobblingDisconnectButton.Content" xml:space="preserve">
+    <value>Відключити</value>
+  </data>
+  <data name="ScrobblingFailed.Text" xml:space="preserve">
+    <value>Не вдалося підключитися. Перевірте мережу та повторіть спробу.</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.Header" xml:space="preserve">
+    <value>Токен користувача ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.PlaceholderText" xml:space="preserve">
+    <value>Вставте токен зі свого профілю ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
+    <value>ListenBrainz не прийняв цей токен.</value>
+  </data>
 </root>

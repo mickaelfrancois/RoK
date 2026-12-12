@@ -72,6 +72,10 @@ public interface IAppOptions
 
     bool DiscordRichPresenceEnabled { get; set; }
 
+    bool ListenBrainzScrobblingEnabled { get; set; }
+
+    string? ListenBrainzUserName { get; set; }
+
     string? Language { get; set; }
 
     string CachePath { get; set; }

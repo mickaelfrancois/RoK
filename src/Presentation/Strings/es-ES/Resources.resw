@@ -4285,4 +4285,40 @@
   <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
     <value>Mayúscula en cada palabra (estilo inglés)</value>
   </data>
+  <data name="OptionsSectionScrobbling.Text" xml:space="preserve">
+    <value>Scrobbling</value>
+  </data>
+  <data name="ScrobblingDescription.Text" xml:space="preserve">
+    <value>Envía lo que escuchas a ListenBrainz. Las escuchas sin conexión se guardan y se envían más tarde. Las radios nunca se envían.</value>
+  </data>
+  <data name="ScrobblingListenBrainzTitle.Text" xml:space="preserve">
+    <value>ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectedAs.Text" xml:space="preserve">
+    <value>Conectado como</value>
+  </data>
+  <data name="ScrobblingReconnectRequired.Text" xml:space="preserve">
+    <value>El servicio rechazó las credenciales guardadas. Vuelve a conectarte; las escuchas en cola se conservan.</value>
+  </data>
+  <data name="ScrobblingListenBrainzEnabledSwitch.Header" xml:space="preserve">
+    <value>Enviar escuchas a ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectButton.Content" xml:space="preserve">
+    <value>Conectar</value>
+  </data>
+  <data name="ScrobblingDisconnectButton.Content" xml:space="preserve">
+    <value>Desconectar</value>
+  </data>
+  <data name="ScrobblingFailed.Text" xml:space="preserve">
+    <value>La conexión falló. Comprueba tu red e inténtalo de nuevo.</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.Header" xml:space="preserve">
+    <value>Token de usuario de ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.PlaceholderText" xml:space="preserve">
+    <value>Pega el token de tu perfil de ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
+    <value>ListenBrainz no aceptó este token.</value>
+  </data>
 </root>

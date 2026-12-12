@@ -200,6 +200,55 @@
                                               IsOn="{x:Bind Options.TelemetryEnabled, Mode=TwoWay}" />
                             </StackPanel>
                         </Border>
+                        <Border Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Padding="16,12">
+                            <StackPanel Spacing="12">
+                                <TextBlock x:Uid="OptionsSectionScrobbling" Style="{ThemeResource SubtitleTextBlockStyle}" />
+                                <TextBlock x:Uid="ScrobblingDescription"
+                                           Style="{ThemeResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                           TextWrapping="WrapWholeWords" />
+
+                                <StackPanel Spacing="8">
+                                    <TextBlock x:Uid="ScrobblingListenBrainzTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind ScrobblingViewModel.IsListenBrainzConnected, Mode=OneWay}">
+                                        <TextBlock x:Uid="ScrobblingConnectedAs" />
+                                        <TextBlock Text="{x:Bind ScrobblingViewModel.ListenBrainzUserName, Mode=OneWay}" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <TextBlock x:Uid="ScrobblingReconnectRequired"
+                                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
+                                               TextWrapping="WrapWholeWords"
+                                               Visibility="{x:Bind ScrobblingViewModel.ListenBrainzReconnectRequired, Mode=OneWay}" />
+                                    <ToggleSwitch x:Uid="ScrobblingListenBrainzEnabledSwitch"
+                                                  IsOn="{x:Bind ScrobblingViewModel.ListenBrainzEnabled, Mode=TwoWay}"
+                                                  Visibility="{x:Bind ScrobblingViewModel.IsListenBrainzLinked, Mode=OneWay}" />
+                                    <PasswordBox x:Uid="ScrobblingListenBrainzTokenBox"
+                                                 x:Name="ListenBrainzTokenBox"
+                                                 Width="360"
+                                                 HorizontalAlignment="Left"
+                                                 Visibility="{x:Bind ScrobblingViewModel.CanConnectListenBrainz, Mode=OneWay}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <Button x:Uid="ScrobblingConnectButton"
+                                                Click="ConnectListenBrainzButton_Click"
+                                                Visibility="{x:Bind ScrobblingViewModel.CanConnectListenBrainz, Mode=OneWay}" />
+                                        <Button x:Uid="ScrobblingDisconnectButton"
+                                                Command="{x:Bind ScrobblingViewModel.DisconnectListenBrainzCommand}"
+                                                Visibility="{x:Bind ScrobblingViewModel.IsListenBrainzLinked, Mode=OneWay}" />
+                                    </StackPanel>
+                                    <TextBlock x:Uid="ScrobblingListenBrainzInvalidToken"
+                                               Style="{ThemeResource CaptionTextBlockStyle}"
+                                               TextWrapping="WrapWholeWords"
+                                               Visibility="{x:Bind ScrobblingViewModel.IsListenBrainzInvalidToken, Mode=OneWay}" />
+                                    <TextBlock x:Uid="ScrobblingFailed"
+                                               Style="{ThemeResource CaptionTextBlockStyle}"
+                                               TextWrapping="WrapWholeWords"
+                                               Visibility="{x:Bind ScrobblingViewModel.IsListenBrainzFailed, Mode=OneWay}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </PivotItem>

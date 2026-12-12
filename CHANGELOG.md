@@ -5,6 +5,7 @@
 ### Added
 
 - add automatic capitalization option for track and album titles (#602)
+- scrobble listens to ListenBrainz (#406)
 
 ### Fixed
 
