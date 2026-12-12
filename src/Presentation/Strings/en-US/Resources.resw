@@ -2275,6 +2275,24 @@
   <data name="artistSummaryAlbums" xml:space="preserve">
     <value>{0} albums</value>
   </data>
+  <data name="artistSummaryBestOf" xml:space="preserve">
+    <value>{0} best of</value>
+  </data>
+  <data name="artistSummaryBestOfs" xml:space="preserve">
+    <value>{0} best ofs</value>
+  </data>
+  <data name="artistSummaryLive" xml:space="preserve">
+    <value>{0} live album</value>
+  </data>
+  <data name="artistSummaryLives" xml:space="preserve">
+    <value>{0} live albums</value>
+  </data>
+  <data name="artistSummaryCompilation" xml:space="preserve">
+    <value>{0} compilation</value>
+  </data>
+  <data name="artistSummaryCompilations" xml:space="preserve">
+    <value>{0} compilations</value>
+  </data>
   <data name="genreKicker.Text" xml:space="preserve">
     <value>GENRE</value>
   </data>

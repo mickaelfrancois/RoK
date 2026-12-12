@@ -161,8 +161,10 @@ public partial class GenreViewModel : ObservableObject
             if (Genre.ArtistCount > 0)
                 parts.Add(string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString(Genre.ArtistCount == 1 ? "genreSummaryArtist" : "genreSummaryArtists"), Genre.ArtistCount));
 
-            if (Genre.AlbumCount > 0)
-                parts.Add(string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString(Genre.AlbumCount == 1 ? "artistSummaryAlbum" : "artistSummaryAlbums"), Genre.AlbumCount));
+            string albums = AlbumKindSummary.Format(_resourceLoader, Genre.AlbumCount, Genre.BestofCount, Genre.LiveCount, Genre.CompilationCount);
+
+            if (albums.Length > 0)
+                parts.Add(albums);
 
             if (Genre.TrackCount > 0)
                 parts.Add(string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString(Genre.TrackCount == 1 ? "listeningSummaryTrack" : "listeningSummaryTracks"), Genre.TrackCount));

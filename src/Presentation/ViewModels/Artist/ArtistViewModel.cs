@@ -234,9 +234,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
                 _resourceLoader.GetString("listeningSummaryMinutes"),
                 _resourceLoader.GetString("listeningSummaryEndsAt"));
 
-            string albums = Artist.AlbumCount > 0
-                ? string.Format(CultureInfo.CurrentCulture, _resourceLoader.GetString(Artist.AlbumCount == 1 ? "artistSummaryAlbum" : "artistSummaryAlbums"), Artist.AlbumCount)
-                : string.Empty;
+            string albums = AlbumKindSummary.Format(_resourceLoader, Artist.AlbumCount, Artist.BestofCount, Artist.LiveCount, Artist.CompilationCount);
 
             string tracks = ListeningQueueSummaryFormatter.FormatOverview(new ListeningQueueSummary(Artist.TrackCount, Artist.TotalDurationSeconds, null), labels, CultureInfo.CurrentCulture);
 

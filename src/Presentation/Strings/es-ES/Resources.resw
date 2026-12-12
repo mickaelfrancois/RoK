@@ -2107,6 +2107,24 @@
   <data name="artistSummaryAlbums" xml:space="preserve">
     <value>{0} álbumes</value>
   </data>
+  <data name="artistSummaryBestOf" xml:space="preserve">
+    <value>{0} grandes éxitos</value>
+  </data>
+  <data name="artistSummaryBestOfs" xml:space="preserve">
+    <value>{0} grandes éxitos</value>
+  </data>
+  <data name="artistSummaryLive" xml:space="preserve">
+    <value>{0} álbum en directo</value>
+  </data>
+  <data name="artistSummaryLives" xml:space="preserve">
+    <value>{0} álbumes en directo</value>
+  </data>
+  <data name="artistSummaryCompilation" xml:space="preserve">
+    <value>{0} compilación</value>
+  </data>
+  <data name="artistSummaryCompilations" xml:space="preserve">
+    <value>{0} compilaciones</value>
+  </data>
   <data name="genreKicker.Text" xml:space="preserve">
     <value>GÉNERO</value>
   </data>
