@@ -496,4 +496,25 @@ public class ReplaceAlbumDialogViewModelTests
 
         Assert.True(viewModel.UseRipName);
     }
+
+    [Fact(DisplayName = "a_rip_still_being_captured_shows_its_blocker_and_disables_replace")]
+    public async Task LoadAsync_RipStillBeingCaptured_ShowsTheBlockerAndDisablesReplace()
+    {
+        // Arrange
+        var album = AlbumOf([TrackOf(1, "Intro", 1, 100)]);
+        var preview = Preview(album, [RipOf("Intro", 1, 100)]);
+        var blocked = preview with { Plan = preview.Plan with { Blockers = [new ReplaceBlocker(EReplaceBlocker.RipCaptureInProgress)] } };
+        _actions
+            .Setup(a => a.PreviewReplacementAsync(10, RipFolder, It.IsAny<IReadOnlyDictionary<long, string?>>(), It.IsAny<RipFolderContent?>(), It.IsAny<bool>()))
+            .ReturnsAsync(new AlbumReplacementPreviewResult(blocked, null, null));
+        var viewModel = CreateViewModel();
+
+        // Act
+        await viewModel.LoadAsync(10, RipFolder);
+
+        // Assert
+        Assert.True(viewModel.HasBlockers);
+        Assert.False(viewModel.CanImport);
+        Assert.Equal(["replaceAlbumBlockerRipCaptureInProgress"], viewModel.Blockers);
+    }
 }

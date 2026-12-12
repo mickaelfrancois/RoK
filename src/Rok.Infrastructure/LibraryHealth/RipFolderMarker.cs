@@ -6,6 +6,9 @@ public static class RipFolderMarker
     /// <summary>Suffix of the name of a rip folder already applied.</summary>
     public const string ImportedMarker = " [imported]";
 
+    /// <summary>Name of the file the ripper leaves at the root of a rip folder while the capture is running.</summary>
+    public const string CaptureInProgressMarker = ".amzcap-capture-en-cours";
+
     /// <summary>Whether <paramref name="folder"/>, or one of its parents below <paramref name="root"/>, ends with <see cref="ImportedMarker"/>.</summary>
     /// <param name="root">Folder the search starts from.</param>
     /// <param name="folder">Folder to test.</param>

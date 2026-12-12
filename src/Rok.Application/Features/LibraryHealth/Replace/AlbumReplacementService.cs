@@ -159,6 +159,9 @@ public sealed class AlbumReplacementService(
 
         List<ReplaceBlocker> extra = [];
 
+        if (content.CaptureInProgress)
+            extra.Add(new ReplaceBlocker(EReplaceBlocker.RipCaptureInProgress));
+
         if (content.Unreadable.Count > 0)
             extra.Add(new ReplaceBlocker(EReplaceBlocker.UnreadableRipFiles, string.Join(", ", content.Unreadable)));
 

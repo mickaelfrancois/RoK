@@ -3983,6 +3983,9 @@
   <data name="replaceAlbumBlockerUnreadableRipFiles" xml:space="preserve">
     <value>Нечитабельні файли ріпа: {0}</value>
   </data>
+  <data name="replaceAlbumBlockerRipCaptureInProgress" xml:space="preserve">
+    <value>Захоплення цього рипу ще триває.</value>
+  </data>
   <data name="replaceAlbumBlockerNoRipFile" xml:space="preserve">
     <value>У теці немає аудіофайлів.</value>
   </data>

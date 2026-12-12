@@ -4059,6 +4059,9 @@
   <data name="replaceAlbumBlockerUnreadableRipFiles" xml:space="preserve">
     <value>Fichiers du rip illisibles : {0}</value>
   </data>
+  <data name="replaceAlbumBlockerRipCaptureInProgress" xml:space="preserve">
+    <value>La capture de ce rip est encore en cours.</value>
+  </data>
   <data name="replaceAlbumBlockerNoRipFile" xml:space="preserve">
     <value>Le dossier ne contient aucun fichier audio.</value>
   </data>

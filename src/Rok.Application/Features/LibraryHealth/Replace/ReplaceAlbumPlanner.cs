@@ -84,7 +84,10 @@ public enum EReplaceBlocker
     NoRipFile,
 
     /// <summary>No library album, or several, match the rip.</summary>
-    Unresolved
+    Unresolved,
+
+    /// <summary>The ripper is still writing the rip folder.</summary>
+    RipCaptureInProgress
 }
 
 /// <summary>A reason why the album cannot be replaced.</summary>

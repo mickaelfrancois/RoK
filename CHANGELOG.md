@@ -6,6 +6,10 @@
 
 - add automatic capitalization option for track and album titles (#602)
 
+### Fixed
+
+- block album replacement while the rip is still being captured (#609)
+
 ## [2.2.0] Store – 10 décembre 2026
 
 ### Ajouté
