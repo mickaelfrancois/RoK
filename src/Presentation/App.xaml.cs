@@ -220,7 +220,6 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.Configure<TranslateApiOptions>(config.GetSection("TranslateApi"));
         services.Configure<DiscordOptions>(config.GetSection("Discord"));
         services.Configure<RadioBrowserOptions>(config.GetSection("RadioBrowser"));
-        services.Configure<LastFmOptions>(config.GetSection("LastFm"));
         services.Configure<FeatureOptions>(config.GetSection("Features"));
 
         services.AddHttpClient();

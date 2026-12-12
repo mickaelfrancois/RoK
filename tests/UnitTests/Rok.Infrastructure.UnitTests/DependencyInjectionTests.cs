@@ -249,27 +249,25 @@ public class DependencyInjectionTests
         Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
     }
 
-    [Fact(DisplayName = "scrobble_service_clients_are_registered_for_both_services")]
-    public void AddInfrastructure_RegistersBothScrobbleServiceClients()
+    [Fact(DisplayName = "scrobble_service_client_is_registered_for_listenbrainz")]
+    public void AddInfrastructure_RegistersListenBrainzScrobbleServiceClient()
     {
         // Act
         var services = Register();
 
         // Assert
-        Assert.Equal(2, services.Count(d => d.ServiceType == typeof(IScrobbleServiceClient)));
+        Assert.Single(services, d => d.ServiceType == typeof(IScrobbleServiceClient));
         Assert.Contains(services, d => d.ServiceType == typeof(ListenBrainzClient));
-        Assert.Contains(services, d => d.ServiceType == typeof(LastFmScrobbleClient));
     }
 
-    [Fact(DisplayName = "scrobble_auth_clients_are_registered")]
-    public void AddInfrastructure_RegistersAuthClients()
+    [Fact(DisplayName = "scrobble_auth_client_is_registered")]
+    public void AddInfrastructure_RegistersAuthClient()
     {
         // Act
         var services = Register();
 
         // Assert
         Assert.Single(services, d => d.ServiceType == typeof(IListenBrainzAuthClient));
-        Assert.Single(services, d => d.ServiceType == typeof(ILastFmAuthClient));
     }
 
     [Fact(DisplayName = "network_status_provider_is_registered_as_singleton")]

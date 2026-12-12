@@ -9,6 +9,8 @@ namespace Rok.Infrastructure.UnitTests.Repositories;
 
 public sealed class ScrobbleQueueRepositoryTests : IDisposable
 {
+    private const EScrobbleService OtherService = (EScrobbleService)1;
+
     private readonly SqliteDatabaseFixture _fixture = new();
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 12, 12, 10, 0, 0, TimeSpan.Zero));
     private readonly ScrobbleQueueRepository _repository;
@@ -30,11 +32,11 @@ public sealed class ScrobbleQueueRepositoryTests : IDisposable
     public async Task AddThenGetBatch_RoundTripsEveryColumn()
     {
         // Arrange
-        var entry = new ScrobbleEntry(EScrobbleService.LastFm, "Artist", "Title", "Album", "Album Artist", 7, 215, 1_700_000_000);
+        var entry = new ScrobbleEntry(EScrobbleService.ListenBrainz, "Artist", "Title", "Album", "Album Artist", 7, 215, 1_700_000_000);
 
         // Act
         bool added = await _repository.AddAsync(entry, CancellationToken.None);
-        var batch = await _repository.GetBatchAsync(EScrobbleService.LastFm, 10, CancellationToken.None);
+        var batch = await _repository.GetBatchAsync(EScrobbleService.ListenBrainz, 10, CancellationToken.None);
 
         // Assert
         Assert.True(added);
@@ -47,7 +49,7 @@ public sealed class ScrobbleQueueRepositoryTests : IDisposable
     public async Task Add_StampsCreationInstantInUnixSeconds()
     {
         // Act
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 1000), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 1000), CancellationToken.None);
 
         // Assert
         long createdAt = _fixture.Connection.ExecuteScalar<long>("SELECT createdAtUnix FROM scrobbleQueue");
@@ -58,7 +60,7 @@ public sealed class ScrobbleQueueRepositoryTests : IDisposable
     public async Task Add_SameListenTwice_KeepsOneRow()
     {
         // Arrange
-        var entry = Entry(EScrobbleService.LastFm, 1000);
+        var entry = Entry(EScrobbleService.ListenBrainz, 1000);
 
         // Act
         bool first = await _repository.AddAsync(entry, CancellationToken.None);
@@ -67,32 +69,32 @@ public sealed class ScrobbleQueueRepositoryTests : IDisposable
         // Assert
         Assert.True(first);
         Assert.False(second);
-        Assert.Equal(1, await _repository.CountAsync(EScrobbleService.LastFm, CancellationToken.None));
+        Assert.Equal(1, await _repository.CountAsync(EScrobbleService.ListenBrainz, CancellationToken.None));
     }
 
     [Fact(DisplayName = "add_same_listen_for_two_services_keeps_two_rows")]
     public async Task Add_SameListenForTwoServices_KeepsTwoRows()
     {
         // Act
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 1000), CancellationToken.None);
         await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 1000), CancellationToken.None);
+        await _repository.AddAsync(Entry(OtherService, 1000), CancellationToken.None);
 
         // Assert
-        Assert.Equal(1, await _repository.CountAsync(EScrobbleService.LastFm, CancellationToken.None));
         Assert.Equal(1, await _repository.CountAsync(EScrobbleService.ListenBrainz, CancellationToken.None));
+        Assert.Equal(1, await _repository.CountAsync(OtherService, CancellationToken.None));
     }
 
     [Fact(DisplayName = "get_batch_respects_max_order_and_service")]
     public async Task GetBatch_RespectsMaxOrderAndService()
     {
         // Arrange
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 3000, title: "C"), CancellationToken.None);
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 1000, title: "A"), CancellationToken.None);
-        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 500, title: "Other"), CancellationToken.None);
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 2000, title: "B"), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 3000, title: "C"), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 1000, title: "A"), CancellationToken.None);
+        await _repository.AddAsync(Entry(OtherService, 500, title: "Other"), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 2000, title: "B"), CancellationToken.None);
 
         // Act
-        var batch = await _repository.GetBatchAsync(EScrobbleService.LastFm, 2, CancellationToken.None);
+        var batch = await _repository.GetBatchAsync(EScrobbleService.ListenBrainz, 2, CancellationToken.None);
 
         // Assert
         Assert.Equal(["A", "B"], batch.Select(q => q.Entry.Title).ToArray());
@@ -102,15 +104,15 @@ public sealed class ScrobbleQueueRepositoryTests : IDisposable
     public async Task Delete_RemovesOnlyTheGivenRows()
     {
         // Arrange
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 1000, title: "A"), CancellationToken.None);
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 2000, title: "B"), CancellationToken.None);
-        var batch = await _repository.GetBatchAsync(EScrobbleService.LastFm, 10, CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 1000, title: "A"), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 2000, title: "B"), CancellationToken.None);
+        var batch = await _repository.GetBatchAsync(EScrobbleService.ListenBrainz, 10, CancellationToken.None);
 
         // Act
         await _repository.DeleteAsync([batch[0].Id], CancellationToken.None);
 
         // Assert
-        var remaining = await _repository.GetBatchAsync(EScrobbleService.LastFm, 10, CancellationToken.None);
+        var remaining = await _repository.GetBatchAsync(EScrobbleService.ListenBrainz, 10, CancellationToken.None);
         Assert.Equal("B", Assert.Single(remaining).Entry.Title);
     }
 
@@ -118,28 +120,28 @@ public sealed class ScrobbleQueueRepositoryTests : IDisposable
     public async Task Delete_WithNoIds_DoesNothing()
     {
         // Arrange
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 1000), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 1000), CancellationToken.None);
 
         // Act
         await _repository.DeleteAsync([], CancellationToken.None);
 
         // Assert
-        Assert.Equal(1, await _repository.CountAsync(EScrobbleService.LastFm, CancellationToken.None));
+        Assert.Equal(1, await _repository.CountAsync(EScrobbleService.ListenBrainz, CancellationToken.None));
     }
 
     [Fact(DisplayName = "increment_attempts_updates_only_the_given_rows")]
     public async Task IncrementAttempts_UpdatesOnlyTheGivenRows()
     {
         // Arrange
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 1000, title: "A"), CancellationToken.None);
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 2000, title: "B"), CancellationToken.None);
-        var batch = await _repository.GetBatchAsync(EScrobbleService.LastFm, 10, CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 1000, title: "A"), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 2000, title: "B"), CancellationToken.None);
+        var batch = await _repository.GetBatchAsync(EScrobbleService.ListenBrainz, 10, CancellationToken.None);
 
         // Act
         await _repository.IncrementAttemptsAsync([batch[0].Id], CancellationToken.None);
 
         // Assert
-        var reloaded = await _repository.GetBatchAsync(EScrobbleService.LastFm, 10, CancellationToken.None);
+        var reloaded = await _repository.GetBatchAsync(EScrobbleService.ListenBrainz, 10, CancellationToken.None);
         Assert.Equal([1, 0], reloaded.Select(q => q.Attempts).ToArray());
     }
 
@@ -147,16 +149,16 @@ public sealed class ScrobbleQueueRepositoryTests : IDisposable
     public async Task Purge_RemovesOnlyTheGivenService()
     {
         // Arrange
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 1000), CancellationToken.None);
-        await _repository.AddAsync(Entry(EScrobbleService.LastFm, 2000, title: "B"), CancellationToken.None);
         await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 1000), CancellationToken.None);
+        await _repository.AddAsync(Entry(EScrobbleService.ListenBrainz, 2000, title: "B"), CancellationToken.None);
+        await _repository.AddAsync(Entry(OtherService, 1000), CancellationToken.None);
 
         // Act
-        int purged = await _repository.PurgeAsync(EScrobbleService.LastFm, CancellationToken.None);
+        int purged = await _repository.PurgeAsync(EScrobbleService.ListenBrainz, CancellationToken.None);
 
         // Assert
         Assert.Equal(2, purged);
-        Assert.Equal(0, await _repository.CountAsync(EScrobbleService.LastFm, CancellationToken.None));
-        Assert.Equal(1, await _repository.CountAsync(EScrobbleService.ListenBrainz, CancellationToken.None));
+        Assert.Equal(0, await _repository.CountAsync(EScrobbleService.ListenBrainz, CancellationToken.None));
+        Assert.Equal(1, await _repository.CountAsync(OtherService, CancellationToken.None));
     }
 }

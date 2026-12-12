@@ -214,8 +214,6 @@ public class AppOptionsTests
         // Arrange
         AppOptions source = new()
         {
-            LastFmScrobblingEnabled = true,
-            LastFmUserName = "lastfm-user",
             ListenBrainzScrobblingEnabled = true,
             ListenBrainzUserName = "lb-user",
         };
@@ -225,8 +223,6 @@ public class AppOptionsTests
         target.CopyFrom(source);
 
         // Assert
-        Assert.True(target.LastFmScrobblingEnabled);
-        Assert.Equal("lastfm-user", target.LastFmUserName);
         Assert.True(target.ListenBrainzScrobblingEnabled);
         Assert.Equal("lb-user", target.ListenBrainzUserName);
     }
@@ -238,8 +234,6 @@ public class AppOptionsTests
         AppOptions options = new();
 
         // Assert
-        Assert.False(options.LastFmScrobblingEnabled);
-        Assert.Null(options.LastFmUserName);
         Assert.False(options.ListenBrainzScrobblingEnabled);
         Assert.Null(options.ListenBrainzUserName);
     }

@@ -16,15 +16,12 @@ internal sealed class ScrobbleTestSupport
     public ScrobbleTestSupport()
     {
         Options.SetupAllProperties();
-        Options.Object.LastFmScrobblingEnabled = true;
         Options.Object.ListenBrainzScrobblingEnabled = true;
 
         Credentials.Setup(c => c.Get(It.IsAny<EScrobbleService>())).Returns("secret");
         Credentials.Setup(c => c.Remove(It.IsAny<EScrobbleService>())).Returns(true);
         Network.SetupGet(n => n.IsConnected).Returns(true);
 
-        LastFm.SetupGet(c => c.Service).Returns(EScrobbleService.LastFm);
-        LastFm.SetupGet(c => c.MaxBatchSize).Returns(50);
         ListenBrainz.SetupGet(c => c.Service).Returns(EScrobbleService.ListenBrainz);
         ListenBrainz.SetupGet(c => c.MaxBatchSize).Returns(50);
 
@@ -35,7 +32,6 @@ internal sealed class ScrobbleTestSupport
         Queue.Setup(q => q.PurgeAsync(It.IsAny<EScrobbleService>(), It.IsAny<CancellationToken>())).ReturnsAsync(0);
 
         ListenBrainz.Setup(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
-        LastFm.Setup(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
 
         Time = new FakeTimeProvider(Start);
     }
@@ -48,11 +44,7 @@ internal sealed class ScrobbleTestSupport
 
     public Mock<IScrobbleQueueRepository> Queue { get; } = new();
 
-    public Mock<IScrobbleServiceClient> LastFm { get; } = new();
-
     public Mock<IScrobbleServiceClient> ListenBrainz { get; } = new();
-
-    public Mock<ILastFmAuthClient> LastFmAuth { get; } = new();
 
     public Mock<IListenBrainzAuthClient> ListenBrainzAuth { get; } = new();
 
@@ -60,10 +52,10 @@ internal sealed class ScrobbleTestSupport
 
     public FakeTimeProvider Time { get; }
 
-    public IEnumerable<IScrobbleServiceClient> Clients => [LastFm.Object, ListenBrainz.Object];
+    public IEnumerable<IScrobbleServiceClient> Clients => [ListenBrainz.Object];
 
     public ScrobbleAccountService BuildAccounts() =>
-        new(Credentials.Object, Options.Object, LastFmAuth.Object, ListenBrainzAuth.Object, Queue.Object, Messenger, NullLogger<ScrobbleAccountService>.Instance);
+        new(Credentials.Object, Options.Object, ListenBrainzAuth.Object, Queue.Object, Messenger, NullLogger<ScrobbleAccountService>.Instance);
 
     public static ScrobbleEntry Entry(EScrobbleService service, long startedAtUnix, string title = "Song") =>
         new(service, "Artist", title, "Album", null, 1, 200, startedAtUnix);

@@ -4424,10 +4424,7 @@
     <value>Scrobbling</value>
   </data>
   <data name="ScrobblingDescription.Text" xml:space="preserve">
-    <value>Send what you listen to Last.fm and ListenBrainz. Listens made offline are kept and sent later. Radios are never sent.</value>
-  </data>
-  <data name="ScrobblingLastFmTitle.Text" xml:space="preserve">
-    <value>Last.fm</value>
+    <value>Send what you listen to ListenBrainz. Listens made offline are kept and sent later. Radios are never sent.</value>
   </data>
   <data name="ScrobblingListenBrainzTitle.Text" xml:space="preserve">
     <value>ListenBrainz</value>
@@ -4438,29 +4435,14 @@
   <data name="ScrobblingReconnectRequired.Text" xml:space="preserve">
     <value>The service rejected the saved credentials. Connect again; queued listens are kept.</value>
   </data>
-  <data name="ScrobblingLastFmEnabledSwitch.Header" xml:space="preserve">
-    <value>Send listens to Last.fm</value>
-  </data>
   <data name="ScrobblingListenBrainzEnabledSwitch.Header" xml:space="preserve">
     <value>Send listens to ListenBrainz</value>
   </data>
   <data name="ScrobblingConnectButton.Content" xml:space="preserve">
     <value>Connect</value>
   </data>
-  <data name="ScrobblingCompleteButton.Content" xml:space="preserve">
-    <value>Finish connecting</value>
-  </data>
-  <data name="ScrobblingCancelButton.Content" xml:space="preserve">
-    <value>Cancel</value>
-  </data>
   <data name="ScrobblingDisconnectButton.Content" xml:space="preserve">
     <value>Disconnect</value>
-  </data>
-  <data name="ScrobblingLastFmAwaitingHint.Text" xml:space="preserve">
-    <value>Allow Rok in the page opened in your browser, then click Finish connecting.</value>
-  </data>
-  <data name="ScrobblingLastFmNotAuthorized.Text" xml:space="preserve">
-    <value>Rok is not authorized yet. Allow it in your browser, then try again.</value>
   </data>
   <data name="ScrobblingFailed.Text" xml:space="preserve">
     <value>The connection failed. Check your network and try again.</value>

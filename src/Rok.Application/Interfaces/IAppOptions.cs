@@ -72,10 +72,6 @@ public interface IAppOptions
 
     bool DiscordRichPresenceEnabled { get; set; }
 
-    bool LastFmScrobblingEnabled { get; set; }
-
-    string? LastFmUserName { get; set; }
-
     bool ListenBrainzScrobblingEnabled { get; set; }
 
     string? ListenBrainzUserName { get; set; }

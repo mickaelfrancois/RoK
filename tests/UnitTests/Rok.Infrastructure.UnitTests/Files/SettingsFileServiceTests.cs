@@ -489,8 +489,6 @@ public class SettingsFileServiceTests
         // Arrange
         AppOptions options = new()
         {
-            LastFmScrobblingEnabled = true,
-            LastFmUserName = "lastfm-user",
             ListenBrainzScrobblingEnabled = true,
             ListenBrainzUserName = "lb-user",
         };
@@ -512,8 +510,6 @@ public class SettingsFileServiceTests
         restored.CopyFrom(loaded!);
 
         // Assert
-        Assert.True(restored.LastFmScrobblingEnabled);
-        Assert.Equal("lastfm-user", restored.LastFmUserName);
         Assert.True(restored.ListenBrainzScrobblingEnabled);
         Assert.Equal("lb-user", restored.ListenBrainzUserName);
     }
@@ -533,8 +529,6 @@ public class SettingsFileServiceTests
 
         // Assert
         Assert.NotNull(loaded);
-        Assert.False(loaded.LastFmScrobblingEnabled);
-        Assert.Null(loaded.LastFmUserName);
         Assert.False(loaded.ListenBrainzScrobblingEnabled);
         Assert.Null(loaded.ListenBrainzUserName);
     }

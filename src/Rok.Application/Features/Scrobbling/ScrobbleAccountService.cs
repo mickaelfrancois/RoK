@@ -16,18 +16,15 @@ public sealed class ScrobbleAccountService
 {
     private readonly IScrobbleCredentialStore _credentials;
     private readonly IAppOptions _options;
-    private readonly ILastFmAuthClient _lastFmAuth;
     private readonly IListenBrainzAuthClient _listenBrainzAuth;
     private readonly IScrobbleQueueRepository _queue;
     private readonly IMessenger _messenger;
     private readonly ILogger<ScrobbleAccountService> _logger;
     private readonly ConcurrentDictionary<EScrobbleService, EScrobbleAccountState> _states = new();
-    private string? _pendingLastFmToken;
 
     /// <summary>Initializes a new instance of the <see cref="ScrobbleAccountService"/> class.</summary>
     /// <param name="credentials">Secret store.</param>
     /// <param name="options">Application options.</param>
-    /// <param name="lastFmAuth">Last.fm authentication client.</param>
     /// <param name="listenBrainzAuth">ListenBrainz token validator.</param>
     /// <param name="queue">Scrobble queue, purged on disconnection.</param>
     /// <param name="messenger">Messenger.</param>
@@ -35,7 +32,6 @@ public sealed class ScrobbleAccountService
     public ScrobbleAccountService(
         IScrobbleCredentialStore credentials,
         IAppOptions options,
-        ILastFmAuthClient lastFmAuth,
         IListenBrainzAuthClient listenBrainzAuth,
         IScrobbleQueueRepository queue,
         IMessenger messenger,
@@ -43,7 +39,6 @@ public sealed class ScrobbleAccountService
     {
         _credentials = Guard.NotNull(credentials);
         _options = Guard.NotNull(options);
-        _lastFmAuth = Guard.NotNull(lastFmAuth);
         _listenBrainzAuth = Guard.NotNull(listenBrainzAuth);
         _queue = Guard.NotNull(queue);
         _messenger = Guard.NotNull(messenger);
@@ -61,7 +56,6 @@ public sealed class ScrobbleAccountService
     /// <returns><see langword="true"/> when scrobbling is enabled in the options.</returns>
     public bool IsEnabled(EScrobbleService service) => service switch
     {
-        EScrobbleService.LastFm => _options.LastFmScrobblingEnabled,
         EScrobbleService.ListenBrainz => _options.ListenBrainzScrobblingEnabled,
         _ => false,
     };
@@ -71,63 +65,9 @@ public sealed class ScrobbleAccountService
     /// <returns>The user name, or <see langword="null"/> when none is known.</returns>
     public string? GetUserName(EScrobbleService service) => service switch
     {
-        EScrobbleService.LastFm => _options.LastFmUserName,
         EScrobbleService.ListenBrainz => _options.ListenBrainzUserName,
         _ => null,
     };
-
-    /// <summary>First step of the Last.fm connection: gets a request token and the page where the user authorizes it.</summary>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns>The authorization URL, or <see langword="null"/> when Last.fm is not configured or unreachable.</returns>
-    public async Task<string?> BeginLastFmAuthAsync(CancellationToken ct)
-    {
-        string? token = await _lastFmAuth.GetTokenAsync(ct);
-
-        if (string.IsNullOrEmpty(token))
-            return null;
-
-        string url = _lastFmAuth.GetAuthorizeUrl(token);
-
-        if (string.IsNullOrEmpty(url))
-            return null;
-
-        _pendingLastFmToken = token;
-
-        return url;
-    }
-
-    /// <summary>Second step of the Last.fm connection: exchanges the authorized token for a session and stores it.</summary>
-    /// <param name="ct">Cancellation token.</param>
-    /// <returns><see cref="ELastFmSessionStatus.Pending"/> while the user has not authorized the token (call again), otherwise connected or failed.</returns>
-    public async Task<ELastFmSessionStatus> CompleteLastFmAuthAsync(CancellationToken ct)
-    {
-        string? token = _pendingLastFmToken;
-
-        if (token is null)
-            return ELastFmSessionStatus.Failed;
-
-        LastFmSessionResult result = await _lastFmAuth.GetSessionAsync(token, ct);
-
-        switch (result.Status)
-        {
-            case ELastFmSessionStatus.Connected when !string.IsNullOrEmpty(result.SessionKey) && !string.IsNullOrEmpty(result.UserName):
-                _pendingLastFmToken = null;
-                await PurgeIfOtherAccountAsync(EScrobbleService.LastFm, result.UserName, ct);
-                _credentials.Set(EScrobbleService.LastFm, result.UserName, result.SessionKey);
-                _options.LastFmUserName = result.UserName;
-                SetState(EScrobbleService.LastFm, EScrobbleAccountState.Connected);
-
-                return ELastFmSessionStatus.Connected;
-
-            case ELastFmSessionStatus.Pending:
-                return ELastFmSessionStatus.Pending;
-
-            default:
-                _pendingLastFmToken = null;
-
-                return ELastFmSessionStatus.Failed;
-        }
-    }
 
     /// <summary>Connects ListenBrainz with a user token, after checking it.</summary>
     /// <param name="token">User token.</param>
@@ -166,17 +106,8 @@ public sealed class ScrobbleAccountService
             return false;
         }
 
-        switch (service)
-        {
-            case EScrobbleService.LastFm:
-                _options.LastFmUserName = null;
-                _pendingLastFmToken = null;
-                break;
-
-            case EScrobbleService.ListenBrainz:
-                _options.ListenBrainzUserName = null;
-                break;
-        }
+        if (service == EScrobbleService.ListenBrainz)
+            _options.ListenBrainzUserName = null;
 
         SetState(service, EScrobbleAccountState.Disconnected);
 

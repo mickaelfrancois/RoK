@@ -1,12 +1,10 @@
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Moq;
 using Rok.Application.Features.Scrobbling;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Options;
 using Rok.Domain.Enums;
-using Rok.Services;
 using Rok.ViewModels.Scrobbling;
 
 namespace Rok.PresentationTests.ViewModels.Scrobbling;
@@ -14,10 +12,8 @@ namespace Rok.PresentationTests.ViewModels.Scrobbling;
 public class ScrobblingSettingsViewModelTests
 {
     private readonly Mock<IScrobbleCredentialStore> _credentials = new();
-    private readonly Mock<ILastFmAuthClient> _lastFmAuth = new();
     private readonly Mock<IListenBrainzAuthClient> _listenBrainzAuth = new();
     private readonly Mock<IScrobbleQueueRepository> _queue = new();
-    private readonly Mock<IExternalUriLauncher> _launcher = new();
     private readonly Mock<ISettingsFile> _settingsFile = new();
     private readonly Mock<IScrobbleQueueFlusher> _flusher = new();
     private readonly AppOptions _options = new();
@@ -27,26 +23,19 @@ public class ScrobblingSettingsViewModelTests
         _credentials.Setup(c => c.Remove(It.IsAny<EScrobbleService>())).Returns(true);
     }
 
-    private ScrobblingSettingsViewModel CreateSut(bool lastFmConfigured = true)
+    private ScrobblingSettingsViewModel CreateSut()
     {
         ScrobbleAccountService accounts = new(
             _credentials.Object,
             _options,
-            _lastFmAuth.Object,
             _listenBrainzAuth.Object,
             _queue.Object,
             new Messenger(),
             NullLogger<ScrobbleAccountService>.Instance);
 
-        LastFmOptions lastFmOptions = lastFmConfigured
-            ? new LastFmOptions { ApiKey = "key", ApiSecret = "secret" }
-            : new LastFmOptions();
-
         return new ScrobblingSettingsViewModel(
             accounts,
             _options,
-            new OptionsWrapper<LastFmOptions>(lastFmOptions),
-            _launcher.Object,
             _settingsFile.Object,
             _flusher.Object,
             NullLogger<ScrobblingSettingsViewModel>.Instance);
@@ -71,22 +60,6 @@ public class ScrobblingSettingsViewModelTests
         _credentials.Verify(c => c.Set(EScrobbleService.ListenBrainz, "alice", "tok"), Times.Once);
         _settingsFile.Verify(s => s.SaveAsync(_options), Times.Once);
         _flusher.Verify(f => f.RequestFlush(), Times.Once);
-    }
-
-    [Fact(DisplayName = "complete_lastfm_saves_the_settings_only_once")]
-    public async Task CompleteLastFm_Authorized_SavesOnce()
-    {
-        // Arrange
-        SetupLastFmAuthorization();
-        _lastFmAuth.Setup(c => c.GetSessionAsync("t1", It.IsAny<CancellationToken>())).ReturnsAsync(LastFmSessionResult.Connected("sk", "bob"));
-        ScrobblingSettingsViewModel sut = CreateSut();
-        await sut.ConnectLastFmCommand.ExecuteAsync(null);
-
-        // Act
-        await sut.CompleteLastFmCommand.ExecuteAsync(null);
-
-        // Assert
-        _settingsFile.Verify(s => s.SaveAsync(_options), Times.Once);
     }
 
     [Fact(DisplayName = "disconnect_listenbrainz_reports_failure_and_stays_linked_when_the_secret_cannot_be_removed")]
@@ -157,93 +130,8 @@ public class ScrobblingSettingsViewModelTests
         _queue.Verify(q => q.PurgeAsync(EScrobbleService.ListenBrainz, It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    [Fact(DisplayName = "lastfm_is_unavailable_and_cannot_connect_when_not_configured")]
-    public async Task ConnectLastFm_NotConfigured_DoesNothing()
-    {
-        // Arrange
-        ScrobblingSettingsViewModel sut = CreateSut(lastFmConfigured: false);
-
-        // Act
-        await sut.ConnectLastFmCommand.ExecuteAsync(null);
-
-        // Assert
-        Assert.False(sut.IsLastFmAvailable);
-        _lastFmAuth.Verify(c => c.GetTokenAsync(It.IsAny<CancellationToken>()), Times.Never);
-        _launcher.Verify(l => l.LaunchAsync(It.IsAny<Uri>()), Times.Never);
-    }
-
-    [Fact(DisplayName = "connect_lastfm_opens_browser_then_waits_for_user")]
-    public async Task ConnectLastFm_OpensBrowser_AndWaits()
-    {
-        // Arrange
-        SetupLastFmAuthorization();
-        ScrobblingSettingsViewModel sut = CreateSut();
-
-        // Act
-        await sut.ConnectLastFmCommand.ExecuteAsync(null);
-
-        // Assert
-        _launcher.Verify(l => l.LaunchAsync(new Uri("https://www.last.fm/api/auth/?api_key=key&token=t1")), Times.Once);
-        Assert.True(sut.IsLastFmAwaitingAuthorization);
-        Assert.Equal(EScrobbleConnectionState.Connecting, sut.LastFmState);
-    }
-
-    [Fact(DisplayName = "complete_lastfm_while_pending_reports_not_authorized_and_keeps_waiting")]
-    public async Task CompleteLastFm_Pending_KeepsWaiting()
-    {
-        // Arrange
-        SetupLastFmAuthorization();
-        _lastFmAuth.Setup(c => c.GetSessionAsync("t1", It.IsAny<CancellationToken>())).ReturnsAsync(LastFmSessionResult.Pending);
-        ScrobblingSettingsViewModel sut = CreateSut();
-        await sut.ConnectLastFmCommand.ExecuteAsync(null);
-
-        // Act
-        await sut.CompleteLastFmCommand.ExecuteAsync(null);
-
-        // Assert
-        Assert.True(sut.IsLastFmNotAuthorized);
-        Assert.True(sut.IsLastFmAwaitingAuthorization);
-        Assert.Equal(EScrobbleConnectionState.Connecting, sut.LastFmState);
-    }
-
-    [Fact(DisplayName = "complete_lastfm_when_authorized_connects_and_enables_scrobbling")]
-    public async Task CompleteLastFm_Authorized_Connects()
-    {
-        // Arrange
-        SetupLastFmAuthorization();
-        _lastFmAuth.Setup(c => c.GetSessionAsync("t1", It.IsAny<CancellationToken>())).ReturnsAsync(LastFmSessionResult.Connected("sk", "bob"));
-        ScrobblingSettingsViewModel sut = CreateSut();
-        await sut.ConnectLastFmCommand.ExecuteAsync(null);
-
-        // Act
-        await sut.CompleteLastFmCommand.ExecuteAsync(null);
-
-        // Assert
-        Assert.Equal(EScrobbleConnectionState.Connected, sut.LastFmState);
-        Assert.Equal("bob", sut.LastFmUserName);
-        Assert.False(sut.IsLastFmAwaitingAuthorization);
-        Assert.True(_options.LastFmScrobblingEnabled);
-        _credentials.Verify(c => c.Set(EScrobbleService.LastFm, "bob", "sk"), Times.Once);
-    }
-
-    [Fact(DisplayName = "connect_lastfm_reports_failure_when_browser_cannot_open")]
-    public async Task ConnectLastFm_BrowserFails_ReportsFailure()
-    {
-        // Arrange
-        SetupLastFmAuthorization(launched: false);
-        ScrobblingSettingsViewModel sut = CreateSut();
-
-        // Act
-        await sut.ConnectLastFmCommand.ExecuteAsync(null);
-
-        // Assert
-        Assert.True(sut.IsLastFmFailed);
-        Assert.False(sut.IsLastFmAwaitingAuthorization);
-        Assert.Equal(EScrobbleConnectionState.Disconnected, sut.LastFmState);
-    }
-
     [Fact(DisplayName = "switching_scrobbling_on_saves_options_and_requests_a_flush")]
-    public void LastFmEnabled_SwitchedOn_SavesAndRequestsFlush()
+    public void ListenBrainzEnabled_SwitchedOn_SavesAndRequestsFlush()
     {
         // Arrange
         ScrobblingSettingsViewModel sut = CreateSut();
@@ -258,17 +146,17 @@ public class ScrobblingSettingsViewModelTests
     }
 
     [Fact(DisplayName = "switching_scrobbling_off_saves_options_without_flush")]
-    public void LastFmEnabled_SwitchedOff_SavesWithoutFlush()
+    public void ListenBrainzEnabled_SwitchedOff_SavesWithoutFlush()
     {
         // Arrange
-        _options.LastFmScrobblingEnabled = true;
+        _options.ListenBrainzScrobblingEnabled = true;
         ScrobblingSettingsViewModel sut = CreateSut();
 
         // Act
-        sut.LastFmEnabled = false;
+        sut.ListenBrainzEnabled = false;
 
         // Assert
-        Assert.False(_options.LastFmScrobblingEnabled);
+        Assert.False(_options.ListenBrainzScrobblingEnabled);
         _flusher.Verify(f => f.RequestFlush(), Times.Never);
         _settingsFile.Verify(s => s.SaveAsync(_options), Times.Once);
     }
@@ -281,7 +169,6 @@ public class ScrobblingSettingsViewModelTests
         ScrobbleAccountService accounts = new(
             _credentials.Object,
             _options,
-            _lastFmAuth.Object,
             _listenBrainzAuth.Object,
             _queue.Object,
             new Messenger(),
@@ -289,8 +176,6 @@ public class ScrobblingSettingsViewModelTests
         ScrobblingSettingsViewModel sut = new(
             accounts,
             _options,
-            new OptionsWrapper<LastFmOptions>(new LastFmOptions()),
-            _launcher.Object,
             _settingsFile.Object,
             _flusher.Object,
             NullLogger<ScrobblingSettingsViewModel>.Instance);
@@ -304,12 +189,5 @@ public class ScrobblingSettingsViewModelTests
         Assert.True(sut.ListenBrainzReconnectRequired);
         Assert.True(sut.CanConnectListenBrainz);
         Assert.True(sut.IsListenBrainzLinked);
-    }
-
-    private void SetupLastFmAuthorization(bool launched = true)
-    {
-        _lastFmAuth.Setup(c => c.GetTokenAsync(It.IsAny<CancellationToken>())).ReturnsAsync("t1");
-        _lastFmAuth.Setup(c => c.GetAuthorizeUrl("t1")).Returns("https://www.last.fm/api/auth/?api_key=key&token=t1");
-        _launcher.Setup(l => l.LaunchAsync(It.IsAny<Uri>())).ReturnsAsync(launched);
     }
 }

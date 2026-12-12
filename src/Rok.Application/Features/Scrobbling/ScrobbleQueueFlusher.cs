@@ -12,15 +12,13 @@ namespace Rok.Application.Features.Scrobbling;
 /// Sends the persistent scrobble queue to each connected service, one pass at a time. A failed send keeps the rows,
 /// delays the next try of that service (30 s, doubling up to 30 min). An attempt is counted only when part of a batch
 /// failed (the other rows were accepted or refused) while the network was up; a batch that fails as a whole is a service
-/// problem and counts nothing. A row that kept failing for <see cref="MaxAttempts"/> such attempts is dropped and logged. Rows older than
-/// <see cref="LastFmMaxAge"/> are dropped before a Last.fm send, since Last.fm refuses them.
+/// problem and counts nothing. A row that kept failing for <see cref="MaxAttempts"/> such attempts is dropped and logged.
 /// </summary>
 public sealed class ScrobbleQueueFlusher : IScrobbleQueueFlusher, IDisposable
 {
     /// <summary>Number of failed attempts, with the network up, after which a queued listen is abandoned.</summary>
     internal const int MaxAttempts = 25;
 
-    internal static readonly TimeSpan LastFmMaxAge = TimeSpan.FromDays(14);
     internal static readonly TimeSpan InitialBackoff = TimeSpan.FromSeconds(30);
     internal static readonly TimeSpan MaxBackoff = TimeSpan.FromMinutes(30);
 
@@ -149,28 +147,23 @@ public sealed class ScrobbleQueueFlusher : IScrobbleQueueFlusher, IDisposable
                 if (batch.Count == 0)
                     return;
 
-                List<QueuedScrobble> sendable = await DropStaleAsync(service, batch, ct);
+                ScrobbleSubmitResult result = await client.SubmitAsync([.. batch.Select(q => q.Entry)], ct);
 
-                if (sendable.Count > 0)
+                if (result.IsAuthInvalid)
                 {
-                    ScrobbleSubmitResult result = await client.SubmitAsync([.. sendable.Select(q => q.Entry)], ct);
+                    _accounts.MarkReconnectRequired(service);
 
-                    if (result.IsAuthInvalid)
-                    {
-                        _accounts.MarkReconnectRequired(service);
-
-                        return;
-                    }
-
-                    if (await ApplyResultAsync(service, sendable, result, ct))
-                    {
-                        ScheduleRetry(service, result.RetryAfter);
-
-                        return;
-                    }
-
-                    _failures[service] = 0;
+                    return;
                 }
+
+                if (await ApplyResultAsync(service, batch, result, ct))
+                {
+                    ScheduleRetry(service, result.RetryAfter);
+
+                    return;
+                }
+
+                _failures[service] = 0;
 
                 if (batch.Count < client.MaxBatchSize)
                     return;
@@ -186,26 +179,7 @@ public sealed class ScrobbleQueueFlusher : IScrobbleQueueFlusher, IDisposable
         }
     }
 
-    private async Task<List<QueuedScrobble>> DropStaleAsync(EScrobbleService service, IReadOnlyList<QueuedScrobble> batch, CancellationToken ct)
-    {
-        if (service != EScrobbleService.LastFm)
-            return [.. batch];
-
-        long limit = (_time.GetUtcNow() - LastFmMaxAge).ToUnixTimeSeconds();
-        List<QueuedScrobble> stale = [.. batch.Where(q => q.Entry.StartedAtUnix < limit)];
-
-        if (stale.Count == 0)
-            return [.. batch];
-
-        foreach (QueuedScrobble row in stale)
-            _logger.LogWarning("Scrobbling: dropping {Artist} - {Title} for Last.fm, listened more than {Days} days ago", row.Entry.Artist, row.Entry.Title, LastFmMaxAge.Days);
-
-        await _queue.DeleteAsync([.. stale.Select(q => q.Id)], ct);
-
-        return [.. batch.Where(q => q.Entry.StartedAtUnix >= limit)];
-    }
-
-    private async Task<bool> ApplyResultAsync(EScrobbleService service, List<QueuedScrobble> sent, ScrobbleSubmitResult result, CancellationToken ct)
+    private async Task<bool> ApplyResultAsync(EScrobbleService service, IReadOnlyList<QueuedScrobble> sent, ScrobbleSubmitResult result, CancellationToken ct)
     {
         List<long> toDelete = [];
         List<QueuedScrobble> toRetry = [];

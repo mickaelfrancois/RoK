@@ -25,7 +25,6 @@ public class ScrobbleAccountServiceTests
         _support.Credentials.Verify(c => c.Remove(EScrobbleService.ListenBrainz), Times.Once);
         Assert.Null(_support.Options.Object.ListenBrainzUserName);
         _support.Queue.Verify(q => q.PurgeAsync(EScrobbleService.ListenBrainz, It.IsAny<CancellationToken>()), Times.Once);
-        _support.Queue.Verify(q => q.PurgeAsync(EScrobbleService.LastFm, It.IsAny<CancellationToken>()), Times.Never);
         Assert.Equal(EScrobbleAccountState.Disconnected, sut.GetState(EScrobbleService.ListenBrainz));
         Assert.Equal(new ScrobbleAccountStateChanged(EScrobbleService.ListenBrainz, EScrobbleAccountState.Disconnected), Assert.Single(states));
     }
@@ -78,24 +77,6 @@ public class ScrobbleAccountServiceTests
         _support.Queue.Verify(q => q.PurgeAsync(It.IsAny<EScrobbleService>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact(DisplayName = "reconnecting_lastfm_with_another_account_purges_the_previous_queue")]
-    public async Task CompleteLastFmAuthAsync_OtherAccount_PurgesQueue()
-    {
-        // Arrange
-        _support.Options.Object.LastFmUserName = "bob";
-        _support.LastFmAuth.Setup(a => a.GetTokenAsync(It.IsAny<CancellationToken>())).ReturnsAsync("tok");
-        _support.LastFmAuth.Setup(a => a.GetAuthorizeUrl("tok")).Returns("https://last.fm/auth?token=tok");
-        _support.LastFmAuth.Setup(a => a.GetSessionAsync("tok", It.IsAny<CancellationToken>())).ReturnsAsync(LastFmSessionResult.Connected("sk", "dave"));
-        ScrobbleAccountService sut = _support.BuildAccounts();
-        await sut.BeginLastFmAuthAsync(CancellationToken.None);
-
-        // Act
-        await sut.CompleteLastFmAuthAsync(CancellationToken.None);
-
-        // Assert
-        _support.Queue.Verify(q => q.PurgeAsync(EScrobbleService.LastFm, It.IsAny<CancellationToken>()), Times.Once);
-    }
-
     [Fact(DisplayName = "invalid_listenbrainz_token_writes_nothing")]
     public async Task ConnectListenBrainzAsync_InvalidToken_WritesNothing()
     {
@@ -129,67 +110,15 @@ public class ScrobbleAccountServiceTests
         Assert.Equal(EScrobbleAccountState.Connected, sut.GetState(EScrobbleService.ListenBrainz));
     }
 
-    [Fact(DisplayName = "last_fm_connection_runs_in_two_steps")]
-    public async Task LastFmAuth_BeginThenComplete_StoresSession()
-    {
-        // Arrange
-        _support.LastFmAuth.Setup(a => a.GetTokenAsync(It.IsAny<CancellationToken>())).ReturnsAsync("tok");
-        _support.LastFmAuth.Setup(a => a.GetAuthorizeUrl("tok")).Returns("https://last.fm/auth?token=tok");
-        _support.LastFmAuth.SetupSequence(a => a.GetSessionAsync("tok", It.IsAny<CancellationToken>()))
-            .ReturnsAsync(LastFmSessionResult.Pending)
-            .ReturnsAsync(LastFmSessionResult.Connected("sk", "bob"));
-        ScrobbleAccountService sut = _support.BuildAccounts();
-
-        // Act
-        string? url = await sut.BeginLastFmAuthAsync(CancellationToken.None);
-        ELastFmSessionStatus first = await sut.CompleteLastFmAuthAsync(CancellationToken.None);
-        ELastFmSessionStatus second = await sut.CompleteLastFmAuthAsync(CancellationToken.None);
-
-        // Assert
-        Assert.Equal("https://last.fm/auth?token=tok", url);
-        Assert.Equal(ELastFmSessionStatus.Pending, first);
-        Assert.Equal(ELastFmSessionStatus.Connected, second);
-        _support.Credentials.Verify(c => c.Set(EScrobbleService.LastFm, "bob", "sk"), Times.Once);
-        Assert.Equal("bob", _support.Options.Object.LastFmUserName);
-    }
-
-    [Fact(DisplayName = "last_fm_complete_without_begin_fails")]
-    public async Task CompleteLastFmAuthAsync_WithoutToken_Fails()
-    {
-        // Arrange
-        ScrobbleAccountService sut = _support.BuildAccounts();
-
-        // Act
-        ELastFmSessionStatus status = await sut.CompleteLastFmAuthAsync(CancellationToken.None);
-
-        // Assert
-        Assert.Equal(ELastFmSessionStatus.Failed, status);
-        _support.LastFmAuth.Verify(a => a.GetSessionAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
-    }
-
-    [Fact(DisplayName = "last_fm_begin_returns_null_when_not_configured")]
-    public async Task BeginLastFmAuthAsync_NotConfigured_ReturnsNull()
-    {
-        // Arrange
-        _support.LastFmAuth.Setup(a => a.GetTokenAsync(It.IsAny<CancellationToken>())).ReturnsAsync((string?)null);
-        ScrobbleAccountService sut = _support.BuildAccounts();
-
-        // Act
-        string? url = await sut.BeginLastFmAuthAsync(CancellationToken.None);
-
-        // Assert
-        Assert.Null(url);
-    }
-
     [Fact(DisplayName = "state_is_disconnected_without_a_stored_secret")]
     public void GetState_NoSecret_IsDisconnected()
     {
         // Arrange
-        _support.Credentials.Setup(c => c.Get(EScrobbleService.LastFm)).Returns((string?)null);
+        _support.Credentials.Setup(c => c.Get(EScrobbleService.ListenBrainz)).Returns((string?)null);
         ScrobbleAccountService sut = _support.BuildAccounts();
 
         // Act
-        EScrobbleAccountState state = sut.GetState(EScrobbleService.LastFm);
+        EScrobbleAccountState state = sut.GetState(EScrobbleService.ListenBrainz);
 
         // Assert
         Assert.Equal(EScrobbleAccountState.Disconnected, state);
@@ -204,11 +133,11 @@ public class ScrobbleAccountServiceTests
         using IDisposable subscription = _support.Messenger.Subscribe<ScrobbleAccountStateChanged>(states.Add);
 
         // Act
-        sut.MarkReconnectRequired(EScrobbleService.LastFm);
-        sut.MarkReconnectRequired(EScrobbleService.LastFm);
+        sut.MarkReconnectRequired(EScrobbleService.ListenBrainz);
+        sut.MarkReconnectRequired(EScrobbleService.ListenBrainz);
 
         // Assert
-        Assert.Equal(EScrobbleAccountState.ReconnectRequired, sut.GetState(EScrobbleService.LastFm));
+        Assert.Equal(EScrobbleAccountState.ReconnectRequired, sut.GetState(EScrobbleService.ListenBrainz));
         Assert.Single(states);
     }
 }

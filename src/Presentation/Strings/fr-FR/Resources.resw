@@ -4423,10 +4423,7 @@
     <value>Scrobbling</value>
   </data>
   <data name="ScrobblingDescription.Text" xml:space="preserve">
-    <value>Envoie vos écoutes à Last.fm et ListenBrainz. Les écoutes faites hors ligne sont conservées et envoyées plus tard. Les radios ne sont jamais envoyées.</value>
-  </data>
-  <data name="ScrobblingLastFmTitle.Text" xml:space="preserve">
-    <value>Last.fm</value>
+    <value>Envoie vos écoutes à ListenBrainz. Les écoutes faites hors ligne sont conservées et envoyées plus tard. Les radios ne sont jamais envoyées.</value>
   </data>
   <data name="ScrobblingListenBrainzTitle.Text" xml:space="preserve">
     <value>ListenBrainz</value>
@@ -4437,29 +4434,14 @@
   <data name="ScrobblingReconnectRequired.Text" xml:space="preserve">
     <value>Le service a refusé les identifiants enregistrés. Reconnectez-vous ; les écoutes en attente sont conservées.</value>
   </data>
-  <data name="ScrobblingLastFmEnabledSwitch.Header" xml:space="preserve">
-    <value>Envoyer les écoutes à Last.fm</value>
-  </data>
   <data name="ScrobblingListenBrainzEnabledSwitch.Header" xml:space="preserve">
     <value>Envoyer les écoutes à ListenBrainz</value>
   </data>
   <data name="ScrobblingConnectButton.Content" xml:space="preserve">
     <value>Connecter</value>
   </data>
-  <data name="ScrobblingCompleteButton.Content" xml:space="preserve">
-    <value>Terminer la connexion</value>
-  </data>
-  <data name="ScrobblingCancelButton.Content" xml:space="preserve">
-    <value>Annuler</value>
-  </data>
   <data name="ScrobblingDisconnectButton.Content" xml:space="preserve">
     <value>Déconnecter</value>
-  </data>
-  <data name="ScrobblingLastFmAwaitingHint.Text" xml:space="preserve">
-    <value>Autorisez Rok sur la page ouverte dans votre navigateur, puis cliquez sur Terminer la connexion.</value>
-  </data>
-  <data name="ScrobblingLastFmNotAuthorized.Text" xml:space="preserve">
-    <value>Rok n'est pas encore autorisé. Autorisez-le dans votre navigateur, puis réessayez.</value>
   </data>
   <data name="ScrobblingFailed.Text" xml:space="preserve">
     <value>La connexion a échoué. Vérifiez votre réseau et réessayez.</value>

@@ -174,16 +174,6 @@ public static class DependencyInjection
         services.AddTransient<IScrobbleServiceClient>(sp => sp.GetRequiredService<ListenBrainzClient>());
         services.AddTransient<IListenBrainzAuthClient>(sp => sp.GetRequiredService<ListenBrainzClient>());
 
-        services.AddHttpClient<LastFmScrobbleClient>(client =>
-        {
-            client.BaseAddress = new Uri("https://ws.audioscrobbler.com/2.0/");
-            client.Timeout = TimeSpan.FromSeconds(10);
-            Version? version = typeof(LastFmScrobbleClient).Assembly.GetName().Version;
-            client.DefaultRequestHeaders.UserAgent.ParseAdd($"Rok/{version?.Major ?? 1}.{version?.Minor ?? 0}");
-        });
-        services.AddTransient<IScrobbleServiceClient>(sp => sp.GetRequiredService<LastFmScrobbleClient>());
-        services.AddTransient<ILastFmAuthClient>(sp => sp.GetRequiredService<LastFmScrobbleClient>());
-
         services.AddSingleton<ITagService, TagService>();
         services.AddSingleton<IMusicDataApiService, MusicDataApiService>();
         services.AddSingleton<ITranslateService, TranslateService>();

@@ -205,15 +205,15 @@ public class ScrobbleQueueFlusherTests
     {
         // Arrange
         using ScrobbleQueueFlusher sut = BuildSut();
-        GivenQueued(EScrobbleService.LastFm, Row(EScrobbleService.LastFm, 1));
-        GivenSubmit(_support.LastFm, count => ScrobbleSubmitResult.ForAll(count, ScrobbleItemResult.Accepted));
+        GivenQueued(EScrobbleService.ListenBrainz, Row(EScrobbleService.ListenBrainz, 1));
+        GivenSubmit(_support.ListenBrainz, count => ScrobbleSubmitResult.ForAll(count, ScrobbleItemResult.Accepted));
 
         // Act
         sut.Start();
         await sut.PendingFlush;
 
         // Assert
-        _support.LastFm.Verify(c => c.SubmitAsync(It.IsAny<IReadOnlyList<ScrobbleEntry>>(), It.IsAny<CancellationToken>()), Times.Once);
+        _support.ListenBrainz.Verify(c => c.SubmitAsync(It.IsAny<IReadOnlyList<ScrobbleEntry>>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact(DisplayName = "crash_between_accept_and_delete_resends_the_same_listen_without_new_row")]
@@ -245,17 +245,15 @@ public class ScrobbleQueueFlusherTests
         _support.Queue.Verify(q => q.AddAsync(It.IsAny<ScrobbleEntry>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact(DisplayName = "auth_invalid_stops_that_service_and_keeps_the_queue")]
-    public async Task FlushAsync_AuthInvalid_FlagsReconnectAndOtherServiceContinues()
+    [Fact(DisplayName = "auth_invalid_stops_the_service_and_keeps_the_queue")]
+    public async Task FlushAsync_AuthInvalid_FlagsReconnectAndKeepsQueue()
     {
         // Arrange
         using ScrobbleQueueFlusher sut = BuildSut();
         var states = new List<ScrobbleAccountStateChanged>();
         _ = _support.Messenger.Subscribe<ScrobbleAccountStateChanged>(states.Add);
-        GivenQueued(EScrobbleService.LastFm, Row(EScrobbleService.LastFm, 1));
-        GivenQueued(EScrobbleService.ListenBrainz, Row(EScrobbleService.ListenBrainz, 2));
-        _support.LastFm.Setup(c => c.SubmitAsync(It.IsAny<IReadOnlyList<ScrobbleEntry>>(), It.IsAny<CancellationToken>())).ReturnsAsync(ScrobbleSubmitResult.AuthInvalid());
-        GivenSubmit(_support.ListenBrainz, count => ScrobbleSubmitResult.ForAll(count, ScrobbleItemResult.Accepted));
+        GivenQueued(EScrobbleService.ListenBrainz, Row(EScrobbleService.ListenBrainz, 1));
+        _support.ListenBrainz.Setup(c => c.SubmitAsync(It.IsAny<IReadOnlyList<ScrobbleEntry>>(), It.IsAny<CancellationToken>())).ReturnsAsync(ScrobbleSubmitResult.AuthInvalid());
 
         // Act
         await sut.FlushAsync(CancellationToken.None);
@@ -263,29 +261,24 @@ public class ScrobbleQueueFlusherTests
 
         // Assert
         ScrobbleAccountStateChanged change = Assert.Single(states);
-        Assert.Equal(new ScrobbleAccountStateChanged(EScrobbleService.LastFm, EScrobbleAccountState.ReconnectRequired), change);
-        _support.LastFm.Verify(c => c.SubmitAsync(It.IsAny<IReadOnlyList<ScrobbleEntry>>(), It.IsAny<CancellationToken>()), Times.Once);
-        _support.Queue.Verify(q => q.DeleteAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Single() == 1), It.IsAny<CancellationToken>()), Times.Never);
-        _support.Queue.Verify(q => q.DeleteAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Single() == 2), It.IsAny<CancellationToken>()), Times.AtLeastOnce);
+        Assert.Equal(new ScrobbleAccountStateChanged(EScrobbleService.ListenBrainz, EScrobbleAccountState.ReconnectRequired), change);
+        _support.ListenBrainz.Verify(c => c.SubmitAsync(It.IsAny<IReadOnlyList<ScrobbleEntry>>(), It.IsAny<CancellationToken>()), Times.Once);
+        _support.Queue.Verify(q => q.DeleteAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    [Fact(DisplayName = "last_fm_rows_older_than_14_days_are_dropped_but_not_listenbrainz_ones")]
-    public async Task FlushAsync_OldRows_DroppedForLastFmOnly()
+    [Fact(DisplayName = "rows_older_than_14_days_are_still_sent_to_listenbrainz")]
+    public async Task FlushAsync_OldRows_SentToListenBrainz()
     {
         // Arrange
         using ScrobbleQueueFlusher sut = BuildSut();
         long old = _now - (15 * 86400);
-        GivenQueued(EScrobbleService.LastFm, Row(EScrobbleService.LastFm, 1, startedAt: old));
         GivenQueued(EScrobbleService.ListenBrainz, Row(EScrobbleService.ListenBrainz, 2, startedAt: old));
-        GivenSubmit(_support.LastFm, count => ScrobbleSubmitResult.ForAll(count, ScrobbleItemResult.Accepted));
         GivenSubmit(_support.ListenBrainz, count => ScrobbleSubmitResult.ForAll(count, ScrobbleItemResult.Accepted));
 
         // Act
         await sut.FlushAsync(CancellationToken.None);
 
         // Assert
-        _support.Queue.Verify(q => q.DeleteAsync(It.Is<IReadOnlyCollection<long>>(ids => ids.Single() == 1), It.IsAny<CancellationToken>()), Times.Once);
-        _support.LastFm.Verify(c => c.SubmitAsync(It.IsAny<IReadOnlyList<ScrobbleEntry>>(), It.IsAny<CancellationToken>()), Times.Never);
         _support.ListenBrainz.Verify(c => c.SubmitAsync(It.Is<IReadOnlyList<ScrobbleEntry>>(e => e.Single().StartedAtUnix == old), It.IsAny<CancellationToken>()), Times.Once);
     }
 

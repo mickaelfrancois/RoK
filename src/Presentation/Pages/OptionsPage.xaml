@@ -212,48 +212,6 @@
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                            TextWrapping="WrapWholeWords" />
 
-                                <StackPanel Spacing="8" Visibility="{x:Bind ScrobblingViewModel.IsLastFmAvailable}">
-                                    <TextBlock x:Uid="ScrobblingLastFmTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind ScrobblingViewModel.IsLastFmConnected, Mode=OneWay}">
-                                        <TextBlock x:Uid="ScrobblingConnectedAs" />
-                                        <TextBlock Text="{x:Bind ScrobblingViewModel.LastFmUserName, Mode=OneWay}" FontWeight="SemiBold" />
-                                    </StackPanel>
-                                    <TextBlock x:Uid="ScrobblingReconnectRequired"
-                                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
-                                               TextWrapping="WrapWholeWords"
-                                               Visibility="{x:Bind ScrobblingViewModel.LastFmReconnectRequired, Mode=OneWay}" />
-                                    <ToggleSwitch x:Uid="ScrobblingLastFmEnabledSwitch"
-                                                  IsOn="{x:Bind ScrobblingViewModel.LastFmEnabled, Mode=TwoWay}"
-                                                  Visibility="{x:Bind ScrobblingViewModel.IsLastFmLinked, Mode=OneWay}" />
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
-                                        <Button x:Uid="ScrobblingConnectButton"
-                                                Command="{x:Bind ScrobblingViewModel.ConnectLastFmCommand}"
-                                                Visibility="{x:Bind ScrobblingViewModel.CanConnectLastFm, Mode=OneWay}" />
-                                        <Button x:Uid="ScrobblingCompleteButton"
-                                                Command="{x:Bind ScrobblingViewModel.CompleteLastFmCommand}"
-                                                Visibility="{x:Bind ScrobblingViewModel.IsLastFmAwaitingAuthorization, Mode=OneWay}" />
-                                        <Button x:Uid="ScrobblingCancelButton"
-                                                Command="{x:Bind ScrobblingViewModel.CancelLastFmCommand}"
-                                                Visibility="{x:Bind ScrobblingViewModel.IsLastFmAwaitingAuthorization, Mode=OneWay}" />
-                                        <Button x:Uid="ScrobblingDisconnectButton"
-                                                Command="{x:Bind ScrobblingViewModel.DisconnectLastFmCommand}"
-                                                Visibility="{x:Bind ScrobblingViewModel.IsLastFmLinked, Mode=OneWay}" />
-                                    </StackPanel>
-                                    <TextBlock x:Uid="ScrobblingLastFmAwaitingHint"
-                                               Style="{ThemeResource CaptionTextBlockStyle}"
-                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                               TextWrapping="WrapWholeWords"
-                                               Visibility="{x:Bind ScrobblingViewModel.IsLastFmAwaitingAuthorization, Mode=OneWay}" />
-                                    <TextBlock x:Uid="ScrobblingLastFmNotAuthorized"
-                                               Style="{ThemeResource CaptionTextBlockStyle}"
-                                               TextWrapping="WrapWholeWords"
-                                               Visibility="{x:Bind ScrobblingViewModel.IsLastFmNotAuthorized, Mode=OneWay}" />
-                                    <TextBlock x:Uid="ScrobblingFailed"
-                                               Style="{ThemeResource CaptionTextBlockStyle}"
-                                               TextWrapping="WrapWholeWords"
-                                               Visibility="{x:Bind ScrobblingViewModel.IsLastFmFailed, Mode=OneWay}" />
-                                </StackPanel>
-
                                 <StackPanel Spacing="8">
                                     <TextBlock x:Uid="ScrobblingListenBrainzTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                                     <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind ScrobblingViewModel.IsListenBrainzConnected, Mode=OneWay}">

@@ -218,7 +218,6 @@ public class DependencyInjectionTests
         services.AddSingleton(new Mock<IPlayerService>().Object);
         services.AddSingleton(new Mock<IScrobbleQueueRepository>().Object);
         services.AddSingleton(new Mock<IScrobbleCredentialStore>().Object);
-        services.AddSingleton(new Mock<ILastFmAuthClient>().Object);
         services.AddSingleton(new Mock<IListenBrainzAuthClient>().Object);
         services.AddSingleton(new Mock<INetworkStatusProvider>().Object);
         services.AddSingleton(new Mock<IScrobbleServiceClient>().Object);

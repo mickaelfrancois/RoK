@@ -2,7 +2,7 @@ using Rok.Domain.Enums;
 
 namespace Rok.Application.Features.Scrobbling;
 
-/// <summary>Stores the secret (Last.fm session key or ListenBrainz token) of each scrobbling service.</summary>
+/// <summary>Stores the secret (ListenBrainz token) of each scrobbling service.</summary>
 public interface IScrobbleCredentialStore
 {
     /// <summary>Gets the secret stored for a service.</summary>

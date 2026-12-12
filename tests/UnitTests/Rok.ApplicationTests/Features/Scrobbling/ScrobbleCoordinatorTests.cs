@@ -45,8 +45,7 @@ public class ScrobbleCoordinatorTests
         await sut.DrainAsync();
 
         // Assert
-        _support.Queue.Verify(q => q.AddAsync(It.Is<ScrobbleEntry>(e => e.Service == EScrobbleService.LastFm && e.StartedAtUnix == startedAt && e.Title == "Song 1" && e.TrackNumber == 3), It.IsAny<CancellationToken>()), Times.Once);
-        _support.Queue.Verify(q => q.AddAsync(It.Is<ScrobbleEntry>(e => e.Service == EScrobbleService.ListenBrainz && e.StartedAtUnix == startedAt), It.IsAny<CancellationToken>()), Times.Once);
+        _support.Queue.Verify(q => q.AddAsync(It.Is<ScrobbleEntry>(e => e.Service == EScrobbleService.ListenBrainz && e.StartedAtUnix == startedAt && e.Title == "Song 1" && e.TrackNumber == 3), It.IsAny<CancellationToken>()), Times.Once);
         _flusher.Verify(f => f.RequestFlush(), Times.Once);
     }
 
@@ -79,14 +78,31 @@ public class ScrobbleCoordinatorTests
         await sut.DrainAsync();
 
         // Assert
-        _support.Queue.Verify(q => q.AddAsync(It.Is<ScrobbleEntry>(e => e.Service == EScrobbleService.LastFm), It.IsAny<CancellationToken>()), Times.Once);
+        _support.Queue.Verify(q => q.AddAsync(It.Is<ScrobbleEntry>(e => e.Service == EScrobbleService.ListenBrainz), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    [Fact(DisplayName = "disabled_or_credentialless_service_gets_nothing")]
-    public async Task MediaChanged_DisabledOrDisconnectedService_IsSkipped()
+    [Fact(DisplayName = "disabled_service_gets_nothing")]
+    public async Task MediaChanged_DisabledService_IsSkipped()
     {
         // Arrange
-        _support.Options.Object.LastFmScrobblingEnabled = false;
+        _support.Options.Object.ListenBrainzScrobblingEnabled = false;
+        using ScrobbleCoordinator sut = BuildSut();
+        _support.Messenger.Send(new MediaChangedMessage(Track(1), null, null));
+
+        // Act
+        _support.Messenger.Send(new MediaStateChanged(EPlaybackState.Playing));
+        _support.Messenger.Send(new MediaChangedMessage(Track(2), Track(1), 150));
+        await sut.DrainAsync();
+
+        // Assert
+        _support.Queue.Verify(q => q.AddAsync(It.IsAny<ScrobbleEntry>(), It.IsAny<CancellationToken>()), Times.Never);
+        _support.ListenBrainz.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "credentialless_service_gets_nothing")]
+    public async Task MediaChanged_DisconnectedService_IsSkipped()
+    {
+        // Arrange
         _support.Credentials.Setup(c => c.Get(EScrobbleService.ListenBrainz)).Returns((string?)null);
         using ScrobbleCoordinator sut = BuildSut();
         _support.Messenger.Send(new MediaChangedMessage(Track(1), null, null));
@@ -98,7 +114,6 @@ public class ScrobbleCoordinatorTests
 
         // Assert
         _support.Queue.Verify(q => q.AddAsync(It.IsAny<ScrobbleEntry>(), It.IsAny<CancellationToken>()), Times.Never);
-        _support.LastFm.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Never);
         _support.ListenBrainz.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -116,8 +131,7 @@ public class ScrobbleCoordinatorTests
         await sut.DrainAsync();
 
         // Assert
-        _support.LastFm.Verify(c => c.UpdateNowPlayingAsync(It.Is<ScrobbleTrack>(t => t.Title == "Song 1" && t.Album == "Album"), It.IsAny<CancellationToken>()), Times.Once);
-        _support.ListenBrainz.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Once);
+        _support.ListenBrainz.Verify(c => c.UpdateNowPlayingAsync(It.Is<ScrobbleTrack>(t => t.Title == "Song 1" && t.Album == "Album"), It.IsAny<CancellationToken>()), Times.Once);
         _support.Queue.Verify(q => q.AddAsync(It.IsAny<ScrobbleEntry>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
@@ -133,15 +147,14 @@ public class ScrobbleCoordinatorTests
         await sut.DrainAsync();
 
         // Assert
-        _support.LastFm.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Once);
+        _support.ListenBrainz.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Once);
     }
 
-    [Fact(DisplayName = "failing_client_does_not_break_the_loop_nor_the_other_service")]
-    public async Task HandleWork_ClientThrows_OtherServiceStillQueued()
+    [Fact(DisplayName = "failing_client_does_not_break_the_loop")]
+    public async Task HandleWork_ClientThrows_ListenStillQueued()
     {
         // Arrange
-        _support.LastFm.Setup(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
-        _support.Queue.Setup(q => q.AddAsync(It.Is<ScrobbleEntry>(e => e.Service == EScrobbleService.LastFm), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
+        _support.ListenBrainz.Setup(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>())).ThrowsAsync(new InvalidOperationException("boom"));
         using ScrobbleCoordinator sut = BuildSut();
 
         // Act
@@ -163,7 +176,7 @@ public class ScrobbleCoordinatorTests
     {
         // Arrange
         var never = new TaskCompletionSource();
-        _support.LastFm.Setup(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>())).Returns(never.Task);
+        _support.ListenBrainz.Setup(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>())).Returns(never.Task);
         using ScrobbleCoordinator sut = BuildSut();
         sut.Start();
 
@@ -193,6 +206,6 @@ public class ScrobbleCoordinatorTests
 
         // Assert
         _support.Queue.Verify(q => q.AddAsync(It.IsAny<ScrobbleEntry>(), It.IsAny<CancellationToken>()), Times.Never);
-        _support.LastFm.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Never);
+        _support.ListenBrainz.Verify(c => c.UpdateNowPlayingAsync(It.IsAny<ScrobbleTrack>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

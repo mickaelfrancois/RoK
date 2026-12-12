@@ -158,7 +158,6 @@ public static class DependencyInjection
         services.AddTransient<ILibraryHealthActions, LibraryHealthActions>();
         services.AddTransient<LibraryHealthViewModel>();
         services.AddSingleton<OptionsNavigationState>();
-        services.AddSingleton<IExternalUriLauncher, ExternalUriLauncher>();
         services.AddTransient<ScrobblingSettingsViewModel>();
 
         // Tracks ViewModel, services and handlers

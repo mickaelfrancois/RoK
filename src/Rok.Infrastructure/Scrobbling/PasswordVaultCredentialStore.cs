@@ -8,7 +8,6 @@ namespace Rok.Infrastructure.Scrobbling;
 /// <summary>Keeps the scrobbling secrets in the Windows <see cref="PasswordVault"/>, one entry per service.</summary>
 public sealed class PasswordVaultCredentialStore : IScrobbleCredentialStore
 {
-    private const string LastFmResource = "Rok.Scrobbling.LastFm";
     private const string ListenBrainzResource = "Rok.Scrobbling.ListenBrainz";
 
     private readonly ILogger<PasswordVaultCredentialStore> _logger;
@@ -91,7 +90,6 @@ public sealed class PasswordVaultCredentialStore : IScrobbleCredentialStore
     {
         return service switch
         {
-            EScrobbleService.LastFm => LastFmResource,
             EScrobbleService.ListenBrainz => ListenBrainzResource,
             _ => throw new ArgumentOutOfRangeException(nameof(service), service, null),
         };
