@@ -469,6 +469,51 @@ public class ArtistViewModelTests
         Assert.Equal("1 album", sut.HeaderSummary);
     }
 
+    [Fact(DisplayName = "when_the_artist_has_an_album_and_a_best_of_then_the_header_summary_lists_both")]
+    public void HeaderSummary_ShouldListTheBestOf_WhenTheArtistHasOne()
+    {
+        // Arrange
+        ArtistViewModel sut = BuildViewModel();
+        _resources.Setup(r => r.GetString("artistSummaryAlbum")).Returns("{0} album");
+        _resources.Setup(r => r.GetString("artistSummaryBestOf")).Returns("{0} best of");
+
+        // Act
+        sut.SetData(new ArtistDto { Id = 7, AlbumCount = 1, BestofCount = 1 });
+
+        // Assert
+        Assert.Equal("1 album, 1 best of", sut.HeaderSummary);
+    }
+
+    [Fact(DisplayName = "when_the_artist_has_several_lives_and_compilations_then_the_header_summary_uses_the_plurals")]
+    public void HeaderSummary_ShouldUseThePlurals_WhenTheArtistHasSeveralLivesAndCompilations()
+    {
+        // Arrange
+        ArtistViewModel sut = BuildViewModel();
+        _resources.Setup(r => r.GetString("artistSummaryAlbums")).Returns("{0} albums");
+        _resources.Setup(r => r.GetString("artistSummaryLives")).Returns("{0} live albums");
+        _resources.Setup(r => r.GetString("artistSummaryCompilations")).Returns("{0} compilations");
+
+        // Act
+        sut.SetData(new ArtistDto { Id = 7, AlbumCount = 3, LiveCount = 2, CompilationCount = 4 });
+
+        // Assert
+        Assert.Equal("3 albums, 2 live albums, 4 compilations", sut.HeaderSummary);
+    }
+
+    [Fact(DisplayName = "when_the_artist_has_only_a_best_of_then_the_header_summary_shows_it")]
+    public void HeaderSummary_ShouldShowTheBestOf_WhenTheArtistHasNoStudioAlbum()
+    {
+        // Arrange
+        ArtistViewModel sut = BuildViewModel();
+        _resources.Setup(r => r.GetString("artistSummaryBestOf")).Returns("{0} best of");
+
+        // Act
+        sut.SetData(new ArtistDto { Id = 7, BestofCount = 1 });
+
+        // Assert
+        Assert.Equal("1 best of", sut.HeaderSummary);
+    }
+
     [Fact(DisplayName = "when_the_artist_has_nothing_to_count_then_the_header_summary_is_empty")]
     public void HeaderSummary_ShouldBeEmpty_WhenTheArtistHasNothingToCount()
     {

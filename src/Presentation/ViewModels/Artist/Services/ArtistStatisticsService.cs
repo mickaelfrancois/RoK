@@ -9,9 +9,9 @@ public class ArtistStatisticsService(IMediator mediator)
     public bool NeedUpdate(ArtistDto artist, IEnumerable<AlbumViewModel> albums, IEnumerable<TrackViewModel> tracks)
     {
         bool mustUpdate = artist.AlbumCount != albums.Count(c => !c.Album.IsLive && !c.Album.IsCompilation && !c.Album.IsBestOf);
-        mustUpdate |= artist.LiveCount != albums.Count(c => c.Album.IsLive);
+        mustUpdate |= artist.LiveCount != albums.Count(c => c.Album.IsLive && !c.Album.IsCompilation);
         mustUpdate |= artist.CompilationCount != albums.Count(c => c.Album.IsCompilation);
-        mustUpdate |= artist.BestofCount != albums.Count(c => c.Album.IsBestOf);
+        mustUpdate |= artist.BestofCount != albums.Count(c => c.Album.IsBestOf && !c.Album.IsCompilation);
         mustUpdate |= artist.TrackCount != tracks.Count();
 
         return mustUpdate;
@@ -24,8 +24,8 @@ public class ArtistStatisticsService(IMediator mediator)
 
         int trackCount = tracks.Count();
         int albumCount = albums.Count(c => !c.Album.IsLive && !c.Album.IsCompilation && !c.Album.IsBestOf);
-        int bestofCount = albums.Count(c => c.Album.IsBestOf);
-        int liveCount = albums.Count(c => c.Album.IsLive);
+        int bestofCount = albums.Count(c => c.Album.IsBestOf && !c.Album.IsCompilation);
+        int liveCount = albums.Count(c => c.Album.IsLive && !c.Album.IsCompilation);
         int compilationCount = albums.Count(c => c.Album.IsCompilation);
         long totalDurationSeconds = tracks.Sum(c => c.Track.Duration);
 

@@ -63,9 +63,9 @@ public class GetStatisticsRequestHandler(ITrackRepository _trackRepository, IAlb
 
     private static void ComputeAlbumTypes(UserStatisticsDto dto, List<AlbumEntity> albums)
     {
-        int liveCount = albums.Count(a => a.IsLive);
+        int liveCount = albums.Count(a => a.IsLive && !a.IsCompilation);
         int compilationCount = albums.Count(a => a.IsCompilation);
-        int bestofCount = albums.Count(a => a.IsBestOf);
+        int bestofCount = albums.Count(a => a.IsBestOf && !a.IsCompilation);
         int studioCount = albums.Count(a => !a.IsLive && !a.IsCompilation && !a.IsBestOf);
 
         dto.AlbumsByType.Add(new NamedCount { Name = "studio", Count = studioCount });

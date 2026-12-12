@@ -109,6 +109,29 @@ public class GetStatisticsQueryHandlerTests
         Assert.Equal(1, result.AlbumsByType.First(c => c.Name == "bestof").Count);
     }
 
+    [Fact(DisplayName = "when_a_live_or_best_of_album_is_also_a_compilation_then_it_counts_only_as_a_compilation")]
+    public async Task Handle_ShouldCountACompilationOnce_WhenItIsAlsoLiveOrBestOf()
+    {
+        // Arrange
+        List<AlbumEntity> albums = new()
+        {
+            new() { Id = 1, IsLive = true, IsCompilation = true },
+            new() { Id = 2, IsBestOf = true, IsCompilation = true },
+            new() { Id = 3, IsBestOf = true }
+        };
+
+        GetStatisticsRequestHandler handler = BuildHandler(new(), albums, new(), new());
+
+        // Act
+        UserStatisticsDto result = await handler.Handle(new GetStatisticsRequest(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(0, result.AlbumsByType.First(c => c.Name == "live").Count);
+        Assert.Equal(2, result.AlbumsByType.First(c => c.Name == "compilation").Count);
+        Assert.Equal(1, result.AlbumsByType.First(c => c.Name == "bestof").Count);
+        Assert.Equal(albums.Count, result.AlbumsByType.Sum(c => c.Count));
+    }
+
     [Fact(DisplayName = "Handle should expose top 20 items ordered by listen count")]
     public async Task Handle_ShouldExposeTop20Items_OrderedByListenCount()
     {

@@ -190,6 +190,27 @@ public class GenreViewModelTests
         Assert.Equal("14 artists · 1 album · 120 tracks", sut.HeaderSummary);
     }
 
+    [Fact(DisplayName = "when_the_genre_has_best_of_live_and_compilations_then_the_header_summary_lists_them")]
+    public async Task HeaderSummary_ShouldListTheOtherAlbumKinds()
+    {
+        // Arrange
+        _mediator.Setup<GetGenreByIdRequest, Result<GenreDto>>()
+                 .Returns(Result<GenreDto>.Ok(new GenreDto { Id = 7, Name = "Jazz", AlbumCount = 1, BestofCount = 1, LiveCount = 2, CompilationCount = 3 }));
+        _mediator.Setup<GetAlbumsByGenreIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(new List<AlbumDto>()));
+        GenreViewModel sut = BuildViewModel();
+        _resources.Setup(r => r.GetString("artistSummaryAlbum")).Returns("{0} album");
+        _resources.Setup(r => r.GetString("artistSummaryBestOf")).Returns("{0} best of");
+        _resources.Setup(r => r.GetString("artistSummaryLives")).Returns("{0} live albums");
+        _resources.Setup(r => r.GetString("artistSummaryCompilations")).Returns("{0} compilations");
+
+        // Act
+        await sut.LoadDataAsync(7);
+
+        // Assert
+        Assert.Equal("1 album, 1 best of, 2 live albums, 3 compilations", sut.HeaderSummary);
+    }
+
     [Fact(DisplayName = "when_the_genre_is_not_loaded_then_sorting_the_albums_is_disabled")]
     public void SortAlbumsCommand_ShouldBeDisabled_UntilTheGenreIsLoaded()
     {

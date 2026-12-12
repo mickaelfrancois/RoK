@@ -2165,6 +2165,24 @@
   <data name="artistSummaryAlbums" xml:space="preserve">
     <value>{0} альбомів</value>
   </data>
+  <data name="artistSummaryBestOf" xml:space="preserve">
+    <value>Найкраще: {0}</value>
+  </data>
+  <data name="artistSummaryBestOfs" xml:space="preserve">
+    <value>Найкраще: {0}</value>
+  </data>
+  <data name="artistSummaryLive" xml:space="preserve">
+    <value>Концертні: {0}</value>
+  </data>
+  <data name="artistSummaryLives" xml:space="preserve">
+    <value>Концертні: {0}</value>
+  </data>
+  <data name="artistSummaryCompilation" xml:space="preserve">
+    <value>Компіляції: {0}</value>
+  </data>
+  <data name="artistSummaryCompilations" xml:space="preserve">
+    <value>Компіляції: {0}</value>
+  </data>
   <data name="genreKicker.Text" xml:space="preserve">
     <value>ЖАНР</value>
   </data>
