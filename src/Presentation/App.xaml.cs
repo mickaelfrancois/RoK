@@ -4,6 +4,7 @@ using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Windows.AppLifecycle;
 using Rok.Application.Features.Recap.Requests;
+using Rok.Application.Features.Scrobbling;
 using Rok.Application.Options;
 using Rok.Application.Player;
 using Rok.Application.Player.Output;
@@ -127,6 +128,8 @@ public partial class App : Microsoft.UI.Xaml.Application
             smtc.Initialize();
 
             ServiceProvider.GetRequiredService<AudioOutputCoordinator>().Start();
+            ServiceProvider.GetRequiredService<ScrobbleQueueFlusher>().Start();
+            ServiceProvider.GetRequiredService<ScrobbleCoordinator>().Start();
         }
         catch (Exception ex)
         {
@@ -217,6 +220,7 @@ public partial class App : Microsoft.UI.Xaml.Application
         services.Configure<TranslateApiOptions>(config.GetSection("TranslateApi"));
         services.Configure<DiscordOptions>(config.GetSection("Discord"));
         services.Configure<RadioBrowserOptions>(config.GetSection("RadioBrowser"));
+        services.Configure<LastFmOptions>(config.GetSection("LastFm"));
         services.Configure<FeatureOptions>(config.GetSection("Features"));
 
         services.AddHttpClient();
@@ -281,6 +285,8 @@ public partial class App : Microsoft.UI.Xaml.Application
     {
         ServiceProvider.GetRequiredService<IEqualizerWindowService>().Close();
         ServiceProvider.GetRequiredService<ThumbBarController>().Dispose();
+        ServiceProvider.GetRequiredService<ScrobbleCoordinator>().Dispose();
+        ServiceProvider.GetRequiredService<ScrobbleQueueFlusher>().Dispose();
 
         IAppOptions options = ServiceProvider.GetRequiredService<IAppOptions>();
         ISettingsFile settingFileService = ServiceProvider.GetRequiredService<ISettingsFile>();

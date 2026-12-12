@@ -1,9 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
+using Rok.Application.Features.Scrobbling;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Tag;
 using Rok.Infrastructure.Migration;
+using Rok.Infrastructure.Network;
 using Rok.Infrastructure.Repositories;
+using Rok.Infrastructure.Scrobbling;
 
 namespace Rok.Infrastructure.UnitTests;
 
@@ -202,6 +205,39 @@ public class DependencyInjectionTests
         Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
     }
 
+    [Fact(DisplayName = "migration_27_is_registered")]
+    public void AddInfrastructure_RegistersMigration27()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IMigration) && d.ImplementationType == typeof(Migration27));
+    }
+
+    [Fact(DisplayName = "scrobble_queue_repository_is_registered_as_singleton")]
+    public void AddInfrastructure_RegistersScrobbleQueueRepositoryAsSingleton()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(IScrobbleQueueRepository));
+        Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "scrobble_credential_store_is_registered_as_singleton")]
+    public void AddInfrastructure_RegistersScrobbleCredentialStoreAsSingleton()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(IScrobbleCredentialStore));
+        Assert.Equal(typeof(PasswordVaultCredentialStore), descriptor.ImplementationType);
+        Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
+    }
+
     [Fact(DisplayName = "power_state_provider_is_registered_as_singleton")]
     public void AddInfrastructure_RegistersPowerStateProviderAsSingleton()
     {
@@ -210,6 +246,41 @@ public class DependencyInjectionTests
 
         // Assert
         var descriptor = Assert.Single(services, d => d.ServiceType == typeof(IPowerStateProvider));
+        Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "scrobble_service_clients_are_registered_for_both_services")]
+    public void AddInfrastructure_RegistersBothScrobbleServiceClients()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Equal(2, services.Count(d => d.ServiceType == typeof(IScrobbleServiceClient)));
+        Assert.Contains(services, d => d.ServiceType == typeof(ListenBrainzClient));
+        Assert.Contains(services, d => d.ServiceType == typeof(LastFmScrobbleClient));
+    }
+
+    [Fact(DisplayName = "scrobble_auth_clients_are_registered")]
+    public void AddInfrastructure_RegistersAuthClients()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Single(services, d => d.ServiceType == typeof(IListenBrainzAuthClient));
+        Assert.Single(services, d => d.ServiceType == typeof(ILastFmAuthClient));
+    }
+
+    [Fact(DisplayName = "network_status_provider_is_registered_as_singleton")]
+    public void AddInfrastructure_RegistersNetworkStatusProviderAsSingleton()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(INetworkStatusProvider));
+        Assert.Equal(typeof(NetworkStatusProvider), descriptor.ImplementationType);
         Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
     }
 }

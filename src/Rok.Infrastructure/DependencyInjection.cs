@@ -5,6 +5,7 @@ using Microsoft.Extensions.Options;
 using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.Playlists.IO;
 using Rok.Application.Features.Radios.Services;
+using Rok.Application.Features.Scrobbling;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Interfaces.Repositories;
@@ -20,6 +21,7 @@ using Rok.Infrastructure.Localization;
 using Rok.Infrastructure.Lyrics;
 using Rok.Infrastructure.Migration;
 using Rok.Infrastructure.MusicData;
+using Rok.Infrastructure.Network;
 using Rok.Infrastructure.Player;
 using Rok.Infrastructure.Player.Mix;
 using Rok.Infrastructure.Player.Output;
@@ -28,6 +30,7 @@ using Rok.Infrastructure.Playlists.Formats;
 using Rok.Infrastructure.Power;
 using Rok.Infrastructure.RadioBrowser;
 using Rok.Infrastructure.Repositories;
+using Rok.Infrastructure.Scrobbling;
 using Rok.Infrastructure.Social;
 using Rok.Infrastructure.Tag;
 using Rok.Infrastructure.Telemetry;
@@ -57,7 +60,10 @@ public static class DependencyInjection
 
         services.AddSingleton<ITrackAnalysisRepository>(_ => new TrackAnalysisRepository(() => new SqliteConnection(privateConnectionString)));
         services.AddSingleton<ILibraryHealthRepository>(_ => new LibraryHealthRepository(() => new SqliteConnection(privateConnectionString)));
+        services.AddSingleton<IScrobbleQueueRepository>(sp => new ScrobbleQueueRepository(() => new SqliteConnection(privateConnectionString), sp.GetRequiredService<TimeProvider>()));
         services.AddSingleton<IPowerStateProvider, WindowsPowerStateProvider>();
+        services.AddSingleton<INetworkStatusProvider, NetworkStatusProvider>();
+        services.AddSingleton<IScrobbleCredentialStore, PasswordVaultCredentialStore>();
 
         services.AddSingleton<IFileSystem, DefaultFileSystem>();
         services.AddSingleton<IRecycleBin, ShellRecycleBin>();
@@ -111,6 +117,7 @@ public static class DependencyInjection
         services.AddSingleton<IMigration, Migration24>();
         services.AddSingleton<IMigration, Migration25>();
         services.AddSingleton<IMigration, Migration26>();
+        services.AddSingleton<IMigration, Migration27>();
 
         services.AddScoped<IArtistRepository, ArtistRepository>();
         services.AddScoped<IArtistRenameRepository, ArtistRenameRepository>();
@@ -156,6 +163,26 @@ public static class DependencyInjection
             client.Timeout = TimeSpan.FromSeconds(opts.TimeoutSeconds);
             client.DefaultRequestHeaders.UserAgent.ParseAdd(opts.UserAgent);
         });
+
+        services.AddHttpClient<ListenBrainzClient>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.listenbrainz.org/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+            Version? version = typeof(ListenBrainzClient).Assembly.GetName().Version;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd($"Rok/{version?.Major ?? 1}.{version?.Minor ?? 0}");
+        });
+        services.AddTransient<IScrobbleServiceClient>(sp => sp.GetRequiredService<ListenBrainzClient>());
+        services.AddTransient<IListenBrainzAuthClient>(sp => sp.GetRequiredService<ListenBrainzClient>());
+
+        services.AddHttpClient<LastFmScrobbleClient>(client =>
+        {
+            client.BaseAddress = new Uri("https://ws.audioscrobbler.com/2.0/");
+            client.Timeout = TimeSpan.FromSeconds(10);
+            Version? version = typeof(LastFmScrobbleClient).Assembly.GetName().Version;
+            client.DefaultRequestHeaders.UserAgent.ParseAdd($"Rok/{version?.Major ?? 1}.{version?.Minor ?? 0}");
+        });
+        services.AddTransient<IScrobbleServiceClient>(sp => sp.GetRequiredService<LastFmScrobbleClient>());
+        services.AddTransient<ILastFmAuthClient>(sp => sp.GetRequiredService<LastFmScrobbleClient>());
 
         services.AddSingleton<ITagService, TagService>();
         services.AddSingleton<IMusicDataApiService, MusicDataApiService>();

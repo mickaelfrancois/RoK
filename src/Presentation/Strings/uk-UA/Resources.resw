@@ -4343,4 +4343,58 @@
   <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
     <value>Кожне слово з великої літери (англійський стиль)</value>
   </data>
+  <data name="OptionsSectionScrobbling.Text" xml:space="preserve">
+    <value>Скробблінг</value>
+  </data>
+  <data name="ScrobblingDescription.Text" xml:space="preserve">
+    <value>Надсилайте те, що ви слухаєте, до Last.fm і ListenBrainz. Прослуховування офлайн зберігаються й надсилаються пізніше. Радіо ніколи не надсилається.</value>
+  </data>
+  <data name="ScrobblingLastFmTitle.Text" xml:space="preserve">
+    <value>Last.fm</value>
+  </data>
+  <data name="ScrobblingListenBrainzTitle.Text" xml:space="preserve">
+    <value>ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectedAs.Text" xml:space="preserve">
+    <value>Підключено як</value>
+  </data>
+  <data name="ScrobblingReconnectRequired.Text" xml:space="preserve">
+    <value>Сервіс відхилив збережені облікові дані. Підключіться знову; прослуховування в черзі збережено.</value>
+  </data>
+  <data name="ScrobblingLastFmEnabledSwitch.Header" xml:space="preserve">
+    <value>Надсилати прослуховування до Last.fm</value>
+  </data>
+  <data name="ScrobblingListenBrainzEnabledSwitch.Header" xml:space="preserve">
+    <value>Надсилати прослуховування до ListenBrainz</value>
+  </data>
+  <data name="ScrobblingConnectButton.Content" xml:space="preserve">
+    <value>Підключити</value>
+  </data>
+  <data name="ScrobblingCompleteButton.Content" xml:space="preserve">
+    <value>Завершити підключення</value>
+  </data>
+  <data name="ScrobblingCancelButton.Content" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="ScrobblingDisconnectButton.Content" xml:space="preserve">
+    <value>Відключити</value>
+  </data>
+  <data name="ScrobblingLastFmAwaitingHint.Text" xml:space="preserve">
+    <value>Дозвольте Rok на сторінці, відкритій у браузері, а потім натисніть «Завершити підключення».</value>
+  </data>
+  <data name="ScrobblingLastFmNotAuthorized.Text" xml:space="preserve">
+    <value>Rok ще не авторизовано. Дозвольте його в браузері та повторіть спробу.</value>
+  </data>
+  <data name="ScrobblingFailed.Text" xml:space="preserve">
+    <value>Не вдалося підключитися. Перевірте мережу та повторіть спробу.</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.Header" xml:space="preserve">
+    <value>Токен користувача ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzTokenBox.PlaceholderText" xml:space="preserve">
+    <value>Вставте токен зі свого профілю ListenBrainz</value>
+  </data>
+  <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
+    <value>ListenBrainz не прийняв цей токен.</value>
+  </data>
 </root>
