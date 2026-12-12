@@ -10,6 +10,10 @@
 
 - block album replacement while the rip is still being captured (#609)
 
+### Changed
+
+- subscribe once to score updates for track rows (#608)
+
 ## [2.2.0] Store – 10 décembre 2026
 
 ### Ajouté
