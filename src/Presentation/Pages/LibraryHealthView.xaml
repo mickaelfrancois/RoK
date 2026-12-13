@@ -1063,11 +1063,11 @@
                 <StackPanel Grid.Row="1" Spacing="12">
                     <InfoBar IsOpen="{x:Bind ViewModel.ShowMergeDisabled, Mode=OneWay}"
                              IsClosable="False"
-                             Severity="Informational"
+                             Severity="Warning"
                              Message="{x:Bind ViewModel.MergeDisabledText}">
                         <InfoBar.ActionButton>
-                            <Button x:Uid="LibraryHealthEnableTagWritingButton"
-                                    Command="{x:Bind ViewModel.EnableTagWritingCommand}" />
+                            <Button x:Uid="LibraryHealthOpenTagWritingButton"
+                                    Command="{x:Bind ViewModel.OpenTagWritingSettingCommand}" />
                         </InfoBar.ActionButton>
                     </InfoBar>
                     <TextBlock Text="{x:Bind ViewModel.HelpText, Mode=OneWay}"

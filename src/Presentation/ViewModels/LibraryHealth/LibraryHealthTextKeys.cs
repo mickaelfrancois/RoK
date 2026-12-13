@@ -312,15 +312,6 @@ public static class LibraryHealthTextKeys
     /// <summary>Tooltip of the icon button that opens the artist page.</summary>
     public const string OpenArtistTip = "libraryHealthOpenArtistTip";
 
-    /// <summary>Title of the confirmation before tag writing is turned on.</summary>
-    public const string EnableTagWritingTitle = "libraryHealthEnableTagWritingTitle";
-
-    /// <summary>Text of the confirmation before tag writing is turned on.</summary>
-    public const string EnableTagWritingText = "libraryHealthEnableTagWritingText";
-
-    /// <summary>Button that turns on tag writing.</summary>
-    public const string EnableTagWritingConfirm = "libraryHealthEnableTagWritingConfirm";
-
     /// <summary>Button that closes a confirmation without doing anything.</summary>
     public const string CancelButton = "libraryHealthCancelButton";
 
@@ -516,9 +507,6 @@ public static class LibraryHealthTextKeys
         OpenAlbumTip,
         OpenFolderTip,
         OpenArtistTip,
-        EnableTagWritingTitle,
-        EnableTagWritingText,
-        EnableTagWritingConfirm,
         CancelButton,
         FolderNoTarget,
         FolderFixed,

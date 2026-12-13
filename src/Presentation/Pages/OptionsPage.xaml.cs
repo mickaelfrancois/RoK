@@ -1,192 +1,94 @@
-using System.Collections.ObjectModel;
 using Microsoft.UI.Xaml.Controls;
 using Rok.Application.Features.Scrobbling;
-using Rok.Application.Player;
-using Rok.Application.Player.Output;
 using Rok.Services;
+using Rok.ViewModels.Options;
 using Rok.ViewModels.Scrobbling;
-using Rok.ViewModels.Statistics;
-using Windows.ApplicationModel;
-using Windows.Storage;
-using Windows.Storage.AccessCache;
-using Windows.Storage.Pickers;
-using Windows.System;
-using WinRT.Interop;
-
 
 namespace Rok.Pages;
 
+/// <summary>
+/// The options page shell: a navigation pane, one host for the settings sections and one host per tool (statistics,
+/// library health). The tools are built the first time their section opens.
+/// </summary>
 public sealed partial class OptionsPage : Page
 {
-    public IAppOptions Options { get; }
-
-    public TitleCasingSelection TitleCasing { get; }
-
-    private readonly ObservableCollection<PathItem> _paths = [];
-    public ObservableCollection<PathItem> Paths { get => _paths; }
-
-    public string ThemeString
-    {
-        get => Options.Theme.ToString();
-        set
-        {
-            if (Enum.TryParse<AppTheme>(value, out AppTheme theme))
-                Options.Theme = theme;
-        }
-    }
-
-    public string ReplayGainModeString
-    {
-        get => Options.ReplayGainMode.ToString();
-        set
-        {
-            if (!Enum.TryParse(value, out EReplayGainMode mode) || mode == Options.ReplayGainMode)
-                return;
-
-            Options.ReplayGainMode = mode;
-            _messenger.Send(new ReplayGainOptionsChanged());
-        }
-    }
-
-    public double ReplayGainPreampDb
-    {
-        get => Options.ReplayGainPreampDb;
-        set
-        {
-            double preamp = Math.Clamp(value, ReplayGainCalculator.MinPreampDb, ReplayGainCalculator.MaxPreampDb);
-
-            if (preamp.Equals(Options.ReplayGainPreampDb))
-                return;
-
-            Options.ReplayGainPreampDb = preamp;
-            _messenger.Send(new ReplayGainOptionsChanged());
-        }
-    }
-
-    public string OutputModeString
-    {
-        get => Options.OutputMode.ToString();
-        set
-        {
-            if (!Enum.TryParse(value, out EAudioOutputMode mode) || mode == Options.OutputMode)
-                return;
-
-            Options.OutputMode = mode;
-            _messenger.Send(new AudioOutputOptionsChanged());
-        }
-    }
-
-    public double CrossfadeDurationSeconds
-    {
-        get => CrossfadeDuration.Clamp(Options.CrossfadeDurationSeconds);
-        set => Options.CrossfadeDurationSeconds = CrossfadeDuration.Clamp((int)Math.Round(value));
-    }
-
-    public double CrossfadeDurationMin => CrossfadeDuration.MinSeconds;
-
-    public double CrossfadeDurationMax => CrossfadeDuration.MaxSeconds;
-
-    public double ReplayGainPreampMin => ReplayGainCalculator.MinPreampDb;
-
-    public double ReplayGainPreampMax => ReplayGainCalculator.MaxPreampDb;
-
-    public double ReplayGainPreampStep => ReplayGainCalculator.PreampStepDb;
-
     private readonly IMessenger _messenger;
-    private readonly ITitleCasingService _titleCasingService;
-    private readonly IFolderResolver _folderResolver;
-    private readonly ResourceLoader _resourceLoader;
     private readonly ILogger<OptionsPage> _logger;
-    private readonly IAudioDeviceService _audioDeviceService;
-    private readonly IPlayerEngine _playerEngine;
-    private readonly OptionsNavigationState _navigationState;
+    private readonly OptionsViewModel _viewModel;
     private IDisposable? _outputStateSubscription;
     private IDisposable? _scrobbleStateSubscription;
-    private bool _isLoadingDevices;
+    private EOptionsSection? _pendingSection;
+    private bool _isPageLoaded;
 
-    private StatisticsViewModel StatisticsViewModel { get; }
+    public LibrarySettingsViewModel LibraryViewModel { get; }
+
+    public AudioSettingsViewModel AudioViewModel { get; }
+
+    public RemoteSettingsViewModel RemoteViewModel { get; }
+
+    public AppearanceSettingsViewModel AppearanceViewModel { get; }
 
     public ScrobblingSettingsViewModel ScrobblingViewModel { get; }
 
-    public string AppVersionString
-    {
-        get
-        {
-            PackageVersion version = Windows.ApplicationModel.Package.Current.Id.Version;
-            return $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
-        }
-    }
-
-
     public OptionsPage()
     {
-        Options = App.ServiceProvider.GetRequiredService<IAppOptions>();
-        _titleCasingService = App.ServiceProvider.GetRequiredService<ITitleCasingService>();
-        TitleCasing = new TitleCasingSelection(Options, _titleCasingService);
         _messenger = App.ServiceProvider.GetRequiredService<IMessenger>();
-        _folderResolver = App.ServiceProvider.GetRequiredService<IFolderResolver>();
-        _resourceLoader = App.ServiceProvider.GetRequiredService<ResourceLoader>();
         _logger = App.ServiceProvider.GetRequiredService<ILogger<OptionsPage>>();
-        _audioDeviceService = App.ServiceProvider.GetRequiredService<IAudioDeviceService>();
-        _playerEngine = App.ServiceProvider.GetRequiredService<IPlayerEngine>();
-        _navigationState = App.ServiceProvider.GetRequiredService<OptionsNavigationState>();
+        _viewModel = App.ServiceProvider.GetRequiredService<OptionsViewModel>();
 
-        StatisticsViewModel = App.ServiceProvider.GetRequiredService<StatisticsViewModel>();
+        LibraryViewModel = App.ServiceProvider.GetRequiredService<LibrarySettingsViewModel>();
+        AudioViewModel = App.ServiceProvider.GetRequiredService<AudioSettingsViewModel>();
+        RemoteViewModel = App.ServiceProvider.GetRequiredService<RemoteSettingsViewModel>();
+        AppearanceViewModel = App.ServiceProvider.GetRequiredService<AppearanceSettingsViewModel>();
         ScrobblingViewModel = App.ServiceProvider.GetRequiredService<ScrobblingSettingsViewModel>();
 
         InitializeComponent();
+
+        LibrarySection.ViewModel = LibraryViewModel;
+        PlaybackSection.ViewModel = AudioViewModel;
+        AudioOutputSection.ViewModel = AudioViewModel;
+        AppearanceSection.ViewModel = AppearanceViewModel;
+        AccountsSection.ViewModel = ScrobblingViewModel;
+        RemoteSection.ViewModel = RemoteViewModel;
+        PrivacySection.ViewModel = _viewModel;
+        RemoteSection.ShortcutsRequested += RemoteSection_ShortcutsRequested;
+        KeyboardShortcutsSection.ParentRequested += KeyboardShortcutsSection_ParentRequested;
+
+        Loaded += OptionsPage_Loaded;
     }
 
-    protected override async void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
+    protected override void OnNavigatedTo(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
         base.OnNavigatedTo(e);
 
-        if (e.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back && _navigationState.Health is { } health)
-        {
-            OptionsPivot.SelectedIndex = Math.Clamp(_navigationState.SelectedTab, 0, OptionsPivot.Items.Count - 1);
-            HealthView.RestoreAndStartAnalysis(health);
-        }
-        else
-        {
-            HealthView.StartAnalysis();
-        }
+        // Only the view model state is set here: the pane selection is applied once the page is loaded, never while the
+        // frame is navigating (a selection change during a navigation crashed the main navigation view, GH#467).
+        bool isBack = e.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back;
+        _pendingSection = _viewModel.BeginVisit(isBack);
 
-        LoadOutputDevices();
+        AudioViewModel.LoadOutputDevices();
+        AudioViewModel.RefreshOutputStatus();
         _outputStateSubscription = _messenger.Subscribe<AudioOutputStateChanged>(message =>
-            DispatcherQueue.TryEnqueue(() => ShowOutputStatus(message.State, message.IsLive)));
-        ShowOutputStatus(_playerEngine.OutputState, _playerEngine.IsLive);
+            DispatcherQueue.TryEnqueue(() => AudioViewModel.ShowOutputStatus(message.State, message.IsLive)));
 
         ScrobblingViewModel.Refresh();
         _scrobbleStateSubscription = _messenger.Subscribe<ScrobbleAccountStateChanged>(_ =>
             DispatcherQueue.TryEnqueue(ScrobblingViewModel.Refresh));
 
-        try
-        {
-            _paths.Clear();
+        _ = LoadFoldersAsync();
 
-            foreach (string token in Options.LibraryTokens ?? Enumerable.Empty<string>())
-            {
-                string? path = await _folderResolver.GetDisplayNameFromTokenAsync(token);
-                if (path is not null)
-                {
-                    _paths.Add(new PathItem(token, path));
-                }
-            }
-
-            await StatisticsViewModel.LoadAsync();
-        }
-        catch (OperationCanceledException) { }
-        catch (Exception ex)
-        {
-            _logger.LogError(ex, "Navigation to OptionsPage failed");
-        }
+        if (_isPageLoaded)
+            ScheduleInitialSelection();
     }
 
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
-        _navigationState.SelectedTab = OptionsPivot.SelectedIndex;
-        _navigationState.Health = HealthView.CaptureState();
-        HealthView.CancelAnalysis();
+        _pendingSection = null;
+
+        LibraryHealthView? healthView = HealthView;
+        _viewModel.EndVisit(healthView?.CaptureState());
+        healthView?.CancelAnalysis();
+
         _outputStateSubscription?.Dispose();
         _outputStateSubscription = null;
         _scrobbleStateSubscription?.Dispose();
@@ -195,236 +97,177 @@ public sealed partial class OptionsPage : Page
         base.OnNavigatedFrom(e);
     }
 
-    /// <summary>
-    /// The Windows default device first, then the active devices. A chosen device that is unplugged stays listed as
-    /// disconnected, so opening the options never replaces the saved choice.
-    /// </summary>
-    private void LoadOutputDevices()
+    private async Task LoadFoldersAsync()
     {
-        List<OutputDeviceItem> items = [new(string.Empty, _resourceLoader.GetString("OptionsOutputDeviceDefault"))];
-
         try
         {
-            items.AddRange(_audioDeviceService.GetSnapshot().Active.Select(device => new OutputDeviceItem(device.Id, device.Name)));
+            await LibraryViewModel.LoadAsync();
+        }
+        catch (OperationCanceledException)
+        {
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Unable to list the audio output devices");
+            _logger.LogError(ex, "Unable to load the library folders");
         }
-
-        string savedId = Options.OutputDeviceId ?? string.Empty;
-
-        if (!items.Exists(item => item.Id == savedId))
-            items.Add(new OutputDeviceItem(savedId, _resourceLoader.GetString("OptionsOutputDeviceDisconnected")));
-
-        List<ComboBoxItem> entries = [.. items.Select(item => new ComboBoxItem { Content = item.Name, Tag = item.Id })];
-
-        _isLoadingDevices = true;
-        OutputDeviceComboBox.ItemsSource = entries;
-        OutputDeviceComboBox.SelectedItem = entries.Find(entry => (string)entry.Tag == savedId);
-        _isLoadingDevices = false;
     }
 
-    private void OutputDeviceComboBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    private void OptionsPage_Loaded(object sender, RoutedEventArgs e)
     {
-        if (_isLoadingDevices || OutputDeviceComboBox.SelectedItem is not ComboBoxItem { Tag: string deviceId } || deviceId == Options.OutputDeviceId)
+        _isPageLoaded = true;
+        ScheduleInitialSelection();
+    }
+
+    private void ScheduleInitialSelection()
+    {
+        if (_pendingSection is not { } section)
             return;
 
-        Options.OutputDeviceId = deviceId;
-        _messenger.Send(new AudioOutputOptionsChanged());
+        _pendingSection = null;
+
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            EOptionsSection paneSection = section == EOptionsSection.KeyboardShortcuts ? EOptionsSection.Remote : section;
+
+            if (FindNavigationItem(paneSection) is { } item)
+                SectionsNav.SelectedItem = item;
+
+            if (section == EOptionsSection.KeyboardShortcuts)
+                _ = OpenSectionAsync(section);
+        });
     }
 
-    private void ShowOutputStatus(AudioOutputState state, bool isLive)
+    private NavigationViewItem? FindNavigationItem(EOptionsSection section)
     {
-        EAudioOutputStatus status = AudioOutputStatusResolver.Resolve(state, isLive);
-        string text = _resourceLoader.GetString(AudioOutputTextKeys.Status(status));
+        string tag = section.ToString();
 
-        if (status == EAudioOutputStatus.SharedFallback && state.FallbackReason is EExclusiveFallbackReason reason)
-            text += Environment.NewLine + _resourceLoader.GetString(AudioOutputTextKeys.FallbackToolTip(reason));
-
-        OutputStatusText.Text = text;
+        return SectionsNav.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(item => (string)item.Tag == tag);
     }
 
-    private sealed record OutputDeviceItem(string Id, string Name);
-
-    private void ConnectListenBrainzButton_Click(object sender, RoutedEventArgs e)
+    private async void SectionsNav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
-        string token = ListenBrainzTokenBox.Password;
-        ListenBrainzTokenBox.Password = string.Empty;
-        ScrobblingViewModel.ConnectListenBrainzCommand.Execute(token);
+        if (args.SelectedItemContainer?.Tag is not string tag || !Enum.TryParse(tag, out EOptionsSection section))
+            return;
+
+        await OpenSectionAsync(section);
     }
 
-    private void GitHubPageButton_Click(object sender, RoutedEventArgs e)
+    private async void SectionsNav_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
-        Uri uri = new("https://github.com/mickaelfrancois/RoK");
-        _ = Windows.System.Launcher.LaunchUriAsync(uri);
+        // Selecting the entry that is already selected raises no selection change: leave the sub page from here.
+        if (args.InvokedItemContainer?.Tag is string tag
+            && tag == nameof(EOptionsSection.Remote)
+            && _viewModel.CurrentSection == EOptionsSection.KeyboardShortcuts)
+        {
+            await OpenSectionAsync(EOptionsSection.Remote);
+        }
     }
 
-    private async void OpenLogButton_Click(object sender, RoutedEventArgs e)
+    private async void RemoteSection_ShortcutsRequested(object? sender, EventArgs e)
+    {
+        await OpenSectionAsync(EOptionsSection.KeyboardShortcuts);
+    }
+
+    private async void KeyboardShortcutsSection_ParentRequested(object? sender, EventArgs e)
+    {
+        await OpenSectionAsync(EOptionsSection.Remote);
+    }
+
+    private async Task OpenSectionAsync(EOptionsSection section)
     {
         try
         {
-            StorageFolder localFolder = ApplicationData.Current.LocalFolder;
-            await Windows.System.Launcher.LaunchFolderAsync(localFolder);
+            ShowSection(section);
+
+            EHealthActivation activation = await _viewModel.ActivateAsync(section);
+
+            ApplyHealthActivation(section, activation);
         }
-        catch
+        catch (Exception ex)
         {
-            // Ignore
+            _logger.LogError(ex, "Unable to open the options section {Section}", section);
         }
     }
 
-    private async void AddLibraryFolderButton_Click(object? sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private void ShowSection(EOptionsSection section)
     {
-        FolderPicker folderPicker = new()
-        {
-            ViewMode = PickerViewMode.List,
-            SuggestedStartLocation = PickerLocationId.MusicLibrary
-        };
+        bool isTool = section is EOptionsSection.Health or EOptionsSection.Statistics;
 
-        InitializeWithWindow.Initialize(folderPicker, Rok.App.MainWindowHandle);
+        SettingsScroll.Visibility = VisibleWhen(!isTool);
 
-        StorageFolder? folder = null;
+        LibrarySection.Visibility = VisibleWhen(section == EOptionsSection.Library);
+        PlaybackSection.Visibility = VisibleWhen(section == EOptionsSection.Playback);
+        AudioOutputSection.Visibility = VisibleWhen(section == EOptionsSection.AudioOutput);
+        AppearanceSection.Visibility = VisibleWhen(section == EOptionsSection.Appearance);
+        AccountsSection.Visibility = VisibleWhen(section == EOptionsSection.Accounts);
+        RemoteSection.Visibility = VisibleWhen(section == EOptionsSection.Remote);
+        KeyboardShortcutsSection.Visibility = VisibleWhen(section == EOptionsSection.KeyboardShortcuts);
+        PrivacySection.Visibility = VisibleWhen(section == EOptionsSection.Privacy);
+        AboutSection.Visibility = VisibleWhen(section == EOptionsSection.About);
 
-        try
-        {
-            folder = await folderPicker.PickSingleFolderAsync();
-        }
-        catch
-        {
-            // Ignore            
-        }
+        if (!isTool)
+            SettingsScroll.ChangeView(0, 0, null, true);
 
-        if (folder is null)
+        if (section == EOptionsSection.Statistics)
+            EnsureStatisticsHost();
+
+        if (section == EOptionsSection.Health)
+            EnsureHealthHost();
+
+        if (StatisticsHost is { } statisticsHost)
+            statisticsHost.Visibility = VisibleWhen(section == EOptionsSection.Statistics);
+
+        if (HealthHost is { } healthHost)
+            healthHost.Visibility = VisibleWhen(section == EOptionsSection.Health);
+    }
+
+    private static Visibility VisibleWhen(bool condition) => condition ? Visibility.Visible : Visibility.Collapsed;
+
+    private void EnsureStatisticsHost()
+    {
+        if (StatisticsHost is not null)
             return;
 
-        string token = StorageApplicationPermissions.FutureAccessList.Add(folder);
+        FindName(nameof(StatisticsHost));
+        StatisticsSection.ViewModel = _viewModel.Statistics;
+    }
 
-        Options.LibraryTokens ??= new List<string>();
-
-        if (Options.LibraryTokens.Any(p => string.Equals(p, token, StringComparison.OrdinalIgnoreCase)))
+    private void EnsureHealthHost()
+    {
+        if (HealthHost is not null)
             return;
 
-        Options.LibraryTokens.Add(token);
-
-        Paths.Add(new PathItem(token, folder.Path));
+        FindName(nameof(HealthHost));
+        HealthView.TagWritingSettingRequested += HealthView_TagWritingSettingRequested;
     }
 
-    private void RemoveLibraryFolderButton_Click(object? sender, Microsoft.UI.Xaml.RoutedEventArgs e)
+    private void ApplyHealthActivation(EOptionsSection section, EHealthActivation activation)
     {
-        try
-        {
-            if (LibraryPathsList.SelectedItem is not PathItem selectedPath)
-                return;
-
-            if (Options.LibraryTokens?.Count <= 1)
-                return;
-
-            Options.LibraryTokens?.RemoveAll(t => string.Equals(t, selectedPath.Key, StringComparison.OrdinalIgnoreCase));
-
-            for (int i = Paths.Count - 1; i >= 0; i--)
-            {
-                if (string.Equals(Paths[i].Key, selectedPath.Key, StringComparison.OrdinalIgnoreCase))
-                    Paths.RemoveAt(i);
-            }
-
-            try
-            {
-                if (StorageApplicationPermissions.FutureAccessList.ContainsItem(selectedPath.Key))
-                    StorageApplicationPermissions.FutureAccessList.Remove(selectedPath.Key);
-            }
-            catch
-            {
-                // Ignore
-            }
-        }
-        catch
-        {
-            // Ignore
-        }
-    }
-
-    private async void ResetListenCount_Click(object sender, RoutedEventArgs e)
-    {
-        ContentDialog dialog = new()
-        {
-            XamlRoot = XamlRoot,
-            Title = _resourceLoader.GetString("ResetListenCountConfirmationTitle"),
-            Content = _resourceLoader.GetString("ResetListenCountTitleConfirmation"),
-            PrimaryButtonText = _resourceLoader.GetString("YesButton"),
-            CloseButtonText = _resourceLoader.GetString("CancelButton"),
-            DefaultButton = ContentDialogButton.Close
-        };
-
-        ContentDialogResult result = await dialog.ShowAsync();
-
-        if (result == ContentDialogResult.Primary && StatisticsViewModel.ResetListenCountCommand.CanExecute(null))
-            await StatisticsViewModel.ResetListenCountCommand.ExecuteAsync(null);
-    }
-
-    private void SupportButton_Click(object sender, RoutedEventArgs e)
-    {
-        Uri uri = new("https://www.buymeacoffee.com/mickaelfrancois");
-        _ = Windows.System.Launcher.LaunchUriAsync(uri);
-    }
-
-
-    private async void TestEndpoint_Click(object sender, RoutedEventArgs e)
-    {
-        if (sender is not Button button)
+        if (section != EOptionsSection.Health || HealthView is not { } healthView)
             return;
 
-        string endpoint = button.Tag?.ToString() ?? string.Empty;
-        string url = $"http://localhost:{Options.WebApiPort}{endpoint}";
-
-        Uri uri = new(url);
-        await Windows.System.Launcher.LaunchUriAsync(uri);
-    }
-
-    private void OfficialPageButton_Click(object sender, RoutedEventArgs e)
-    {
-        Uri uri = new("https://rok.fpc-france.com");
-        _ = Windows.System.Launcher.LaunchUriAsync(uri);
-    }
-
-    private async void OnLeaveReviewClicked(object sender, RoutedEventArgs e)
-    {
-        await Launcher.LaunchUriAsync(new Uri($"ms-windows-store://review/?ProductId=9NX19R28Q92S"));
-    }
-
-    public string SelectedLanguage
-    {
-        get => Options.Language ?? "System";
-        set
+        switch (activation)
         {
-            if (value == "System")
-            {
-                Options.Language = null;
-                Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.Empty;
-            }
-            else
-            {
-                Options.Language = value;
-                Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = value;
-            }
+            case EHealthActivation.StartHealthAnalysis:
+                healthView.StartAnalysis();
+                break;
 
-            _titleCasingService.Refresh();
-            TitleCasingRadioButtons.SelectedIndex = TitleCasing.SelectedIndex;
+            case EHealthActivation.RestoreHealth when _viewModel.HealthStateToRestore is { } state:
+                healthView.RestoreAndStartAnalysis(state);
+                break;
+
+            default:
+                healthView.RefreshMergeAvailability();
+                break;
         }
     }
 
-    public List<string> AvailableLanguages { get; } = new()
+    private void HealthView_TagWritingSettingRequested(object? sender, EventArgs e)
     {
-        "System", // System language
-        "en-US", // English
-        "fr-FR", // French
-        "es-ES", // Spanish (Automatic Translation)
-        "uk-UA" // Ukrainian (Automatic Translation)
-    };
-}
+        if (FindNavigationItem(EOptionsSection.Library) is not { } item)
+            return;
 
-public class PathItem(string key, string value)
-{
-    public string Key { get; } = key;
-
-    public string Value { get; } = value;
+        SectionsNav.SelectedItem = item;
+        DispatcherQueue.TryEnqueue(LibrarySection.BringTagWritingIntoView);
+    }
 }

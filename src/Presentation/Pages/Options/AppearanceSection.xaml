@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Rok.Pages.OptionsSections.AppearanceSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:CommunityToolkit.WinUI.Controls">
+
+    <StackPanel Spacing="4">
+        <TextBlock x:Uid="OptionsPageAppearanceTitle"
+                   Style="{ThemeResource SubtitleTextBlockStyle}" />
+        <TextBlock x:Uid="OptionsPageAppearanceIntro"
+                   Style="{ThemeResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                   TextWrapping="WrapWholeWords" />
+
+        <StackPanel Margin="0,16,0,0"
+                    Spacing="4">
+            <controls:SettingsCard x:Uid="OptionsPageAppearanceTheme">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE790;" />
+                </controls:SettingsCard.HeaderIcon>
+                <ComboBox Width="220"
+                          SelectedValuePath="Tag"
+                          SelectedValue="{x:Bind ViewModel.Theme, Mode=TwoWay}">
+                    <ComboBoxItem x:Uid="OptionsPageAppearanceThemeSystem"
+                                  Tag="System" />
+                    <ComboBoxItem x:Uid="OptionsPageAppearanceThemeLight"
+                                  Tag="Light" />
+                    <ComboBoxItem x:Uid="OptionsPageAppearanceThemeDark"
+                                  Tag="Dark" />
+                </ComboBox>
+            </controls:SettingsCard>
+
+            <controls:SettingsCard x:Uid="OptionsPageAppearanceLanguage">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE774;" />
+                </controls:SettingsCard.HeaderIcon>
+                <ComboBox Width="220"
+                          DisplayMemberPath="Label"
+                          SelectedValuePath="Code"
+                          ItemsSource="{x:Bind LanguageChoices}"
+                          SelectedValue="{x:Bind ViewModel.Language, Mode=TwoWay}" />
+            </controls:SettingsCard>
+
+            <controls:SettingsExpander x:Uid="OptionsPageAppearanceCasing"
+                                       Margin="0,12,0,0"
+                                       IsExpanded="True">
+                <TextBlock VerticalAlignment="Center"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                           Text="{x:Bind FormatCasing(ViewModel.TitleCasingIndex), Mode=OneWay}" />
+                <controls:SettingsExpander.Items>
+                    <controls:SettingsCard ContentAlignment="Left">
+                        <RadioButtons SelectedIndex="{x:Bind ViewModel.TitleCasingIndex, Mode=TwoWay}">
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="OptionsPageAppearanceCasingAsTagged" />
+                                <TextBlock Text="Too Dumb To Die → Too Dumb To Die"
+                                           Style="{ThemeResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="OptionsPageAppearanceCasingSentence" />
+                                <TextBlock Text="Too Dumb To Die → Too dumb to die"
+                                           Style="{ThemeResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                            <StackPanel Spacing="2">
+                                <TextBlock x:Uid="OptionsPageAppearanceCasingTitle" />
+                                <TextBlock Text="set the world on fire → Set the World on Fire"
+                                           Style="{ThemeResource CaptionTextBlockStyle}"
+                                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                            </StackPanel>
+                        </RadioButtons>
+                    </controls:SettingsCard>
+                </controls:SettingsExpander.Items>
+            </controls:SettingsExpander>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

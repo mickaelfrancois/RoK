@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Rok.Pages.OptionsSections.PrivacySection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:CommunityToolkit.WinUI.Controls">
+
+    <StackPanel Spacing="4">
+        <TextBlock x:Uid="OptionsPagePrivacyTitle"
+                   Style="{ThemeResource SubtitleTextBlockStyle}" />
+        <TextBlock x:Uid="OptionsPagePrivacyIntro"
+                   Style="{ThemeResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                   TextWrapping="WrapWholeWords" />
+
+        <controls:SettingsCard x:Uid="OptionsPagePrivacyTelemetry"
+                               Margin="0,16,0,0">
+            <controls:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE9D2;" />
+            </controls:SettingsCard.HeaderIcon>
+            <ToggleSwitch x:Uid="OptionsPageSwitch"
+                          IsOn="{x:Bind Options.TelemetryEnabled, Mode=TwoWay}" />
+        </controls:SettingsCard>
+
+        <controls:SettingsCard x:Uid="OptionsPagePrivacyLogs"
+                               IsClickEnabled="True"
+                               Click="LogsCard_Click">
+            <controls:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE8B7;" />
+            </controls:SettingsCard.HeaderIcon>
+            <controls:SettingsCard.ActionIcon>
+                <FontIcon Glyph="&#xE8A7;" />
+            </controls:SettingsCard.ActionIcon>
+        </controls:SettingsCard>
+
+        <Border Margin="0,24,0,0"
+                Padding="16,12,16,16"
+                Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
+                BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                BorderThickness="1"
+                CornerRadius="8">
+            <StackPanel Spacing="8">
+                <TextBlock x:Uid="OptionsPagePrivacyDangerTitle"
+                           Style="{ThemeResource BodyStrongTextBlockStyle}"
+                           Foreground="{ThemeResource SystemFillColorCriticalBrush}" />
+                <controls:SettingsCard x:Uid="OptionsPagePrivacyResetListens">
+                    <controls:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE74D;" />
+                    </controls:SettingsCard.HeaderIcon>
+                    <Button x:Uid="OptionsPagePrivacyResetListensButton"
+                            Foreground="{ThemeResource TextOnAccentFillColorPrimaryBrush}"
+                            Background="{ThemeResource SystemFillColorCriticalBrush}"
+                            BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
+                            Click="ResetListens_Click">
+                        <Button.Resources>
+                            <SolidColorBrush x:Key="ButtonBackgroundPointerOver"
+                                             Color="{ThemeResource SystemFillColorCritical}" />
+                            <SolidColorBrush x:Key="ButtonBackgroundPressed"
+                                             Color="{ThemeResource SystemFillColorCritical}" />
+                            <SolidColorBrush x:Key="ButtonForegroundPointerOver"
+                                             Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                            <SolidColorBrush x:Key="ButtonForegroundPressed"
+                                             Color="{ThemeResource TextOnAccentFillColorPrimary}" />
+                            <SolidColorBrush x:Key="ButtonBorderBrushPointerOver"
+                                             Color="{ThemeResource SystemFillColorCritical}" />
+                            <SolidColorBrush x:Key="ButtonBorderBrushPressed"
+                                             Color="{ThemeResource SystemFillColorCritical}" />
+                        </Button.Resources>
+                    </Button>
+                </controls:SettingsCard>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -30,6 +30,7 @@ using Rok.ViewModels.LibraryHealth;
 using Rok.ViewModels.Listening;
 using Rok.ViewModels.Listening.Services;
 using Rok.ViewModels.Main;
+using Rok.ViewModels.Options;
 using Rok.ViewModels.Player;
 using Rok.ViewModels.Player.Services;
 using Rok.ViewModels.Playlist;
@@ -159,6 +160,16 @@ public static class DependencyInjection
         services.AddTransient<LibraryHealthViewModel>();
         services.AddSingleton<OptionsNavigationState>();
         services.AddTransient<ScrobblingSettingsViewModel>();
+
+        // Options page: shell and section view models, folder access and confirmations
+        services.AddTransient<OptionsViewModel>();
+        services.AddTransient<LibrarySettingsViewModel>();
+        services.AddTransient<AudioSettingsViewModel>();
+        services.AddTransient<RemoteSettingsViewModel>();
+        services.AddTransient<AppearanceSettingsViewModel>();
+        services.AddSingleton<IUiLanguage, WindowsUiLanguage>();
+        services.AddSingleton<ILibraryFolderAccess, LibraryFolderAccess>();
+        services.AddSingleton<IOptionsPrompts, OptionsPrompts>();
 
         // Tracks ViewModel, services and handlers
         services.AddSingleton<TracksViewModel>(CreateTracksViewModel);

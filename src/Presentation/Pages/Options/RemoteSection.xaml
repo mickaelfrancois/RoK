@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Rok.Pages.OptionsSections.RemoteSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+             xmlns:local="using:Rok.Pages.OptionsSections"
+             xmlns:vm="using:Rok.ViewModels.Options">
+
+    <StackPanel Spacing="4">
+        <TextBlock x:Uid="OptionsPageRemoteTitle"
+                   Style="{ThemeResource SubtitleTextBlockStyle}" />
+        <TextBlock x:Uid="OptionsPageRemoteIntro"
+                   Style="{ThemeResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                   TextWrapping="WrapWholeWords" />
+
+        <controls:SettingsExpander x:Uid="OptionsPageRemoteWebApi"
+                                   Margin="0,16,0,0"
+                                   IsExpanded="True">
+            <controls:SettingsExpander.HeaderIcon>
+                <FontIcon Glyph="&#xE8EA;" />
+            </controls:SettingsExpander.HeaderIcon>
+            <ToggleSwitch x:Uid="OptionsPageSwitch"
+                          IsOn="{x:Bind ViewModel.EnableWebApi, Mode=TwoWay}" />
+            <controls:SettingsExpander.Items>
+                <controls:SettingsCard x:Uid="OptionsPageRemotePort">
+                    <NumberBox Width="120"
+                               Minimum="{x:Bind vm:RemoteSettingsViewModel.MinPort}"
+                               Maximum="{x:Bind vm:RemoteSettingsViewModel.MaxPort}"
+                               SpinButtonPlacementMode="Hidden"
+                               Value="{x:Bind ViewModel.WebApiPort, Mode=TwoWay}" />
+                </controls:SettingsCard>
+                <controls:SettingsCard x:Uid="OptionsPageRemoteLan">
+                    <ToggleSwitch x:Uid="OptionsPageSwitch"
+                                  IsOn="{x:Bind ViewModel.WebApiAllowLan, Mode=TwoWay}" />
+                </controls:SettingsCard>
+                <controls:SettingsCard x:Uid="OptionsPageRemoteAddress">
+                    <controls:SettingsCard.Description>
+                        <TextBlock FontFamily="Consolas"
+                                   IsTextSelectionEnabled="True"
+                                   Text="{x:Bind ViewModel.ApiAddress, Mode=OneWay}" />
+                    </controls:SettingsCard.Description>
+                    <Button x:Uid="OptionsPageRemoteTest"
+                            IsEnabled="{x:Bind ViewModel.CanTest, Mode=OneWay}"
+                            Click="TestAddress_Click" />
+                </controls:SettingsCard>
+            </controls:SettingsExpander.Items>
+        </controls:SettingsExpander>
+
+        <controls:SettingsExpander x:Uid="OptionsPageRemoteReference"
+                                   Description="{x:Bind FormatReferenceSummary(ViewModel.ApiRoutesCount), Mode=OneWay}"
+                                   ItemsSource="{x:Bind ApiRows}">
+            <controls:SettingsExpander.ItemTemplate>
+                <DataTemplate x:DataType="local:ApiRouteRow">
+                    <controls:SettingsCard Description="{x:Bind Description}">
+                        <controls:SettingsCard.Header>
+                            <TextBlock FontFamily="Consolas"
+                                       Text="{x:Bind Title}" />
+                        </controls:SettingsCard.Header>
+                        <Button x:Uid="OptionsPageRemoteTest"
+                                Tag="{x:Bind TestPath}"
+                                IsEnabled="{x:Bind CanTest, Mode=OneWay}"
+                                Click="TestRoute_Click" />
+                    </controls:SettingsCard>
+                </DataTemplate>
+            </controls:SettingsExpander.ItemTemplate>
+        </controls:SettingsExpander>
+
+        <controls:SettingsExpander x:Uid="OptionsPageRemoteCommandLine"
+                                   ItemsSource="{x:Bind CommandRows}">
+            <controls:SettingsExpander.ItemsHeader>
+                <TextBlock x:Uid="OptionsPageRemoteCliUsage"
+                           Margin="16,12"
+                           FontFamily="Consolas"
+                           Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            </controls:SettingsExpander.ItemsHeader>
+            <controls:SettingsExpander.ItemTemplate>
+                <DataTemplate x:DataType="local:CommandLineRow">
+                    <controls:SettingsCard Description="{x:Bind Description}">
+                        <controls:SettingsCard.Header>
+                            <TextBlock FontFamily="Consolas"
+                                       IsTextSelectionEnabled="True"
+                                       Text="{x:Bind Command}" />
+                        </controls:SettingsCard.Header>
+                    </controls:SettingsCard>
+                </DataTemplate>
+            </controls:SettingsExpander.ItemTemplate>
+        </controls:SettingsExpander>
+
+        <TextBlock x:Uid="OptionsPageRemoteGroupHelp"
+                   Margin="1,24,0,4"
+                   Style="{ThemeResource BodyStrongTextBlockStyle}" />
+        <controls:SettingsCard x:Uid="OptionsPageRemoteShortcuts"
+                               IsClickEnabled="True"
+                               Click="ShortcutsCard_Click">
+            <controls:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE765;" />
+            </controls:SettingsCard.HeaderIcon>
+        </controls:SettingsCard>
+    </StackPanel>
+</UserControl>

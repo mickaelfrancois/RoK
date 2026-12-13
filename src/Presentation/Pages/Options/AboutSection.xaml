@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Rok.Pages.OptionsSections.AboutSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:CommunityToolkit.WinUI.Controls"
+             xmlns:local="using:Rok.Pages.OptionsSections">
+
+    <StackPanel Spacing="4">
+        <TextBlock x:Uid="OptionsPageAboutTitle"
+                   Style="{ThemeResource SubtitleTextBlockStyle}" />
+        <TextBlock x:Uid="OptionsPageAboutIntro"
+                   Style="{ThemeResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                   TextWrapping="WrapWholeWords" />
+
+        <controls:SettingsCard Margin="0,16,0,0"
+                               Padding="16">
+            <controls:SettingsCard.Header>
+                <StackPanel Orientation="Horizontal"
+                            Spacing="16">
+                    <Image Width="56"
+                           Height="56"
+                           Source="ms-appx:///Assets/Square150x150Logo.scale-200.png" />
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}"
+                                   Text="Rok" />
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                   Text="{x:Bind VersionLabel}" />
+                    </StackPanel>
+                </StackPanel>
+            </controls:SettingsCard.Header>
+            <Button x:Uid="OptionsPageAboutCopyVersion"
+                    Click="CopyVersion_Click" />
+        </controls:SettingsCard>
+
+        <TextBlock x:Uid="OptionsPageAboutGroupLinks"
+                   Margin="1,24,0,4"
+                   Style="{ThemeResource BodyStrongTextBlockStyle}" />
+        <controls:SettingsCard x:Uid="OptionsPageAboutWebsite"
+                               Tag="https://rok.fpc-france.com"
+                               IsClickEnabled="True"
+                               Click="LinkCard_Click">
+            <controls:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE774;" />
+            </controls:SettingsCard.HeaderIcon>
+            <controls:SettingsCard.ActionIcon>
+                <FontIcon Glyph="&#xE8A7;" />
+            </controls:SettingsCard.ActionIcon>
+        </controls:SettingsCard>
+        <controls:SettingsCard x:Uid="OptionsPageAboutGitHub"
+                               Tag="https://github.com/mickaelfrancois/RoK"
+                               IsClickEnabled="True"
+                               Click="LinkCard_Click">
+            <controls:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE943;" />
+            </controls:SettingsCard.HeaderIcon>
+            <controls:SettingsCard.ActionIcon>
+                <FontIcon Glyph="&#xE8A7;" />
+            </controls:SettingsCard.ActionIcon>
+        </controls:SettingsCard>
+        <controls:SettingsCard x:Uid="OptionsPageAboutReview"
+                               Tag="ms-windows-store://review/?ProductId=9NX19R28Q92S"
+                               IsClickEnabled="True"
+                               Click="LinkCard_Click">
+            <controls:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xE734;" />
+            </controls:SettingsCard.HeaderIcon>
+            <controls:SettingsCard.ActionIcon>
+                <FontIcon Glyph="&#xE8A7;" />
+            </controls:SettingsCard.ActionIcon>
+        </controls:SettingsCard>
+        <controls:SettingsCard x:Uid="OptionsPageAboutSupport"
+                               Tag="https://www.buymeacoffee.com/mickaelfrancois"
+                               IsClickEnabled="True"
+                               Click="LinkCard_Click">
+            <controls:SettingsCard.HeaderIcon>
+                <FontIcon Glyph="&#xEB51;" />
+            </controls:SettingsCard.HeaderIcon>
+            <controls:SettingsCard.ActionIcon>
+                <FontIcon Glyph="&#xE8A7;" />
+            </controls:SettingsCard.ActionIcon>
+        </controls:SettingsCard>
+
+        <TextBlock x:Uid="OptionsPageAboutGroupCredits"
+                   Margin="1,24,0,4"
+                   Style="{ThemeResource BodyStrongTextBlockStyle}" />
+        <controls:SettingsCard x:Uid="OptionsPageAboutDeveloper" />
+        <controls:SettingsCard x:Uid="OptionsPageAboutIllustrations">
+            <HyperlinkButton NavigateUri="https://www.instagram.com/lilyy.frs/"
+                             Content="@lilyy.frs" />
+        </controls:SettingsCard>
+        <controls:SettingsExpander x:Uid="OptionsPageAboutLibraries"
+                                   Description="{x:Bind LibrariesSummary}"
+                                   ItemsSource="{x:Bind Libraries}">
+            <controls:SettingsExpander.ItemTemplate>
+                <DataTemplate x:DataType="local:LibraryCreditRow">
+                    <controls:SettingsCard Header="{x:Bind Name}"
+                                           Description="{x:Bind Authors}" />
+                </DataTemplate>
+            </controls:SettingsExpander.ItemTemplate>
+        </controls:SettingsExpander>
+    </StackPanel>
+</UserControl>

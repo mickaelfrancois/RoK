@@ -135,10 +135,6 @@ public interface ILibraryHealthActions
     /// <returns>A task that ends once the message is closed.</returns>
     Task ShowMessageAsync(string title, string message, string closeText);
 
-    /// <summary>Turns on the writing of tags into the audio files and saves the options.</summary>
-    /// <returns>A task that ends once the options are saved.</returns>
-    Task EnableTagWritingAsync();
-
     /// <summary>Gets whether the merge of two artists is available (writing tags is on).</summary>
     bool CanMerge { get; }
 

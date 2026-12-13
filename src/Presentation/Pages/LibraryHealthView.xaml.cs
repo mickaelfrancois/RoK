@@ -15,10 +15,14 @@ public sealed partial class LibraryHealthView : UserControl
     /// <summary>Gets the view model of the tab.</summary>
     public LibraryHealthViewModel ViewModel { get; }
 
+    /// <summary>Raised when the user asks to open the tag writing setting.</summary>
+    public event EventHandler? TagWritingSettingRequested;
+
     /// <summary>Creates the view.</summary>
     public LibraryHealthView()
     {
         ViewModel = App.ServiceProvider.GetRequiredService<LibraryHealthViewModel>();
+        ViewModel.TagWritingSettingRequested += (_, _) => TagWritingSettingRequested?.Invoke(this, EventArgs.Empty);
         _logger = App.ServiceProvider.GetRequiredService<ILogger<LibraryHealthView>>();
 
         _clock = DispatcherQueue.GetForCurrentThread().CreateTimer();
@@ -29,6 +33,12 @@ public sealed partial class LibraryHealthView : UserControl
 
         Loaded += (_, _) => _clock.Start();
         Unloaded += (_, _) => _clock.Stop();
+    }
+
+    /// <summary>Notifies that the availability of the merge may have changed.</summary>
+    public void RefreshMergeAvailability()
+    {
+        ViewModel.RefreshMergeAvailability();
     }
 
     /// <summary>Starts the analysis without waiting for it.</summary>
