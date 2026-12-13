@@ -1,8 +1,10 @@
+using System.Runtime.InteropServices;
+using Microsoft.Extensions.Logging;
 using Microsoft.UI.Xaml.Controls;
 
 namespace Rok.Services;
 
-public sealed class OptionsPrompts(IStringResourceProvider resources) : IOptionsPrompts
+public sealed class OptionsPrompts(IStringResourceProvider resources, ILogger<OptionsPrompts> logger) : IOptionsPrompts
 {
     public Task<bool> ConfirmRemoveFolderAsync(string path)
     {
@@ -32,8 +34,17 @@ public sealed class OptionsPrompts(IStringResourceProvider resources) : IOptions
             DefaultButton = ContentDialogButton.Close
         };
 
-        ContentDialogResult result = await dialog.ShowAsync();
+        try
+        {
+            ContentDialogResult result = await dialog.ShowAsync();
 
-        return result == ContentDialogResult.Primary;
+            return result == ContentDialogResult.Primary;
+        }
+        catch (COMException ex)
+        {
+            logger.LogWarning(ex, "Unable to show the confirmation dialog {Title}; treated as cancelled", title);
+
+            return false;
+        }
     }
 }

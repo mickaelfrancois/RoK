@@ -163,6 +163,24 @@ public class OptionsViewModelTests
         Assert.Same(previous, _state.Health);
     }
 
+    [Fact(DisplayName = "end_visit_saves_health_state_when_health_was_opened")]
+    public async Task EndVisit_HealthOpened_SavesHealthState()
+    {
+        // Arrange
+        _state.Health = HealthState();
+        LibraryHealthViewState captured = HealthState() with { SearchText = "queen" };
+        OptionsViewModel sut = CreateSut();
+        sut.BeginVisit(false);
+        await sut.ActivateAsync(EOptionsSection.Health);
+
+        // Act
+        sut.EndVisit(captured);
+
+        // Assert
+        Assert.Equal(EOptionsSection.Health, _state.Section);
+        Assert.Same(captured, _state.Health);
+    }
+
     [Fact(DisplayName = "keyboard_shortcuts_highlights_remote_in_pane")]
     public async Task PaneSelection_KeyboardShortcuts_IsRemote()
     {

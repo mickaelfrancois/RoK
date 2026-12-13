@@ -19,6 +19,7 @@ public sealed partial class OptionsPage : Page
     private IDisposable? _scrobbleStateSubscription;
     private EOptionsSection? _pendingSection;
     private bool _isPageLoaded;
+    private bool _isVisiting;
 
     public LibrarySettingsViewModel LibraryViewModel { get; }
 
@@ -64,6 +65,7 @@ public sealed partial class OptionsPage : Page
         // Only the view model state is set here: the pane selection is applied once the page is loaded, never while the
         // frame is navigating (a selection change during a navigation crashed the main navigation view, GH#467).
         bool isBack = e.NavigationMode == Microsoft.UI.Xaml.Navigation.NavigationMode.Back;
+        _isVisiting = true;
         _pendingSection = _viewModel.BeginVisit(isBack);
 
         AudioViewModel.LoadOutputDevices();
@@ -83,6 +85,7 @@ public sealed partial class OptionsPage : Page
 
     protected override void OnNavigatedFrom(Microsoft.UI.Xaml.Navigation.NavigationEventArgs e)
     {
+        _isVisiting = false;
         _pendingSection = null;
 
         LibraryHealthView? healthView = HealthView;
@@ -127,6 +130,9 @@ public sealed partial class OptionsPage : Page
 
         DispatcherQueue.TryEnqueue(() =>
         {
+            if (!_isVisiting)
+                return;
+
             EOptionsSection paneSection = section == EOptionsSection.KeyboardShortcuts ? EOptionsSection.Remote : section;
 
             if (FindNavigationItem(paneSection) is { } item)
