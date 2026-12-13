@@ -22,6 +22,12 @@
             </controls:SettingsExpander.HeaderIcon>
             <ToggleSwitch x:Uid="OptionsPageSwitch"
                           IsOn="{x:Bind ViewModel.EnableWebApi, Mode=TwoWay}" />
+            <controls:SettingsExpander.ItemsHeader>
+                <InfoBar x:Uid="OptionsPageRemoteRestartNotice"
+                         Severity="Informational"
+                         IsClosable="False"
+                         IsOpen="True" />
+            </controls:SettingsExpander.ItemsHeader>
             <controls:SettingsExpander.Items>
                 <controls:SettingsCard x:Uid="OptionsPageRemotePort">
                     <NumberBox Width="120"

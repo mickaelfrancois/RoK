@@ -4496,6 +4496,9 @@
   <data name="OptionsPageRemoteLan.Description" xml:space="preserve">
     <value>Потрібно, щоб керувати Rok із телефона</value>
   </data>
+  <data name="OptionsPageRemoteRestartNotice.Message" xml:space="preserve">
+    <value>Зміни веб-API набудуть чинності під час наступного запуску Rok.</value>
+  </data>
   <data name="OptionsPageRemoteAddress.Header" xml:space="preserve">
     <value>Адреса</value>
   </data>

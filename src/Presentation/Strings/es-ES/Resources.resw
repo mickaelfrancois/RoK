@@ -4438,6 +4438,9 @@
   <data name="OptionsPageRemoteLan.Description" xml:space="preserve">
     <value>Necesario para controlar Rok desde un teléfono</value>
   </data>
+  <data name="OptionsPageRemoteRestartNotice.Message" xml:space="preserve">
+    <value>Los cambios de la API web se aplican la próxima vez que se inicie Rok.</value>
+  </data>
   <data name="OptionsPageRemoteAddress.Header" xml:space="preserve">
     <value>Dirección</value>
   </data>
