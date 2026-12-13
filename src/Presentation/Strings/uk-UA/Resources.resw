@@ -4379,4 +4379,10 @@
   <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
     <value>ListenBrainz не прийняв цей токен.</value>
   </data>
+  <data name="ScrobblingListenBrainzAbout.Text" xml:space="preserve">
+    <value>ListenBrainz — безкоштовна альтернатива Last.fm з відкритим кодом від некомерційного фонду MetaBrainz.</value>
+  </data>
+  <data name="ScrobblingListenBrainzLink.Content" xml:space="preserve">
+    <value>Створити безкоштовний обліковий запис на listenbrainz.org</value>
+  </data>
 </root>

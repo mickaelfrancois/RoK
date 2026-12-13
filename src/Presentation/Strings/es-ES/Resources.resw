@@ -4321,4 +4321,10 @@
   <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
     <value>ListenBrainz no aceptó este token.</value>
   </data>
+  <data name="ScrobblingListenBrainzAbout.Text" xml:space="preserve">
+    <value>ListenBrainz es una alternativa gratuita y de código abierto a Last.fm, gestionada por la fundación sin ánimo de lucro MetaBrainz.</value>
+  </data>
+  <data name="ScrobblingListenBrainzLink.Content" xml:space="preserve">
+    <value>Crear una cuenta gratuita en listenbrainz.org</value>
+  </data>
 </root>

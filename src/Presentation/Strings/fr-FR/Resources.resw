@@ -4455,4 +4455,10 @@
   <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
     <value>Ce jeton n'a pas été accepté par ListenBrainz.</value>
   </data>
+  <data name="ScrobblingListenBrainzAbout.Text" xml:space="preserve">
+    <value>ListenBrainz est une alternative gratuite et open source à Last.fm, gérée par la fondation à but non lucratif MetaBrainz.</value>
+  </data>
+  <data name="ScrobblingListenBrainzLink.Content" xml:space="preserve">
+    <value>Créer un compte gratuit sur listenbrainz.org</value>
+  </data>
 </root>

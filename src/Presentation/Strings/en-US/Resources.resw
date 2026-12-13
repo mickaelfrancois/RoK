@@ -4456,4 +4456,10 @@
   <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
     <value>This token was not accepted by ListenBrainz.</value>
   </data>
+  <data name="ScrobblingListenBrainzAbout.Text" xml:space="preserve">
+    <value>ListenBrainz is a free and open-source alternative to Last.fm, run by the non-profit MetaBrainz Foundation.</value>
+  </data>
+  <data name="ScrobblingListenBrainzLink.Content" xml:space="preserve">
+    <value>Create a free account on listenbrainz.org</value>
+  </data>
 </root>
