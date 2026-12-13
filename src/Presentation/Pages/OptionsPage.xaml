@@ -214,6 +214,14 @@
 
                                 <StackPanel Spacing="8">
                                     <TextBlock x:Uid="ScrobblingListenBrainzTitle" Style="{ThemeResource BodyStrongTextBlockStyle}" />
+                                    <TextBlock x:Uid="ScrobblingListenBrainzAbout"
+                                               Style="{ThemeResource CaptionTextBlockStyle}"
+                                               Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                               TextWrapping="WrapWholeWords" />
+                                    <HyperlinkButton x:Uid="ScrobblingListenBrainzLink"
+                                                     NavigateUri="https://listenbrainz.org/"
+                                                     Padding="0"
+                                                     HorizontalAlignment="Left" />
                                     <StackPanel Orientation="Horizontal" Spacing="4" Visibility="{x:Bind ScrobblingViewModel.IsListenBrainzConnected, Mode=OneWay}">
                                         <TextBlock x:Uid="ScrobblingConnectedAs" />
                                         <TextBlock Text="{x:Bind ScrobblingViewModel.ListenBrainzUserName, Mode=OneWay}" FontWeight="SemiBold" />
