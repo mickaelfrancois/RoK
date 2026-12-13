@@ -4148,10 +4148,10 @@
     <value>Señala lo que acaba de llegar a tu biblioteca</value>
   </data>
   <data name="OptionsPageLibraryNewBadgeAlbums.Header" xml:space="preserve">
-    <value>Álbumes añadidos desde hace</value>
+    <value>Álbumes añadidos hace menos de</value>
   </data>
   <data name="OptionsPageLibraryNewBadgeArtists.Header" xml:space="preserve">
-    <value>Artistas añadidos desde hace</value>
+    <value>Artistas añadidos hace menos de</value>
   </data>
   <data name="OptionsPageLibraryNewBadgeDays.Text" xml:space="preserve">
     <value>días</value>
@@ -4538,7 +4538,7 @@
     <value>Dejar una reseña</value>
   </data>
   <data name="OptionsPageAboutReview.Description" xml:space="preserve">
-    <value>En Microsoft Store</value>
+    <value>En la Microsoft Store</value>
   </data>
   <data name="OptionsPageAboutSupport.Header" xml:space="preserve">
     <value>Apoyar el proyecto</value>

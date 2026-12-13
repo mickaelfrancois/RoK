@@ -4089,7 +4089,7 @@
     <value>Відтворення</value>
   </data>
   <data name="OptionsPagePlaybackIntro.Text" xml:space="preserve">
-    <value>Плавний перехід, нормалізація гучності та дзвінки.</value>
+    <value>Кросфейд, нормалізація гучності та дзвінки.</value>
   </data>
   <data name="OptionsPageNavAudioOutput.Content" xml:space="preserve">
     <value>Аудіовихід</value>
@@ -4167,10 +4167,10 @@
     <value>Додати теку</value>
   </data>
   <data name="OptionsPageLibraryRemoveFolder" xml:space="preserve">
-    <value>Видалити</value>
+    <value>Прибрати</value>
   </data>
   <data name="OptionsPageLibraryRemoveFolderTip" xml:space="preserve">
-    <value>Видалити цю теку з бібліотеки</value>
+    <value>Прибрати цю теку з бібліотеки</value>
   </data>
   <data name="OptionsPageLibraryRemoveLastFolderTip" xml:space="preserve">
     <value>У бібліотеці має залишитися принаймні одна тека</value>
@@ -4236,10 +4236,10 @@
     <value>Вимкнено</value>
   </data>
   <data name="OptionsPageRemoveFolderTitle" xml:space="preserve">
-    <value>Видалити теку</value>
+    <value>Прибрати теку</value>
   </data>
   <data name="OptionsPageRemoveFolderMessage" xml:space="preserve">
-    <value>Видалити «{0}» з бібліотеки? Ваші файли не буде видалено.</value>
+    <value>Прибрати «{0}» з бібліотеки? Ваші файли не буде видалено.</value>
   </data>
   <data name="OptionsPagePlaybackGroupSequencing.Text" xml:space="preserve">
     <value>Послідовність</value>
@@ -4257,7 +4257,7 @@
     <value>Режим Мікс (переходи в стилі DJ)</value>
   </data>
   <data name="OptionsPagePlaybackMix.Description" xml:space="preserve">
-    <value>Підлаштовує перехід під справжній кінець треку та початок наступного. Тривалість стає максимальною.</value>
+    <value>Підлаштовує кросфейд під справжній кінець треку та початок наступного. Задана тривалість стає верхньою межею.</value>
   </data>
   <data name="OptionsPagePlaybackCrossfadeNotice.Message" xml:space="preserve">
     <value>Кросфейд недоступний у монопольному режимі. Змініть режим виведення в розділі «Аудіовихід».</value>
@@ -4536,7 +4536,7 @@
     <value>Клавіші, що працюють усюди в Rok.</value>
   </data>
   <data name="OptionsPageBreadcrumbRemote" xml:space="preserve">
-    <value>Віддалене керування та інтеграції</value>
+    <value>Дистанційне керування та інтеграції</value>
   </data>
   <data name="OptionsPageBreadcrumbShortcuts" xml:space="preserve">
     <value>Комбінації клавіш</value>
