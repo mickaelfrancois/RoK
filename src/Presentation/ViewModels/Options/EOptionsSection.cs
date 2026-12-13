@@ -1,6 +1,6 @@
 namespace Rok.ViewModels.Options;
 
-/// <summary>The sections of the options page. <see cref="KeyboardShortcuts"/> is a sub page of <see cref="Remote"/>.</summary>
+/// <summary>The sections of the options page, in the order of the navigation pane.</summary>
 public enum EOptionsSection
 {
     Library = 0,
@@ -9,9 +9,9 @@ public enum EOptionsSection
     Appearance,
     Accounts,
     Remote,
+    KeyboardShortcuts,
     Privacy,
     About,
-    KeyboardShortcuts,
     Health,
     Statistics
 }

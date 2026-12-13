@@ -11,9 +11,6 @@
                    Style="{ThemeResource CaptionTextBlockStyle}"
                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                    TextWrapping="WrapWholeWords" />
-        <BreadcrumbBar x:Name="Breadcrumb"
-                       Margin="0,12,0,8"
-                       ItemClicked="Breadcrumb_ItemClicked" />
-        <commons:KeyboardShortcutsView />
+        <commons:KeyboardShortcutsView Margin="0,12,0,0" />
     </StackPanel>
 </UserControl>

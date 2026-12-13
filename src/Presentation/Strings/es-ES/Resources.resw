@@ -4063,6 +4063,9 @@
   <data name="OptionsPageNavRemote.Content" xml:space="preserve">
     <value>Control remoto e integraciones</value>
   </data>
+  <data name="OptionsPageNavShortcuts.Content" xml:space="preserve">
+    <value>Atajos de teclado</value>
+  </data>
   <data name="OptionsPageRemoteTitle.Text" xml:space="preserve">
     <value>Control remoto e integraciones</value>
   </data>
@@ -4141,19 +4144,19 @@
   <data name="OptionsPageLibraryHideArtists.Description" xml:space="preserve">
     <value>Los artistas que solo aparecen en recopilatorios o en pistas sueltas dejan de aparecer en la lista</value>
   </data>
-  <data name="OptionsPageLibraryNewBadge.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadge.Header" xml:space="preserve">
     <value>Insignia «Nuevo»</value>
   </data>
-  <data name="OptionsPageLibraryNewBadge.Description" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadge.Description" xml:space="preserve">
     <value>Señala lo que acaba de llegar a tu biblioteca</value>
   </data>
-  <data name="OptionsPageLibraryNewBadgeAlbums.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadgeAlbums.Header" xml:space="preserve">
     <value>Álbumes añadidos hace menos de</value>
   </data>
-  <data name="OptionsPageLibraryNewBadgeArtists.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadgeArtists.Header" xml:space="preserve">
     <value>Artistas añadidos hace menos de</value>
   </data>
-  <data name="OptionsPageLibraryNewBadgeDays.Text" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadgeDays.Text" xml:space="preserve">
     <value>días</value>
   </data>
   <data name="OptionsPageLibraryGroupFiles.Text" xml:space="preserve">
@@ -4462,26 +4465,11 @@
   <data name="OptionsPageRemoteCliUsage.Text" xml:space="preserve">
     <value>Uso: rok.exe [comando] [argumento]</value>
   </data>
-  <data name="OptionsPageRemoteGroupHelp.Text" xml:space="preserve">
-    <value>Ayuda</value>
-  </data>
-  <data name="OptionsPageRemoteShortcuts.Header" xml:space="preserve">
-    <value>Atajos de teclado</value>
-  </data>
-  <data name="OptionsPageRemoteShortcuts.Description" xml:space="preserve">
-    <value>Ver la lista de atajos</value>
-  </data>
   <data name="OptionsPageShortcutsTitle.Text" xml:space="preserve">
     <value>Atajos de teclado</value>
   </data>
   <data name="OptionsPageShortcutsIntro.Text" xml:space="preserve">
     <value>Las teclas que funcionan en todo Rok.</value>
-  </data>
-  <data name="OptionsPageBreadcrumbRemote" xml:space="preserve">
-    <value>Control remoto e integraciones</value>
-  </data>
-  <data name="OptionsPageBreadcrumbShortcuts" xml:space="preserve">
-    <value>Atajos de teclado</value>
   </data>
   <data name="OptionsPagePrivacyTelemetry.Header" xml:space="preserve">
     <value>Estadísticas de uso</value>

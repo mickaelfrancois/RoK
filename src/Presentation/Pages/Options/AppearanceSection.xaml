@@ -72,6 +72,40 @@
                     </controls:SettingsCard>
                 </controls:SettingsExpander.Items>
             </controls:SettingsExpander>
+
+            <controls:SettingsExpander x:Uid="OptionsPageAppearanceNewBadge"
+                                       Margin="0,12,0,0"
+                                       IsExpanded="True">
+                <controls:SettingsExpander.HeaderIcon>
+                    <FontIcon Glyph="&#xE8EC;" />
+                </controls:SettingsExpander.HeaderIcon>
+                <controls:SettingsExpander.Items>
+                    <controls:SettingsCard x:Uid="OptionsPageAppearanceNewBadgeAlbums">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8">
+                            <NumberBox Width="100"
+                                       Minimum="1"
+                                       SmallChange="1"
+                                       LargeChange="10"
+                                       Value="{x:Bind ViewModel.AlbumRecentDays, Mode=TwoWay}" />
+                            <TextBlock x:Uid="OptionsPageAppearanceNewBadgeDays"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </controls:SettingsCard>
+                    <controls:SettingsCard x:Uid="OptionsPageAppearanceNewBadgeArtists">
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="8">
+                            <NumberBox Width="100"
+                                       Minimum="1"
+                                       SmallChange="1"
+                                       LargeChange="10"
+                                       Value="{x:Bind ViewModel.ArtistRecentDays, Mode=TwoWay}" />
+                            <TextBlock x:Uid="OptionsPageAppearanceNewBadgeDays"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </controls:SettingsCard>
+                </controls:SettingsExpander.Items>
+            </controls:SettingsExpander>
         </StackPanel>
     </StackPanel>
 </UserControl>

@@ -181,21 +181,6 @@ public class OptionsViewModelTests
         Assert.Same(captured, _state.Health);
     }
 
-    [Fact(DisplayName = "keyboard_shortcuts_highlights_remote_in_pane")]
-    public async Task PaneSelection_KeyboardShortcuts_IsRemote()
-    {
-        // Arrange
-        OptionsViewModel sut = CreateSut();
-        sut.BeginVisit(false);
-
-        // Act
-        await sut.ActivateAsync(EOptionsSection.KeyboardShortcuts);
-
-        // Assert
-        Assert.Equal(EOptionsSection.KeyboardShortcuts, sut.CurrentSection);
-        Assert.Equal(EOptionsSection.Remote, sut.PaneSelection);
-    }
-
     [Fact(DisplayName = "reset_listen_counts_cancelled_sends_nothing")]
     public async Task ResetListenCountsAsync_Cancelled_SendsNothing()
     {

@@ -52,8 +52,6 @@ public sealed partial class OptionsPage : Page
         AccountsSection.ViewModel = ScrobblingViewModel;
         RemoteSection.ViewModel = RemoteViewModel;
         PrivacySection.ViewModel = _viewModel;
-        RemoteSection.ShortcutsRequested += RemoteSection_ShortcutsRequested;
-        KeyboardShortcutsSection.ParentRequested += KeyboardShortcutsSection_ParentRequested;
 
         Loaded += OptionsPage_Loaded;
     }
@@ -133,13 +131,8 @@ public sealed partial class OptionsPage : Page
             if (!_isVisiting)
                 return;
 
-            EOptionsSection paneSection = section == EOptionsSection.KeyboardShortcuts ? EOptionsSection.Remote : section;
-
-            if (FindNavigationItem(paneSection) is { } item)
+            if (FindNavigationItem(section) is { } item)
                 SectionsNav.SelectedItem = item;
-
-            if (section == EOptionsSection.KeyboardShortcuts)
-                _ = OpenSectionAsync(section);
         });
     }
 
@@ -156,27 +149,6 @@ public sealed partial class OptionsPage : Page
             return;
 
         await OpenSectionAsync(section);
-    }
-
-    private async void SectionsNav_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
-    {
-        // Selecting the entry that is already selected raises no selection change: leave the sub page from here.
-        if (args.InvokedItemContainer?.Tag is string tag
-            && tag == nameof(EOptionsSection.Remote)
-            && _viewModel.CurrentSection == EOptionsSection.KeyboardShortcuts)
-        {
-            await OpenSectionAsync(EOptionsSection.Remote);
-        }
-    }
-
-    private async void RemoteSection_ShortcutsRequested(object? sender, EventArgs e)
-    {
-        await OpenSectionAsync(EOptionsSection.KeyboardShortcuts);
-    }
-
-    private async void KeyboardShortcutsSection_ParentRequested(object? sender, EventArgs e)
-    {
-        await OpenSectionAsync(EOptionsSection.Remote);
     }
 
     private async Task OpenSectionAsync(EOptionsSection section)

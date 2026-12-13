@@ -6,13 +6,10 @@ using CommunityToolkit.Mvvm.Input;
 namespace Rok.ViewModels.Options;
 
 /// <summary>
-/// Drives the library section of the options: music folders, import switches, the "New" badge thresholds and the
-/// writing of the tags. It holds no UI type, so it can be created and tested without a window.
+/// Drives the library section of the options: music folders, import switches and the writing of the tags. It holds no UI type, so it can be created and tested without a window.
 /// </summary>
 public partial class LibrarySettingsViewModel : ObservableObject
 {
-    public const int MinRecentDays = 1;
-
     private readonly IAppOptions _options;
     private readonly ILibraryFolderAccess _folderAccess;
     private readonly IOptionsPrompts _prompts;
@@ -97,42 +94,6 @@ public partial class LibrarySettingsViewModel : ObservableObject
     /// <summary>Gets a value indicating whether the warning about writing into the files is shown: only while the option is on.</summary>
     public bool ShowWriteTagsWarning => _options.WriteTagsEnabled;
 
-    /// <summary>Gets or sets the number of days an album stays "New"; an empty field keeps the value, a value below 1 becomes 1.</summary>
-    public double AlbumRecentDays
-    {
-        get => _options.AlbumRecentThresholdDays;
-        set
-        {
-            if (!TryNormalizeDays(value, out int days) || _options.AlbumRecentThresholdDays == days)
-            {
-                OnPropertyChanged();
-
-                return;
-            }
-
-            _options.AlbumRecentThresholdDays = days;
-            OnPropertyChanged();
-        }
-    }
-
-    /// <summary>Gets or sets the number of days an artist stays "New"; an empty field keeps the value, a value below 1 becomes 1.</summary>
-    public double ArtistRecentDays
-    {
-        get => _options.ArtistRecentThresholdDays;
-        set
-        {
-            if (!TryNormalizeDays(value, out int days) || _options.ArtistRecentThresholdDays == days)
-            {
-                OnPropertyChanged();
-
-                return;
-            }
-
-            _options.ArtistRecentThresholdDays = days;
-            OnPropertyChanged();
-        }
-    }
-
     /// <summary>Reloads the folder list from the access tokens kept in the options.</summary>
     /// <returns>A task completing when every token was resolved.</returns>
     public async Task LoadAsync()
@@ -211,18 +172,6 @@ public partial class LibrarySettingsViewModel : ObservableObject
         return Folders.Any(folder =>
             !string.IsNullOrWhiteSpace(folder.Path)
             && string.Equals(Path.TrimEndingDirectorySeparator(folder.Path), candidate, StringComparison.OrdinalIgnoreCase));
-    }
-
-    private static bool TryNormalizeDays(double value, out int days)
-    {
-        days = MinRecentDays;
-
-        if (double.IsNaN(value))
-            return false;
-
-        days = (int)Math.Clamp(Math.Round(value), MinRecentDays, int.MaxValue);
-
-        return true;
     }
 
     private void OnFoldersChanged(object? sender, NotifyCollectionChangedEventArgs e)

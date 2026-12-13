@@ -92,16 +92,5 @@
                 </DataTemplate>
             </controls:SettingsExpander.ItemTemplate>
         </controls:SettingsExpander>
-
-        <TextBlock x:Uid="OptionsPageRemoteGroupHelp"
-                   Margin="1,24,0,4"
-                   Style="{ThemeResource BodyStrongTextBlockStyle}" />
-        <controls:SettingsCard x:Uid="OptionsPageRemoteShortcuts"
-                               IsClickEnabled="True"
-                               Click="ShortcutsCard_Click">
-            <controls:SettingsCard.HeaderIcon>
-                <FontIcon Glyph="&#xE765;" />
-            </controls:SettingsCard.HeaderIcon>
-        </controls:SettingsCard>
     </StackPanel>
 </UserControl>

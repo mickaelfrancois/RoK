@@ -48,9 +48,6 @@ public partial class OptionsViewModel : ObservableObject
     /// <summary>Gets the section on screen.</summary>
     public EOptionsSection CurrentSection { get; private set; } = EOptionsSection.Library;
 
-    /// <summary>Gets the pane entry to highlight: the keyboard shortcuts sub page highlights the remote control entry.</summary>
-    public EOptionsSection PaneSelection => CurrentSection == EOptionsSection.KeyboardShortcuts ? EOptionsSection.Remote : CurrentSection;
-
     /// <summary>Gets the state of the health tool kept when the page was last left.</summary>
     public LibraryHealthViewState? HealthStateToRestore => _navigationState.Health;
 
@@ -151,6 +148,5 @@ public partial class OptionsViewModel : ObservableObject
 
         CurrentSection = section;
         OnPropertyChanged(nameof(CurrentSection));
-        OnPropertyChanged(nameof(PaneSelection));
     }
 }

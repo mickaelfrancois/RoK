@@ -117,4 +117,61 @@ public class AppearanceSettingsViewModelTests
         // Assert
         Assert.Equal(ETitleCasing.TitleCase, _options.TitleCasing);
     }
+
+    [Theory(DisplayName = "new_badge_days_cannot_go_below_one")]
+    [InlineData(0)]
+    [InlineData(-5)]
+    public void RecentDays_BelowOne_BecomesOne(double value)
+    {
+        // Arrange
+        _options.AlbumRecentThresholdDays = 30;
+        _options.ArtistRecentThresholdDays = 30;
+        AppearanceSettingsViewModel sut = BuildSut();
+
+        // Act
+        sut.AlbumRecentDays = value;
+        sut.ArtistRecentDays = value;
+
+        // Assert
+        Assert.Equal(1, _options.AlbumRecentThresholdDays);
+        Assert.Equal(1, _options.ArtistRecentThresholdDays);
+    }
+
+    [Fact(DisplayName = "new_badge_days_nan_keeps_current_value")]
+    public void RecentDays_NaN_KeepsCurrentValue()
+    {
+        // Arrange
+        _options.AlbumRecentThresholdDays = 30;
+        _options.ArtistRecentThresholdDays = 14;
+        AppearanceSettingsViewModel sut = BuildSut();
+
+        // Act
+        sut.AlbumRecentDays = double.NaN;
+        sut.ArtistRecentDays = double.NaN;
+
+        // Assert
+        Assert.Equal(30, _options.AlbumRecentThresholdDays);
+        Assert.Equal(14, _options.ArtistRecentThresholdDays);
+    }
+
+    [Fact(DisplayName = "new_badge_days_nan_raises_property_changed_so_the_field_shows_the_kept_value")]
+    public void RecentDays_NaN_RaisesPropertyChanged()
+    {
+        // Arrange
+        _options.AlbumRecentThresholdDays = 30;
+        _options.ArtistRecentThresholdDays = 14;
+        AppearanceSettingsViewModel sut = BuildSut();
+        List<string?> changed = [];
+        sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        // Act
+        sut.AlbumRecentDays = double.NaN;
+        sut.ArtistRecentDays = double.NaN;
+
+        // Assert
+        Assert.Contains(nameof(AppearanceSettingsViewModel.AlbumRecentDays), changed);
+        Assert.Contains(nameof(AppearanceSettingsViewModel.ArtistRecentDays), changed);
+        Assert.Equal(30, sut.AlbumRecentDays);
+        Assert.Equal(14, sut.ArtistRecentDays);
+    }
 }

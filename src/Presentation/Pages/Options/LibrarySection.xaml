@@ -48,35 +48,6 @@
                 <ToggleSwitch x:Uid="OptionsPageSwitch"
                               IsOn="{x:Bind ViewModel.HideArtistsWithoutAlbum, Mode=TwoWay}" />
             </controls:SettingsCard>
-            <controls:SettingsExpander x:Uid="OptionsPageLibraryNewBadge"
-                                       IsExpanded="True">
-                <controls:SettingsExpander.Items>
-                    <controls:SettingsCard x:Uid="OptionsPageLibraryNewBadgeAlbums">
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="8">
-                            <NumberBox Width="100"
-                                       Minimum="1"
-                                       SmallChange="1"
-                                       LargeChange="10"
-                                       Value="{x:Bind ViewModel.AlbumRecentDays, Mode=TwoWay}" />
-                            <TextBlock x:Uid="OptionsPageLibraryNewBadgeDays"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </controls:SettingsCard>
-                    <controls:SettingsCard x:Uid="OptionsPageLibraryNewBadgeArtists">
-                        <StackPanel Orientation="Horizontal"
-                                    Spacing="8">
-                            <NumberBox Width="100"
-                                       Minimum="1"
-                                       SmallChange="1"
-                                       LargeChange="10"
-                                       Value="{x:Bind ViewModel.ArtistRecentDays, Mode=TwoWay}" />
-                            <TextBlock x:Uid="OptionsPageLibraryNewBadgeDays"
-                                       VerticalAlignment="Center" />
-                        </StackPanel>
-                    </controls:SettingsCard>
-                </controls:SettingsExpander.Items>
-            </controls:SettingsExpander>
         </StackPanel>
 
         <TextBlock x:Uid="OptionsPageLibraryGroupFiles"

@@ -29,8 +29,7 @@
                         ExpandedModeThresholdWidth="900"
                         OpenPaneLength="280"
                         SelectionFollowsFocus="Disabled"
-                        SelectionChanged="SectionsNav_SelectionChanged"
-                        ItemInvoked="SectionsNav_ItemInvoked">
+                        SelectionChanged="SectionsNav_SelectionChanged">
 
             <NavigationView.MenuItems>
                 <NavigationViewItem x:Uid="OptionsPageNavLibrary"
@@ -67,6 +66,12 @@
                                     Tag="Remote">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE8EA;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="OptionsPageNavShortcuts"
+                                    Tag="KeyboardShortcuts">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE765;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="OptionsPageNavPrivacy"

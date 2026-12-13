@@ -22,9 +22,6 @@ public sealed partial class RemoteSection : UserControl
         InitializeComponent();
     }
 
-    /// <summary>Raised when the user opens the keyboard shortcuts sub page.</summary>
-    public event EventHandler? ShortcutsRequested;
-
     /// <summary>Gets the rows of the web API reference.</summary>
     public IReadOnlyList<ApiRouteRow> ApiRows { get; private set; } = [];
 
@@ -95,11 +92,6 @@ public sealed partial class RemoteSection : UserControl
             return;
 
         await OpenAsync(viewModel.BuildTestUrl(path));
-    }
-
-    private void ShortcutsCard_Click(object sender, RoutedEventArgs e)
-    {
-        ShortcutsRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private async Task OpenAsync(string url)

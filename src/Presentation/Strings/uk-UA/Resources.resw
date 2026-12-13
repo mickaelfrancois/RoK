@@ -4121,6 +4121,9 @@
   <data name="OptionsPageNavRemote.Content" xml:space="preserve">
     <value>Дистанційне керування та інтеграції</value>
   </data>
+  <data name="OptionsPageNavShortcuts.Content" xml:space="preserve">
+    <value>Комбінації клавіш</value>
+  </data>
   <data name="OptionsPageRemoteTitle.Text" xml:space="preserve">
     <value>Дистанційне керування та інтеграції</value>
   </data>
@@ -4199,19 +4202,19 @@
   <data name="OptionsPageLibraryHideArtists.Description" xml:space="preserve">
     <value>Виконавці, які є лише у збірках або в окремих композиціях, більше не відображаються в списку</value>
   </data>
-  <data name="OptionsPageLibraryNewBadge.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadge.Header" xml:space="preserve">
     <value>Позначка «Нове»</value>
   </data>
-  <data name="OptionsPageLibraryNewBadge.Description" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadge.Description" xml:space="preserve">
     <value>Позначає те, що щойно з'явилося у вашій бібліотеці</value>
   </data>
-  <data name="OptionsPageLibraryNewBadgeAlbums.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadgeAlbums.Header" xml:space="preserve">
     <value>Альбоми, додані за останні</value>
   </data>
-  <data name="OptionsPageLibraryNewBadgeArtists.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadgeArtists.Header" xml:space="preserve">
     <value>Виконавці, додані за останні</value>
   </data>
-  <data name="OptionsPageLibraryNewBadgeDays.Text" xml:space="preserve">
+  <data name="OptionsPageAppearanceNewBadgeDays.Text" xml:space="preserve">
     <value>днів</value>
   </data>
   <data name="OptionsPageLibraryGroupFiles.Text" xml:space="preserve">
@@ -4520,26 +4523,11 @@
   <data name="OptionsPageRemoteCliUsage.Text" xml:space="preserve">
     <value>Використання: rok.exe [команда] [аргумент]</value>
   </data>
-  <data name="OptionsPageRemoteGroupHelp.Text" xml:space="preserve">
-    <value>Довідка</value>
-  </data>
-  <data name="OptionsPageRemoteShortcuts.Header" xml:space="preserve">
-    <value>Комбінації клавіш</value>
-  </data>
-  <data name="OptionsPageRemoteShortcuts.Description" xml:space="preserve">
-    <value>Переглянути список комбінацій</value>
-  </data>
   <data name="OptionsPageShortcutsTitle.Text" xml:space="preserve">
     <value>Комбінації клавіш</value>
   </data>
   <data name="OptionsPageShortcutsIntro.Text" xml:space="preserve">
     <value>Клавіші, що працюють усюди в Rok.</value>
-  </data>
-  <data name="OptionsPageBreadcrumbRemote" xml:space="preserve">
-    <value>Дистанційне керування та інтеграції</value>
-  </data>
-  <data name="OptionsPageBreadcrumbShortcuts" xml:space="preserve">
-    <value>Комбінації клавіш</value>
   </data>
   <data name="OptionsPagePrivacyTelemetry.Header" xml:space="preserve">
     <value>Статистика використання</value>
