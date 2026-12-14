@@ -687,41 +687,44 @@ public class LibraryHealthViewModelTests
         Assert.Equal(LibraryHealthTextKeys.MergeDisabled, viewModel.MergeDisabledText);
     }
 
-    [Fact(DisplayName = "confirmed_tag_writing_enables_merge_and_runs_the_analysis_again")]
-    public async Task EnableTagWriting_Confirmed_EnablesMergeAndReanalyzes()
-    {
-        // Arrange
-        var canMerge = false;
-        _actions.SetupGet(a => a.CanMerge).Returns(() => canMerge);
-        _actions.Setup(a => a.ConfirmAsync(LibraryHealthTextKeys.EnableTagWritingTitle, LibraryHealthTextKeys.EnableTagWritingText, LibraryHealthTextKeys.EnableTagWritingConfirm, LibraryHealthTextKeys.CancelButton)).ReturnsAsync(true);
-        _actions.Setup(a => a.EnableTagWritingAsync()).Callback(() => canMerge = true).Returns(Task.CompletedTask);
-        var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
-        viewModel.Cards[4].SelectCommand.Execute(null);
-        Assert.False(viewModel.ArtistNameGroups[0].MergeCommand.CanExecute(null));
-
-        // Act
-        await viewModel.EnableTagWritingCommand.ExecuteAsync(null);
-
-        // Assert
-        _actions.Verify(a => a.EnableTagWritingAsync(), Times.Once);
-        Assert.Equal(2, _mediator.Sent<GetLibraryHealthRequest>().Count());
-        Assert.False(viewModel.ShowMergeDisabled);
-        Assert.True(viewModel.ArtistNameGroups[0].MergeCommand.CanExecute(null));
-    }
-
-    [Fact(DisplayName = "cancelled_tag_writing_changes_nothing")]
-    public async Task EnableTagWriting_Cancelled_ChangesNothing()
+    [Fact(DisplayName = "open_tag_writing_setting_raises_request")]
+    public async Task OpenTagWritingSetting_RaisesRequestOnce()
     {
         // Arrange
         _actions.SetupGet(a => a.CanMerge).Returns(false);
         var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
+        var raised = 0;
+        viewModel.TagWritingSettingRequested += (_, _) => raised++;
 
         // Act
-        await viewModel.EnableTagWritingCommand.ExecuteAsync(null);
+        viewModel.OpenTagWritingSettingCommand.Execute(null);
 
         // Assert
-        _actions.Verify(a => a.EnableTagWritingAsync(), Times.Never);
+        Assert.Equal(1, raised);
+        _actions.Verify(a => a.ConfirmAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()), Times.Never);
         Assert.Single(_mediator.Sent<GetLibraryHealthRequest>());
+    }
+
+    [Fact(DisplayName = "refresh_merge_availability_notifies_can_merge")]
+    public async Task RefreshMergeAvailability_NotifiesCanMergeAndShowMergeDisabled()
+    {
+        // Arrange
+        var canMerge = false;
+        _actions.SetupGet(a => a.CanMerge).Returns(() => canMerge);
+        var viewModel = await AnalyzedAsync(Report(names: [NameGroup(EArtistNameMatch.Probable)]));
+        viewModel.Cards[4].SelectCommand.Execute(null);
+        var changed = new List<string?>();
+        viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+        Assert.True(viewModel.ShowMergeDisabled);
+
+        // Act
+        canMerge = true;
+        viewModel.RefreshMergeAvailability();
+
+        // Assert
+        Assert.Contains(nameof(LibraryHealthViewModel.CanMerge), changed);
+        Assert.Contains(nameof(LibraryHealthViewModel.ShowMergeDisabled), changed);
+        Assert.False(viewModel.ShowMergeDisabled);
     }
 
     [Fact(DisplayName = "issue_rows_open_their_album_playlist_or_track")]

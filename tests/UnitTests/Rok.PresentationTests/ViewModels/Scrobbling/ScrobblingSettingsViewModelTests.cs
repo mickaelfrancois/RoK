@@ -190,4 +190,20 @@ public class ScrobblingSettingsViewModelTests
         Assert.True(sut.CanConnectListenBrainz);
         Assert.True(sut.IsListenBrainzLinked);
     }
+
+    [Fact(DisplayName = "signup_is_shown_until_an_account_is_connected")]
+    public async Task ShowListenBrainzSignup_FollowsConnection()
+    {
+        // Arrange
+        _listenBrainzAuth.Setup(c => c.ValidateTokenAsync("tok", It.IsAny<CancellationToken>())).ReturnsAsync("alice");
+        ScrobblingSettingsViewModel sut = CreateSut();
+        bool shownBefore = sut.ShowListenBrainzSignup;
+
+        // Act
+        await sut.ConnectListenBrainzCommand.ExecuteAsync("tok");
+
+        // Assert
+        Assert.True(shownBefore);
+        Assert.False(sut.ShowListenBrainzSignup);
+    }
 }

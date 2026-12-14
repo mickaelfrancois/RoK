@@ -567,21 +567,6 @@ public class LibraryHealthActions(
         return await dialog.ShowAsync() == ContentDialogResult.Primary;
     }
 
-    public async Task EnableTagWritingAsync()
-    {
-        appOptions.WriteTagsEnabled = true;
-        logger.LogInformation("Tag writing turned on from the library health screen");
-
-        try
-        {
-            await settingsFile.SaveAsync(appOptions);
-        }
-        catch (Exception ex)
-        {
-            logger.LogError(ex, "Failed to save the options after turning on tag writing");
-        }
-    }
-
     private async Task<bool> SendRepairAsync(IRequest<Result<int>> request, string repair)
     {
         try

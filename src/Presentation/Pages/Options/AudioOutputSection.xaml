@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Rok.Pages.OptionsSections.AudioOutputSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="using:CommunityToolkit.WinUI.Controls">
+
+    <StackPanel Spacing="4">
+        <TextBlock x:Uid="OptionsPageAudioOutputTitle"
+                   Style="{ThemeResource SubtitleTextBlockStyle}" />
+        <TextBlock x:Uid="OptionsPageAudioOutputIntro"
+                   Style="{ThemeResource CaptionTextBlockStyle}"
+                   Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                   TextWrapping="WrapWholeWords" />
+
+        <StackPanel Margin="0,16,0,0"
+                    Spacing="4">
+            <controls:SettingsCard x:Uid="OptionsPageAudioOutputDevice">
+                <controls:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE767;" />
+                </controls:SettingsCard.HeaderIcon>
+                <ComboBox Width="280"
+                          DisplayMemberPath="Name"
+                          ItemsSource="{x:Bind ViewModel.OutputDevices, Mode=OneWay}"
+                          SelectedItem="{x:Bind ViewModel.SelectedOutputDevice, Mode=TwoWay}" />
+            </controls:SettingsCard>
+
+            <controls:SettingsExpander x:Uid="OptionsPageAudioOutputMode"
+                                       IsExpanded="True">
+                <ComboBox Width="220"
+                          SelectedValuePath="Tag"
+                          SelectedValue="{x:Bind ViewModel.OutputModeString, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}">
+                    <ComboBoxItem x:Uid="OptionsOutputModeSharedItem"
+                                  Tag="Shared" />
+                    <ComboBoxItem x:Uid="OptionsOutputModeExclusiveItem"
+                                  Tag="Exclusive" />
+                </ComboBox>
+                <controls:SettingsExpander.Items>
+                    <controls:SettingsCard x:Uid="OptionsPageAudioOutputModeBitPerfect" />
+                    <controls:SettingsCard x:Uid="OptionsPageAudioOutputModeMuted" />
+                    <controls:SettingsCard x:Uid="OptionsPageAudioOutputModeNoCrossfade" />
+                </controls:SettingsExpander.Items>
+            </controls:SettingsExpander>
+
+            <InfoBar Severity="{x:Bind ToSeverity(ViewModel.OutputStatusSeverity), Mode=OneWay}"
+                     Message="{x:Bind ViewModel.OutputStatusText, Mode=OneWay}"
+                     IsClosable="False"
+                     IsOpen="True" />
+        </StackPanel>
+    </StackPanel>
+</UserControl>

@@ -57,6 +57,9 @@ public partial class StatisticsViewModel(IMediator mediator) : ObservableObject
         }
     }
 
+    /// <summary>Gets a value indicating whether the statistics were loaded at least once.</summary>
+    public bool IsLoaded { get; private set; }
+
     public long TotalSyncLyrics { get; set; }
 
     public long TotalRawLyrics { get; set; }
@@ -69,7 +72,24 @@ public partial class StatisticsViewModel(IMediator mediator) : ObservableObject
 
     public IReadOnlyList<RankedTopItem> TopTracks { get; set; } = [];
 
+    /// <summary>Gets a value indicating whether a load is running, so a reset knows it must load again.</summary>
+    public bool IsLoading { get; private set; }
+
     public async Task LoadAsync()
+    {
+        IsLoading = true;
+
+        try
+        {
+            await LoadCoreAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task LoadCoreAsync()
     {
         Current = await mediator.Send(new GetStatisticsRequest());
 
@@ -102,6 +122,8 @@ public partial class StatisticsViewModel(IMediator mediator) : ObservableObject
         OnPropertyChanged(nameof(TotalSize));
         OnPropertyChanged(nameof(TotalRawLyrics));
         OnPropertyChanged(nameof(TotalSyncLyrics));
+
+        IsLoaded = true;
     }
 
 
@@ -113,7 +135,8 @@ public partial class StatisticsViewModel(IMediator mediator) : ObservableObject
         await mediator.Send(new ResetAlbumListenCountRequest());
         await mediator.Send(new ResetTrackListenCountRequest());
 
-        await LoadAsync();
+        if (IsLoaded || IsLoading)
+            await LoadAsync();
     }
 }
 

@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl x:Class="Rok.Pages.OptionsSections.StatisticsSection"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:statistics="using:Rok.ViewModels.Statistics"
+             xmlns:controls="using:Rok.Commons">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+
+        <StackPanel Spacing="16"
+                    Margin="24,18,24,18">
+
+
+            <ItemsControl>
+                <ItemsControl.Items>
+                    <TextBlock>
+                <Run x:Uid="StatGenres"
+                        FontWeight="Bold" />
+                <Run Text="{x:Bind ViewModel.FormatWithThousands(ViewModel.Current.TotalGenres), Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatArtists"
+                        FontWeight="Bold" />
+                <Run Text="{x:Bind ViewModel.FormatWithThousands(ViewModel.Current.TotalArtists), Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatAlbums"
+                        FontWeight="Bold" />
+                <Run Text="{x:Bind ViewModel.FormatWithThousands(ViewModel.Current.TotalAlbums), Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatSongs"
+                        FontWeight="Bold" />
+                <Run Text="{x:Bind ViewModel.FormatWithThousands(ViewModel.Current.TotalTracks), Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatListened"
+                        FontWeight="Bold" />
+                <Run Text="{x:Bind ViewModel.FormatWithThousands(ViewModel.Current.TracksListenedCount), Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatTotalDurations"
+                        FontWeight="Bold" />
+                <Run Text="{x:Bind ViewModel.TotalDuration, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatTotalSize"
+                        FontWeight="Bold" />
+                <Run Text="{x:Bind ViewModel.TotalSize, Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatTotalRawLyrics"
+                        FontWeight="Bold" />
+                        <Run Text="{x:Bind ViewModel.FormatWithThousands(ViewModel.TotalRawLyrics), Mode=OneWay}" />
+                    </TextBlock>
+
+                    <TextBlock>
+                <Run x:Uid="StatTotalSyncLyrics"
+                        FontWeight="Bold" />
+                    <Run Text="{x:Bind ViewModel.FormatWithThousands(ViewModel.TotalSyncLyrics), Mode=OneWay}" />
+                    </TextBlock>
+
+                </ItemsControl.Items>
+            </ItemsControl>
+
+            <!-- Top lists: three columns side by side -->
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12">
+
+                <!-- Top Genres -->
+                <Border Background="{ThemeResource ContentDialogBackground}"
+                        Padding="8"
+                        CornerRadius="8"
+                        Width="300">
+                    <StackPanel>
+                        <TextBlock x:Uid="StatTopGenres"
+                                   FontWeight="SemiBold"
+                                   FontSize="14" />
+                        <ScrollViewer Height="550"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.TopGenres, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="statistics:RankedTopItem">
+                                        <Grid Margin="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="160" />
+                                                <ColumnDefinition Width="60" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{x:Bind Rank}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind Name}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{x:Bind ListenCount}"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!-- Top Artists -->
+                <Border Background="{ThemeResource ContentDialogBackground}"
+                        Padding="8"
+                        CornerRadius="8"
+                        Width="300">
+                    <StackPanel>
+                        <TextBlock x:Uid="StatTopArtists"
+                                   FontWeight="SemiBold"
+                                   FontSize="14" />
+                        <ScrollViewer Height="550"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.TopArtists, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="statistics:RankedTopItem">
+                                        <Grid Margin="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="160" />
+                                                <ColumnDefinition Width="60" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{x:Bind Rank}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind Name}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{x:Bind ListenCount}"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!-- Top Albums -->
+                <Border Background="{ThemeResource ContentDialogBackground}"
+                        Padding="8"
+                        CornerRadius="8"
+                        Width="300">
+                    <StackPanel>
+                        <TextBlock x:Uid="StatTopAlbums"
+                                   FontWeight="SemiBold"
+                                   FontSize="14" />
+                        <ScrollViewer Height="550"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.TopAlbums, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="statistics:RankedTopItem">
+                                        <Grid Margin="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="160" />
+                                                <ColumnDefinition Width="60" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{x:Bind Rank}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind Name}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2"
+                                                       HorizontalAlignment="Right"
+                                                       Text="{x:Bind ListenCount}"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+
+                <!-- Top Tracks -->
+                <Border Background="{ThemeResource ContentDialogBackground}"
+                        Padding="8"
+                        CornerRadius="8"
+                        Width="300">
+                    <StackPanel>
+                        <TextBlock x:Uid="StatTopSongs"
+                                   FontWeight="SemiBold"
+                                   FontSize="14" />
+                        <ScrollViewer Height="550"
+                                      VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{x:Bind ViewModel.TopTracks, Mode=OneWay}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="statistics:RankedTopItem">
+                                        <Grid Margin="4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="32" />
+                                                <ColumnDefinition Width="160" />
+                                                <ColumnDefinition Width="60" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0"
+                                                       Text="{x:Bind Rank}"
+                                                       HorizontalAlignment="Center"
+                                                       VerticalAlignment="Center"
+                                                       Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                                            <TextBlock Grid.Column="1"
+                                                       Text="{x:Bind Name}"
+                                                       TextTrimming="CharacterEllipsis"
+                                                       VerticalAlignment="Center" />
+                                            <TextBlock Grid.Column="2"
+                                                       Text="{x:Bind ListenCount}"
+                                                       HorizontalAlignment="Right"
+                                                       VerticalAlignment="Center" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+
+            <!-- Charts -->
+            <StackPanel Orientation="Horizontal"
+                        Spacing="12">
+
+                <Border Background="{ThemeResource ContentDialogBackground}"
+                        Padding="8"
+                        CornerRadius="8"
+                        Width="300">
+                    <ScrollViewer Height="500"
+                                  VerticalScrollBarVisibility="Auto">
+                        <controls:PieChart x:Uid="StartTracksByFileType"
+                                           Items="{x:Bind ViewModel.Current.TracksByFileType, Mode=OneWay}" />
+                    </ScrollViewer>
+                </Border>
+
+                <Border Background="{ThemeResource ContentDialogBackground}"
+                        Padding="8"
+                        CornerRadius="8"
+                        Width="300">
+                    <ScrollViewer Height="500"
+                                  VerticalScrollBarVisibility="Auto">
+                        <controls:PieChart x:Uid="StartAlbumsByType"
+                                           Items="{x:Bind ViewModel.Current.AlbumsByType, Mode=OneWay}" />
+                    </ScrollViewer>
+                </Border>
+
+                <Border Background="{ThemeResource ContentDialogBackground}"
+                        Padding="8"
+                        CornerRadius="8"
+                        Width="300">
+                    <ScrollViewer Height="500"
+                                  VerticalScrollBarVisibility="Auto">
+                        <controls:PieChart x:Uid="StartArtistsByGenre"
+                                           Items="{x:Bind ViewModel.Current.ArtistsByGenre, Mode=OneWay}" />
+                    </ScrollViewer>
+                </Border>
+            </StackPanel>
+
+        </StackPanel>
+
+    </ScrollViewer>
+</UserControl>

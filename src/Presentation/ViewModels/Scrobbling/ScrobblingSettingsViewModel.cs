@@ -40,7 +40,7 @@ public partial class ScrobblingSettingsViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsListenBrainzConnected), nameof(IsListenBrainzLinked), nameof(CanConnectListenBrainz), nameof(IsListenBrainzConnecting))]
+    [NotifyPropertyChangedFor(nameof(IsListenBrainzConnected), nameof(IsListenBrainzLinked), nameof(CanConnectListenBrainz), nameof(IsListenBrainzConnecting), nameof(ShowListenBrainzSignup))]
     public partial EScrobbleConnectionState ListenBrainzState { get; private set; }
 
     [ObservableProperty]
@@ -60,6 +60,9 @@ public partial class ScrobblingSettingsViewModel : ObservableObject
     public bool IsListenBrainzLinked => ListenBrainzState is EScrobbleConnectionState.Connected or EScrobbleConnectionState.ReconnectRequired;
 
     public bool CanConnectListenBrainz => ListenBrainzState is EScrobbleConnectionState.Disconnected or EScrobbleConnectionState.ReconnectRequired;
+
+    /// <summary>Gets a value indicating whether the account creation link and presentation are shown (no working account).</summary>
+    public bool ShowListenBrainzSignup => ListenBrainzState != EScrobbleConnectionState.Connected;
 
     public bool IsListenBrainzInvalidToken => ListenBrainzError == EScrobbleConnectionError.InvalidToken;
 

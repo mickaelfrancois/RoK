@@ -627,48 +627,6 @@
   <data name="libraryRefreshButton.ToolTipService.ToolTip" xml:space="preserve">
     <value>Refresh library</value>
   </data>
-  <data name="optionsAppearanceTitle.Text" xml:space="preserve">
-    <value>Appearance</value>
-  </data>
-  <data name="optionsThemeLabel.Text" xml:space="preserve">
-    <value>Theme</value>
-  </data>
-  <data name="optionsThemeDarkItem.Content" xml:space="preserve">
-    <value>Dark</value>
-  </data>
-  <data name="optionsThemeLightItem.Content" xml:space="preserve">
-    <value>Light</value>
-  </data>
-  <data name="optionsThemeSystemItem.Content" xml:space="preserve">
-    <value>System</value>
-  </data>
-  <data name="optionsLibraryTitle.Text" xml:space="preserve">
-    <value>Library</value>
-  </data>
-  <data name="optionsRefreshAtStartupSwitch.Header" xml:space="preserve">
-    <value>Automatically update the library when the application starts</value>
-  </data>
-  <data name="LibraryFoldersLabel.Text" xml:space="preserve">
-    <value>Library folders</value>
-  </data>
-  <data name="AddLibraryFolderButton.Content" xml:space="preserve">
-    <value>Add folder</value>
-  </data>
-  <data name="RemoveLibraryFolderButton.Content" xml:space="preserve">
-    <value>Remove selected folder</value>
-  </data>
-  <data name="CachePathLabel.Text" xml:space="preserve">
-    <value>Cache path for storing artists pictures</value>
-  </data>
-  <data name="BrowseCachePathButton.Content" xml:space="preserve">
-    <value>Browse</value>
-  </data>
-  <data name="OptionsHideArtistsSwitch.Header" xml:space="preserve">
-    <value>Hide artists without albums from the artist list</value>
-  </data>
-  <data name="OptionsImportWithArtistGenreSwitch.Header" xml:space="preserve">
-    <value>When importing songs, use the genre defined for the artist</value>
-  </data>
   <data name="trackFlyoutAddMoreFromArtist.Text" xml:space="preserve">
     <value>Add more songs from this artist</value>
   </data>
@@ -835,30 +793,6 @@
   <data name="tracksViewFilterByNeverListened" xml:space="preserve">
     <value>Never listened</value>
   </data>
-  <data name="OptionsNovaApiTitle.Text" xml:space="preserve">
-    <value>Services</value>
-  </data>
-  <data name="OptionsNovaApiEnabledSwitch.Header" xml:space="preserve">
-    <value>Allow retrieval of data on artists and albums (cover art, images, biography, lyrics)</value>
-  </data>
-  <data name="OptionsTelemetryEnabledSwitch.Header" xml:space="preserve">
-    <value>Allow telemetry information about the use of the application to be sent in order to enable its improvement</value>
-  </data>
-  <data name="OptionsCrossFadeSwitch.Header" xml:space="preserve">
-    <value>Enable crossfade between two songs</value>
-  </data>
-  <data name="OptionsCrossFadeDescription.Text" xml:space="preserve">
-    <value>Albums played in order always flow without gaps.</value>
-  </data>
-  <data name="OptionsMixModeSwitch.Header" xml:space="preserve">
-    <value>Mix mode</value>
-  </data>
-  <data name="OptionsMixModeDescription.Text" xml:space="preserve">
-    <value>Fits the fade to the real end of the track and the start of the next one. The chosen duration becomes a maximum.</value>
-  </data>
-  <data name="OptionsReplayGainModeLabel.Text" xml:space="preserve">
-    <value>Volume normalization (ReplayGain)</value>
-  </data>
   <data name="OptionsReplayGainModeOffItem.Content" xml:space="preserve">
     <value>Off</value>
   </data>
@@ -870,12 +804,6 @@
   </data>
   <data name="OptionsReplayGainModeAutoItem.Content" xml:space="preserve">
     <value>Auto (album when played in order)</value>
-  </data>
-  <data name="OptionsReplayGainPreampSlider.Header" xml:space="preserve">
-    <value>Preamp (dB)</value>
-  </data>
-  <data name="OptionsReplayGainDescription.Text" xml:space="preserve">
-    <value>Uses the ReplayGain tags of your files to play every track at a similar loudness. Tracks without tags play unchanged.</value>
   </data>
   <data name="shuffleButton.Label" xml:space="preserve">
     <value>Shuffle</value>
@@ -970,15 +898,6 @@
   <data name="trackLastSkipLabel.Text" xml:space="preserve">
     <value>Last skip:</value>
   </data>
-  <data name="OptionTabLibrary.Header" xml:space="preserve">
-    <value>Library</value>
-  </data>
-  <data name="OptionTabAbout.Header" xml:space="preserve">
-    <value>About</value>
-  </data>
-  <data name="OptionTabOptions.Header" xml:space="preserve">
-    <value>Options</value>
-  </data>
   <data name="albumViewBiography.Label" xml:space="preserve">
     <value>Biography</value>
   </data>
@@ -990,9 +909,6 @@
   </data>
   <data name="tracksViewGroupByScore" xml:space="preserve">
     <value>score</value>
-  </data>
-  <data name="OptionTabStatistics.Header" xml:space="preserve">
-    <value>Statistics</value>
   </data>
   <data name="StatGenres.Text" xml:space="preserve">
     <value>🔹Genres: </value>
@@ -1036,18 +952,6 @@
   <data name="StatListened.Text" xml:space="preserve">
     <value>🔹Listened:</value>
   </data>
-  <data name="ResetListenCountTitleConfirmation" xml:space="preserve">
-    <value>Do you want to reset listen count?</value>
-  </data>
-  <data name="ResetListenCountConfirmationTitle" xml:space="preserve">
-    <value>Confirmation</value>
-  </data>
-  <data name="resetListenCountToolTip.Text" xml:space="preserve">
-    <value>Reset listen count</value>
-  </data>
-  <data name="resetListenCount.Label" xml:space="preserve">
-    <value>Reset listen count</value>
-  </data>
   <data name="playlistHeader.Text" xml:space="preserve">
     <value>Playlists</value>
   </data>
@@ -1089,9 +993,6 @@
   </data>
   <data name="notification_queue_added" xml:space="preserve">
     <value>Added to queue</value>
-  </data>
-  <data name="SupportProjectButtonText.Text" xml:space="preserve">
-    <value>Support the project, buy me a coffee</value>
   </data>
   <data name="hours.Text" xml:space="preserve">
     <value>hours</value>
@@ -1153,131 +1054,8 @@
   <data name="badgeLive.Text" xml:space="preserve">
     <value>live</value>
   </data>
-  <data name="OptionsPauseOnCall.Header" xml:space="preserve">
-    <value>Pause when receiving a call</value>
-  </data>
   <data name="inlineListSearch.PlaceholderText" xml:space="preserve">
     <value>Search</value>
-  </data>
-  <data name="OptionTabCommand.Header" xml:space="preserve">
-    <value>API</value>
-  </data>
-  <data name="CommandTabApiConfigTitle.Text" xml:space="preserve">
-    <value>API Configuration</value>
-  </data>
-  <data name="OptionsHideEnableWebApi.Header" xml:space="preserve">
-    <value>Enable Web API</value>
-  </data>
-  <data name="OptionsWebApiPort.Header" xml:space="preserve">
-    <value>Web API Port</value>
-  </data>
-  <data name="CommandTabApiDocTitle.Text" xml:space="preserve">
-    <value>Web API</value>
-  </data>
-  <data name="CommandTabHeaderTest.Text" xml:space="preserve">
-    <value>Test</value>
-  </data>
-  <data name="CommandTabHeaderDescription.Text" xml:space="preserve">
-    <value>Description</value>
-  </data>
-  <data name="CommandTabHeaderMethod.Text" xml:space="preserve">
-    <value>Method</value>
-  </data>
-  <data name="CommandTabHeaderEndpoint.Text" xml:space="preserve">
-    <value>Endpoint</value>
-  </data>
-  <data name="CommandTabCliTitle.Text" xml:space="preserve">
-    <value>Command Line</value>
-  </data>
-  <data name="CommandTabCliUsage.Text" xml:space="preserve">
-    <value>Usage: rok.exe [command] [argument]</value>
-  </data>
-  <data name="CommandTabHeaderCommand.Text" xml:space="preserve">
-    <value>Command</value>
-  </data>
-  <data name="CommandTabHeaderCommandDescription.Text" xml:space="preserve">
-    <value>Description</value>
-  </data>
-  <data name="ApiEndpointStatusDesc.Text" xml:space="preserve">
-    <value>Returns the current playback status (state, volume, position)</value>
-  </data>
-  <data name="ApiEndpointCurrentDesc.Text" xml:space="preserve">
-    <value>Returns information about the current track (title, artist, album, duration)</value>
-  </data>
-  <data name="ApiEndpointAlbumCoverDesc.Text" xml:space="preserve">
-    <value>Returns the album cover image of the current track</value>
-  </data>
-  <data name="ApiEndpointArtistImageDesc.Text" xml:space="preserve">
-    <value>Returns the artist image of the current track</value>
-  </data>
-  <data name="ApiEndpointQueueDesc.Text" xml:space="preserve">
-    <value>Returns the current playback queue</value>
-  </data>
-  <data name="ApiEndpointPlayDesc.Text" xml:space="preserve">
-    <value>Start or resume playback</value>
-  </data>
-  <data name="ApiEndpointPauseDesc.Text" xml:space="preserve">
-    <value>Pause playback</value>
-  </data>
-  <data name="ApiEndpointStopDesc.Text" xml:space="preserve">
-    <value>Stop playback</value>
-  </data>
-  <data name="ApiEndpointNextDesc.Text" xml:space="preserve">
-    <value>Skip to the next track</value>
-  </data>
-  <data name="ApiEndpointPreviousDesc.Text" xml:space="preserve">
-    <value>Go to the previous track</value>
-  </data>
-  <data name="ApiEndpointVolumeDesc.Text" xml:space="preserve">
-    <value>Set the volume. Value must be between 0 and 100</value>
-  </data>
-  <data name="ApiEndpointMuteDesc.Text" xml:space="preserve">
-    <value>Mute the volume</value>
-  </data>
-  <data name="CliPlayDesc.Text" xml:space="preserve">
-    <value>Start or resume playback</value>
-  </data>
-  <data name="CliPauseDesc.Text" xml:space="preserve">
-    <value>Pause playback</value>
-  </data>
-  <data name="CliStopDesc.Text" xml:space="preserve">
-    <value>Stop playback</value>
-  </data>
-  <data name="CliNextDesc.Text" xml:space="preserve">
-    <value>Skip to the next track</value>
-  </data>
-  <data name="CliPrevDesc.Text" xml:space="preserve">
-    <value>Go to the previous track</value>
-  </data>
-  <data name="ApiEndpointPlayPlaylistDesc.Text" xml:space="preserve">
-    <value>Start listen a playlist</value>
-  </data>
-  <data name="ApiEndpointPlayGenreDesc.Text" xml:space="preserve">
-    <value>Start listen a genre</value>
-  </data>
-  <data name="ApiEndpointPlayArtistDesc.Text" xml:space="preserve">
-    <value>Start listen an artist</value>
-  </data>
-  <data name="ApiEndpointPlayAlbumDesc.Text" xml:space="preserve">
-    <value>Start listen an album</value>
-  </data>
-  <data name="CliListenGenreDesc.Text" xml:space="preserve">
-    <value>Start listen a genre</value>
-  </data>
-  <data name="CliListenArtistDesc.Text" xml:space="preserve">
-    <value>Start listen an artist</value>
-  </data>
-  <data name="CliListenAlbumDesc.Text" xml:space="preserve">
-    <value>Start listen an album</value>
-  </data>
-  <data name="CliListenPlaylistDesc.Text" xml:space="preserve">
-    <value>Start listen a playlist</value>
-  </data>
-  <data name="CliMuteDesc.Text" xml:space="preserve">
-    <value>Mute the volume</value>
-  </data>
-  <data name="CliVolumeDesc.Text" xml:space="preserve">
-    <value>Set the volume. Value must be between 0 and 100</value>
   </data>
   <data name="Insights_ProfileCuriousExplorer" xml:space="preserve">
     <value>Curious Explorer</value>
@@ -1570,9 +1348,6 @@
   <data name="reviewNegativeClose" xml:space="preserve">
     <value>Close</value>
   </data>
-  <data name="StoreReviewButton.Text" xml:space="preserve">
-    <value>Leave a review</value>
-  </data>
   <data name="EqualizeWindowsTitle" xml:space="preserve">
     <value>RoK - Equalizer</value>
   </data>
@@ -1801,9 +1576,6 @@
   <data name="KeyboardShortcut_Dialog_Group_Help" xml:space="preserve">
     <value>Help</value>
   </data>
-  <data name="OptionTabShortcuts.Header" xml:space="preserve">
-    <value>Keyboard shortcuts</value>
-  </data>
   <data name="KeyboardShortcutsDialog.Title" xml:space="preserve">
     <value>Keyboard shortcuts</value>
   </data>
@@ -2011,12 +1783,6 @@
   <data name="artistFavoriteButton.AutomationProperties.Name" xml:space="preserve">
     <value>Add or remove from favorites</value>
   </data>
-  <data name="optionsLanguageLabel.Text" xml:space="preserve">
-    <value>Language</value>
-  </data>
-  <data name="optionsLanguageAutoTranslation.Text" xml:space="preserve">
-    <value> (Automatic Translation)</value>
-  </data>
   <data name="playerVolumeButton.AutomationProperties.Name" xml:space="preserve">
     <value>Volume</value>
   </data>
@@ -2083,26 +1849,17 @@
   <data name="radiosSuggestionAdd.Text" xml:space="preserve">
     <value>Add</value>
   </data>
-  <data name="OptionsOutputDeviceLabel.Text" xml:space="preserve">
-    <value>Device</value>
-  </data>
   <data name="OptionsOutputDeviceDefault" xml:space="preserve">
     <value>Windows default device</value>
   </data>
   <data name="OptionsOutputDeviceDisconnected" xml:space="preserve">
     <value>Disconnected device</value>
   </data>
-  <data name="OptionsOutputModeLabel.Text" xml:space="preserve">
-    <value>Output mode</value>
-  </data>
   <data name="OptionsOutputModeSharedItem.Content" xml:space="preserve">
     <value>Shared (Windows mixer)</value>
   </data>
   <data name="OptionsOutputModeExclusiveItem.Content" xml:space="preserve">
     <value>Exclusive (WASAPI)</value>
-  </data>
-  <data name="OptionsOutputModeDescription.Text" xml:space="preserve">
-    <value>In exclusive mode, Rok takes the device alone and sends each file at its original sample rate, without resampling. Playback is bit-perfect when the equalizer is flat, ReplayGain is neutral and the volume is at 100%. Other applications have no sound while Rok holds the device, even when paused, and crossfade is replaced by gapless transitions.</value>
   </data>
   <data name="OutputStatusIdle" xml:space="preserve">
     <value>Status: nothing is playing</value>
@@ -2130,24 +1887,6 @@
   </data>
   <data name="PlayerOutputFallbackOther" xml:space="preserve">
     <value>Playing in shared mode instead of exclusive: the sound goes through the Windows mixer, which may resample it. Cause: the exclusive output could not be opened. Rok will try exclusive mode again on the next track.</value>
-  </data>
-  <data name="OptionsSectionAppearance.Text" xml:space="preserve">
-    <value>Appearance</value>
-  </data>
-  <data name="OptionsSectionPlayback.Text" xml:space="preserve">
-    <value>Playback</value>
-  </data>
-  <data name="OptionsSectionAudioOutput.Text" xml:space="preserve">
-    <value>Audio output</value>
-  </data>
-  <data name="OptionsSectionLibrary.Text" xml:space="preserve">
-    <value>Library</value>
-  </data>
-  <data name="OptionsSectionOnline.Text" xml:space="preserve">
-    <value>Online services and privacy</value>
-  </data>
-  <data name="OptionsCrossfadeDurationSlider.Header" xml:space="preserve">
-    <value>Crossfade duration (s)</value>
   </data>
   <data name="listeningSummaryTrack" xml:space="preserve">
     <value>{0} track</value>
@@ -3373,12 +3112,6 @@
   <data name="InsightsPage_ListeningProfileHeader.Text" xml:space="preserve">
     <value>Listening profile</value>
   </data>
-  <data name="CommandTabApiDocBaseUrl.Text" xml:space="preserve">
-    <value>Base URL: http://localhost:{port}/api</value>
-  </data>
-  <data name="ApiEndpointToggleDesc.Text" xml:space="preserve">
-    <value>Toggle between play and pause</value>
-  </data>
   <data name="musicBrainzId.Text" xml:space="preserve">
     <value>MusicBrainz ID</value>
   </data>
@@ -3571,9 +3304,6 @@
   <data name="libraryHealthError" xml:space="preserve">
     <value>The analysis failed. Try again.</value>
   </data>
-  <data name="OptionTabHealth.Header" xml:space="preserve">
-    <value>Health</value>
-  </data>
   <data name="LibraryHealthTitle.Text" xml:space="preserve">
     <value>Library health</value>
   </data>
@@ -3715,17 +3445,8 @@
   <data name="libraryHealthConfirmRemoveButton" xml:space="preserve">
     <value>Remove</value>
   </data>
-  <data name="libraryHealthEnableTagWritingTitle" xml:space="preserve">
-    <value>Turn on tag writing?</value>
-  </data>
-  <data name="libraryHealthEnableTagWritingText" xml:space="preserve">
-    <value>Rok will be able to change the tags of your MP3, FLAC and M4A files: merging and renaming artists, editing albums and tracks. Try it on a copy first. You can turn it off in the options.</value>
-  </data>
-  <data name="libraryHealthEnableTagWritingConfirm" xml:space="preserve">
-    <value>Turn on</value>
-  </data>
-  <data name="LibraryHealthEnableTagWritingButton.Content" xml:space="preserve">
-    <value>Turn on tag writing</value>
+  <data name="LibraryHealthOpenTagWritingButton.Content" xml:space="preserve">
+    <value>Open the setting</value>
   </data>
   <data name="libraryHealthAddPictureTip" xml:space="preserve">
     <value>Choose an image on this computer</value>
@@ -4405,38 +4126,8 @@
   <data name="albumReleaseFormatInput.Header" xml:space="preserve">
     <value>Release format</value>
   </data>
-  <data name="OptionsTitleCasingLabel.Text" xml:space="preserve">
-    <value>Track and album capitalization</value>
-  </data>
-  <data name="OptionsTitleCasingDescription.Text" xml:space="preserve">
-    <value>Harmonizes how track and album titles are displayed. Your files are not changed.</value>
-  </data>
-  <data name="OptionsTitleCasingAsTaggedItem.Text" xml:space="preserve">
-    <value>As tagged</value>
-  </data>
-  <data name="OptionsTitleCasingSentenceItem.Text" xml:space="preserve">
-    <value>Sentence case</value>
-  </data>
-  <data name="OptionsTitleCasingTitleItem.Text" xml:space="preserve">
-    <value>Title Case (English style)</value>
-  </data>
-  <data name="OptionsSectionScrobbling.Text" xml:space="preserve">
-    <value>Scrobbling</value>
-  </data>
-  <data name="ScrobblingDescription.Text" xml:space="preserve">
-    <value>Send what you listen to ListenBrainz. Listens made offline are kept and sent later. Radios are never sent.</value>
-  </data>
-  <data name="ScrobblingListenBrainzTitle.Text" xml:space="preserve">
-    <value>ListenBrainz</value>
-  </data>
-  <data name="ScrobblingConnectedAs.Text" xml:space="preserve">
-    <value>Connected as</value>
-  </data>
   <data name="ScrobblingReconnectRequired.Text" xml:space="preserve">
     <value>The service rejected the saved credentials. Connect again; queued listens are kept.</value>
-  </data>
-  <data name="ScrobblingListenBrainzEnabledSwitch.Header" xml:space="preserve">
-    <value>Send listens to ListenBrainz</value>
   </data>
   <data name="ScrobblingConnectButton.Content" xml:space="preserve">
     <value>Connect</value>
@@ -4447,19 +4138,550 @@
   <data name="ScrobblingFailed.Text" xml:space="preserve">
     <value>The connection failed. Check your network and try again.</value>
   </data>
-  <data name="ScrobblingListenBrainzTokenBox.Header" xml:space="preserve">
-    <value>ListenBrainz user token</value>
-  </data>
-  <data name="ScrobblingListenBrainzTokenBox.PlaceholderText" xml:space="preserve">
-    <value>Paste the token from your ListenBrainz profile</value>
-  </data>
   <data name="ScrobblingListenBrainzInvalidToken.Text" xml:space="preserve">
     <value>This token was not accepted by ListenBrainz.</value>
   </data>
   <data name="ScrobblingListenBrainzAbout.Text" xml:space="preserve">
     <value>ListenBrainz is a free and open-source alternative to Last.fm, run by the non-profit MetaBrainz Foundation.</value>
   </data>
-  <data name="ScrobblingListenBrainzLink.Content" xml:space="preserve">
-    <value>Create a free account on listenbrainz.org</value>
+  <data name="OptionsPageTitle.Text" xml:space="preserve">
+    <value>Options</value>
+  </data>
+  <data name="OptionsPageToolsHeader.Content" xml:space="preserve">
+    <value>Tools</value>
+  </data>
+  <data name="OptionsPageNavLibrary.Content" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="OptionsPageLibraryTitle.Text" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="OptionsPageLibraryIntro.Text" xml:space="preserve">
+    <value>What Rok imports and how it reads your files.</value>
+  </data>
+  <data name="OptionsPageNavPlayback.Content" xml:space="preserve">
+    <value>Playback</value>
+  </data>
+  <data name="OptionsPagePlaybackTitle.Text" xml:space="preserve">
+    <value>Playback</value>
+  </data>
+  <data name="OptionsPagePlaybackIntro.Text" xml:space="preserve">
+    <value>Crossfade, volume normalization and calls.</value>
+  </data>
+  <data name="OptionsPageNavAudioOutput.Content" xml:space="preserve">
+    <value>Audio output</value>
+  </data>
+  <data name="OptionsPageAudioOutputTitle.Text" xml:space="preserve">
+    <value>Audio output</value>
+  </data>
+  <data name="OptionsPageAudioOutputIntro.Text" xml:space="preserve">
+    <value>The device and the mode Rok plays through.</value>
+  </data>
+  <data name="OptionsPageNavAppearance.Content" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="OptionsPageAppearanceTitle.Text" xml:space="preserve">
+    <value>Appearance</value>
+  </data>
+  <data name="OptionsPageAppearanceIntro.Text" xml:space="preserve">
+    <value>Theme, language and the way titles are written.</value>
+  </data>
+  <data name="OptionsPageNavAccounts.Content" xml:space="preserve">
+    <value>Accounts and services</value>
+  </data>
+  <data name="OptionsPageAccountsTitle.Text" xml:space="preserve">
+    <value>Accounts and services</value>
+  </data>
+  <data name="OptionsPageAccountsIntro.Text" xml:space="preserve">
+    <value>Online information, ListenBrainz and Discord.</value>
+  </data>
+  <data name="OptionsPageNavRemote.Content" xml:space="preserve">
+    <value>Remote control and integrations</value>
+  </data>
+  <data name="OptionsPageNavShortcuts.Content" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="OptionsPageRemoteTitle.Text" xml:space="preserve">
+    <value>Remote control and integrations</value>
+  </data>
+  <data name="OptionsPageRemoteIntro.Text" xml:space="preserve">
+    <value>Control Rok from another device or from the command line.</value>
+  </data>
+  <data name="OptionsPageNavPrivacy.Content" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="OptionsPagePrivacyTitle.Text" xml:space="preserve">
+    <value>Privacy</value>
+  </data>
+  <data name="OptionsPagePrivacyIntro.Text" xml:space="preserve">
+    <value>Telemetry, logs and personal data.</value>
+  </data>
+  <data name="OptionsPageNavAbout.Content" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="OptionsPageAboutTitle.Text" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="OptionsPageAboutIntro.Text" xml:space="preserve">
+    <value>Version, links and credits.</value>
+  </data>
+  <data name="OptionsPageNavHealth.Content" xml:space="preserve">
+    <value>Library health</value>
+  </data>
+  <data name="OptionsPageNavStatistics.Content" xml:space="preserve">
+    <value>Statistics</value>
+  </data>
+  <data name="OptionsPageLibraryGroupFolders.Text" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="OptionsPageLibraryFolders.Header" xml:space="preserve">
+    <value>Library folders</value>
+  </data>
+  <data name="OptionsPageLibraryFoldersCountOne" xml:space="preserve">
+    <value>{0} folder scanned</value>
+  </data>
+  <data name="OptionsPageLibraryFoldersCountOther" xml:space="preserve">
+    <value>{0} folders scanned</value>
+  </data>
+  <data name="OptionsPageLibraryAddFolder.Content" xml:space="preserve">
+    <value>Add a folder</value>
+  </data>
+  <data name="OptionsPageLibraryRemoveFolder" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="OptionsPageLibraryRemoveFolderTip" xml:space="preserve">
+    <value>Remove this folder from the library</value>
+  </data>
+  <data name="OptionsPageLibraryRemoveLastFolderTip" xml:space="preserve">
+    <value>The library must keep at least one folder</value>
+  </data>
+  <data name="OptionsPageLibraryDuplicateFolder.Message" xml:space="preserve">
+    <value>This folder is already in the library.</value>
+  </data>
+  <data name="OptionsPageLibraryGroupImport.Text" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="OptionsPageLibraryRefreshAtStartup.Header" xml:space="preserve">
+    <value>Look for new music at startup</value>
+  </data>
+  <data name="OptionsPageLibraryRefreshAtStartup.Description" xml:space="preserve">
+    <value>Scans your folders every time Rok starts</value>
+  </data>
+  <data name="OptionsPageLibraryArtistGenre.Header" xml:space="preserve">
+    <value>Use the artist's genre</value>
+  </data>
+  <data name="OptionsPageLibraryArtistGenre.Description" xml:space="preserve">
+    <value>On import, tracks get the genre set on their artist</value>
+  </data>
+  <data name="OptionsPageAppearanceHideArtists.Header" xml:space="preserve">
+    <value>Hide artists without an album</value>
+  </data>
+  <data name="OptionsPageAppearanceHideArtists.Description" xml:space="preserve">
+    <value>Artists found only on compilations or single tracks no longer appear in the list</value>
+  </data>
+  <data name="OptionsPageAppearanceNewBadge.Header" xml:space="preserve">
+    <value>“New” badge</value>
+  </data>
+  <data name="OptionsPageAppearanceNewBadge.Description" xml:space="preserve">
+    <value>Marks what has just arrived in your library</value>
+  </data>
+  <data name="OptionsPageAppearanceNewBadgeAlbums.Header" xml:space="preserve">
+    <value>Albums added in the last</value>
+  </data>
+  <data name="OptionsPageAppearanceNewBadgeArtists.Header" xml:space="preserve">
+    <value>Artists added in the last</value>
+  </data>
+  <data name="OptionsPageAppearanceNewBadgeDays.Text" xml:space="preserve">
+    <value>days</value>
+  </data>
+  <data name="OptionsPageLibraryGroupFiles.Text" xml:space="preserve">
+    <value>Files</value>
+  </data>
+  <data name="OptionsPageLibraryWriteTags.Header" xml:space="preserve">
+    <value>Write changes into the files</value>
+  </data>
+  <data name="OptionsPageLibraryWriteTags.Description" xml:space="preserve">
+    <value>Titles, genres and merges are saved in your MP3, FLAC and M4A files</value>
+  </data>
+  <data name="OptionsPageLibraryWriteTagsWarning.Title" xml:space="preserve">
+    <value>Rok modifies your files.</value>
+  </data>
+  <data name="OptionsPageLibraryWriteTagsWarning.Message" xml:space="preserve">
+    <value>Back up your music before editing or merging many albums.</value>
+  </data>
+  <data name="OptionsPageSwitch.OnContent" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="OptionsPageSwitch.OffContent" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="OptionsPageRemoveFolderTitle" xml:space="preserve">
+    <value>Remove folder</value>
+  </data>
+  <data name="OptionsPageRemoveFolderMessage" xml:space="preserve">
+    <value>Remove “{0}” from the library? Your files are not deleted.</value>
+  </data>
+  <data name="OptionsPagePlaybackGroupSequencing.Text" xml:space="preserve">
+    <value>Sequencing</value>
+  </data>
+  <data name="OptionsPagePlaybackCrossfade.Header" xml:space="preserve">
+    <value>Crossfade</value>
+  </data>
+  <data name="OptionsPagePlaybackCrossfade.Description" xml:space="preserve">
+    <value>Albums played in order always flow without gaps</value>
+  </data>
+  <data name="OptionsPagePlaybackCrossfadeDuration.Header" xml:space="preserve">
+    <value>Crossfade duration</value>
+  </data>
+  <data name="OptionsPagePlaybackMix.Header" xml:space="preserve">
+    <value>Mix mode (DJ-style transitions)</value>
+  </data>
+  <data name="OptionsPagePlaybackMix.Description" xml:space="preserve">
+    <value>Fits the fade to the real end of the track and the start of the next one. The duration becomes a maximum.</value>
+  </data>
+  <data name="OptionsPagePlaybackCrossfadeNotice.Message" xml:space="preserve">
+    <value>Crossfade is unavailable in exclusive output mode. Change the output mode in Audio output.</value>
+  </data>
+  <data name="OptionsPagePlaybackSecondsFormat" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="OptionsPagePlaybackGroupVolume.Text" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="OptionsPagePlaybackNormalization.Header" xml:space="preserve">
+    <value>Volume normalization</value>
+  </data>
+  <data name="OptionsPagePlaybackNormalization.Description" xml:space="preserve">
+    <value>Plays every track at a similar perceived loudness, thanks to the ReplayGain tags</value>
+  </data>
+  <data name="OptionsPagePlaybackGain.Header" xml:space="preserve">
+    <value>Extra gain</value>
+  </data>
+  <data name="OptionsPagePlaybackGain.Description" xml:space="preserve">
+    <value>Tracks without a ReplayGain tag play unchanged</value>
+  </data>
+  <data name="OptionsPagePlaybackGroupCalls.Text" xml:space="preserve">
+    <value>Calls</value>
+  </data>
+  <data name="OptionsPagePlaybackPauseOnCall.Header" xml:space="preserve">
+    <value>Pause during a call</value>
+  </data>
+  <data name="OptionsPagePlaybackPauseOnCall.Description" xml:space="preserve">
+    <value>The music stops when a call starts</value>
+  </data>
+  <data name="OptionsPageAudioOutputDevice.Header" xml:space="preserve">
+    <value>Output device</value>
+  </data>
+  <data name="OptionsPageAudioOutputMode.Header" xml:space="preserve">
+    <value>Output mode</value>
+  </data>
+  <data name="OptionsPageAudioOutputMode.Description" xml:space="preserve">
+    <value>Shared suits every use. Exclusive aims for the best quality.</value>
+  </data>
+  <data name="OptionsPageAudioOutputModeBitPerfect.Header" xml:space="preserve">
+    <value>Bit-perfect sound, without going through the Windows mixer</value>
+  </data>
+  <data name="OptionsPageAudioOutputModeMuted.Header" xml:space="preserve">
+    <value>Other applications are silent during playback</value>
+  </data>
+  <data name="OptionsPageAudioOutputModeNoCrossfade.Header" xml:space="preserve">
+    <value>Crossfade is replaced by gapless transitions</value>
+  </data>
+  <data name="OptionsPageAppearanceTheme.Header" xml:space="preserve">
+    <value>Theme</value>
+  </data>
+  <data name="OptionsPageAppearanceTheme.Description" xml:space="preserve">
+    <value>Light, dark or same as Windows</value>
+  </data>
+  <data name="OptionsPageAppearanceThemeSystem.Content" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="OptionsPageAppearanceThemeLight.Content" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="OptionsPageAppearanceThemeDark.Content" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="OptionsPageAppearanceLanguage.Header" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="OptionsPageAppearanceLanguage.Description" xml:space="preserve">
+    <value>Spanish and Ukrainian: automatic translation</value>
+  </data>
+  <data name="OptionsPageAppearanceLanguageSystem" xml:space="preserve">
+    <value>Automatic ({0})</value>
+  </data>
+  <data name="OptionsPageAppearanceCasing.Header" xml:space="preserve">
+    <value>Capitalization of titles and albums</value>
+  </data>
+  <data name="OptionsPageAppearanceCasing.Description" xml:space="preserve">
+    <value>Harmonizes the display. Your files are not modified.</value>
+  </data>
+  <data name="OptionsPageAppearanceCasingAsTagged.Text" xml:space="preserve">
+    <value>As in the files</value>
+  </data>
+  <data name="OptionsPageAppearanceCasingSentence.Text" xml:space="preserve">
+    <value>Capital at the start only</value>
+  </data>
+  <data name="OptionsPageAppearanceCasingTitle.Text" xml:space="preserve">
+    <value>Capital on every word (English style)</value>
+  </data>
+  <data name="OptionsPageAppearanceCasingSummaryAsTagged" xml:space="preserve">
+    <value>As in the files</value>
+  </data>
+  <data name="OptionsPageAppearanceCasingSummarySentence" xml:space="preserve">
+    <value>Capital at the start only</value>
+  </data>
+  <data name="OptionsPageAppearanceCasingSummaryTitle" xml:space="preserve">
+    <value>Capital on every word (English style)</value>
+  </data>
+  <data name="OptionsPageAccountsGroupOnline.Text" xml:space="preserve">
+    <value>Online information</value>
+  </data>
+  <data name="OptionsPageAccountsOnline.Header" xml:space="preserve">
+    <value>Online information</value>
+  </data>
+  <data name="OptionsPageAccountsOnline.Description" xml:space="preserve">
+    <value>Fetches covers, artist photos, biographies and lyrics</value>
+  </data>
+  <data name="OptionsPageAccountsGroupScrobbling.Text" xml:space="preserve">
+    <value>Scrobbling</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainz.Header" xml:space="preserve">
+    <value>ListenBrainz</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzDisconnected" xml:space="preserve">
+    <value>Not connected · sends your listens, even those made offline. Radios are never sent.</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzConnected" xml:space="preserve">
+    <value>Connected as {0}</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzReconnect" xml:space="preserve">
+    <value>Reconnection needed</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzSignup.Content" xml:space="preserve">
+    <value>Create a free account</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzToken.Header" xml:space="preserve">
+    <value>User token</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzToken.Description" xml:space="preserve">
+    <value>Paste the token shown in your ListenBrainz profile</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzTokenBox.AutomationProperties.Name" xml:space="preserve">
+    <value>User token</value>
+  </data>
+  <data name="OptionsPageAccountsListenBrainzWhere.Content" xml:space="preserve">
+    <value>Where do I find my token?</value>
+  </data>
+  <data name="OptionsPageAccountsGroupSharing.Text" xml:space="preserve">
+    <value>Sharing</value>
+  </data>
+  <data name="OptionsPageAccountsDiscord.Header" xml:space="preserve">
+    <value>Show what I'm listening to on Discord</value>
+  </data>
+  <data name="OptionsPageAccountsDiscord.Description" xml:space="preserve">
+    <value>Your friends see the track you are listening to</value>
+  </data>
+  <data name="OptionsPageApiStatusDesc" xml:space="preserve">
+    <value>Current playback status (state, volume, position)</value>
+  </data>
+  <data name="OptionsPageApiCurrentDesc" xml:space="preserve">
+    <value>Current track (title, artist, album, duration)</value>
+  </data>
+  <data name="OptionsPageApiAlbumCoverDesc" xml:space="preserve">
+    <value>Album cover of the current track</value>
+  </data>
+  <data name="OptionsPageApiArtistImageDesc" xml:space="preserve">
+    <value>Artist image of the current track</value>
+  </data>
+  <data name="OptionsPageApiQueueDesc" xml:space="preserve">
+    <value>Current playback queue</value>
+  </data>
+  <data name="OptionsPageApiPlayDesc" xml:space="preserve">
+    <value>Start or resume playback</value>
+  </data>
+  <data name="OptionsPageApiPauseDesc" xml:space="preserve">
+    <value>Pause playback</value>
+  </data>
+  <data name="OptionsPageApiToggleDesc" xml:space="preserve">
+    <value>Play / pause</value>
+  </data>
+  <data name="OptionsPageApiNextDesc" xml:space="preserve">
+    <value>Skip to the next track</value>
+  </data>
+  <data name="OptionsPageApiPreviousDesc" xml:space="preserve">
+    <value>Go back to the previous track</value>
+  </data>
+  <data name="OptionsPageApiListenPlaylistDesc" xml:space="preserve">
+    <value>Play a playlist</value>
+  </data>
+  <data name="OptionsPageApiListenAlbumDesc" xml:space="preserve">
+    <value>Play an album</value>
+  </data>
+  <data name="OptionsPageApiListenArtistDesc" xml:space="preserve">
+    <value>Play an artist</value>
+  </data>
+  <data name="OptionsPageApiListenGenreDesc" xml:space="preserve">
+    <value>Play a genre</value>
+  </data>
+  <data name="OptionsPageApiVolumeDesc" xml:space="preserve">
+    <value>Set the volume (0 to 100)</value>
+  </data>
+  <data name="OptionsPageApiMuteDesc" xml:space="preserve">
+    <value>Mute the sound</value>
+  </data>
+  <data name="OptionsPageCliPlayDesc" xml:space="preserve">
+    <value>Start or resume playback</value>
+  </data>
+  <data name="OptionsPageCliPauseDesc" xml:space="preserve">
+    <value>Pause playback</value>
+  </data>
+  <data name="OptionsPageCliNextDesc" xml:space="preserve">
+    <value>Skip to the next track</value>
+  </data>
+  <data name="OptionsPageCliPrevDesc" xml:space="preserve">
+    <value>Go back to the previous track</value>
+  </data>
+  <data name="OptionsPageCliVolumeDesc" xml:space="preserve">
+    <value>Set the volume (0 to 100)</value>
+  </data>
+  <data name="OptionsPageCliMuteDesc" xml:space="preserve">
+    <value>Mute the sound</value>
+  </data>
+  <data name="OptionsPageCliListenPlaylistDesc" xml:space="preserve">
+    <value>Play a playlist</value>
+  </data>
+  <data name="OptionsPageCliListenAlbumDesc" xml:space="preserve">
+    <value>Play an album</value>
+  </data>
+  <data name="OptionsPageCliListenArtistDesc" xml:space="preserve">
+    <value>Play an artist</value>
+  </data>
+  <data name="OptionsPageCliListenGenreDesc" xml:space="preserve">
+    <value>Play a genre</value>
+  </data>
+  <data name="OptionsPageRemoteWebApi.Header" xml:space="preserve">
+    <value>Web API</value>
+  </data>
+  <data name="OptionsPageRemoteWebApi.Description" xml:space="preserve">
+    <value>Control Rok from a browser, a script or the web companion</value>
+  </data>
+  <data name="OptionsPageRemotePort.Header" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="OptionsPageRemoteLan.Header" xml:space="preserve">
+    <value>Allow other devices on the local network</value>
+  </data>
+  <data name="OptionsPageRemoteLan.Description" xml:space="preserve">
+    <value>Required to control Rok from a phone</value>
+  </data>
+  <data name="OptionsPageRemoteRestartNotice.Message" xml:space="preserve">
+    <value>Changes to the web API apply the next time Rok starts.</value>
+  </data>
+  <data name="OptionsPageRemoteAddress.Header" xml:space="preserve">
+    <value>Address</value>
+  </data>
+  <data name="OptionsPageRemoteTest.Content" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="OptionsPageRemoteReference.Header" xml:space="preserve">
+    <value>API reference</value>
+  </data>
+  <data name="OptionsPageRemoteReferenceSummary" xml:space="preserve">
+    <value>{0} addresses: playback, queue, volume, play a playlist...</value>
+  </data>
+  <data name="OptionsPageRemoteCommandLine.Header" xml:space="preserve">
+    <value>Command line</value>
+  </data>
+  <data name="OptionsPageRemoteCommandLine.Description" xml:space="preserve">
+    <value>rok.exe play, pause, next, volume, listen album...</value>
+  </data>
+  <data name="OptionsPageRemoteCliUsage.Text" xml:space="preserve">
+    <value>Usage: rok.exe [command] [argument]</value>
+  </data>
+  <data name="OptionsPageShortcutsTitle.Text" xml:space="preserve">
+    <value>Keyboard shortcuts</value>
+  </data>
+  <data name="OptionsPageShortcutsIntro.Text" xml:space="preserve">
+    <value>The keys that work everywhere in Rok.</value>
+  </data>
+  <data name="OptionsPagePrivacyTelemetry.Header" xml:space="preserve">
+    <value>Usage statistics</value>
+  </data>
+  <data name="OptionsPagePrivacyTelemetry.Description" xml:space="preserve">
+    <value>Helps improve Rok</value>
+  </data>
+  <data name="OptionsPagePrivacyLogs.Header" xml:space="preserve">
+    <value>Open the logs folder</value>
+  </data>
+  <data name="OptionsPagePrivacyLogs.Description" xml:space="preserve">
+    <value>Useful to report a problem</value>
+  </data>
+  <data name="OptionsPagePrivacyDangerTitle.Text" xml:space="preserve">
+    <value>Danger zone</value>
+  </data>
+  <data name="OptionsPagePrivacyResetListens.Header" xml:space="preserve">
+    <value>Reset listen counts</value>
+  </data>
+  <data name="OptionsPagePrivacyResetListens.Description" xml:space="preserve">
+    <value>Clears the listen count of every track. The statistics tops start again from zero. This cannot be undone.</value>
+  </data>
+  <data name="OptionsPagePrivacyResetListensButton.Content" xml:space="preserve">
+    <value>Reset…</value>
+  </data>
+  <data name="OptionsPageResetListenCountsTitle" xml:space="preserve">
+    <value>Reset all listen counts?</value>
+  </data>
+  <data name="OptionsPageResetListenCountsMessage" xml:space="preserve">
+    <value>This action cannot be undone.</value>
+  </data>
+  <data name="OptionsPageResetListenCountsConfirm" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="OptionsPageAboutCopyVersion.Content" xml:space="preserve">
+    <value>Copy version</value>
+  </data>
+  <data name="OptionsPageAboutVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="OptionsPageAboutGroupLinks.Text" xml:space="preserve">
+    <value>Links</value>
+  </data>
+  <data name="OptionsPageAboutWebsite.Header" xml:space="preserve">
+    <value>Official website</value>
+  </data>
+  <data name="OptionsPageAboutGitHub.Header" xml:space="preserve">
+    <value>Source code on GitHub</value>
+  </data>
+  <data name="OptionsPageAboutGitHub.Description" xml:space="preserve">
+    <value>Rok is free and open source</value>
+  </data>
+  <data name="OptionsPageAboutReview.Header" xml:space="preserve">
+    <value>Leave a review</value>
+  </data>
+  <data name="OptionsPageAboutReview.Description" xml:space="preserve">
+    <value>On the Microsoft Store</value>
+  </data>
+  <data name="OptionsPageAboutSupport.Header" xml:space="preserve">
+    <value>Support the project</value>
+  </data>
+  <data name="OptionsPageAboutSupport.Description" xml:space="preserve">
+    <value>Buy me a coffee</value>
+  </data>
+  <data name="OptionsPageAboutGroupCredits.Text" xml:space="preserve">
+    <value>Credits</value>
+  </data>
+  <data name="OptionsPageAboutDeveloper.Header" xml:space="preserve">
+    <value>Developed by Mickaël FRANCOIS</value>
+  </data>
+  <data name="OptionsPageAboutIllustrations.Header" xml:space="preserve">
+    <value>Illustrations by Lily</value>
+  </data>
+  <data name="OptionsPageAboutLibraries.Header" xml:space="preserve">
+    <value>Open source libraries</value>
+  </data>
+  <data name="OptionsPageAboutLibrariesCount" xml:space="preserve">
+    <value>{0} libraries</value>
   </data>
 </root>

@@ -92,7 +92,7 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         ];
 
         FixAllCommand = new AsyncRelayCommand(FixAllAsync, () => PendingIssues().Count > 0);
-        EnableTagWritingCommand = new AsyncRelayCommand(EnableTagWritingAsync);
+        OpenTagWritingSettingCommand = new RelayCommand(RequestTagWritingSetting);
 
         RefreshChoices();
         UpdateView();
@@ -104,8 +104,11 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
     /// <summary>Gets the command that fixes every issue of the chosen consistency pill.</summary>
     public IAsyncRelayCommand FixAllCommand { get; }
 
-    /// <summary>Gets the command that turns on tag writing, after a confirmation, so artists can be merged.</summary>
-    public IAsyncRelayCommand EnableTagWritingCommand { get; }
+    /// <summary>Gets the command that asks the page to open the tag writing setting, so artists can be merged.</summary>
+    public IRelayCommand OpenTagWritingSettingCommand { get; }
+
+    /// <summary>Raised when the user asks to open the tag writing setting.</summary>
+    public event EventHandler? TagWritingSettingRequested;
 
     /// <summary>Gets the six summary cards: duplicates, quality, missing covers, incomplete tags, artists, consistency.</summary>
     public IReadOnlyList<HealthChoiceItem> Cards => _cards;
@@ -403,27 +406,16 @@ public sealed partial class LibraryHealthViewModel : ObservableObject
         CurrentIncompleteTags.InitWithAddRange(_incompleteTags.Where(row => row.Kind == TagFilter && (search.Length == 0 || row.Matches(search))));
     }
 
-    /// <summary>
-    /// Asks for a confirmation, turns on tag writing, then runs the analysis again so the merge buttons are enabled.
-    /// </summary>
-    /// <returns>A task that ends once the analysis ran, or at once when the user cancelled.</returns>
-    public async Task EnableTagWritingAsync()
+    /// <summary>Notifies that the availability of the merge may have changed, for example after the tag writing setting was changed.</summary>
+    public void RefreshMergeAvailability()
     {
-        var confirmed = await _actions.ConfirmAsync(
-            _texts.Get(LibraryHealthTextKeys.EnableTagWritingTitle),
-            _texts.Get(LibraryHealthTextKeys.EnableTagWritingText),
-            _texts.Get(LibraryHealthTextKeys.EnableTagWritingConfirm),
-            _texts.Get(LibraryHealthTextKeys.CancelButton));
-
-        if (!confirmed)
-            return;
-
-        await _actions.EnableTagWritingAsync();
-
         OnPropertyChanged(nameof(CanMerge));
         OnPropertyChanged(nameof(ShowMergeDisabled));
+    }
 
-        await AnalyzeAsync();
+    private void RequestTagWritingSetting()
+    {
+        TagWritingSettingRequested?.Invoke(this, EventArgs.Empty);
     }
 
     private void ApplyConsistencyFilter()
