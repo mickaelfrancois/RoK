@@ -1,20 +1,26 @@
 ﻿# ChangeLog
 
-## [Unreleased]
+## [2.3.1] Store – 14 décembre 2026
 
-### Added
+### Ajouté
 
-- add automatic capitalization option for track and album titles (#602)
-- scrobble listens to ListenBrainz (#406)
-- reorganize the options page into sections (#615)
+- Option de casse automatique des titres de pistes et d'albums : tel quel, phrase ou Titre (#603)
+- Scrobbling des écoutes vers ListenBrainz, avec file d'attente hors ligne et lien de création de compte depuis les options (#613, #614)
+- Page d'options réorganisée en sections avec navigation interne, réglages Discord, accès réseau local et badge « Nouveau » exposés (#617)
+- Animation de démarrage tirée au hasard autour de la signature « Beat drop » (#619)
 
-### Fixed
+### Modifié
 
-- block album replacement while the rip is still being captured (#609)
+- Chargement plus rapide de la liste des titres : un seul abonnement aux mises à jour de note (#611)
 
-### Changed
+### Corrigé
 
-- subscribe once to score updates for track rows (#608)
+- Les paramètres sont enregistrés avant la fermeture de l'application, même pendant un import (#618)
+- Les en-têtes artiste et genre affichent aussi les best of, lives et compilations ; une compilation n'est plus comptée deux fois dans les statistiques (#612)
+- Remplacement d'album bloqué tant que le rip est en cours de capture (#610)
+- Récap annuel : tuiles des albums et artistes de hauteur uniforme (#606, #607)
+
+--
 
 ## [2.2.0] Store – 10 décembre 2026
 
