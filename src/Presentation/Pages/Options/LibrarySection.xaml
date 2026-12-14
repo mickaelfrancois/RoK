@@ -44,10 +44,6 @@
                 <ToggleSwitch x:Uid="OptionsPageSwitch"
                               IsOn="{x:Bind ViewModel.ImportTrackWithArtistGenre, Mode=TwoWay}" />
             </controls:SettingsCard>
-            <controls:SettingsCard x:Uid="OptionsPageLibraryHideArtists">
-                <ToggleSwitch x:Uid="OptionsPageSwitch"
-                              IsOn="{x:Bind ViewModel.HideArtistsWithoutAlbum, Mode=TwoWay}" />
-            </controls:SettingsCard>
         </StackPanel>
 
         <TextBlock x:Uid="OptionsPageLibraryGroupFiles"

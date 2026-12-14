@@ -51,19 +51,6 @@ public partial class LibrarySettingsViewModel : ObservableObject
         }
     }
 
-    public bool HideArtistsWithoutAlbum
-    {
-        get => _options.HideArtistsWithoutAlbum;
-        set
-        {
-            if (_options.HideArtistsWithoutAlbum == value)
-                return;
-
-            _options.HideArtistsWithoutAlbum = value;
-            OnPropertyChanged();
-        }
-    }
-
     public bool ImportTrackWithArtistGenre
     {
         get => _options.ImportTrackWithArtistGenre;

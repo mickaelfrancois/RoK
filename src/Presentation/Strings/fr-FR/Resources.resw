@@ -4272,10 +4272,10 @@
   <data name="OptionsPageLibraryArtistGenre.Description" xml:space="preserve">
     <value>À l'import, les morceaux reçoivent le genre défini sur leur artiste</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Header" xml:space="preserve">
     <value>Masquer les artistes sans album</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Description" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Description" xml:space="preserve">
     <value>Les artistes présents seulement sur des compilations ou des titres isolés n'apparaissent plus dans la liste</value>
   </data>
   <data name="OptionsPageAppearanceNewBadge.Header" xml:space="preserve">

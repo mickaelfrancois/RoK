@@ -5,7 +5,7 @@ using Rok.Shared.Enums;
 namespace Rok.ViewModels.Options;
 
 /// <summary>
-/// Drives the appearance section of the options: theme, display language, title casing and the "New" badge thresholds.
+/// Drives the appearance section of the options: theme, display language, title casing, the "New" badge thresholds and the artists without album.
 /// It holds no UI type and reads no resource, so it can be created and tested without a window.
 /// </summary>
 public sealed class AppearanceSettingsViewModel : ObservableObject
@@ -112,6 +112,20 @@ public sealed class AppearanceSettingsViewModel : ObservableObject
             }
 
             _options.ArtistRecentThresholdDays = days;
+            OnPropertyChanged();
+        }
+    }
+
+    /// <summary>Gets or sets a value indicating whether the artist list hides the artists that have no album.</summary>
+    public bool HideArtistsWithoutAlbum
+    {
+        get => _options.HideArtistsWithoutAlbum;
+        set
+        {
+            if (_options.HideArtistsWithoutAlbum == value)
+                return;
+
+            _options.HideArtistsWithoutAlbum = value;
             OnPropertyChanged();
         }
     }

@@ -4273,10 +4273,10 @@
   <data name="OptionsPageLibraryArtistGenre.Description" xml:space="preserve">
     <value>On import, tracks get the genre set on their artist</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Header" xml:space="preserve">
     <value>Hide artists without an album</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Description" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Description" xml:space="preserve">
     <value>Artists found only on compilations or single tracks no longer appear in the list</value>
   </data>
   <data name="OptionsPageAppearanceNewBadge.Header" xml:space="preserve">

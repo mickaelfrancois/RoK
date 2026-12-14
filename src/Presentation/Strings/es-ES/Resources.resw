@@ -4138,10 +4138,10 @@
   <data name="OptionsPageLibraryArtistGenre.Description" xml:space="preserve">
     <value>Al importar, las pistas reciben el género definido en su artista</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Header" xml:space="preserve">
     <value>Ocultar artistas sin álbum</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Description" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Description" xml:space="preserve">
     <value>Los artistas que solo aparecen en recopilatorios o en pistas sueltas dejan de aparecer en la lista</value>
   </data>
   <data name="OptionsPageAppearanceNewBadge.Header" xml:space="preserve">

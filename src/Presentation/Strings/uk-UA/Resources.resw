@@ -4196,10 +4196,10 @@
   <data name="OptionsPageLibraryArtistGenre.Description" xml:space="preserve">
     <value>Під час імпорту доріжки отримують жанр, указаний для їхнього виконавця</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Header" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Header" xml:space="preserve">
     <value>Приховувати виконавців без альбому</value>
   </data>
-  <data name="OptionsPageLibraryHideArtists.Description" xml:space="preserve">
+  <data name="OptionsPageAppearanceHideArtists.Description" xml:space="preserve">
     <value>Виконавці, які є лише у збірках або в окремих композиціях, більше не відображаються в списку</value>
   </data>
   <data name="OptionsPageAppearanceNewBadge.Header" xml:space="preserve">
