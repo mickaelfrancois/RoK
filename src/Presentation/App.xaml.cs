@@ -2,6 +2,7 @@
 using CleanArch.DevKit.Mediator;
 using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Configuration;
+using Microsoft.UI.Windowing;
 using Microsoft.Windows.AppLifecycle;
 using Rok.Application.Features.Recap.Requests;
 using Rok.Application.Features.Scrobbling;
@@ -29,6 +30,8 @@ public partial class App : Microsoft.UI.Xaml.Application
 
     public static Window MainWindow { get; private set; } = null!;
     public static nint MainWindowHandle { get; private set; }
+
+    private bool _closeConfirmed;
 
     private readonly Rok.Services.Diagnostics.FirstChanceRecorder _firstChanceRecorder = new(TimeProvider.System);
 
@@ -107,6 +110,7 @@ public partial class App : Microsoft.UI.Xaml.Application
             ServiceProvider.GetRequiredService<ThumbBarController>().Start();
 
             MainWindow.Activate();
+            MainWindow.AppWindow.Closing += MainAppWindow_Closing;
             MainWindow.Closed += MainWindow_Closed;
 
 #if DEBUG
@@ -280,29 +284,74 @@ public partial class App : Microsoft.UI.Xaml.Application
         return options;
     }
 
+    private async void MainAppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (_closeConfirmed)
+            return;
+
+        args.Cancel = true;
+
+        if (ServiceProvider.GetRequiredService<AppShutdown>().HasStarted)
+            return;
+
+        try
+        {
+            await RunShutdownAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine("[Shutdown] " + ex);
+        }
+        finally
+        {
+            _closeConfirmed = true;
+            CloseMainWindow();
+        }
+    }
+
     private async void MainWindow_Closed(object sender, WindowEventArgs args)
     {
-        ServiceProvider.GetRequiredService<IEqualizerWindowService>().Close();
-        ServiceProvider.GetRequiredService<ThumbBarController>().Dispose();
-        ServiceProvider.GetRequiredService<ScrobbleCoordinator>().Dispose();
-        ServiceProvider.GetRequiredService<ScrobbleQueueFlusher>().Dispose();
+        if (ServiceProvider.GetRequiredService<AppShutdown>().HasStarted)
+            return;
 
-        IAppOptions options = ServiceProvider.GetRequiredService<IAppOptions>();
-        ISettingsFile settingFileService = ServiceProvider.GetRequiredService<ISettingsFile>();
-        ITelemetryClient telemetryClient = ServiceProvider.GetRequiredService<ITelemetryClient>();
-
-        IImport importService = ServiceProvider.GetRequiredService<IImport>();
-        await importService.StopAsync();
-
-        PlayerListenTracker listenTracker = ServiceProvider.GetRequiredService<PlayerListenTracker>();
-        await telemetryClient.CaptureEventAsync("Event", "Stop", new Dictionary<string, object>
+        try
         {
-            ["tracksListened"] = listenTracker.SessionListenedCount
-        });
+            await RunShutdownAsync();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine("[Shutdown] " + ex);
+        }
+    }
 
-        await settingFileService.SaveAsync(options);
+    private static async Task RunShutdownAsync()
+    {
+        AppShutdown shutdown = ServiceProvider.GetRequiredService<AppShutdown>();
+        PlayerListenTracker listenTracker = ServiceProvider.GetRequiredService<PlayerListenTracker>();
 
-        await Log.CloseAndFlushAsync();
+        bool ran = await shutdown.RunAsync(listenTracker.SessionListenedCount,
+        [
+            () => ServiceProvider.GetRequiredService<IEqualizerWindowService>().Close(),
+            () => ServiceProvider.GetRequiredService<ThumbBarController>().Dispose(),
+            () => ServiceProvider.GetRequiredService<ScrobbleCoordinator>().Dispose(),
+            () => ServiceProvider.GetRequiredService<ScrobbleQueueFlusher>().Dispose()
+        ]);
+
+        if (ran)
+            await Log.CloseAndFlushAsync();
+    }
+
+    private static void CloseMainWindow()
+    {
+        try
+        {
+            MainWindow.Close();
+        }
+        catch (Exception ex)
+        {
+            Debug.WriteLine("[Shutdown] Close failed, exiting: " + ex);
+            Microsoft.UI.Xaml.Application.Current.Exit();
+        }
     }
 
     private void Application_UnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
