@@ -65,7 +65,30 @@ public sealed class AppearanceSettingsViewModel : ObservableObject
             _uiLanguage.Apply(stored);
             _titleCasingService.Refresh();
             OnPropertyChanged();
+            OnPropertyChanged(nameof(LanguageIndex));
             OnPropertyChanged(nameof(TitleCasingIndex));
+        }
+    }
+
+    /// <summary>Gets or sets the position of <see cref="Language"/> in <see cref="LanguageCodes"/>; an unknown code reads as the Windows language.</summary>
+    public int LanguageIndex
+    {
+        get
+        {
+            for (int index = 0; index < LanguageCodes.Count; index++)
+            {
+                if (LanguageCodes[index] == Language)
+                    return index;
+            }
+
+            return 0;
+        }
+        set
+        {
+            if (value < 0 || value >= LanguageCodes.Count)
+                return;
+
+            Language = LanguageCodes[value];
         }
     }
 

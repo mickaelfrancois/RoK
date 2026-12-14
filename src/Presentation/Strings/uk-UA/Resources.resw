@@ -4332,7 +4332,7 @@
     <value>Іспанська та українська: автоматичний переклад</value>
   </data>
   <data name="OptionsPageAppearanceLanguageSystem" xml:space="preserve">
-    <value>Мова Windows</value>
+    <value>Автоматично ({0})</value>
   </data>
   <data name="OptionsPageAppearanceCasing.Header" xml:space="preserve">
     <value>Великі літери в назвах треків і альбомів</value>

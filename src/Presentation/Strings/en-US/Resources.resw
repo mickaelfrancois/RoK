@@ -4409,7 +4409,7 @@
     <value>Spanish and Ukrainian: automatic translation</value>
   </data>
   <data name="OptionsPageAppearanceLanguageSystem" xml:space="preserve">
-    <value>Windows language</value>
+    <value>Automatic ({0})</value>
   </data>
   <data name="OptionsPageAppearanceCasing.Header" xml:space="preserve">
     <value>Capitalization of titles and albums</value>

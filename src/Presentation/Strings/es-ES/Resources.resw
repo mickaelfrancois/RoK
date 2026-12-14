@@ -4274,7 +4274,7 @@
     <value>Español y ucraniano: traducción automática</value>
   </data>
   <data name="OptionsPageAppearanceLanguageSystem" xml:space="preserve">
-    <value>Idioma de Windows</value>
+    <value>Automático ({0})</value>
   </data>
   <data name="OptionsPageAppearanceCasing.Header" xml:space="preserve">
     <value>Mayúsculas en títulos y álbumes</value>

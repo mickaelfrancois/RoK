@@ -13,16 +13,38 @@ public sealed partial class AppearanceSection : UserControl
     {
         _resources = App.ServiceProvider.GetRequiredService<IStringResourceProvider>();
 
+        string systemLabel = string.Format(_resources.GetString("OptionsPageAppearanceLanguageSystem"), NativeNames[ResolveWindowsLanguage()]);
+
         LanguageChoices =
         [
-            new LanguageChoice(AppearanceSettingsViewModel.SystemLanguage, _resources.GetString("OptionsPageAppearanceLanguageSystem")),
-            new LanguageChoice("en-US", "English"),
-            new LanguageChoice("fr-FR", "Français"),
-            new LanguageChoice("es-ES", "Español"),
-            new LanguageChoice("uk-UA", "Українська"),
+            .. AppearanceSettingsViewModel.LanguageCodes.Select(code => new LanguageChoice(
+                code,
+                code == AppearanceSettingsViewModel.SystemLanguage ? systemLabel : NativeNames[code])),
         ];
 
         InitializeComponent();
+    }
+
+    private static IReadOnlyDictionary<string, string> NativeNames { get; } = new Dictionary<string, string>
+    {
+        ["en-US"] = "English",
+        ["fr-FR"] = "Français",
+        ["es-ES"] = "Español",
+        ["uk-UA"] = "Українська",
+    };
+
+    private static string ResolveWindowsLanguage()
+    {
+        foreach (string tag in Windows.System.UserProfile.GlobalizationPreferences.Languages)
+        {
+            string primary = tag.Split('-')[0];
+            string? match = NativeNames.Keys.FirstOrDefault(code => code.StartsWith(primary + "-", StringComparison.OrdinalIgnoreCase));
+
+            if (match is not null)
+                return match;
+        }
+
+        return "en-US";
     }
 
     /// <summary>Gets the languages offered, with the text shown for each.</summary>

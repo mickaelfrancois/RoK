@@ -4408,7 +4408,7 @@
     <value>Espagnol et ukrainien : traduction automatique</value>
   </data>
   <data name="OptionsPageAppearanceLanguageSystem" xml:space="preserve">
-    <value>Langue de Windows</value>
+    <value>Automatique ({0})</value>
   </data>
   <data name="OptionsPageAppearanceCasing.Header" xml:space="preserve">
     <value>Majuscules des titres et albums</value>

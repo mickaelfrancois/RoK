@@ -104,6 +104,54 @@ public class AppearanceSettingsViewModelTests
         _titleCasing.Verify(t => t.Refresh(), Times.Never);
     }
 
+    [Theory(DisplayName = "when_reading_the_language_index_then_it_points_to_the_stored_language")]
+    [InlineData(null, 0)]
+    [InlineData("fr-FR", 2)]
+    [InlineData("de-DE", 0)]
+    public void LanguageIndex_Get_PointsToStoredLanguage(string? stored, int expected)
+    {
+        // Arrange
+        _options.Language = stored;
+        AppearanceSettingsViewModel sut = BuildSut();
+
+        // Act
+        int index = sut.LanguageIndex;
+
+        // Assert
+        Assert.Equal(expected, index);
+    }
+
+    [Fact(DisplayName = "when_selecting_a_language_by_index_then_it_is_stored_and_notified")]
+    public void LanguageIndex_SetSpanish_StoresAndNotifies()
+    {
+        // Arrange
+        AppearanceSettingsViewModel sut = BuildSut();
+        List<string?> changed = [];
+        sut.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        // Act
+        sut.LanguageIndex = 3;
+
+        // Assert
+        Assert.Equal("es-ES", _options.Language);
+        Assert.Contains(nameof(AppearanceSettingsViewModel.LanguageIndex), changed);
+    }
+
+    [Fact(DisplayName = "when_selecting_an_index_out_of_range_then_the_language_is_kept")]
+    public void LanguageIndex_SetOutOfRange_KeepsLanguage()
+    {
+        // Arrange
+        _options.Language = "fr-FR";
+        AppearanceSettingsViewModel sut = BuildSut();
+
+        // Act
+        sut.LanguageIndex = -1;
+
+        // Assert
+        Assert.Equal("fr-FR", _options.Language);
+        _uiLanguage.Verify(l => l.Apply(It.IsAny<string?>()), Times.Never);
+    }
+
     [Fact(DisplayName = "when_choosing_a_casing_then_the_option_is_stored")]
     public void TitleCasingIndex_SetTitleCase_StoresOption()
     {
