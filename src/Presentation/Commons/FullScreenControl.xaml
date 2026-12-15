@@ -194,11 +194,10 @@
                    Source="{x:Bind PlayerViewModel.CurrentArtist.Backdrop, Mode=OneWay}"
                    Stretch="UniformToFill"
                    HorizontalAlignment="Center"
-                   VerticalAlignment="Center">
+                   VerticalAlignment="Center"
+                   RenderTransformOrigin="0.5,0.5">
                 <Image.RenderTransform>
-                    <CompositeTransform x:Name="BackdropTransform"
-                                        CenterX="0.5"
-                                        CenterY="0.5" />
+                    <CompositeTransform x:Name="BackdropTransform" />
                 </Image.RenderTransform>
             </Image>
 
