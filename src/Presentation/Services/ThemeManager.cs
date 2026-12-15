@@ -1,5 +1,7 @@
 ﻿using Microsoft.UI;
 using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using Windows.UI;
 using Windows.UI.ViewManagement;
 
@@ -67,9 +69,25 @@ public static class ThemeManager
         };
 
         if (_window?.Content is FrameworkElement fe)
+        {
             fe.RequestedTheme = effective;
+            ApplyToOpenPopups(fe, effective);
+        }
 
         ApplyTitleBarColors();
+    }
+
+
+    private static void ApplyToOpenPopups(FrameworkElement root, ElementTheme theme)
+    {
+        if (root.XamlRoot is null)
+            return;
+
+        foreach (Popup popup in VisualTreeHelper.GetOpenPopupsForXamlRoot(root.XamlRoot))
+        {
+            if (popup.Child is FrameworkElement child)
+                child.RequestedTheme = theme;
+        }
     }
 
 
