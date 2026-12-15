@@ -204,7 +204,11 @@ public partial class PlayerStateManager : ObservableObject
             OnPropertyChanged(nameof(CurrentLyricIndex));
 
         if (_lyricsCurrentIndex < 0 || _lyricsCurrentIndex >= LyricsLines.Count)
+        {
+            PreviousLyric = string.Empty;
             CurrentLyric = new();
+            NextLyric = _lyricsCurrentIndex < 0 && LyricsLines.Count > 0 ? LyricsLines[0].Lyric : string.Empty;
+        }
         else
         {
             PreviousLyric = _lyricsCurrentIndex - 1 >= 0 ? LyricsLines[_lyricsCurrentIndex - 1].Lyric : string.Empty;

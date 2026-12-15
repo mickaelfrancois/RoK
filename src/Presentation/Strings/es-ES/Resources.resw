@@ -4549,4 +4549,10 @@
   <data name="OptionsPageAboutLibrariesCount" xml:space="preserve">
     <value>{0} bibliotecas</value>
   </data>
+  <data name="fullScreenNowPlayingLabel.Text" xml:space="preserve">
+    <value>REPRODUCIENDO AHORA</value>
+  </data>
+  <data name="fullScreenLyricsLabel.Text" xml:space="preserve">
+    <value>Letras</value>
+  </data>
 </root>

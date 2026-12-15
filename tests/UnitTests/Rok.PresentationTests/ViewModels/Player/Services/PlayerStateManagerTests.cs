@@ -122,6 +122,25 @@ public class PlayerStateManagerTests
         Assert.Equal(string.Empty, sut.CurrentLyric.Lyric);
     }
 
+    [Fact(DisplayName = "UpdateLyricsTime clears the previous line and announces the first one when seeking before the first timestamp")]
+    public void UpdateLyricsTime_ClearsPreviousAndShowsFirstAsNext_WhenSeekingBeforeFirstTimestamp()
+    {
+        // Arrange
+        PlayerStateManager sut = BuildManager();
+        sut.SetSyncLyrics(BuildSyncLyrics(
+            (TimeSpan.FromSeconds(5), "line one"),
+            (TimeSpan.FromSeconds(10), "line two"),
+            (TimeSpan.FromSeconds(15), "line three")));
+        sut.UpdateLyricsTime(TimeSpan.FromSeconds(12));
+
+        // Act
+        sut.UpdateLyricsTime(TimeSpan.FromSeconds(1));
+
+        // Assert
+        Assert.Equal(string.Empty, sut.PreviousLyric);
+        Assert.Equal("line one", sut.NextLyric);
+    }
+
     [Fact(DisplayName = "ResetLyrics clears the lyrics exist flag")]
     public void ResetLyrics_ClearsLyricsExist()
     {

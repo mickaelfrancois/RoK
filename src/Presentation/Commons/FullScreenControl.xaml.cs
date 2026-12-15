@@ -24,6 +24,11 @@ public sealed partial class FullScreenControl : UserControl
     private readonly object _trackChangeLock = new();
     private CancellationTokenSource? _trackChangeCts;
 
+    private readonly DispatcherTimer _progressionTimer = new()
+    {
+        Interval = TimeSpan.FromSeconds(1)
+    };
+
 
     public FullScreenControl()
     {
@@ -31,6 +36,8 @@ public sealed partial class FullScreenControl : UserControl
 
         PlayerViewModel = App.ServiceProvider.GetRequiredService<PlayerViewModel>();
         DataContext = PlayerViewModel;
+
+        _progressionTimer.Tick += ProgresionTimer_Tick;
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -44,6 +51,43 @@ public sealed partial class FullScreenControl : UserControl
         if (list != null && e.AddedItems.Count > 0)
             list.ScrollIntoView(e.AddedItems[0]);
     }
+
+    public Visibility GetSynchronizedLyricsVisibility(bool lyricsExist, bool isSynchronized, bool? isLyricsToggleChecked)
+    {
+        return lyricsExist && isSynchronized && isLyricsToggleChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+
+    public Visibility GetPlainLyricsVisibility(bool lyricsExist, bool isSynchronized, bool? isLyricsToggleChecked)
+    {
+        return lyricsExist && !isSynchronized && isLyricsToggleChecked == true ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+
+    private void Slider_ManipulationStarted(object sender, Microsoft.UI.Xaml.Input.ManipulationStartedRoutedEventArgs e)
+    {
+        if (_progressionTimer.IsEnabled)
+            _progressionTimer.Stop();
+    }
+
+
+    private void Slider_PointerCaptureLost(object sender, Microsoft.UI.Xaml.Input.PointerRoutedEventArgs e)
+    {
+        Slider slider = (Slider)sender;
+
+        slider.Tag = slider.Value;
+
+        PlayerViewModel.SetPosition(slider.Value);
+
+        _progressionTimer.Start();
+    }
+
+
+    private void ProgresionTimer_Tick(object? sender, object? e)
+    {
+        progressSlider.Tag = progressSlider.Value = PlayerViewModel.ListenDuration.TotalSeconds;
+    }
+
 
     public async Task TrackChangedAsync(TrackDto? newTrack, TrackDto? previousTrack)
     {
@@ -108,11 +152,14 @@ public sealed partial class FullScreenControl : UserControl
 
         _kenBurnsStoryboard?.Begin();
         _coverEntrance?.Begin();
+
+        _progressionTimer.Start();
     }
 
 
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
+        _progressionTimer.Stop();
         _kenBurnsStoryboard?.Stop();
         _coverEntrance?.Stop();
 

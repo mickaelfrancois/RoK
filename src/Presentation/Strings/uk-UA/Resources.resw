@@ -4607,4 +4607,10 @@
   <data name="OptionsPageAboutLibrariesCount" xml:space="preserve">
     <value>Бібліотек: {0}</value>
   </data>
+  <data name="fullScreenNowPlayingLabel.Text" xml:space="preserve">
+    <value>ЗАРАЗ ГРАЄ</value>
+  </data>
+  <data name="fullScreenLyricsLabel.Text" xml:space="preserve">
+    <value>Тексти</value>
+  </data>
 </root>
