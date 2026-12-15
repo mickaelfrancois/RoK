@@ -8,6 +8,62 @@
              mc:Ignorable="d">
 
     <UserControl.Resources>
+        <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#CCFFFFFF" />
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#66FFFFFF" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonForeground" Color="White" />
+        <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="ToggleButtonForegroundPressed" Color="#CCFFFFFF" />
+        <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="BrandAccentBrush" />
+        <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="BrandAccentBrush" />
+        <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="BrandAccentBrush" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="Transparent" />
+
+        <Style x:Key="FullScreenIconButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="FullScreenIconToggleButtonStyle"
+               TargetType="ToggleButton"
+               BasedOn="{StaticResource DefaultToggleButtonStyle}">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
         <!-- Ken Burns animation (zoom + pan effect) -->
         <Storyboard x:Key="KenBurnsAnimation"
                     RepeatBehavior="Forever"
@@ -285,30 +341,24 @@
                     </StackPanel>
                 </ToggleButton>
 
-                <AppBarButton AutomationProperties.AutomationId="FullScreenQueueButton"
-                              AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
-                              ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
-                              Command="{x:Bind PlayerViewModel.OpenListeningCommand}"
-                              Foreground="White"
-                              VerticalAlignment="Center"
-                              Width="40">
-                    <AppBarButton.Icon>
-                        <FontIcon Glyph="&#xE8FD;" />
-                    </AppBarButton.Icon>
-                </AppBarButton>
+                <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                        AutomationProperties.AutomationId="FullScreenQueueButton"
+                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
+                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
+                        Command="{x:Bind PlayerViewModel.OpenListeningCommand}"
+                        VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE8FD;" />
+                </Button>
 
-                <AppBarButton AutomationProperties.AutomationId="FullScreenMuteButton"
-                              AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
-                              ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
-                              Command="{x:Bind PlayerViewModel.MuteCommand}"
-                              Foreground="White"
-                              VerticalAlignment="Center"
-                              Width="40">
-                    <AppBarButton.Icon>
-                        <FontIcon FontFamily="Segoe MDL2 Assets"
-                                  Glyph="{x:Bind PlayerViewModel.Volume, Mode=OneWay, Converter={StaticResource VolumeToGlyphConverter}}" />
-                    </AppBarButton.Icon>
-                </AppBarButton>
+                <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                        AutomationProperties.AutomationId="FullScreenMuteButton"
+                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
+                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
+                        Command="{x:Bind PlayerViewModel.MuteCommand}"
+                        VerticalAlignment="Center">
+                    <FontIcon FontFamily="Segoe MDL2 Assets"
+                              Glyph="{x:Bind PlayerViewModel.Volume, Mode=OneWay, Converter={StaticResource VolumeToGlyphConverter}}" />
+                </Button>
 
                 <Slider AutomationProperties.AutomationId="FullScreenVolumeSlider"
                         AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.VolumeLabel}"
@@ -325,14 +375,14 @@
                            VerticalAlignment="Center"
                            Fill="#4DFFFFFF" />
 
-                <AppBarButton Icon="BackToWindow"
-                              AutomationProperties.AutomationId="FullScreenExitButton"
-                              AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenLabel}"
-                              ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenToolTip}"
-                              Command="{x:Bind PlayerViewModel.FullscreenCommand}"
-                              Foreground="White"
-                              VerticalAlignment="Center"
-                              Width="40" />
+                <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                        AutomationProperties.AutomationId="FullScreenExitButton"
+                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenLabel}"
+                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenToolTip}"
+                        Command="{x:Bind PlayerViewModel.FullscreenCommand}"
+                        VerticalAlignment="Center">
+                    <SymbolIcon Symbol="BackToWindow" />
+                </Button>
             </StackPanel>
         </Grid>
 
@@ -445,29 +495,26 @@
                     <StackPanel Orientation="Horizontal"
                                 VerticalAlignment="Center"
                                 Spacing="8">
-                        <AppBarToggleButton AutomationProperties.AutomationId="FullScreenShuffleButton"
-                                            Command="{x:Bind PlayerViewModel.ToggleShuffleCommand}"
-                                            IsChecked="{x:Bind PlayerViewModel.IsShuffleEnabled, Mode=OneWay}"
-                                            ToolTipService.ToolTip="{x:Bind PlayerViewModel.ShuffleToolTip, Mode=OneWay}"
-                                            AutomationProperties.Name="{x:Bind PlayerViewModel.ShuffleLabel, Mode=OneWay}"
-                                            Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}"
-                                            Foreground="White"
-                                            VerticalAlignment="Center"
-                                            Width="40">
-                            <AppBarToggleButton.Icon>
-                                <SymbolIcon Symbol="Shuffle" />
-                            </AppBarToggleButton.Icon>
-                        </AppBarToggleButton>
+                        <ToggleButton Style="{StaticResource FullScreenIconToggleButtonStyle}"
+                                      AutomationProperties.AutomationId="FullScreenShuffleButton"
+                                      Command="{x:Bind PlayerViewModel.ToggleShuffleCommand}"
+                                      IsChecked="{x:Bind PlayerViewModel.IsShuffleEnabled, Mode=OneWay}"
+                                      ToolTipService.ToolTip="{x:Bind PlayerViewModel.ShuffleToolTip, Mode=OneWay}"
+                                      AutomationProperties.Name="{x:Bind PlayerViewModel.ShuffleLabel, Mode=OneWay}"
+                                      Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}"
+                                      VerticalAlignment="Center">
+                            <SymbolIcon Symbol="Shuffle" />
+                        </ToggleButton>
 
-                        <AppBarButton Icon="Previous"
-                                      AutomationProperties.AutomationId="FullScreenPreviousButton"
-                                      AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.PreviousLabel}"
-                                      ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.PreviousToolTip}"
-                                      Command="{x:Bind PlayerViewModel.SkipPreviousCommand}"
-                                      IsEnabled="{x:Bind PlayerViewModel.CanSkipPrevious, Mode=OneWay}"
-                                      Foreground="White"
-                                      VerticalAlignment="Center"
-                                      Width="40" />
+                        <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                                AutomationProperties.AutomationId="FullScreenPreviousButton"
+                                AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.PreviousLabel}"
+                                ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.PreviousToolTip}"
+                                Command="{x:Bind PlayerViewModel.SkipPreviousCommand}"
+                                IsEnabled="{x:Bind PlayerViewModel.CanSkipPrevious, Mode=OneWay}"
+                                VerticalAlignment="Center">
+                            <SymbolIcon Symbol="Previous" />
+                        </Button>
 
                         <Button AutomationProperties.AutomationId="FullScreenPlayPauseButton"
                                 AutomationProperties.Name="{x:Bind PlayerViewModel.PlayPauseLabel, Mode=OneWay}"
@@ -494,29 +541,26 @@
                             <SymbolIcon Symbol="{x:Bind PlayerViewModel.PlaybackState, Mode=OneWay, Converter={StaticResource PlaybackStateToButtonIconConverter}}" />
                         </Button>
 
-                        <AppBarButton Icon="Next"
-                                      AutomationProperties.AutomationId="FullScreenNextButton"
-                                      AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.NextLabel}"
-                                      ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.NextToolTip}"
-                                      Command="{x:Bind PlayerViewModel.SkipNextCommand}"
-                                      IsEnabled="{x:Bind PlayerViewModel.CanSkipNext, Mode=OneWay}"
-                                      Foreground="White"
-                                      VerticalAlignment="Center"
-                                      Width="40" />
+                        <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                                AutomationProperties.AutomationId="FullScreenNextButton"
+                                AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.NextLabel}"
+                                ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.NextToolTip}"
+                                Command="{x:Bind PlayerViewModel.SkipNextCommand}"
+                                IsEnabled="{x:Bind PlayerViewModel.CanSkipNext, Mode=OneWay}"
+                                VerticalAlignment="Center">
+                            <SymbolIcon Symbol="Next" />
+                        </Button>
 
-                        <AppBarToggleButton AutomationProperties.AutomationId="FullScreenRepeatButton"
-                                            Command="{x:Bind PlayerViewModel.CycleRepeatModeCommand}"
-                                            IsChecked="{x:Bind PlayerViewModel.IsRepeatActive, Mode=OneWay}"
-                                            ToolTipService.ToolTip="{x:Bind PlayerViewModel.RepeatToolTip, Mode=OneWay}"
-                                            AutomationProperties.Name="{x:Bind PlayerViewModel.RepeatLabel, Mode=OneWay}"
-                                            Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}"
-                                            Foreground="White"
-                                            VerticalAlignment="Center"
-                                            Width="40">
-                            <AppBarToggleButton.Icon>
-                                <SymbolIcon Symbol="{x:Bind PlayerViewModel.RepeatMode, Mode=OneWay, Converter={StaticResource RepeatModeToSymbolConverter}}" />
-                            </AppBarToggleButton.Icon>
-                        </AppBarToggleButton>
+                        <ToggleButton Style="{StaticResource FullScreenIconToggleButtonStyle}"
+                                      AutomationProperties.AutomationId="FullScreenRepeatButton"
+                                      Command="{x:Bind PlayerViewModel.CycleRepeatModeCommand}"
+                                      IsChecked="{x:Bind PlayerViewModel.IsRepeatActive, Mode=OneWay}"
+                                      ToolTipService.ToolTip="{x:Bind PlayerViewModel.RepeatToolTip, Mode=OneWay}"
+                                      AutomationProperties.Name="{x:Bind PlayerViewModel.RepeatLabel, Mode=OneWay}"
+                                      Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}"
+                                      VerticalAlignment="Center">
+                            <SymbolIcon Symbol="{x:Bind PlayerViewModel.RepeatMode, Mode=OneWay, Converter={StaticResource RepeatModeToSymbolConverter}}" />
+                        </ToggleButton>
                     </StackPanel>
 
                     <TextBlock Grid.Column="1"
