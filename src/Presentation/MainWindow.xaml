@@ -206,7 +206,7 @@
                 </Border>
             </Grid>
 
-            <Grid x:Name="FullScreenGrid" Visibility="Collapsed" Margin="0,25,0,0">
+            <Grid x:Name="FullScreenGrid" Visibility="Collapsed">
                 <c:FullScreenControl x:Name="fullscreen"/>
             </Grid>
 
