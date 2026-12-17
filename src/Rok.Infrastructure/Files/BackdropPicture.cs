@@ -13,10 +13,10 @@ public class BackdropPicture : IBackdropPicture
     [
         "wallpaper1.jpg", "wallpaper2.jpg", "wallpaper3.jpg", "wallpaper4.jpg", "wallpaper5.jpg", "wallpaper6.jpg",
         "wallpaper7.jpg", "wallpaper8.jpg", "wallpaper9.jpg", "wallpaper10.jpg", "wallpaper11.jpg", "wallpaper12.jpg",
-        "wallpaper13.jpeg", "wallpaper14.jpeg", "wallpaper15.jpeg", "wallpaper16.jpeg", "wallpaper17.jpeg", "wallpaper18.jpg"
+        "wallpaper13.jpg", "wallpaper14.jpg", "wallpaper15.jpg", "wallpaper16.jpg", "wallpaper17.jpg", "wallpaper18.jpg"
     ];
 
-    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif" };
+    private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpg", ".png", ".webp", ".bmp", ".gif" };
 
     public string RepositoryArtistPath { get; private set; } = string.Empty;
 
