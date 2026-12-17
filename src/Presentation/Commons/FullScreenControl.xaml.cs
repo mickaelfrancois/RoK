@@ -1,7 +1,9 @@
+using System.Diagnostics;
 using System.Threading;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Animation;
 using Rok.Infrastructure.Files;
+using Rok.Services;
 using Rok.ViewModels.Player;
 
 namespace Rok.Commons;
@@ -15,8 +17,13 @@ public sealed partial class FullScreenControl : UserControl
 
     private Storyboard? _kenBurnsStoryboard;
     private Storyboard? _coverEntrance;
+    private Storyboard? _crossfadeStoryboard;
     private List<string> _backdrops = new();
-    private int _currentBackdropIndex;
+    private int _currentBackdropIndex = -1;
+    private string? _currentBackdropPath;
+    private Image? _pendingBackdropImage;
+    private bool _isBackdropImageAInFront;
+    private readonly Stopwatch _sinceLastBackdropChange = new();
     private readonly object _backdropsLock = new();
     private BackdropPicture? _backdropService;
     private readonly ILogger<FullScreenControl> _logger = App.ServiceProvider.GetRequiredService<ILogger<FullScreenControl>>();
@@ -86,6 +93,29 @@ public sealed partial class FullScreenControl : UserControl
     private void ProgresionTimer_Tick(object? sender, object? e)
     {
         progressSlider.Tag = progressSlider.Value = PlayerViewModel.ListenDuration.TotalSeconds;
+
+        RotateBackdropIfDue();
+    }
+
+
+    private void RotateBackdropIfDue()
+    {
+        if (!PlayerViewModel.IsFullScreen)
+            return;
+
+        int backdropCount;
+
+        lock (_backdropsLock)
+        {
+            backdropCount = _backdrops.Count;
+        }
+
+        TimeSpan remaining = PlayerViewModel.DurationTotal - PlayerViewModel.ListenDuration;
+
+        if (!BackdropRotationPolicy.ShouldRotate(backdropCount, remaining, _sinceLastBackdropChange.Elapsed))
+            return;
+
+        ShowNextBackdrop();
     }
 
 
@@ -150,10 +180,20 @@ public sealed partial class FullScreenControl : UserControl
 
         _backdropService = App.ServiceProvider.GetRequiredService<BackdropPicture>();
 
+        BackdropContainer.SizeChanged += BackdropContainer_SizeChanged;
+        BackdropImageA.ImageOpened += BackdropImage_ImageOpened;
+        BackdropImageB.ImageOpened += BackdropImage_ImageOpened;
+        BackdropImageA.ImageFailed += BackdropImage_ImageFailed;
+        BackdropImageB.ImageFailed += BackdropImage_ImageFailed;
+        ClipBackdropContainer(BackdropContainer.ActualWidth, BackdropContainer.ActualHeight);
+
         _kenBurnsStoryboard?.Begin();
         _coverEntrance?.Begin();
 
         _progressionTimer.Start();
+
+        if (_currentBackdropPath == null && PlayerViewModel.CurrentTrack != null)
+            _ = LoadBackdropsForCurrentArtistAsync(PlayerViewModel.CurrentTrack.Track.ArtistName);
     }
 
 
@@ -162,6 +202,15 @@ public sealed partial class FullScreenControl : UserControl
         _progressionTimer.Stop();
         _kenBurnsStoryboard?.Stop();
         _coverEntrance?.Stop();
+        _crossfadeStoryboard?.Stop();
+        _crossfadeStoryboard = null;
+        _pendingBackdropImage = null;
+
+        BackdropContainer.SizeChanged -= BackdropContainer_SizeChanged;
+        BackdropImageA.ImageOpened -= BackdropImage_ImageOpened;
+        BackdropImageB.ImageOpened -= BackdropImage_ImageOpened;
+        BackdropImageA.ImageFailed -= BackdropImage_ImageFailed;
+        BackdropImageB.ImageFailed -= BackdropImage_ImageFailed;
 
         lock (_trackChangeLock)
         {
@@ -176,21 +225,28 @@ public sealed partial class FullScreenControl : UserControl
     {
         try
         {
-            if (string.IsNullOrEmpty(artistName) || _backdropService == null || ct.IsCancellationRequested)
+            BackdropPicture? backdropService = _backdropService;
+
+            if (string.IsNullOrEmpty(artistName) || backdropService == null || ct.IsCancellationRequested)
                 return;
 
-            List<string> newBackdrops = _backdropService.GetBackdrops(artistName);
-
-            lock (_backdropsLock)
+            List<string> newBackdrops = await Task.Run(() =>
             {
-                _backdrops = newBackdrops ?? new List<string>();
-                _currentBackdropIndex = 0;
-            }
+                List<string> artistBackdrops = backdropService.GetBackdrops(artistName);
+
+                return artistBackdrops.Count > 0 ? artistBackdrops : backdropService.GetGenericBackdrops();
+            }, ct);
 
             if (ct.IsCancellationRequested)
                 return;
 
-            await ShowNextBackdropAsync(ct);
+            lock (_backdropsLock)
+            {
+                _backdrops = newBackdrops;
+                _currentBackdropIndex = _currentBackdropPath == null ? -1 : newBackdrops.IndexOf(_currentBackdropPath);
+            }
+
+            ShowNextBackdrop();
         }
         catch (OperationCanceledException)
         {
@@ -203,51 +259,115 @@ public sealed partial class FullScreenControl : UserControl
     }
 
 
-    private async Task ShowNextBackdropAsync(CancellationToken ct = default)
+    private void ShowNextBackdrop()
     {
-        string? backdropPath = null;
+        string backdropPath;
 
         lock (_backdropsLock)
         {
-            if (_backdrops.Count == 0)
-            {
-                backdropPath = null;
-            }
-            else
-            {
-                if (_backdrops.Count == 1)
-                {
-                    backdropPath = _backdrops[0];
+            int count = _backdrops.Count;
 
-                }
-                else
-                {
-                    _currentBackdropIndex = Random.Shared.Next(0, _backdrops.Count);
-                    backdropPath = _backdrops[_currentBackdropIndex];
-                }
-            }
+            if (count == 0)
+                return;
+
+            bool isBackdropShown = _currentBackdropIndex >= 0 && _currentBackdropIndex < count;
+            int roll = isBackdropShown && count >= 2 ? Random.Shared.Next(count - 1) : Random.Shared.Next(count);
+
+            _currentBackdropIndex = BackdropRotationPolicy.PickNextIndex(count, _currentBackdropIndex, roll);
+            backdropPath = _backdrops[_currentBackdropIndex];
         }
 
-        if (backdropPath == null && _backdropService != null && !ct.IsCancellationRequested)
-            backdropPath = _backdropService.GetRandomGenericBackdrop();
+        _sinceLastBackdropChange.Restart();
+
+        if (backdropPath == _currentBackdropPath)
+            return;
 
         try
         {
-            if (ct.IsCancellationRequested)
-                return;
+            Image hiddenImage = _isBackdropImageAInFront ? BackdropImageB : BackdropImageA;
 
-            BackdropImage.Source = backdropPath == null ? null : new BitmapImage(new Uri(backdropPath, UriKind.Absolute));
+            double width = ActualWidth * (XamlRoot?.RasterizationScale ?? 1);
+            int decodeWidth = width > 0 ? (int)width : 1920;
 
-            _kenBurnsStoryboard?.Stop();
-            _kenBurnsStoryboard?.Begin();
-        }
-        catch (OperationCanceledException)
-        {
-            // Operation was canceled, no action needed.
+            _currentBackdropPath = backdropPath;
+            _pendingBackdropImage = hiddenImage;
+            hiddenImage.Source = new BitmapImage
+            {
+                DecodePixelWidth = decodeWidth,
+                UriSource = new Uri(backdropPath, UriKind.Absolute)
+            };
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error showing next backdrop.");
         }
+    }
+
+
+    private void BackdropImage_ImageOpened(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Image incoming || incoming != _pendingBackdropImage)
+            return;
+
+        _pendingBackdropImage = null;
+
+        Image outgoing = incoming == BackdropImageA ? BackdropImageB : BackdropImageA;
+
+        double incomingFrom = incoming.Opacity;
+        double outgoingFrom = outgoing.Opacity;
+
+        _crossfadeStoryboard?.Stop();
+
+        incoming.Opacity = 1;
+        outgoing.Opacity = 0;
+
+        Storyboard crossfade = new();
+        crossfade.Children.Add(CreateOpacityAnimation(incoming, incomingFrom, 1));
+        crossfade.Children.Add(CreateOpacityAnimation(outgoing, outgoingFrom, 0));
+
+        _crossfadeStoryboard = crossfade;
+        _isBackdropImageAInFront = incoming == BackdropImageA;
+
+        crossfade.Begin();
+    }
+
+
+    private void BackdropImage_ImageFailed(object sender, ExceptionRoutedEventArgs e)
+    {
+        if (ReferenceEquals(sender, _pendingBackdropImage))
+            _pendingBackdropImage = null;
+
+        _logger.LogWarning("Backdrop image failed to open: {Error}", e.ErrorMessage);
+    }
+
+
+    private static DoubleAnimation CreateOpacityAnimation(Image target, double from, double to)
+    {
+        DoubleAnimation animation = new()
+        {
+            From = from,
+            To = to,
+            Duration = new Duration(TimeSpan.FromSeconds(1.2))
+        };
+
+        Storyboard.SetTarget(animation, target);
+        Storyboard.SetTargetProperty(animation, "Opacity");
+
+        return animation;
+    }
+
+
+    private void BackdropContainer_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        ClipBackdropContainer(e.NewSize.Width, e.NewSize.Height);
+    }
+
+
+    private void ClipBackdropContainer(double width, double height)
+    {
+        BackdropContainer.Clip = new RectangleGeometry
+        {
+            Rect = new Windows.Foundation.Rect(0, 0, width, height)
+        };
     }
 }

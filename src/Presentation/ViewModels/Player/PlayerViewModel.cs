@@ -299,6 +299,8 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
 
     public EqualizerViewModel EqualizerViewModel { get; }
 
+    public bool IsFullScreen => _fullScreenState.IsFullScreen;
+
     // Lyrics
     public bool LyricsExist => _stateManager.LyricsExist;
     public ObservableCollection<LyricLine> LyricsLines => _stateManager.LyricsLines;

@@ -68,7 +68,7 @@
         <Storyboard x:Key="KenBurnsAnimation"
                     RepeatBehavior="Forever"
                     AutoReverse="True">
-            <DoubleAnimation Storyboard.TargetName="BackdropImage"
+            <DoubleAnimation Storyboard.TargetName="BackdropZoom"
                              Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.ScaleX)"
                              From="1.0"
                              To="1.12"
@@ -78,7 +78,7 @@
                     <SineEase EasingMode="EaseInOut" />
                 </DoubleAnimation.EasingFunction>
             </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="BackdropImage"
+            <DoubleAnimation Storyboard.TargetName="BackdropZoom"
                              Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.ScaleY)"
                              From="1.0"
                              To="1.12"
@@ -88,7 +88,7 @@
                     <SineEase EasingMode="EaseInOut" />
                 </DoubleAnimation.EasingFunction>
             </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="BackdropImage"
+            <DoubleAnimation Storyboard.TargetName="BackdropZoom"
                              Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.TranslateX)"
                              From="0"
                              To="-40"
@@ -190,16 +190,24 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid x:Name="BackdropContainer">
-            <Image x:Name="BackdropImage"
-                   Source="{x:Bind PlayerViewModel.CurrentArtist.Backdrop, Mode=OneWay}"
-                   Stretch="UniformToFill"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center"
-                   RenderTransformOrigin="0.5,0.5">
-                <Image.RenderTransform>
+            <Grid x:Name="BackdropZoom"
+                  RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
                     <CompositeTransform x:Name="BackdropTransform" />
-                </Image.RenderTransform>
-            </Image>
+                </Grid.RenderTransform>
+
+                <Image x:Name="BackdropImageA"
+                       Stretch="UniformToFill"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Opacity="0" />
+
+                <Image x:Name="BackdropImageB"
+                       Stretch="UniformToFill"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Opacity="0" />
+            </Grid>
 
             <Grid>
                 <Grid.Background>
