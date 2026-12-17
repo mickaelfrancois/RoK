@@ -9,7 +9,12 @@ public class BackdropPicture : IBackdropPicture
 {
     private const string KArtistFolderName = "@Artists";
 
-    private const int KGenericBackdropCount = 11;
+    private static readonly string[] GenericBackdropFiles =
+    [
+        "wallpaper1.jpg", "wallpaper2.jpg", "wallpaper3.jpg", "wallpaper4.jpg", "wallpaper5.jpg", "wallpaper6.jpg",
+        "wallpaper7.jpg", "wallpaper8.jpg", "wallpaper9.jpg", "wallpaper10.jpg", "wallpaper11.jpg", "wallpaper12.jpg",
+        "wallpaper13.jpeg", "wallpaper14.jpeg", "wallpaper15.jpeg", "wallpaper16.jpeg", "wallpaper17.jpeg", "wallpaper18.jpg"
+    ];
 
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif" };
 
@@ -102,9 +107,9 @@ public class BackdropPicture : IBackdropPicture
 
     public string GetRandomGenericBackdrop()
     {
-        int index = Random.Shared.Next(1, KGenericBackdropCount + 1);
+        string fileName = GenericBackdropFiles[Random.Shared.Next(GenericBackdropFiles.Length)];
 
-        return GenericBackdropUri(index);
+        return GenericBackdropUri(fileName);
     }
 
     /// <summary>
@@ -112,16 +117,16 @@ public class BackdropPicture : IBackdropPicture
     /// </summary>
     public List<string> GetGenericBackdrops()
     {
-        List<string> backdrops = Enumerable.Range(1, KGenericBackdropCount).Select(GenericBackdropUri).ToList();
+        List<string> backdrops = GenericBackdropFiles.Select(GenericBackdropUri).ToList();
 
         backdrops.Shuffle();
 
         return backdrops;
     }
 
-    private static string GenericBackdropUri(int index)
+    private static string GenericBackdropUri(string fileName)
     {
-        return $"ms-appx:///Assets/Backdrop/wallpaper{index}.jpg";
+        return $"ms-appx:///Assets/Backdrop/{fileName}";
     }
 
     private static void EnsureFolderExists(string path)

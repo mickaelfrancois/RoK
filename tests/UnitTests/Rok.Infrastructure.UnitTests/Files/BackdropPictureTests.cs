@@ -151,40 +151,41 @@ public class BackdropPictureTests
         Assert.Throws<ArgumentException>(() => sut.HasBackdrops(null!));
     }
 
+    private const string GenericBackdropPrefix = "ms-appx:///Assets/Backdrop/";
+
+    private static string GenericBackdropFolder()
+    {
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
+
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "src", "Presentation", "Assets", "Backdrop")))
+            directory = directory.Parent;
+
+        Assert.NotNull(directory);
+
+        return Path.Combine(directory.FullName, "src", "Presentation", "Assets", "Backdrop");
+    }
+
     [Fact]
     public void GetGenericBackdrops_ReturnsEveryWallpaperOnce()
     {
         // Arrange
         BackdropPicture sut = CreateSut();
+        string[] shipped = Directory.GetFiles(GenericBackdropFolder(), "wallpaper*").Select(Path.GetFileName).Order().ToArray()!;
 
         // Act
         List<string> result = sut.GetGenericBackdrops();
 
         // Assert
-        Assert.Equal(11, result.Count);
-        Assert.Equal(11, result.Distinct().Count());
-        Assert.All(result, path => Assert.Matches(@"^ms-appx:///Assets/Backdrop/wallpaper([1-9]|1[01])\.jpg$", path));
+        Assert.Equal(18, result.Count);
+        Assert.Equal(shipped, result.Select(path => path.Replace(GenericBackdropPrefix, "")).Order().ToArray());
     }
 
     [Fact]
-    public void GetRandomGenericBackdrop_ReturnsValidPath()
+    public void GetRandomGenericBackdrop_ReturnsAShippedWallpaper()
     {
         // Arrange
         BackdropPicture sut = CreateSut();
-
-        // Act
-        string result = sut.GetRandomGenericBackdrop();
-
-        // Assert
-        Assert.StartsWith("ms-appx:///Assets/Backdrop/wallpaper", result);
-        Assert.EndsWith(".jpg", result);
-    }
-
-    [Fact]
-    public void GetRandomGenericBackdrop_ReturnsNumberBetween1And12()
-    {
-        // Arrange
-        BackdropPicture sut = CreateSut();
+        HashSet<string> shipped = sut.GetGenericBackdrops().ToHashSet();
 
         // Act
         HashSet<string> results = [];
@@ -194,12 +195,7 @@ public class BackdropPictureTests
         }
 
         // Assert
-        foreach (string result in results)
-        {
-            string numberPart = result.Replace("ms-appx:///Assets/Backdrop/wallpaper", "").Replace(".jpg", "");
-            int number = int.Parse(numberPart);
-            Assert.InRange(number, 1, 12);
-        }
+        Assert.All(results, result => Assert.Contains(result, shipped));
     }
 
     [Fact]
