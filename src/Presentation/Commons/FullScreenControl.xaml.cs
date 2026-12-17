@@ -1,7 +1,11 @@
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Numerics;
 using System.Threading;
+using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Hosting;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Rok.Infrastructure.Files;
 using Rok.Services;
@@ -44,6 +48,42 @@ public sealed partial class FullScreenControl : UserControl
         Interval = TimeSpan.FromSeconds(1)
     };
 
+    private const double NormalCoverSize = 220;
+    private const double IdleCoverSize = 184;
+    private const double NormalTitleFontSize = 34;
+    private const double IdleTitleFontSize = 84;
+    private const double NormalArtistFontSize = 22;
+    private const double IdleArtistFontSize = 44;
+    private const double NormalTitleMaxWidth = 900;
+    private const double IdleDimOpacity = 0.2;
+    private const double PointerMoveThreshold = 4;
+    private const float HaloInset = 3;
+    private static readonly TimeSpan IdleFadeDuration = TimeSpan.FromSeconds(0.5);
+    private static readonly TimeSpan IdleLayoutDuration = TimeSpan.FromSeconds(1.2);
+    private static readonly TimeSpan IdleGrowDuration = TimeSpan.FromSeconds(0.7);
+    private static readonly TimeSpan WakeDuration = TimeSpan.FromSeconds(0.5);
+
+    private readonly DispatcherTimer _idleTimer = new()
+    {
+        Interval = TimeSpan.FromSeconds(10)
+    };
+
+    private readonly PointerEventHandler _pointerMovedHandler;
+    private readonly PointerEventHandler _pointerPressedHandler;
+    private readonly KeyEventHandler _keyDownHandler;
+    private UIElement? _keyInputRoot;
+    private bool _isIdleInputHooked;
+    private Windows.Foundation.Point? _lastPointerPosition;
+    private bool _isIdle;
+    private bool _wasFullScreen;
+    private Storyboard? _idleFadeStoryboard;
+    private Storyboard? _idleLayoutStoryboard;
+    private Storyboard? _idleGrowStoryboard;
+
+    private SpriteVisual? _haloVisual;
+    private DropShadow? _haloShadow;
+    private CompositionColorBrush? _haloBrush;
+
 
     public FullScreenControl()
     {
@@ -53,6 +93,11 @@ public sealed partial class FullScreenControl : UserControl
         DataContext = PlayerViewModel;
 
         _progressionTimer.Tick += ProgresionTimer_Tick;
+        _idleTimer.Tick += IdleTimer_Tick;
+
+        _pointerMovedHandler = Root_PointerMoved;
+        _pointerPressedHandler = Root_PointerPressed;
+        _keyDownHandler = Root_KeyDown;
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -103,6 +148,7 @@ public sealed partial class FullScreenControl : UserControl
         progressSlider.Tag = progressSlider.Value = PlayerViewModel.ListenDuration.TotalSeconds;
 
         RotateBackdropIfDue();
+        SyncIdleWithFullScreen();
     }
 
 
@@ -174,6 +220,9 @@ public sealed partial class FullScreenControl : UserControl
 
             if (newTrack.ArtistId != previousTrack?.ArtistId)
                 _coverEntrance?.Begin();
+
+            if (_isIdle)
+                UpdateHaloColor();
         }
         catch (Exception ex)
         {
@@ -209,6 +258,8 @@ public sealed partial class FullScreenControl : UserControl
 
         _displayedLyricIndex = PlayerViewModel.CurrentLyricIndex;
 
+        HookIdleInput();
+
         if (_currentBackdropPath != null || PlayerViewModel.CurrentTrack == null)
             return;
 
@@ -226,6 +277,9 @@ public sealed partial class FullScreenControl : UserControl
     private void OnUnloaded(object sender, RoutedEventArgs e)
     {
         _progressionTimer.Stop();
+        UnhookIdleInput();
+        ResetIdleState();
+        DisposeHalo();
         _kenBurnsStoryboard?.Stop();
         _coverEntrance?.Stop();
         _crossfadeStoryboard?.Stop();
@@ -481,4 +535,493 @@ public sealed partial class FullScreenControl : UserControl
             Rect = new Windows.Foundation.Rect(0, 0, width, height)
         };
     }
+
+
+    private void HookIdleInput()
+    {
+        if (_isIdleInputHooked)
+            return;
+
+        AddHandler(PointerMovedEvent, _pointerMovedHandler, true);
+        AddHandler(PointerPressedEvent, _pointerPressedHandler, true);
+
+        _keyInputRoot = XamlRoot?.Content ?? this;
+        _keyInputRoot.AddHandler(KeyDownEvent, _keyDownHandler, true);
+
+        CoverHaloHost.SizeChanged += CoverHaloHost_SizeChanged;
+        _isIdleInputHooked = true;
+    }
+
+
+    private void UnhookIdleInput()
+    {
+        _idleTimer.Stop();
+        _wasFullScreen = false;
+        _lastPointerPosition = null;
+
+        if (!_isIdleInputHooked)
+            return;
+
+        RemoveHandler(PointerMovedEvent, _pointerMovedHandler);
+        RemoveHandler(PointerPressedEvent, _pointerPressedHandler);
+        _keyInputRoot?.RemoveHandler(KeyDownEvent, _keyDownHandler);
+        _keyInputRoot = null;
+
+        CoverHaloHost.SizeChanged -= CoverHaloHost_SizeChanged;
+        _isIdleInputHooked = false;
+    }
+
+
+    private void SyncIdleWithFullScreen()
+    {
+        bool isFullScreen = PlayerViewModel.IsFullScreen;
+
+        if (isFullScreen == _wasFullScreen)
+        {
+            if (_isIdle)
+                UpdateHaloColor();
+
+            return;
+        }
+
+        _wasFullScreen = isFullScreen;
+
+        if (isFullScreen)
+        {
+            RestartIdleTimer();
+            return;
+        }
+
+        _idleTimer.Stop();
+        ResetIdleState();
+    }
+
+
+    private void Root_PointerMoved(object sender, PointerRoutedEventArgs e)
+    {
+        Windows.Foundation.Point position = e.GetCurrentPoint(this).Position;
+
+        if (_lastPointerPosition is Windows.Foundation.Point last
+            && Math.Abs(position.X - last.X) < PointerMoveThreshold
+            && Math.Abs(position.Y - last.Y) < PointerMoveThreshold)
+        {
+            return;
+        }
+
+        _lastPointerPosition = position;
+        RegisterUserActivity();
+    }
+
+
+    private void Root_PointerPressed(object sender, PointerRoutedEventArgs e)
+    {
+        RegisterUserActivity();
+    }
+
+
+    private void Root_KeyDown(object sender, KeyRoutedEventArgs e)
+    {
+        RegisterUserActivity();
+    }
+
+
+    private void RegisterUserActivity()
+    {
+        if (!PlayerViewModel.IsFullScreen)
+            return;
+
+        ExitIdle();
+        RestartIdleTimer();
+    }
+
+
+    private void RestartIdleTimer()
+    {
+        _idleTimer.Stop();
+
+        if (PlayerViewModel.IsFullScreen)
+            _idleTimer.Start();
+    }
+
+
+    private void IdleTimer_Tick(object? sender, object? e)
+    {
+        _idleTimer.Stop();
+
+        if (!PlayerViewModel.IsFullScreen)
+            return;
+
+        EnterIdle();
+    }
+
+
+    private void EnterIdle()
+    {
+        if (_isIdle)
+            return;
+
+        _isIdle = true;
+
+        double headerFrom = HeaderPanel.Opacity;
+        double transportFrom = TransportRow.Opacity;
+        double dimFrom = IdleDimOverlay.Opacity;
+        double coverFrom = cover.ActualWidth > 0 ? cover.ActualWidth : NormalCoverSize;
+
+        StopIdleStoryboards();
+
+        HeaderPanel.Opacity = 0;
+        HeaderPanel.IsHitTestVisible = false;
+        TransportRow.Opacity = 0;
+        IdleDimOverlay.Opacity = IdleDimOpacity;
+        cover.Width = IdleCoverSize;
+        cover.Height = IdleCoverSize;
+
+        Storyboard fade = new();
+        fade.Children.Add(CreateIdleAnimation(HeaderPanel, "Opacity", headerFrom, 0, IdleFadeDuration));
+        fade.Children.Add(CreateIdleAnimation(TransportRow, "Opacity", transportFrom, 0, IdleFadeDuration));
+        fade.Completed += IdleFadeStoryboard_Completed;
+
+        Storyboard layout = new();
+        layout.Children.Add(CreateIdleAnimation(IdleDimOverlay, "Opacity", dimFrom, IdleDimOpacity, IdleLayoutDuration));
+        layout.Children.Add(CreateIdleAnimation(cover, "Width", coverFrom, IdleCoverSize, IdleLayoutDuration, true));
+        layout.Children.Add(CreateIdleAnimation(cover, "Height", coverFrom, IdleCoverSize, IdleLayoutDuration, true));
+
+        _idleFadeStoryboard = fade;
+        _idleLayoutStoryboard = layout;
+
+        fade.Begin();
+        layout.Begin();
+    }
+
+
+    private void IdleFadeStoryboard_Completed(object? sender, object? e)
+    {
+        if (!_isIdle || !ReferenceEquals(sender, _idleFadeStoryboard))
+            return;
+
+        FlipSnapshot titleFrom = CaptureFlip(title);
+        FlipSnapshot artistFrom = CaptureFlip(artist);
+
+        _idleGrowStoryboard?.Stop();
+
+        TransportRow.Visibility = Visibility.Collapsed;
+        title.FontSize = IdleTitleFontSize;
+        artist.FontSize = IdleArtistFontSize;
+        title.MaxWidth = Math.Max(NormalTitleMaxWidth, TrackInfoPanel.ActualWidth - score.ActualWidth - score.Margin.Left);
+
+        UpdateLayout();
+
+        Storyboard grow = new();
+        AddFlipAnimations(grow, title, titleTransform, titleFrom, IdleGrowDuration);
+        AddFlipAnimations(grow, artist, artistTransform, artistFrom, IdleGrowDuration);
+
+        _idleGrowStoryboard = grow;
+        grow.Begin();
+
+        StartHalo();
+    }
+
+
+    private void ExitIdle()
+    {
+        if (!_isIdle)
+            return;
+
+        _isIdle = false;
+
+        double headerFrom = HeaderPanel.Opacity;
+        double transportFrom = TransportRow.Visibility == Visibility.Visible ? TransportRow.Opacity : 0;
+        double dimFrom = IdleDimOverlay.Opacity;
+        double coverFrom = cover.ActualWidth > 0 ? cover.ActualWidth : IdleCoverSize;
+        FlipSnapshot titleFrom = CaptureFlip(title);
+        FlipSnapshot artistFrom = CaptureFlip(artist);
+
+        StopIdleStoryboards();
+        ApplyNormalLayout();
+        UpdateLayout();
+
+        Storyboard wake = new();
+        wake.Children.Add(CreateIdleAnimation(HeaderPanel, "Opacity", headerFrom, 1, WakeDuration));
+        wake.Children.Add(CreateIdleAnimation(TransportRow, "Opacity", transportFrom, 1, WakeDuration));
+        wake.Children.Add(CreateIdleAnimation(IdleDimOverlay, "Opacity", dimFrom, 0, WakeDuration));
+        wake.Children.Add(CreateIdleAnimation(cover, "Width", coverFrom, NormalCoverSize, WakeDuration, true));
+        wake.Children.Add(CreateIdleAnimation(cover, "Height", coverFrom, NormalCoverSize, WakeDuration, true));
+        AddFlipAnimations(wake, title, titleTransform, titleFrom, WakeDuration);
+        AddFlipAnimations(wake, artist, artistTransform, artistFrom, WakeDuration);
+
+        _idleGrowStoryboard = wake;
+        wake.Begin();
+
+        StopHalo(true);
+    }
+
+
+    private void ResetIdleState()
+    {
+        _isIdle = false;
+
+        StopIdleStoryboards();
+        ApplyNormalLayout();
+        StopHalo(false);
+    }
+
+
+    private void ApplyNormalLayout()
+    {
+        HeaderPanel.Opacity = 1;
+        HeaderPanel.IsHitTestVisible = true;
+        TransportRow.Visibility = Visibility.Visible;
+        TransportRow.Opacity = 1;
+        IdleDimOverlay.Opacity = 0;
+        cover.Width = NormalCoverSize;
+        cover.Height = NormalCoverSize;
+        title.FontSize = NormalTitleFontSize;
+        title.MaxWidth = NormalTitleMaxWidth;
+        artist.FontSize = NormalArtistFontSize;
+    }
+
+
+    private void StopIdleStoryboards()
+    {
+        if (_idleFadeStoryboard != null)
+        {
+            _idleFadeStoryboard.Completed -= IdleFadeStoryboard_Completed;
+            _idleFadeStoryboard.Stop();
+            _idleFadeStoryboard = null;
+        }
+
+        _idleLayoutStoryboard?.Stop();
+        _idleLayoutStoryboard = null;
+
+        _idleGrowStoryboard?.Stop();
+        _idleGrowStoryboard = null;
+    }
+
+
+    private FlipSnapshot CaptureFlip(FrameworkElement element)
+    {
+        Windows.Foundation.Point bottomLeft = element.TransformToVisual(NowPlayingPanel).TransformPoint(new Windows.Foundation.Point(0, element.ActualHeight));
+        double scale = element.RenderTransform is CompositeTransform transform ? transform.ScaleY : 1;
+
+        return new FlipSnapshot(bottomLeft, element.ActualHeight * scale);
+    }
+
+
+    private void AddFlipAnimations(Storyboard storyboard, FrameworkElement element, CompositeTransform transform, FlipSnapshot from, TimeSpan duration)
+    {
+        FlipSnapshot to = CaptureFlip(element);
+
+        if (to.Height <= 0 || from.Height <= 0)
+            return;
+
+        double scaleFrom = from.Height / to.Height;
+
+        storyboard.Children.Add(CreateIdleAnimation(transform, "ScaleX", scaleFrom, 1, duration));
+        storyboard.Children.Add(CreateIdleAnimation(transform, "ScaleY", scaleFrom, 1, duration));
+        storyboard.Children.Add(CreateIdleAnimation(transform, "TranslateX", from.BottomLeft.X - to.BottomLeft.X, 0, duration));
+        storyboard.Children.Add(CreateIdleAnimation(transform, "TranslateY", from.BottomLeft.Y - to.BottomLeft.Y, 0, duration));
+    }
+
+
+    private static DoubleAnimation CreateIdleAnimation(DependencyObject target, string property, double from, double to, TimeSpan duration, bool isDependent = false)
+    {
+        DoubleAnimation animation = new()
+        {
+            From = from,
+            To = to,
+            Duration = new Duration(duration),
+            EnableDependentAnimation = isDependent,
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut }
+        };
+
+        Storyboard.SetTarget(animation, target);
+        Storyboard.SetTargetProperty(animation, property);
+
+        return animation;
+    }
+
+
+    private void StartHalo()
+    {
+        if (PlayerViewModel.CurrentAlbum == null)
+            return;
+
+        EnsureHalo();
+
+        if (_haloVisual == null || _haloShadow == null)
+            return;
+
+        Compositor compositor = _haloVisual.Compositor;
+
+        UpdateHaloColor();
+        UpdateHaloSize();
+        _haloVisual.IsVisible = true;
+
+        ScalarKeyFrameAnimation fadeIn = compositor.CreateScalarKeyFrameAnimation();
+        fadeIn.InsertKeyFrame(0f, _haloVisual.Opacity);
+        fadeIn.InsertKeyFrame(1f, 1f);
+        fadeIn.Duration = TimeSpan.FromSeconds(0.8);
+        _haloVisual.StartAnimation("Opacity", fadeIn);
+
+        _haloShadow.StartAnimation("BlurRadius", CreateBreathingAnimation(compositor, 16f, 40f));
+        _haloShadow.StartAnimation("Opacity", CreateBreathingAnimation(compositor, 0.55f, 0.9f));
+    }
+
+
+    private static ScalarKeyFrameAnimation CreateBreathingAnimation(Compositor compositor, float from, float to)
+    {
+        ScalarKeyFrameAnimation animation = compositor.CreateScalarKeyFrameAnimation();
+        animation.InsertKeyFrame(0f, from);
+        animation.InsertKeyFrame(1f, to);
+        animation.Duration = TimeSpan.FromSeconds(2);
+        animation.Direction = AnimationDirection.Alternate;
+        animation.IterationBehavior = AnimationIterationBehavior.Forever;
+
+        return animation;
+    }
+
+
+    private void StopHalo(bool isAnimated)
+    {
+        if (_haloVisual == null || _haloShadow == null)
+            return;
+
+        if (!isAnimated || !_haloVisual.IsVisible)
+        {
+            HideHalo();
+            return;
+        }
+
+        Compositor compositor = _haloVisual.Compositor;
+
+        ScalarKeyFrameAnimation fadeOut = compositor.CreateScalarKeyFrameAnimation();
+        fadeOut.InsertKeyFrame(1f, 0f);
+        fadeOut.Duration = WakeDuration;
+
+        CompositionScopedBatch batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
+        _haloVisual.StartAnimation("Opacity", fadeOut);
+        batch.End();
+        batch.Completed += HaloFadeOut_Completed;
+    }
+
+
+    private void HaloFadeOut_Completed(object sender, CompositionBatchCompletedEventArgs args)
+    {
+        if (sender is CompositionScopedBatch batch)
+        {
+            batch.Completed -= HaloFadeOut_Completed;
+            batch.Dispose();
+        }
+
+        if (_isIdle)
+            return;
+
+        HideHalo();
+    }
+
+
+    private void HideHalo()
+    {
+        if (_haloVisual == null || _haloShadow == null)
+            return;
+
+        _haloShadow.StopAnimation("BlurRadius");
+        _haloShadow.StopAnimation("Opacity");
+        _haloVisual.StopAnimation("Opacity");
+        _haloVisual.Opacity = 0f;
+        _haloVisual.IsVisible = false;
+    }
+
+
+    private void EnsureHalo()
+    {
+        if (_haloVisual != null)
+            return;
+
+        Compositor compositor = ElementCompositionPreview.GetElementVisual(CoverHaloHost).Compositor;
+
+        _haloShadow = compositor.CreateDropShadow();
+        _haloShadow.BlurRadius = 16f;
+        _haloShadow.Opacity = 0f;
+
+        _haloBrush = compositor.CreateColorBrush(GetHaloColor());
+
+        _haloVisual = compositor.CreateSpriteVisual();
+        _haloVisual.Brush = _haloBrush;
+        _haloVisual.Shadow = _haloShadow;
+        _haloVisual.Opacity = 0f;
+        _haloVisual.IsVisible = false;
+        _haloVisual.Offset = new Vector3(HaloInset, HaloInset, 0);
+
+        ElementCompositionPreview.SetElementChildVisual(CoverHaloHost, _haloVisual);
+    }
+
+
+    private void DisposeHalo()
+    {
+        if (_haloVisual == null)
+            return;
+
+        HideHalo();
+        ElementCompositionPreview.SetElementChildVisual(CoverHaloHost, null);
+
+        _haloVisual.Dispose();
+        _haloShadow?.Dispose();
+        _haloBrush?.Dispose();
+
+        _haloVisual = null;
+        _haloShadow = null;
+        _haloBrush = null;
+    }
+
+
+    private void UpdateHaloColor()
+    {
+        if (_haloShadow == null || _haloBrush == null || _haloVisual == null)
+            return;
+
+        if (PlayerViewModel.CurrentAlbum == null)
+        {
+            HideHalo();
+            return;
+        }
+
+        Windows.UI.Color color = GetHaloColor();
+        _haloShadow.Color = color;
+        _haloBrush.Color = color;
+    }
+
+
+    private Windows.UI.Color GetHaloColor()
+    {
+        Windows.UI.Color color = PlayerViewModel.CurrentAlbum?.DominantColor ?? default;
+
+        if (color.A != 0)
+            return color;
+
+        if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue("SystemAccentColor", out object? accent) && accent is Windows.UI.Color accentColor)
+            return accentColor;
+
+        return Microsoft.UI.Colors.White;
+    }
+
+
+    private void CoverHaloHost_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        UpdateHaloSize();
+    }
+
+
+    private void UpdateHaloSize()
+    {
+        if (_haloVisual == null)
+            return;
+
+        float width = (float)Math.Max(0, CoverHaloHost.ActualWidth - (2 * HaloInset));
+        float height = (float)Math.Max(0, CoverHaloHost.ActualHeight - (2 * HaloInset));
+        _haloVisual.Size = new Vector2(width, height);
+    }
+
+
+    private readonly record struct FlipSnapshot(Windows.Foundation.Point BottomLeft, double Height);
 }

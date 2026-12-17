@@ -222,6 +222,11 @@
                     </LinearGradientBrush>
                 </Grid.Background>
             </Grid>
+
+            <Rectangle x:Name="IdleDimOverlay"
+                       Fill="Black"
+                       Opacity="0"
+                       IsHitTestVisible="False" />
         </Grid>
 
         <Grid VerticalAlignment="Top"
@@ -253,7 +258,8 @@
         </Grid>
 
         <!-- Header -->
-        <Grid VerticalAlignment="Top"
+        <Grid x:Name="HeaderPanel"
+              VerticalAlignment="Top"
               Margin="32,16,24,0"
               Height="48"
               RequestedTheme="Dark">
@@ -453,7 +459,8 @@
         </Grid>
 
         <!-- Now playing -->
-        <Grid VerticalAlignment="Bottom"
+        <Grid x:Name="NowPlayingPanel"
+              VerticalAlignment="Bottom"
               Margin="60,0,60,48"
               RequestedTheme="Dark">
             <Grid.ColumnDefinitions>
@@ -461,24 +468,30 @@
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <Border x:Name="cover"
-                    Width="220"
-                    Height="220"
-                    CornerRadius="8"
-                    VerticalAlignment="Bottom"
-                    Translation="0,0,32"
-                    RenderTransformOrigin="0.5,0.5">
-                <Border.Shadow>
-                    <ThemeShadow />
-                </Border.Shadow>
-                <Border.RenderTransform>
-                    <CompositeTransform x:Name="coverTransform" />
-                </Border.RenderTransform>
-                <Image Source="{x:Bind PlayerViewModel.CurrentAlbum.Picture, Mode=OneWay}"
-                       Stretch="UniformToFill" />
-            </Border>
+            <Grid VerticalAlignment="Bottom">
+                <Grid x:Name="CoverHaloHost"
+                      IsHitTestVisible="False" />
 
-            <StackPanel Grid.Column="1"
+                <Border x:Name="cover"
+                        Width="220"
+                        Height="220"
+                        CornerRadius="8"
+                        VerticalAlignment="Bottom"
+                        Translation="0,0,32"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Border.Shadow>
+                        <ThemeShadow />
+                    </Border.Shadow>
+                    <Border.RenderTransform>
+                        <CompositeTransform x:Name="coverTransform" />
+                    </Border.RenderTransform>
+                    <Image Source="{x:Bind PlayerViewModel.CurrentAlbum.Picture, Mode=OneWay}"
+                           Stretch="UniformToFill" />
+                </Border>
+            </Grid>
+
+            <StackPanel x:Name="TrackInfoPanel"
+                        Grid.Column="1"
                         Margin="32,0,0,0"
                         VerticalAlignment="Bottom">
                 <StackPanel Orientation="Horizontal">
@@ -490,7 +503,12 @@
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
                                MaxWidth="900"
-                               VerticalAlignment="Center" />
+                               VerticalAlignment="Center"
+                               RenderTransformOrigin="0,1">
+                        <TextBlock.RenderTransform>
+                            <CompositeTransform x:Name="titleTransform" />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
                     <local:RatingControlDarkControl x:Name="score"
                                                     Value="{x:Bind PlayerViewModel.CurrentTrack.Score, Mode=TwoWay}"
                                                     Margin="16,0,0,0"
@@ -506,9 +524,15 @@
                            Foreground="#B8FFFFFF"
                            TextWrapping="NoWrap"
                            TextTrimming="CharacterEllipsis"
-                           HorizontalAlignment="Left" />
+                           HorizontalAlignment="Left"
+                           RenderTransformOrigin="0,1">
+                    <TextBlock.RenderTransform>
+                        <CompositeTransform x:Name="artistTransform" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
 
-                <Grid Margin="0,18,0,0">
+                <Grid x:Name="TransportRow"
+                      Margin="0,18,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="Auto" />
