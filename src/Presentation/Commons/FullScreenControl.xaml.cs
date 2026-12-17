@@ -30,6 +30,7 @@ public sealed partial class FullScreenControl : UserControl
     private bool _isGenericBackdropList;
     private Image? _pendingBackdropImage;
     private bool _isBackdropImageAInFront;
+    private bool _isBackdropHooked;
     private readonly Stopwatch _sinceLastBackdropChange = new();
     private readonly object _backdropsLock = new();
     private BackdropPicture? _backdropService;
@@ -259,11 +260,16 @@ public sealed partial class FullScreenControl : UserControl
 
         _backdropService = App.ServiceProvider.GetRequiredService<BackdropPicture>();
 
-        BackdropContainer.SizeChanged += BackdropContainer_SizeChanged;
-        BackdropImageA.ImageOpened += BackdropImage_ImageOpened;
-        BackdropImageB.ImageOpened += BackdropImage_ImageOpened;
-        BackdropImageA.ImageFailed += BackdropImage_ImageFailed;
-        BackdropImageB.ImageFailed += BackdropImage_ImageFailed;
+        if (!_isBackdropHooked)
+        {
+            BackdropContainer.SizeChanged += BackdropContainer_SizeChanged;
+            BackdropImageA.ImageOpened += BackdropImage_ImageOpened;
+            BackdropImageB.ImageOpened += BackdropImage_ImageOpened;
+            BackdropImageA.ImageFailed += BackdropImage_ImageFailed;
+            BackdropImageB.ImageFailed += BackdropImage_ImageFailed;
+            _isBackdropHooked = true;
+        }
+
         ClipBackdropContainer(BackdropContainer.ActualWidth, BackdropContainer.ActualHeight);
 
         _kenBurnsStoryboard?.Begin();
@@ -326,6 +332,7 @@ public sealed partial class FullScreenControl : UserControl
         BackdropImageB.ImageOpened -= BackdropImage_ImageOpened;
         BackdropImageA.ImageFailed -= BackdropImage_ImageFailed;
         BackdropImageB.ImageFailed -= BackdropImage_ImageFailed;
+        _isBackdropHooked = false;
 
         lock (_trackChangeLock)
         {
