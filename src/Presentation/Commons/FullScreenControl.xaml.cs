@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
+using Rok.Application.Player;
 using Rok.Infrastructure.Files;
 using Rok.Services;
 using Rok.ViewModels.Player;
@@ -35,6 +36,7 @@ public sealed partial class FullScreenControl : UserControl
     private readonly object _backdropsLock = new();
     private BackdropPicture? _backdropService;
     private readonly ILogger<FullScreenControl> _logger = App.ServiceProvider.GetRequiredService<ILogger<FullScreenControl>>();
+    private readonly IAudioLevelSource _levelSource = App.ServiceProvider.GetRequiredService<IAudioLevelSource>();
 
     private const double KenBurnsMaxScale = 1.12;
     private const double LyricSlideOffset = 113;
@@ -60,6 +62,7 @@ public sealed partial class FullScreenControl : UserControl
     private const double IdleDimOpacity = 0.2;
     private const double PointerMoveThreshold = 4;
     private const float HaloInset = 3;
+    private static readonly TimeSpan HaloFrameInterval = TimeSpan.FromMilliseconds(16);
     private static readonly TimeSpan IdleFadeDuration = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan IdleLayoutDuration = TimeSpan.FromSeconds(1.2);
     private static readonly TimeSpan IdleGrowDuration = TimeSpan.FromSeconds(0.7);
@@ -86,6 +89,11 @@ public sealed partial class FullScreenControl : UserControl
     private SpriteVisual? _haloVisual;
     private DropShadow? _haloShadow;
     private CompositionColorBrush? _haloBrush;
+    private HaloPulse _haloPulse = new();
+    private readonly Stopwatch _haloClock = new();
+    private readonly EventHandler<object> _haloRenderingHandler;
+    private TimeSpan _lastHaloFrame;
+    private bool _isHaloPulseHooked;
 
 
     public FullScreenControl()
@@ -101,6 +109,7 @@ public sealed partial class FullScreenControl : UserControl
         _pointerMovedHandler = Root_PointerMoved;
         _pointerPressedHandler = Root_PointerPressed;
         _keyDownHandler = Root_KeyDown;
+        _haloRenderingHandler = Halo_Rendering;
 
         Loaded += OnLoaded;
         Unloaded += OnUnloaded;
@@ -907,21 +916,32 @@ public sealed partial class FullScreenControl : UserControl
         fadeIn.Duration = TimeSpan.FromSeconds(0.8);
         _haloVisual.StartAnimation("Opacity", fadeIn);
 
-        _haloShadow.StartAnimation("BlurRadius", CreateBreathingAnimation(compositor, 30f, 56f));
-        _haloShadow.StartAnimation("Opacity", CreateBreathingAnimation(compositor, 0.85f, 1f));
+        if (_isHaloPulseHooked)
+            return;
+
+        _haloPulse = new HaloPulse();
+        _haloClock.Restart();
+        _lastHaloFrame = TimeSpan.Zero;
+        CompositionTarget.Rendering += _haloRenderingHandler;
+        _isHaloPulseHooked = true;
     }
 
 
-    private static ScalarKeyFrameAnimation CreateBreathingAnimation(Compositor compositor, float from, float to)
+    private void Halo_Rendering(object? sender, object e)
     {
-        ScalarKeyFrameAnimation animation = compositor.CreateScalarKeyFrameAnimation();
-        animation.InsertKeyFrame(0f, from);
-        animation.InsertKeyFrame(1f, to);
-        animation.Duration = TimeSpan.FromSeconds(2);
-        animation.Direction = AnimationDirection.Alternate;
-        animation.IterationBehavior = AnimationIterationBehavior.Forever;
+        TimeSpan now = _haloClock.Elapsed;
 
-        return animation;
+        if (_haloShadow == null || now - _lastHaloFrame < HaloFrameInterval)
+            return;
+
+        _lastHaloFrame = now;
+
+        HaloFrame frame = _levelSource.TryGetLevel(out AudioLevel level)
+            ? _haloPulse.Next(level, now)
+            : _haloPulse.Next(null, now);
+
+        _haloShadow.BlurRadius = frame.BlurRadius;
+        _haloShadow.Opacity = frame.ShadowOpacity;
     }
 
 
@@ -966,6 +986,12 @@ public sealed partial class FullScreenControl : UserControl
 
     private void HideHalo()
     {
+        if (_isHaloPulseHooked)
+        {
+            CompositionTarget.Rendering -= _haloRenderingHandler;
+            _isHaloPulseHooked = false;
+        }
+
         if (_haloVisual == null || _haloShadow == null)
             return;
 

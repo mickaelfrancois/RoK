@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using NAudio.Wave;
 using Rok.Application.Dto;
+using Rok.Application.Player;
 using Rok.Application.Player.Output;
 using Rok.Infrastructure.Player;
 using Rok.Infrastructure.Player.Output;
@@ -543,6 +544,113 @@ public sealed class NAudioMediaPlayerOutputTests : IDisposable
         // Assert
         Assert.True(result);
         Assert.Equal(1, reader.CurrentTime.TotalSeconds, precision: 1);
+    }
+
+    [Fact(DisplayName = "try_get_level_is_false_when_nothing_is_loaded")]
+    public void TryGetLevel_NothingLoaded_ReturnsFalse()
+    {
+        // Act
+        bool result = _sut.TryGetLevel(out AudioLevel level);
+
+        // Assert
+        Assert.False(result);
+        Assert.Equal(default, level);
+    }
+
+    [Fact(DisplayName = "try_get_level_reports_the_level_of_the_pipeline_once_heard")]
+    public void TryGetLevel_AfterPipelineRead_ReturnsNonZeroLevel()
+    {
+        // Arrange
+        using TestWaveFile loud = TestWaveFile.Create(44100, 16, 2, LoudStereo(seconds: 1));
+        _sut.SetTrack(Track(1, loud), 1f);
+        _sut.Play();
+        float[] block = new float[44100 / 5 * 2];
+        _factory.LastSource.Read(block);
+        long heard = Stopwatch.GetTimestamp() + Stopwatch.Frequency / 2;
+
+        // Act
+        bool result = _sut.TryGetLevel(heard, out AudioLevel level);
+
+        // Assert
+        Assert.True(result);
+        Assert.True(level.Rms > 0.1f);
+    }
+
+    [Fact(DisplayName = "try_get_level_is_false_again_after_stop")]
+    public void TryGetLevel_AfterStop_ReturnsFalse()
+    {
+        // Arrange
+        using TestWaveFile loud = TestWaveFile.Create(44100, 16, 2, LoudStereo(seconds: 1));
+        _sut.SetTrack(Track(1, loud), 1f);
+        _sut.Play();
+        _factory.LastSource.Read(new float[44100 / 5 * 2]);
+        _sut.Stop();
+
+        // Act
+        bool result = _sut.TryGetLevel(Stopwatch.GetTimestamp() + Stopwatch.Frequency / 2, out _);
+
+        // Assert
+        Assert.False(result);
+    }
+
+    [Fact(DisplayName = "combine_of_one_level_is_the_identity")]
+    public void Combine_OneLevel_ReturnsIt()
+    {
+        // Act
+        AudioLevel combined = NAudioMediaPlayer.Combine([new AudioLevel(0.4f, 0.2f)]);
+
+        // Assert
+        Assert.Equal(0.4f, combined.Rms, precision: 5);
+        Assert.Equal(0.2f, combined.Bass, precision: 5);
+    }
+
+    [Fact(DisplayName = "combine_of_two_levels_sums_their_power")]
+    public void Combine_TwoLevels_SumsPower()
+    {
+        // Act
+        AudioLevel combined = NAudioMediaPlayer.Combine([new AudioLevel(0.3f, 0.3f), new AudioLevel(0.4f, 0.4f)]);
+
+        // Assert
+        Assert.Equal(0.5f, combined.Rms, precision: 5);
+        Assert.Equal(0.5f, combined.Bass, precision: 5);
+    }
+
+    [Fact(DisplayName = "combine_of_two_full_levels_is_capped_at_one")]
+    public void Combine_TwoFullLevels_IsCappedAtOne()
+    {
+        // Act
+        AudioLevel combined = NAudioMediaPlayer.Combine([new AudioLevel(1f, 1f), new AudioLevel(1f, 1f)]);
+
+        // Assert
+        Assert.Equal(1f, combined.Rms);
+        Assert.Equal(1f, combined.Bass);
+    }
+
+    [Fact(DisplayName = "dispose_can_run_twice_without_throwing")]
+    public void Dispose_CalledTwice_DoesNotThrow()
+    {
+        // Act
+        Exception? error = Record.Exception(() =>
+        {
+            _sut.Dispose();
+            _sut.Dispose();
+        });
+
+        // Assert
+        Assert.Null(error);
+    }
+
+    private static byte[] LoudStereo(double seconds)
+    {
+        byte[] data = new byte[(int)(44100 * seconds) * 4];
+
+        for (int i = 0; i < data.Length; i += 2)
+        {
+            data[i] = 0x00;
+            data[i + 1] = 0x40;
+        }
+
+        return data;
     }
 
     private sealed class ThrowingSeekStream : WaveStream

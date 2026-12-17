@@ -1,5 +1,11 @@
 ﻿# ChangeLog
 
+## [Unreleased]
+
+### Added
+
+- make the idle halo follow the live audio level (#623)
+
 ## [2.3.1] Store – 14 décembre 2026
 
 ### Ajouté

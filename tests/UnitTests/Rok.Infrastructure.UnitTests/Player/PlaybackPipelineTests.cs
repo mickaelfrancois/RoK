@@ -68,6 +68,19 @@ public class PlaybackPipelineTests
         Assert.False(pipeline.BassSwap.IsActive);
     }
 
+    [Fact(DisplayName = "pipeline_output_is_the_level_meter")]
+    public void Output_IsLevelMeter()
+    {
+        // Arrange
+        using TestWaveFile file = TestWaveFile.Create(44100, 16, 2, new byte[4096]);
+
+        // Act
+        using PlaybackPipeline pipeline = PlaybackPipeline.Create(new AudioFileReader(file.Path), 1f, 1, [], 1f);
+
+        // Assert
+        Assert.Same(pipeline.Meter, pipeline.Output);
+    }
+
     [Fact(DisplayName = "create_bands_leaves_bands_flat_when_no_gain_is_given")]
     public void CreateBands_LeavesBandsFlat_WhenNoGainIsGiven()
     {
