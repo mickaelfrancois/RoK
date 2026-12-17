@@ -35,6 +35,7 @@ public sealed partial class FullScreenControl : UserControl
     private readonly object _backdropsLock = new();
     private BackdropPicture? _backdropService;
     private readonly ILogger<FullScreenControl> _logger = App.ServiceProvider.GetRequiredService<ILogger<FullScreenControl>>();
+    private readonly IHaloTempoProvider _haloTempo = App.ServiceProvider.GetRequiredService<IHaloTempoProvider>();
 
     private const double KenBurnsMaxScale = 1.12;
     private const double LyricSlideOffset = 113;
@@ -86,6 +87,10 @@ public sealed partial class FullScreenControl : UserControl
     private SpriteVisual? _haloVisual;
     private DropShadow? _haloShadow;
     private CompositionColorBrush? _haloBrush;
+    private TimeSpan _haloHalfPeriod = HaloTempoPolicy.DefaultHalfPeriod;
+    private TimeSpan _haloAnimationHalfPeriod = HaloTempoPolicy.DefaultHalfPeriod;
+    private long _haloTempoRequestedTrackId;
+    private long _haloTempoAppliedTrackId;
 
 
     public FullScreenControl()
@@ -211,6 +216,8 @@ public sealed partial class FullScreenControl : UserControl
             ct = _trackChangeCts.Token;
         }
 
+        _ = RefreshHaloTempoAsync(newTrack.Id, ct);
+
         try
         {
             _trackAnimationIndex++;
@@ -287,7 +294,7 @@ public sealed partial class FullScreenControl : UserControl
 
         HookIdleInput();
 
-        if (_currentBackdropPath != null || PlayerViewModel.CurrentTrack == null)
+        if (PlayerViewModel.CurrentTrack == null)
             return;
 
         CancellationToken ct;
@@ -296,6 +303,12 @@ public sealed partial class FullScreenControl : UserControl
             _trackChangeCts ??= new CancellationTokenSource();
             ct = _trackChangeCts.Token;
         }
+
+        if (PlayerViewModel.CurrentTrack.Track.Id != _haloTempoAppliedTrackId)
+            _ = RefreshHaloTempoAsync(PlayerViewModel.CurrentTrack.Track.Id, ct);
+
+        if (_currentBackdropPath != null)
+            return;
 
         _ = LoadBackdropsForCurrentArtistAsync(PlayerViewModel.CurrentTrack.Track.ArtistName, ct);
     }
@@ -340,6 +353,8 @@ public sealed partial class FullScreenControl : UserControl
             _trackChangeCts?.Dispose();
             _trackChangeCts = null;
         }
+
+        _haloTempoAppliedTrackId = 0;
     }
 
 
@@ -907,17 +922,70 @@ public sealed partial class FullScreenControl : UserControl
         fadeIn.Duration = TimeSpan.FromSeconds(0.8);
         _haloVisual.StartAnimation("Opacity", fadeIn);
 
-        _haloShadow.StartAnimation("BlurRadius", CreateBreathingAnimation(compositor, 30f, 56f));
-        _haloShadow.StartAnimation("Opacity", CreateBreathingAnimation(compositor, 0.85f, 1f));
+        _haloAnimationHalfPeriod = _haloHalfPeriod;
+        _haloShadow.StartAnimation("BlurRadius", CreateBreathingAnimation(compositor, 30f, 56f, _haloHalfPeriod));
+        _haloShadow.StartAnimation("Opacity", CreateBreathingAnimation(compositor, 0.85f, 1f, _haloHalfPeriod));
     }
 
 
-    private static ScalarKeyFrameAnimation CreateBreathingAnimation(Compositor compositor, float from, float to)
+    private async Task RefreshHaloTempoAsync(long trackId, CancellationToken ct)
+    {
+        try
+        {
+            _haloTempoRequestedTrackId = trackId;
+
+            TimeSpan halfPeriod = await _haloTempo.GetHalfPeriodAsync(trackId, ct);
+
+            if (ct.IsCancellationRequested || trackId != _haloTempoRequestedTrackId)
+                return;
+
+            ApplyHaloTempo(halfPeriod);
+            _haloTempoAppliedTrackId = trackId;
+        }
+        catch (OperationCanceledException)
+        {
+            // Operation was canceled, no action needed.
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error while applying halo tempo.");
+        }
+    }
+
+
+    private void ApplyHaloTempo(TimeSpan halfPeriod)
+    {
+        if (halfPeriod == _haloHalfPeriod)
+            return;
+
+        if (_haloVisual is { IsVisible: true } && _haloShadow != null)
+        {
+            float playbackRate = (float)(_haloAnimationHalfPeriod / halfPeriod);
+
+            SetPlaybackRate(_haloShadow.TryGetAnimationController("BlurRadius"), playbackRate);
+            SetPlaybackRate(_haloShadow.TryGetAnimationController("Opacity"), playbackRate);
+        }
+
+        _haloHalfPeriod = halfPeriod;
+    }
+
+
+    private static void SetPlaybackRate(AnimationController? controller, float playbackRate)
+    {
+        if (controller == null)
+            return;
+
+        controller.PlaybackRate = playbackRate;
+        controller.Dispose();
+    }
+
+
+    private static ScalarKeyFrameAnimation CreateBreathingAnimation(Compositor compositor, float from, float to, TimeSpan halfPeriod)
     {
         ScalarKeyFrameAnimation animation = compositor.CreateScalarKeyFrameAnimation();
         animation.InsertKeyFrame(0f, from);
         animation.InsertKeyFrame(1f, to);
-        animation.Duration = TimeSpan.FromSeconds(2);
+        animation.Duration = halfPeriod;
         animation.Direction = AnimationDirection.Alternate;
         animation.IterationBehavior = AnimationIterationBehavior.Forever;
 

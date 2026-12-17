@@ -1,5 +1,11 @@
 ﻿# ChangeLog
 
+## [Unreleased]
+
+### Added
+
+- pulse the idle halo at the track tempo (#623)
+
 ## [2.3.1] Store – 14 décembre 2026
 
 ### Ajouté
