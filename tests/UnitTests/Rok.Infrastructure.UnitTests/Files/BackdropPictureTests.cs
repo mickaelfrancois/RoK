@@ -152,6 +152,21 @@ public class BackdropPictureTests
     }
 
     [Fact]
+    public void GetGenericBackdrops_ReturnsEveryWallpaperOnce()
+    {
+        // Arrange
+        BackdropPicture sut = CreateSut();
+
+        // Act
+        List<string> result = sut.GetGenericBackdrops();
+
+        // Assert
+        Assert.Equal(11, result.Count);
+        Assert.Equal(11, result.Distinct().Count());
+        Assert.All(result, path => Assert.Matches(@"^ms-appx:///Assets/Backdrop/wallpaper([1-9]|1[01])\.jpg$", path));
+    }
+
+    [Fact]
     public void GetRandomGenericBackdrop_ReturnsValidPath()
     {
         // Arrange

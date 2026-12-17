@@ -9,6 +9,8 @@ public class BackdropPicture : IBackdropPicture
 {
     private const string KArtistFolderName = "@Artists";
 
+    private const int KGenericBackdropCount = 11;
+
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif" };
 
     public string RepositoryArtistPath { get; private set; } = string.Empty;
@@ -100,8 +102,25 @@ public class BackdropPicture : IBackdropPicture
 
     public string GetRandomGenericBackdrop()
     {
-        int index = Random.Shared.Next(1, 12);
+        int index = Random.Shared.Next(1, KGenericBackdropCount + 1);
 
+        return GenericBackdropUri(index);
+    }
+
+    /// <summary>
+    /// Returns every generic backdrop shipped with the application, in a random order.
+    /// </summary>
+    public List<string> GetGenericBackdrops()
+    {
+        List<string> backdrops = Enumerable.Range(1, KGenericBackdropCount).Select(GenericBackdropUri).ToList();
+
+        backdrops.Shuffle();
+
+        return backdrops;
+    }
+
+    private static string GenericBackdropUri(int index)
+    {
         return $"ms-appx:///Assets/Backdrop/wallpaper{index}.jpg";
     }
 
