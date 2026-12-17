@@ -27,6 +27,7 @@ public sealed partial class FullScreenControl : UserControl
     private int _currentBackdropIndex = -1;
     private string? _currentBackdropPath;
     private string? _backdropsArtistName;
+    private bool _isGenericBackdropList;
     private Image? _pendingBackdropImage;
     private bool _isBackdropImageAInFront;
     private readonly Stopwatch _sinceLastBackdropChange = new();
@@ -79,6 +80,7 @@ public sealed partial class FullScreenControl : UserControl
     private Storyboard? _idleFadeStoryboard;
     private Storyboard? _idleLayoutStoryboard;
     private Storyboard? _idleGrowStoryboard;
+    private bool _isIdleGrown;
 
     private SpriteVisual? _haloVisual;
     private DropShadow? _haloShadow;
@@ -158,18 +160,37 @@ public sealed partial class FullScreenControl : UserControl
             return;
 
         int backdropCount;
+        bool isGenericBackdropList;
+        string? backdropsArtistName;
 
         lock (_backdropsLock)
         {
             backdropCount = _backdrops.Count;
+            isGenericBackdropList = _isGenericBackdropList;
+            backdropsArtistName = _backdropsArtistName;
         }
 
+        int rotatableCount = isGenericBackdropList ? Math.Max(backdropCount, 2) : backdropCount;
         TimeSpan remaining = PlayerViewModel.DurationTotal - PlayerViewModel.ListenDuration;
 
-        if (!BackdropRotationPolicy.ShouldRotate(backdropCount, remaining, _sinceLastBackdropChange.Elapsed))
+        if (!BackdropRotationPolicy.ShouldRotate(rotatableCount, remaining, _sinceLastBackdropChange.Elapsed))
             return;
 
-        ShowNextBackdrop();
+        if (!isGenericBackdropList || string.IsNullOrEmpty(backdropsArtistName))
+        {
+            ShowNextBackdrop();
+            return;
+        }
+
+        CancellationToken ct;
+        lock (_trackChangeLock)
+        {
+            _trackChangeCts ??= new CancellationTokenSource();
+            ct = _trackChangeCts.Token;
+        }
+
+        _sinceLastBackdropChange.Restart();
+        _ = LoadBackdropsForCurrentArtistAsync(backdropsArtistName, ct);
     }
 
 
@@ -386,11 +407,11 @@ public sealed partial class FullScreenControl : UserControl
             if (string.IsNullOrEmpty(artistName) || backdropService == null || ct.IsCancellationRequested)
                 return;
 
-            List<string> newBackdrops = await Task.Run(() =>
+            (List<string> newBackdrops, bool isGeneric) = await Task.Run(() =>
             {
                 List<string> artistBackdrops = backdropService.GetBackdrops(artistName);
 
-                return artistBackdrops.Count > 0 ? artistBackdrops : backdropService.GetGenericBackdrops();
+                return artistBackdrops.Count > 0 ? (artistBackdrops, false) : (backdropService.GetGenericBackdrops(), true);
             }, ct);
 
             if (ct.IsCancellationRequested)
@@ -400,6 +421,7 @@ public sealed partial class FullScreenControl : UserControl
             {
                 _backdrops = newBackdrops;
                 _backdropsArtistName = artistName;
+                _isGenericBackdropList = isGeneric;
                 _currentBackdropIndex = _currentBackdropPath == null ? -1 : newBackdrops.IndexOf(_currentBackdropPath);
             }
 
@@ -661,9 +683,11 @@ public sealed partial class FullScreenControl : UserControl
             return;
 
         _isIdle = true;
+        TransportRow.IsHitTestVisible = false;
 
         double headerFrom = HeaderPanel.Opacity;
         double transportFrom = TransportRow.Opacity;
+        double scoreFrom = score.Opacity;
         double dimFrom = IdleDimOverlay.Opacity;
         double coverFrom = cover.ActualWidth > 0 ? cover.ActualWidth : NormalCoverSize;
 
@@ -672,6 +696,8 @@ public sealed partial class FullScreenControl : UserControl
         HeaderPanel.Opacity = 0;
         HeaderPanel.IsHitTestVisible = false;
         TransportRow.Opacity = 0;
+        score.Opacity = 0;
+        score.IsHitTestVisible = false;
         IdleDimOverlay.Opacity = IdleDimOpacity;
         cover.Width = IdleCoverSize;
         cover.Height = IdleCoverSize;
@@ -679,6 +705,7 @@ public sealed partial class FullScreenControl : UserControl
         Storyboard fade = new();
         fade.Children.Add(CreateIdleAnimation(HeaderPanel, "Opacity", headerFrom, 0, IdleFadeDuration));
         fade.Children.Add(CreateIdleAnimation(TransportRow, "Opacity", transportFrom, 0, IdleFadeDuration));
+        fade.Children.Add(CreateIdleAnimation(score, "Opacity", scoreFrom, 0, IdleFadeDuration));
         fade.Completed += IdleFadeStoryboard_Completed;
 
         Storyboard layout = new();
@@ -705,9 +732,10 @@ public sealed partial class FullScreenControl : UserControl
         _idleGrowStoryboard?.Stop();
 
         TransportRow.Visibility = Visibility.Collapsed;
+        score.Visibility = Visibility.Collapsed;
         title.FontSize = IdleTitleFontSize;
         artist.FontSize = IdleArtistFontSize;
-        title.MaxWidth = Math.Max(NormalTitleMaxWidth, TrackInfoPanel.ActualWidth - score.ActualWidth - score.Margin.Left);
+        title.MaxWidth = Math.Max(NormalTitleMaxWidth, TrackInfoPanel.ActualWidth);
 
         UpdateLayout();
 
@@ -718,6 +746,7 @@ public sealed partial class FullScreenControl : UserControl
         _idleGrowStoryboard = grow;
         grow.Begin();
 
+        _isIdleGrown = true;
         StartHalo();
     }
 
@@ -731,6 +760,7 @@ public sealed partial class FullScreenControl : UserControl
 
         double headerFrom = HeaderPanel.Opacity;
         double transportFrom = TransportRow.Visibility == Visibility.Visible ? TransportRow.Opacity : 0;
+        double scoreFrom = score.Visibility == Visibility.Visible ? score.Opacity : 0;
         double dimFrom = IdleDimOverlay.Opacity;
         double coverFrom = cover.ActualWidth > 0 ? cover.ActualWidth : IdleCoverSize;
         FlipSnapshot titleFrom = CaptureFlip(title);
@@ -743,6 +773,7 @@ public sealed partial class FullScreenControl : UserControl
         Storyboard wake = new();
         wake.Children.Add(CreateIdleAnimation(HeaderPanel, "Opacity", headerFrom, 1, WakeDuration));
         wake.Children.Add(CreateIdleAnimation(TransportRow, "Opacity", transportFrom, 1, WakeDuration));
+        wake.Children.Add(CreateIdleAnimation(score, "Opacity", scoreFrom, 1, WakeDuration));
         wake.Children.Add(CreateIdleAnimation(IdleDimOverlay, "Opacity", dimFrom, 0, WakeDuration));
         wake.Children.Add(CreateIdleAnimation(cover, "Width", coverFrom, NormalCoverSize, WakeDuration, true));
         wake.Children.Add(CreateIdleAnimation(cover, "Height", coverFrom, NormalCoverSize, WakeDuration, true));
@@ -772,6 +803,10 @@ public sealed partial class FullScreenControl : UserControl
         HeaderPanel.IsHitTestVisible = true;
         TransportRow.Visibility = Visibility.Visible;
         TransportRow.Opacity = 1;
+        TransportRow.IsHitTestVisible = true;
+        score.Visibility = Visibility.Visible;
+        score.Opacity = 1;
+        score.IsHitTestVisible = true;
         IdleDimOverlay.Opacity = 0;
         cover.Width = NormalCoverSize;
         cover.Height = NormalCoverSize;
@@ -783,6 +818,8 @@ public sealed partial class FullScreenControl : UserControl
 
     private void StopIdleStoryboards()
     {
+        _isIdleGrown = false;
+
         if (_idleFadeStoryboard != null)
         {
             _idleFadeStoryboard.Completed -= IdleFadeStoryboard_Completed;
@@ -853,7 +890,7 @@ public sealed partial class FullScreenControl : UserControl
 
         Compositor compositor = _haloVisual.Compositor;
 
-        UpdateHaloColor();
+        ApplyHaloColor();
         UpdateHaloSize();
         _haloVisual.IsVisible = true;
 
@@ -977,6 +1014,20 @@ public sealed partial class FullScreenControl : UserControl
 
     private void UpdateHaloColor()
     {
+        bool isHaloHidden = _haloVisual == null || !_haloVisual.IsVisible;
+
+        if (_isIdle && _isIdleGrown && PlayerViewModel.CurrentAlbum != null && isHaloHidden)
+        {
+            StartHalo();
+            return;
+        }
+
+        ApplyHaloColor();
+    }
+
+
+    private void ApplyHaloColor()
+    {
         if (_haloShadow == null || _haloBrush == null || _haloVisual == null)
             return;
 
@@ -997,7 +1048,7 @@ public sealed partial class FullScreenControl : UserControl
         Windows.UI.Color color = PlayerViewModel.CurrentAlbum?.DominantColor ?? default;
 
         if (color.A != 0)
-            return color;
+            return SpotlightColor.FromDominant(color);
 
         if (Microsoft.UI.Xaml.Application.Current.Resources.TryGetValue("SystemAccentColor", out object? accent) && accent is Windows.UI.Color accentColor)
             return accentColor;
