@@ -431,7 +431,7 @@
                                  VerticalAlignment="Center"
                                  HorizontalAlignment="Center" />
                 <TextBlock Grid.Row="2"
-                           Text="{x:Bind PlayerViewModel.NextLyric, Mode=OneWay}"
+                           Text="{x:Bind GetNextLyricText(PlayerViewModel.NextLyric, PlayerViewModel.CurrentLyricIndex), Mode=OneWay}"
                            FontSize="22"
                            Foreground="#A6FFFFFF"
                            VerticalAlignment="Center"

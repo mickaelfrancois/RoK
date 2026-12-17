@@ -130,6 +130,15 @@ public sealed partial class FullScreenControl : UserControl
     }
 
 
+    /// <summary>
+    /// Hides the upcoming line until the first synchronized line is reached, so the lyrics stay blank during the intro.
+    /// </summary>
+    public string GetNextLyricText(string nextLyric, int currentLyricIndex)
+    {
+        return currentLyricIndex < 0 ? string.Empty : nextLyric;
+    }
+
+
     public Visibility GetPlainLyricsVisibility(bool lyricsExist, bool isSynchronized, bool? isLyricsToggleChecked)
     {
         return lyricsExist && !isSynchronized && isLyricsToggleChecked == true ? Visibility.Visible : Visibility.Collapsed;
