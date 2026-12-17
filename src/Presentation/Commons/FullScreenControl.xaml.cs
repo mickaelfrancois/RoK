@@ -22,6 +22,7 @@ public sealed partial class FullScreenControl : UserControl
     private List<string> _backdrops = new();
     private int _currentBackdropIndex = -1;
     private string? _currentBackdropPath;
+    private string? _backdropsArtistName;
     private Image? _pendingBackdropImage;
     private bool _isBackdropImageAInFront;
     private readonly Stopwatch _sinceLastBackdropChange = new();
@@ -29,6 +30,7 @@ public sealed partial class FullScreenControl : UserControl
     private BackdropPicture? _backdropService;
     private readonly ILogger<FullScreenControl> _logger = App.ServiceProvider.GetRequiredService<ILogger<FullScreenControl>>();
 
+    private const double KenBurnsMaxScale = 1.12;
     private const double LyricSlideOffset = 113;
     private Storyboard? _lyricStoryboard;
     private int _displayedLyricIndex = -1;
@@ -163,14 +165,15 @@ public sealed partial class FullScreenControl : UserControl
                     break;
             }
 
-            if (newTrack.ArtistId != previousTrack?.ArtistId)
+            if (!string.Equals(newTrack.ArtistName, _backdropsArtistName, StringComparison.Ordinal))
             {
                 await LoadBackdropsForCurrentArtistAsync(newTrack.ArtistName, ct);
                 if (ct.IsCancellationRequested)
                     return;
-
-                _coverEntrance?.Begin();
             }
+
+            if (newTrack.ArtistId != previousTrack?.ArtistId)
+                _coverEntrance?.Begin();
         }
         catch (Exception ex)
         {
@@ -206,8 +209,17 @@ public sealed partial class FullScreenControl : UserControl
 
         _displayedLyricIndex = PlayerViewModel.CurrentLyricIndex;
 
-        if (_currentBackdropPath == null && PlayerViewModel.CurrentTrack != null)
-            _ = LoadBackdropsForCurrentArtistAsync(PlayerViewModel.CurrentTrack.Track.ArtistName);
+        if (_currentBackdropPath != null || PlayerViewModel.CurrentTrack == null)
+            return;
+
+        CancellationToken ct;
+        lock (_trackChangeLock)
+        {
+            _trackChangeCts ??= new CancellationTokenSource();
+            ct = _trackChangeCts.Token;
+        }
+
+        _ = LoadBackdropsForCurrentArtistAsync(PlayerViewModel.CurrentTrack.Track.ArtistName, ct);
     }
 
 
@@ -218,7 +230,12 @@ public sealed partial class FullScreenControl : UserControl
         _coverEntrance?.Stop();
         _crossfadeStoryboard?.Stop();
         _crossfadeStoryboard = null;
-        _pendingBackdropImage = null;
+
+        if (_pendingBackdropImage != null)
+        {
+            _pendingBackdropImage = null;
+            _currentBackdropPath = null;
+        }
 
         if (_isLyricsHooked)
         {
@@ -328,6 +345,7 @@ public sealed partial class FullScreenControl : UserControl
             lock (_backdropsLock)
             {
                 _backdrops = newBackdrops;
+                _backdropsArtistName = artistName;
                 _currentBackdropIndex = _currentBackdropPath == null ? -1 : newBackdrops.IndexOf(_currentBackdropPath);
             }
 
@@ -371,7 +389,7 @@ public sealed partial class FullScreenControl : UserControl
         {
             Image hiddenImage = _isBackdropImageAInFront ? BackdropImageB : BackdropImageA;
 
-            double width = ActualWidth * (XamlRoot?.RasterizationScale ?? 1);
+            double width = ActualWidth * (XamlRoot?.RasterizationScale ?? 1) * KenBurnsMaxScale;
             int decodeWidth = width > 0 ? (int)width : 1920;
 
             _currentBackdropPath = backdropPath;
@@ -420,7 +438,15 @@ public sealed partial class FullScreenControl : UserControl
     private void BackdropImage_ImageFailed(object sender, ExceptionRoutedEventArgs e)
     {
         if (ReferenceEquals(sender, _pendingBackdropImage))
+        {
             _pendingBackdropImage = null;
+            _currentBackdropPath = null;
+
+            lock (_backdropsLock)
+            {
+                _currentBackdropIndex = -1;
+            }
+        }
 
         _logger.LogWarning("Backdrop image failed to open: {Error}", e.ErrorMessage);
     }
