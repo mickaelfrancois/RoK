@@ -16,6 +16,8 @@
                    FontWeight="Black"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis"
                    MaxWidth="1200">
             <TextBlock.RenderTransform>
                 <TranslateTransform X="-2" Y="-2" />
@@ -30,6 +32,8 @@
                    FontWeight="Black"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis"
                    MaxWidth="1200">
             <TextBlock.RenderTransform>
                 <TranslateTransform X="2" Y="-2" />
@@ -44,6 +48,8 @@
                    FontWeight="Black"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis"
                    MaxWidth="1200">
             <TextBlock.RenderTransform>
                 <TranslateTransform X="-2" Y="2" />
@@ -58,6 +64,8 @@
                    FontWeight="Black"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis"
                    MaxWidth="1200">
             <TextBlock.RenderTransform>
                 <TranslateTransform X="2" Y="2" />
@@ -72,6 +80,8 @@
                    FontWeight="Black"
                    TextAlignment="Center"
                    TextWrapping="Wrap"
+                   MaxLines="2"
+                   TextTrimming="CharacterEllipsis"
                    MaxWidth="1200" />
     </Grid>
 </UserControl>
