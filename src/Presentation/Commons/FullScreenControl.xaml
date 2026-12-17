@@ -397,12 +397,9 @@
                            Foreground="#66FFFFFF"
                            TextAlignment="Center"
                            TextWrapping="Wrap" />
-                <TextBlock Text="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay}"
-                           FontSize="42"
-                           FontWeight="Bold"
-                           Foreground="White"
-                           TextAlignment="Center"
-                           TextWrapping="Wrap" />
+                <local:LyricText Text="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay}"
+                                 LyricColor="{x:Bind PlayerViewModel.CurrentLyricIndex, Mode=OneWay, Converter={StaticResource LyricColorConverter}}"
+                                 HorizontalAlignment="Center" />
                 <TextBlock Text="{x:Bind PlayerViewModel.NextLyric, Mode=OneWay}"
                            FontSize="22"
                            Foreground="#A6FFFFFF"
