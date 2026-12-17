@@ -151,25 +151,41 @@ public class BackdropPictureTests
         Assert.Throws<ArgumentException>(() => sut.HasBackdrops(null!));
     }
 
-    [Fact]
-    public void GetRandomGenericBackdrop_ReturnsValidPath()
+    private const string GenericBackdropPrefix = "ms-appx:///Assets/Backdrop/";
+
+    private static string GenericBackdropFolder()
     {
-        // Arrange
-        BackdropPicture sut = CreateSut();
+        DirectoryInfo? directory = new(AppContext.BaseDirectory);
 
-        // Act
-        string result = sut.GetRandomGenericBackdrop();
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "src", "Presentation", "Assets", "Backdrop")))
+            directory = directory.Parent;
 
-        // Assert
-        Assert.StartsWith("ms-appx:///Assets/Backdrop/wallpaper", result);
-        Assert.EndsWith(".jpg", result);
+        Assert.NotNull(directory);
+
+        return Path.Combine(directory.FullName, "src", "Presentation", "Assets", "Backdrop");
     }
 
     [Fact]
-    public void GetRandomGenericBackdrop_ReturnsNumberBetween1And12()
+    public void GetGenericBackdrops_ReturnsEveryWallpaperOnce()
     {
         // Arrange
         BackdropPicture sut = CreateSut();
+        string[] shipped = Directory.GetFiles(GenericBackdropFolder(), "wallpaper*").Select(Path.GetFileName).Order().ToArray()!;
+
+        // Act
+        List<string> result = sut.GetGenericBackdrops();
+
+        // Assert
+        Assert.Equal(18, result.Count);
+        Assert.Equal(shipped, result.Select(path => path.Replace(GenericBackdropPrefix, "")).Order().ToArray());
+    }
+
+    [Fact]
+    public void GetRandomGenericBackdrop_ReturnsAShippedWallpaper()
+    {
+        // Arrange
+        BackdropPicture sut = CreateSut();
+        HashSet<string> shipped = sut.GetGenericBackdrops().ToHashSet();
 
         // Act
         HashSet<string> results = [];
@@ -179,12 +195,7 @@ public class BackdropPictureTests
         }
 
         // Assert
-        foreach (string result in results)
-        {
-            string numberPart = result.Replace("ms-appx:///Assets/Backdrop/wallpaper", "").Replace(".jpg", "");
-            int number = int.Parse(numberPart);
-            Assert.InRange(number, 1, 12);
-        }
+        Assert.All(results, result => Assert.Contains(result, shipped));
     }
 
     [Fact]
@@ -248,8 +259,11 @@ public class BackdropPictureTests
         }
     }
 
-    [Fact(DisplayName = "downloaded_backdrop_picture_is_listed")]
-    public void DownloadedBackdropPicture_IsListed()
+    [Theory(DisplayName = "downloaded_backdrop_picture_is_listed")]
+    [InlineData(".jpg")]
+    [InlineData(".jpeg")]
+    [InlineData(".png")]
+    public void DownloadedBackdropPicture_IsListed(string extension)
     {
         // Arrange
         string cachePath = Path.Combine(Path.GetTempPath(), $"rok-backdrop-{Guid.NewGuid():N}");
@@ -258,7 +272,7 @@ public class BackdropPictureTests
         BackdropPicture sut = new(options.Object, NullLogger<BackdropPicture>.Instance);
         string folder = sut.GetArtistPictureFolder(ArtistName);
         Directory.CreateDirectory(folder);
-        string picture = Path.Combine(folder, $"backdrop{Guid.NewGuid():d}.jpg");
+        string picture = Path.Combine(folder, $"backdrop{Guid.NewGuid():d}{extension}");
         File.WriteAllBytes(picture, [1, 2, 3]);
 
         try

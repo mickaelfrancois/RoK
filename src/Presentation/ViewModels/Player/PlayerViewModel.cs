@@ -299,6 +299,8 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
 
     public EqualizerViewModel EqualizerViewModel { get; }
 
+    public bool IsFullScreen => _fullScreenState.IsFullScreen;
+
     // Lyrics
     public bool LyricsExist => _stateManager.LyricsExist;
     public ObservableCollection<LyricLine> LyricsLines => _stateManager.LyricsLines;
@@ -475,7 +477,6 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
     {
         _timerManager.UpdateTick += OnUpdateTimerTick;
         _timerManager.LyricTick += OnLyricTimerTick;
-        _timerManager.BackdropTick += OnBackdropTimerTick;
     }
 
     public void SetPosition(double position)
@@ -491,12 +492,6 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
             if (CurrentTrack != null)
                 _stateManager.UpdateLyricsTime(ListenDuration);
         }
-    }
-
-    private void OnBackdropTimerTick(object? sender, EventArgs e)
-    {
-        if (CurrentTrack != null)
-            OnPropertyChanged(nameof(CurrentArtist));
     }
 
     public void RefreshSleepTime()
@@ -610,7 +605,6 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
                 return;
 
             TrackViewModel? previousTrack = CurrentTrack;
-            ArtistViewModel? previousArtist = CurrentArtist;
 
             CanSkipNext = _player.CanNext;
             CanSkipPrevious = _player.CanPrevious;
@@ -649,9 +643,6 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
 
                 if (!IsLatestMediaChange(generation))
                     return;
-
-                if (CurrentArtist != null && CurrentArtist != previousArtist)
-                    LoadBackdrop();
             }
             else
             {
@@ -710,13 +701,6 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
     {
         UpcomingCount = _player.Mode == EPlaybackMode.Radio ? 0 : _player.UpcomingCount;
         HasUpcoming = UpcomingCount > 0;
-    }
-
-    private void LoadBackdrop()
-    {
-        _timerManager.StopBackdropTimer();
-        CurrentArtist?.LoadBackdrop();
-        _timerManager.StartBackdropTimer();
     }
 
     private async Task UpdateListenCountAsync()

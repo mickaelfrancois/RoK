@@ -9,6 +9,13 @@ public class BackdropPicture : IBackdropPicture
 {
     private const string KArtistFolderName = "@Artists";
 
+    private static readonly string[] GenericBackdropFiles =
+    [
+        "wallpaper1.jpg", "wallpaper2.jpg", "wallpaper3.jpg", "wallpaper4.jpg", "wallpaper5.jpg", "wallpaper6.jpg",
+        "wallpaper7.jpg", "wallpaper8.jpg", "wallpaper9.jpg", "wallpaper10.jpg", "wallpaper11.jpg", "wallpaper12.jpg",
+        "wallpaper13.jpg", "wallpaper14.jpg", "wallpaper15.jpg", "wallpaper16.jpg", "wallpaper17.jpg", "wallpaper18.jpg"
+    ];
+
     private static readonly HashSet<string> ImageExtensions = new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".bmp", ".gif" };
 
     public string RepositoryArtistPath { get; private set; } = string.Empty;
@@ -100,9 +107,26 @@ public class BackdropPicture : IBackdropPicture
 
     public string GetRandomGenericBackdrop()
     {
-        int index = Random.Shared.Next(1, 12);
+        string fileName = GenericBackdropFiles[Random.Shared.Next(GenericBackdropFiles.Length)];
 
-        return $"ms-appx:///Assets/Backdrop/wallpaper{index}.jpg";
+        return GenericBackdropUri(fileName);
+    }
+
+    /// <summary>
+    /// Returns every generic backdrop shipped with the application, in a random order.
+    /// </summary>
+    public List<string> GetGenericBackdrops()
+    {
+        List<string> backdrops = GenericBackdropFiles.Select(GenericBackdropUri).ToList();
+
+        backdrops.Shuffle();
+
+        return backdrops;
+    }
+
+    private static string GenericBackdropUri(string fileName)
+    {
+        return $"ms-appx:///Assets/Backdrop/{fileName}";
     }
 
     private static void EnsureFolderExists(string path)

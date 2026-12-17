@@ -8,11 +8,67 @@
              mc:Ignorable="d">
 
     <UserControl.Resources>
+        <SolidColorBrush x:Key="ButtonBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="ButtonBackgroundDisabled" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+        <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#CCFFFFFF" />
+        <SolidColorBrush x:Key="ButtonForegroundDisabled" Color="#66FFFFFF" />
+        <SolidColorBrush x:Key="ButtonBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="Transparent" />
+        <SolidColorBrush x:Key="ButtonBorderBrushDisabled" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBackground" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundPressed" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundChecked" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver" Color="#1FFFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed" Color="#14FFFFFF" />
+        <SolidColorBrush x:Key="ToggleButtonForeground" Color="White" />
+        <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver" Color="White" />
+        <SolidColorBrush x:Key="ToggleButtonForegroundPressed" Color="#CCFFFFFF" />
+        <StaticResource x:Key="ToggleButtonForegroundChecked" ResourceKey="BrandAccentBrush" />
+        <StaticResource x:Key="ToggleButtonForegroundCheckedPointerOver" ResourceKey="BrandAccentBrush" />
+        <StaticResource x:Key="ToggleButtonForegroundCheckedPressed" ResourceKey="BrandAccentBrush" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrush" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushChecked" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="ToggleButtonBorderBrushCheckedPressed" Color="Transparent" />
+
+        <Style x:Key="FullScreenIconButtonStyle"
+               TargetType="Button"
+               BasedOn="{StaticResource DefaultButtonStyle}">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+
+        <Style x:Key="FullScreenIconToggleButtonStyle"
+               TargetType="ToggleButton"
+               BasedOn="{StaticResource DefaultToggleButtonStyle}">
+            <Setter Property="Width" Value="44" />
+            <Setter Property="Height" Value="44" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="CornerRadius" Value="22" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
         <!-- Ken Burns animation (zoom + pan effect) -->
         <Storyboard x:Key="KenBurnsAnimation"
                     RepeatBehavior="Forever"
                     AutoReverse="True">
-            <DoubleAnimation Storyboard.TargetName="BackdropImage"
+            <DoubleAnimation Storyboard.TargetName="BackdropZoom"
                              Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.ScaleX)"
                              From="1.0"
                              To="1.12"
@@ -22,7 +78,7 @@
                     <SineEase EasingMode="EaseInOut" />
                 </DoubleAnimation.EasingFunction>
             </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="BackdropImage"
+            <DoubleAnimation Storyboard.TargetName="BackdropZoom"
                              Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.ScaleY)"
                              From="1.0"
                              To="1.12"
@@ -32,7 +88,7 @@
                     <SineEase EasingMode="EaseInOut" />
                 </DoubleAnimation.EasingFunction>
             </DoubleAnimation>
-            <DoubleAnimation Storyboard.TargetName="BackdropImage"
+            <DoubleAnimation Storyboard.TargetName="BackdropZoom"
                              Storyboard.TargetProperty="(UIElement.RenderTransform).(CompositeTransform.TranslateX)"
                              From="0"
                              To="-40"
@@ -134,17 +190,24 @@
         </VisualStateManager.VisualStateGroups>
 
         <Grid x:Name="BackdropContainer">
-            <Image x:Name="BackdropImage"
-                   Source="{x:Bind PlayerViewModel.CurrentArtist.Backdrop, Mode=OneWay}"
-                   Stretch="UniformToFill"
-                   HorizontalAlignment="Center"
-                   VerticalAlignment="Center">
-                <Image.RenderTransform>
-                    <CompositeTransform x:Name="BackdropTransform"
-                                        CenterX="0.5"
-                                        CenterY="0.5" />
-                </Image.RenderTransform>
-            </Image>
+            <Grid x:Name="BackdropZoom"
+                  RenderTransformOrigin="0.5,0.5">
+                <Grid.RenderTransform>
+                    <CompositeTransform x:Name="BackdropTransform" />
+                </Grid.RenderTransform>
+
+                <Image x:Name="BackdropImageA"
+                       Stretch="UniformToFill"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Opacity="0" />
+
+                <Image x:Name="BackdropImageB"
+                       Stretch="UniformToFill"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Center"
+                       Opacity="0" />
+            </Grid>
 
             <Grid>
                 <Grid.Background>
@@ -159,264 +222,426 @@
                     </LinearGradientBrush>
                 </Grid.Background>
             </Grid>
+
+            <Rectangle x:Name="IdleDimOverlay"
+                       Fill="Black"
+                       Opacity="0"
+                       IsHitTestVisible="False" />
         </Grid>
-       
-        <!-- Top line -->
-        <Grid Margin="0,10,0,0"
+
+        <Grid VerticalAlignment="Top"
+              Height="140"
+              IsHitTestVisible="False">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0.5,0"
+                                     EndPoint="0.5,1">
+                    <GradientStop Color="#80000000"
+                                  Offset="0" />
+                    <GradientStop Color="#00000000"
+                                  Offset="1" />
+                </LinearGradientBrush>
+            </Grid.Background>
+        </Grid>
+
+        <Grid VerticalAlignment="Bottom"
+              Height="360"
+              IsHitTestVisible="False">
+            <Grid.Background>
+                <LinearGradientBrush StartPoint="0.5,0"
+                                     EndPoint="0.5,1">
+                    <GradientStop Color="#00000000"
+                                  Offset="0" />
+                    <GradientStop Color="#D1000000"
+                                  Offset="1" />
+                </LinearGradientBrush>
+            </Grid.Background>
+        </Grid>
+
+        <!-- Header -->
+        <Grid x:Name="HeaderPanel"
               VerticalAlignment="Top"
-              Height="75">
-            <Grid.Background>
-                <SolidColorBrush Color="Black"
-                                 Opacity="0.3"></SolidColorBrush>
-            </Grid.Background>
+              Margin="32,16,24,0"
+              Height="48"
+              RequestedTheme="Dark">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
 
-            <Grid.RowDefinitions>
-                <RowDefinition Height="50"></RowDefinition>
-                <RowDefinition Height="20"></RowDefinition>
-            </Grid.RowDefinitions>
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock x:Uid="fullScreenNowPlayingLabel"
+                           FontSize="12"
+                           CharacterSpacing="80"
+                           Foreground="#B8FFFFFF" />
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="{x:Bind PlayerViewModel.CurrentAlbum.DisplayName, Mode=OneWay}"
+                               FontSize="14"
+                               Foreground="White"
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="600" />
+                    <TextBlock FontSize="14"
+                               Foreground="White"
+                               Visibility="{x:Bind PlayerViewModel.CurrentAlbum.HasYear, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Run Text=" · " /><Run Text="{x:Bind PlayerViewModel.CurrentAlbum.YearText, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
 
-            <Grid VerticalAlignment="Top"
-                  HorizontalAlignment="Stretch"
-                  Padding="4">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="1"
+                        Orientation="Horizontal"
+                        VerticalAlignment="Center"
+                        Spacing="4">
+                <ToggleButton x:Name="lyricsToggle"
+                              AutomationProperties.AutomationId="FullScreenLyricsToggle"
+                              AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowLyricsLabel}"
+                              ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ShowLyricsLabel}"
+                              IsChecked="True"
+                              Visibility="{x:Bind PlayerViewModel.LyricsExist, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                              CornerRadius="16"
+                              Height="32"
+                              Padding="12,0"
+                              Margin="0,0,8,0"
+                              VerticalAlignment="Center"
+                              BorderThickness="1">
+                    <ToggleButton.Resources>
+                        <SolidColorBrush x:Key="ToggleButtonBackground"
+                                         Color="Transparent" />
+                        <SolidColorBrush x:Key="ToggleButtonBackgroundPointerOver"
+                                         Color="#1AFFFFFF" />
+                        <SolidColorBrush x:Key="ToggleButtonBackgroundPressed"
+                                         Color="#26FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleButtonBorderBrush"
+                                         Color="#4DFFFFFF" />
+                        <SolidColorBrush x:Key="ToggleButtonBorderBrushPointerOver"
+                                         Color="#80FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleButtonBorderBrushPressed"
+                                         Color="#80FFFFFF" />
+                        <SolidColorBrush x:Key="ToggleButtonForeground"
+                                         Color="White" />
+                        <SolidColorBrush x:Key="ToggleButtonForegroundPointerOver"
+                                         Color="White" />
+                        <SolidColorBrush x:Key="ToggleButtonForegroundPressed"
+                                         Color="White" />
+                        <SolidColorBrush x:Key="ToggleButtonBackgroundChecked"
+                                         Color="{StaticResource Blue400}"
+                                         Opacity="0.3" />
+                        <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPointerOver"
+                                         Color="{StaticResource Blue400}"
+                                         Opacity="0.4" />
+                        <SolidColorBrush x:Key="ToggleButtonBackgroundCheckedPressed"
+                                         Color="{StaticResource Blue400}"
+                                         Opacity="0.5" />
+                        <StaticResource x:Key="ToggleButtonBorderBrushChecked"
+                                        ResourceKey="BrandAccentBrush" />
+                        <StaticResource x:Key="ToggleButtonBorderBrushCheckedPointerOver"
+                                        ResourceKey="BrandAccentBrush" />
+                        <StaticResource x:Key="ToggleButtonBorderBrushCheckedPressed"
+                                        ResourceKey="BrandAccentBrush" />
+                        <SolidColorBrush x:Key="ToggleButtonForegroundChecked"
+                                         Color="White" />
+                        <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPointerOver"
+                                         Color="White" />
+                        <SolidColorBrush x:Key="ToggleButtonForegroundCheckedPressed"
+                                         Color="White" />
+                    </ToggleButton.Resources>
+                    <StackPanel Orientation="Horizontal"
+                                Spacing="8">
+                        <FontIcon Glyph="&#xE8D6;"
+                                  FontSize="14" />
+                        <TextBlock x:Uid="fullScreenLyricsLabel"
+                                   FontSize="13"
+                                   VerticalAlignment="Center" />
+                    </StackPanel>
+                </ToggleButton>
 
-                <CommandBar Grid.Column="0"
-                            Grid.ColumnSpan="2"
-                            Background="Transparent"
-                            Height="50"
-                            VerticalAlignment="Center"
-                            OverflowButtonVisibility="Collapsed"
-                            HorizontalAlignment="Center"
-                            VerticalContentAlignment="Center">
-                    <AppBarButton Icon="Previous"
-                                  AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.PreviousLabel}"
-                                  ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.PreviousLabel}"
-                                  Command="{x:Bind PlayerViewModel.SkipPreviousCommand}"
-                                  IsEnabled="{x:Bind PlayerViewModel.CanSkipPrevious, Mode=OneWay}"
-                                  RequestedTheme="Dark"
-                                  VerticalAlignment="Stretch"
-                                  Height="65"
-                                  Width="40"
-                                  Margin="0,0,0,0" />
+                <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                        AutomationProperties.AutomationId="FullScreenQueueButton"
+                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
+                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
+                        Command="{x:Bind PlayerViewModel.OpenListeningCommand}"
+                        VerticalAlignment="Center">
+                    <FontIcon Glyph="&#xE8FD;" />
+                </Button>
 
-                    <AppBarButton RequestedTheme="Dark"
-                                  IsCompact="False"
-                                  Style="{StaticResource RoundAppBarButtonStyle}"
-                                  AutomationProperties.Name="{x:Bind PlayerViewModel.PlayPauseLabel, Mode=OneWay}"
-                                  ToolTipService.ToolTip="{x:Bind PlayerViewModel.PlayPauseLabel, Mode=OneWay}"
-                                  Command="{x:Bind PlayerViewModel.TogglePlayPauseCommand}">
-                        <SymbolIcon Symbol="{x:Bind PlayerViewModel.PlaybackState, Mode=OneWay, Converter={StaticResource PlaybackStateToButtonIconConverter}}" />
-                    </AppBarButton>
+                <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                        AutomationProperties.AutomationId="FullScreenMuteButton"
+                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
+                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
+                        Command="{x:Bind PlayerViewModel.MuteCommand}"
+                        VerticalAlignment="Center">
+                    <FontIcon FontFamily="Segoe MDL2 Assets"
+                              Glyph="{x:Bind PlayerViewModel.Volume, Mode=OneWay, Converter={StaticResource VolumeToGlyphConverter}}" />
+                </Button>
 
-                    <AppBarButton Icon="Next"
-                                  AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.NextLabel}"
-                                  ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.NextLabel}"
-                                  Command="{x:Bind PlayerViewModel.SkipNextCommand}"
-                                  IsEnabled="{x:Bind PlayerViewModel.CanSkipNext, Mode=OneWay}"
-                                  RequestedTheme="Dark"
-                                  VerticalAlignment="Stretch"
-                                  Height="65"
-                                  Width="40"
-                                  Margin="10,0,0,0" />
+                <Slider AutomationProperties.AutomationId="FullScreenVolumeSlider"
+                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.VolumeLabel}"
+                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.VolumeToolTip, Mode=OneWay}"
+                        Width="90"
+                        VerticalAlignment="Center"
+                        Value="{x:Bind PlayerViewModel.Volume, Mode=TwoWay}"
+                        Minimum="0"
+                        Maximum="100" />
 
-                    <AppBarSeparator />
-                </CommandBar>
+                <Rectangle Width="1"
+                           Height="24"
+                           Margin="8,0"
+                           VerticalAlignment="Center"
+                           Fill="#4DFFFFFF" />
 
-                <CommandBar Grid.Column="1"
-                            Background="Transparent"
-                            Height="50"
-                            VerticalAlignment="Center"
-                            OverflowButtonVisibility="Collapsed"
-                            HorizontalAlignment="Right"
-                            HorizontalContentAlignment="Right"
-                            VerticalContentAlignment="Center">
+                <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                        AutomationProperties.AutomationId="FullScreenExitButton"
+                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenLabel}"
+                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenToolTip}"
+                        Command="{x:Bind PlayerViewModel.FullscreenCommand}"
+                        VerticalAlignment="Center">
+                    <SymbolIcon Symbol="BackToWindow" />
+                </Button>
+            </StackPanel>
+        </Grid>
 
-                    <AppBarButton x:Name="volume"
-                                  RequestedTheme="Dark"
-                                  IsCompact="False"
-                                  AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.VolumeLabel}"
-                                  ToolTipService.ToolTip="{x:Bind PlayerViewModel.VolumeToolTip, Mode=OneWay}"
-                                  Style="{StaticResource AppBarButtonRevealStyle}">
-                        <FontIcon FontFamily="Segoe MDL2 Assets"
-                                  Glyph="{x:Bind PlayerViewModel.Volume, Mode=OneWay, Converter={StaticResource VolumeToGlyphConverter}}" />
-                        <AppBarButton.Flyout>
-                            <Flyout>
-                                <StackPanel Orientation="Horizontal"
-                                            VerticalAlignment="Center">
-                                    <Button Margin="0,0,4,0"
-                                            Command="{x:Bind PlayerViewModel.MuteCommand}"
-                                            AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
-                                            ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.MuteLabel}"
-                                            Background="Transparent">
-                                        <FontIcon FontFamily="Segoe MDL2 Assets"
-                                                  Glyph="{x:Bind PlayerViewModel.Volume, Mode=OneWay, Converter={StaticResource VolumeToGlyphConverter}}" />
-                                    </Button>
-                                    <Slider Width="200"
-                                            AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.VolumeLabel}"
-                                            Value="{x:Bind PlayerViewModel.Volume, Mode=TwoWay}"
-                                            Minimum="0"
-                                            Maximum="100" />
-                                </StackPanel>
-                            </Flyout>
-                        </AppBarButton.Flyout>
-                    </AppBarButton>
-
-                    <AppBarButton RequestedTheme="Dark"
-                                  IsCompact="False"
-                                  Icon="MusicInfo"
-                                  Style="{StaticResource AppBarButtonRevealStyle}"
-                                  AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
-                                  ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ShowCurrentPlaylistLabel}"
-                                  Command="{x:Bind PlayerViewModel.OpenListeningCommand}" />
-
-                    <AppBarToggleButton x:Name="displayLyricsToggle"
-                                        Icon="Audio"
-                                        RequestedTheme="Dark"
-                                        Style="{StaticResource AppBarToggleButtonRevealStyle}"
-                                        AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowLyricsLabel}"
-                                        ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ShowLyricsLabel}"
-                                        Visibility="{x:Bind PlayerViewModel.LyricsExist, Converter={StaticResource BoolToVisibilityConverter}}" />
-
-                    <AppBarButton RequestedTheme="Dark"
-                                  Icon="BackToWindow"
-                                  Style="{StaticResource AppBarButtonRevealStyle}"
-                                  AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenLabel}"
-                                  ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ExitFullScreenToolTip}"
-                                  Command="{x:Bind PlayerViewModel.FullscreenCommand}" />
-                </CommandBar>
-            </Grid>
-
-
-            <Grid Grid.Row="1"
-                  Height="18"
-                  VerticalAlignment="Bottom"
+        <!-- Lyrics -->
+        <Grid Margin="60,84,60,300">
+            <Grid x:Name="SyncedLyricsPanel"
+                  VerticalAlignment="Center"
                   HorizontalAlignment="Center"
-                  Width="500"
-                  Margin="0">
-                <TextBlock Text="{x:Bind PlayerViewModel.ListenDurationStr, Mode=OneWay}"
-                           FontSize="14"
-                           Foreground="White"></TextBlock>
-                <ProgressBar Margin="6,0,6,0"
-                             Width="400"
-                             VerticalAlignment="Center"
-                             Foreground="{ThemeResource BrandAccentBrush}"
-                             RequestedTheme="Dark"
-                             Minimum="0"
-                             Maximum="100"
-                             Value="{x:Bind PlayerViewModel.Progression, Mode=OneWay}"></ProgressBar>
-                <TextBlock Text="{x:Bind PlayerViewModel.DurationTotalStr, Mode=OneWay}"
-                           FontSize="14"
-                           HorizontalAlignment="Right"
-                           Foreground="White"></TextBlock>
-            </Grid>
-        </Grid>
+                  MaxWidth="1200"
+                  Visibility="{x:Bind GetSynchronizedLyricsVisibility(PlayerViewModel.LyricsExist, PlayerViewModel.IsSynchronizedLyrics, lyricsToggle.IsChecked), Mode=OneWay}">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="SyncedLyricsTranslate" />
+                </Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="76" />
+                    <RowDefinition Height="150" />
+                    <RowDefinition Height="76" />
+                </Grid.RowDefinitions>
 
-        <!-- Bottom line -->
-        <Grid Margin="0,0,0,30"
-              VerticalAlignment="Bottom"
-              Height="100">
-            <Grid.Background>
-                <SolidColorBrush Color="Black"
-                                 Opacity="0.7"></SolidColorBrush>
-            </Grid.Background>
-        </Grid>
-
-        <!-- Modern centered synchronized lyrics -->
-        <Grid VerticalAlignment="Center"
-              HorizontalAlignment="Center"
-              Visibility="{x:Bind PlayerViewModel.IsSynchronizedLyrics, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-            <local:LyricText Text="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay}"
+                <TextBlock Grid.Row="0"
+                           Text="{x:Bind PlayerViewModel.PreviousLyric, Mode=OneWay}"
+                           FontSize="22"
+                           Foreground="#66FFFFFF"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+                <local:LyricText x:Name="CurrentLyricText"
+                                 Grid.Row="1"
+                                 Text="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay}"
                                  LyricColor="{x:Bind PlayerViewModel.CurrentLyricIndex, Mode=OneWay, Converter={StaticResource LyricColorConverter}}"
-                                 Visibility="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}"
+                                 VerticalAlignment="Center"
                                  HorizontalAlignment="Center" />
-        </Grid>
+                <TextBlock Grid.Row="2"
+                           Text="{x:Bind PlayerViewModel.NextLyric, Mode=OneWay}"
+                           FontSize="22"
+                           Foreground="#A6FFFFFF"
+                           VerticalAlignment="Center"
+                           TextAlignment="Center"
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+            </Grid>
 
-        <!-- Lyrics raw -->
-        <Grid Margin="0,85,0,130"
-                Opacity="0.7"
-                MaxWidth="700"
-                HorizontalAlignment="Center"
-                 Visibility="{x:Bind PlayerViewModel.CurrentTrack.LyricsExists, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-            <ScrollViewer Background="Black"
-                  Visibility="{Binding ElementName=displayLyricsToggle, Mode=OneWay, Path=IsChecked}"
-                  HorizontalContentAlignment="Stretch"
-                  CornerRadius="12"
-                  Padding="16">
+            <ScrollViewer Width="660"
+                          HorizontalAlignment="Center"
+                          VerticalScrollBarVisibility="Auto"
+                          VerticalScrollMode="Auto"
+                          Visibility="{x:Bind GetPlainLyricsVisibility(PlayerViewModel.LyricsExist, PlayerViewModel.IsSynchronizedLyrics, lyricsToggle.IsChecked), Mode=OneWay}">
                 <TextBlock x:Name="LyricsStatic"
-                   Foreground="White"
-                   Text="{x:Bind PlayerViewModel.PlainLyrics, Mode=OneWay}"
-                   FontSize="16"
-                   VerticalAlignment="Stretch"
-                   HorizontalAlignment="Center"
-                   HorizontalTextAlignment="Center"
-                   TextAlignment="Center"
-                   ScrollViewer.VerticalScrollBarVisibility="Visible"
-                   ScrollViewer.VerticalScrollMode="Auto" />
+                           Text="{x:Bind PlayerViewModel.PlainLyrics, Mode=OneWay}"
+                           FontSize="19"
+                           LineHeight="33"
+                           LineStackingStrategy="BlockLineHeight"
+                           Foreground="#EBFFFFFF"
+                           TextAlignment="Center"
+                           HorizontalTextAlignment="Center"
+                           TextWrapping="Wrap" />
             </ScrollViewer>
         </Grid>
 
-        <!-- Album cover with animation -->
-        <Grid>
-            <Border x:Name="cover"
-                    HorizontalAlignment="Left"
-                    Margin="60,0,0,10"
-                    VerticalAlignment="Bottom"
-                    Height="256"
-                    Width="256"
-                    Padding="6"
-                    BorderBrush="LightGray"
-                    BorderThickness="1"
-                    Background="White"
-                    RenderTransformOrigin="0.5,0.5">
-                <Border.RenderTransform>
-                    <CompositeTransform x:Name="coverTransform" />
-                </Border.RenderTransform>
-                <Image Width="240"
-                       Height="240"
-                       Source="{x:Bind PlayerViewModel.CurrentAlbum.Picture, Mode=OneWay}"
-                       Stretch="UniformToFill"
-                       VerticalAlignment="Top" />
-            </Border>
+        <!-- Now playing -->
+        <Grid x:Name="NowPlayingPanel"
+              VerticalAlignment="Bottom"
+              Margin="60,0,60,48"
+              RequestedTheme="Dark">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
 
-            <Grid x:Name="trackInfo">
+            <Grid VerticalAlignment="Bottom">
+                <Grid x:Name="CoverHaloHost"
+                      IsHitTestVisible="False" />
 
-                <RelativePanel VerticalAlignment="Bottom">
+                <Border x:Name="cover"
+                        Width="220"
+                        Height="220"
+                        CornerRadius="8"
+                        VerticalAlignment="Bottom"
+                        Translation="0,0,32"
+                        RenderTransformOrigin="0.5,0.5">
+                    <Border.Shadow>
+                        <ThemeShadow />
+                    </Border.Shadow>
+                    <Border.RenderTransform>
+                        <CompositeTransform x:Name="coverTransform" />
+                    </Border.RenderTransform>
+                    <Image Source="{x:Bind PlayerViewModel.CurrentAlbum.Picture, Mode=OneWay}"
+                           Stretch="UniformToFill" />
+                </Border>
+            </Grid>
 
+            <StackPanel x:Name="TrackInfoPanel"
+                        Grid.Column="1"
+                        Margin="32,0,0,0"
+                        VerticalAlignment="Bottom">
+                <StackPanel Orientation="Horizontal">
                     <TextBlock x:Name="title"
                                Text="{x:Bind PlayerViewModel.CurrentTrack.DisplayTitle, Mode=OneWay}"
-                               VerticalAlignment="Bottom"
-                               Margin="340,0,0,80"
-                               FontSize="30"
+                               FontSize="34"
+                               FontWeight="Bold"
                                Foreground="White"
-                               HorizontalAlignment="Left"
                                TextWrapping="NoWrap"
-                               Width="auto"
-                               FontWeight="Bold" />
-
+                               TextTrimming="CharacterEllipsis"
+                               MaxWidth="900"
+                               VerticalAlignment="Center"
+                               RenderTransformOrigin="0,1">
+                        <TextBlock.RenderTransform>
+                            <CompositeTransform x:Name="titleTransform" />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
                     <local:RatingControlDarkControl x:Name="score"
                                                     Value="{x:Bind PlayerViewModel.CurrentTrack.Score, Mode=TwoWay}"
-                                                    RelativePanel.AlignVerticalCenterWith="title"
-                                                    RelativePanel.RightOf="title"
-                                                    Margin="10,0,20,80"
+                                                    Margin="16,0,0,0"
                                                     Height="30"
                                                     BorderThickness="0"
-                                                    HorizontalAlignment="Left" />
-                </RelativePanel>
+                                                    VerticalAlignment="Center" />
+                </StackPanel>
 
                 <TextBlock x:Name="artist"
                            Text="{x:Bind PlayerViewModel.CurrentTrack.ArtistName, Mode=OneWay}"
-                           VerticalAlignment="Bottom"
-                           Margin="340,0,0,40"
-                           FontSize="30"
-                           Foreground="White"
-                           HorizontalAlignment="Left"
+                           FontSize="22"
+                           FontWeight="SemiBold"
+                           Foreground="#B8FFFFFF"
                            TextWrapping="NoWrap"
-                           MaxWidth="600"
-                           FontWeight="Bold" />
-            </Grid>
+                           TextTrimming="CharacterEllipsis"
+                           HorizontalAlignment="Left"
+                           RenderTransformOrigin="0,1">
+                    <TextBlock.RenderTransform>
+                        <CompositeTransform x:Name="artistTransform" />
+                    </TextBlock.RenderTransform>
+                </TextBlock>
+
+                <Grid x:Name="TransportRow"
+                      Margin="0,18,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Orientation="Horizontal"
+                                VerticalAlignment="Center"
+                                Spacing="8">
+                        <ToggleButton Style="{StaticResource FullScreenIconToggleButtonStyle}"
+                                      AutomationProperties.AutomationId="FullScreenShuffleButton"
+                                      Command="{x:Bind PlayerViewModel.ToggleShuffleCommand}"
+                                      IsChecked="{x:Bind PlayerViewModel.IsShuffleEnabled, Mode=OneWay}"
+                                      ToolTipService.ToolTip="{x:Bind PlayerViewModel.ShuffleToolTip, Mode=OneWay}"
+                                      AutomationProperties.Name="{x:Bind PlayerViewModel.ShuffleLabel, Mode=OneWay}"
+                                      Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}"
+                                      VerticalAlignment="Center">
+                            <SymbolIcon Symbol="Shuffle" />
+                        </ToggleButton>
+
+                        <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                                AutomationProperties.AutomationId="FullScreenPreviousButton"
+                                AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.PreviousLabel}"
+                                ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.PreviousToolTip}"
+                                Command="{x:Bind PlayerViewModel.SkipPreviousCommand}"
+                                IsEnabled="{x:Bind PlayerViewModel.CanSkipPrevious, Mode=OneWay}"
+                                VerticalAlignment="Center">
+                            <SymbolIcon Symbol="Previous" />
+                        </Button>
+
+                        <Button AutomationProperties.AutomationId="FullScreenPlayPauseButton"
+                                AutomationProperties.Name="{x:Bind PlayerViewModel.PlayPauseLabel, Mode=OneWay}"
+                                ToolTipService.ToolTip="{x:Bind PlayerViewModel.PlayPauseToolTip, Mode=OneWay}"
+                                Command="{x:Bind PlayerViewModel.TogglePlayPauseCommand}"
+                                Width="56"
+                                Height="56"
+                                Padding="0"
+                                CornerRadius="28"
+                                BorderThickness="0"
+                                Background="White"
+                                Foreground="#FF111111"
+                                VerticalAlignment="Center">
+                            <Button.Resources>
+                                <SolidColorBrush x:Key="ButtonBackgroundPointerOver"
+                                                 Color="#E6FFFFFF" />
+                                <SolidColorBrush x:Key="ButtonBackgroundPressed"
+                                                 Color="#CCFFFFFF" />
+                                <SolidColorBrush x:Key="ButtonForegroundPointerOver"
+                                                 Color="#FF111111" />
+                                <SolidColorBrush x:Key="ButtonForegroundPressed"
+                                                 Color="#FF111111" />
+                            </Button.Resources>
+                            <SymbolIcon Symbol="{x:Bind PlayerViewModel.PlaybackState, Mode=OneWay, Converter={StaticResource PlaybackStateToButtonIconConverter}}" />
+                        </Button>
+
+                        <Button Style="{StaticResource FullScreenIconButtonStyle}"
+                                AutomationProperties.AutomationId="FullScreenNextButton"
+                                AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.NextLabel}"
+                                ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.NextToolTip}"
+                                Command="{x:Bind PlayerViewModel.SkipNextCommand}"
+                                IsEnabled="{x:Bind PlayerViewModel.CanSkipNext, Mode=OneWay}"
+                                VerticalAlignment="Center">
+                            <SymbolIcon Symbol="Next" />
+                        </Button>
+
+                        <ToggleButton Style="{StaticResource FullScreenIconToggleButtonStyle}"
+                                      AutomationProperties.AutomationId="FullScreenRepeatButton"
+                                      Command="{x:Bind PlayerViewModel.CycleRepeatModeCommand}"
+                                      IsChecked="{x:Bind PlayerViewModel.IsRepeatActive, Mode=OneWay}"
+                                      ToolTipService.ToolTip="{x:Bind PlayerViewModel.RepeatToolTip, Mode=OneWay}"
+                                      AutomationProperties.Name="{x:Bind PlayerViewModel.RepeatLabel, Mode=OneWay}"
+                                      Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}"
+                                      VerticalAlignment="Center">
+                            <SymbolIcon Symbol="{x:Bind PlayerViewModel.RepeatMode, Mode=OneWay, Converter={StaticResource RepeatModeToSymbolConverter}}" />
+                        </ToggleButton>
+                    </StackPanel>
+
+                    <TextBlock Grid.Column="1"
+                               Text="{x:Bind PlayerViewModel.ListenDurationStr, Mode=OneWay}"
+                               Foreground="White"
+                               FontSize="14"
+                               Margin="24,0,10,0"
+                               VerticalAlignment="Center" />
+
+                    <local:WaveSlider x:Name="progressSlider"
+                                      Grid.Column="2"
+                                      AutomationProperties.AutomationId="FullScreenSeekSlider"
+                                      Margin="0,2,0,0"
+                                      VerticalAlignment="Center"
+                                      HorizontalAlignment="Stretch"
+                                      Value="{x:Bind PlayerViewModel.ListenDuration, Mode=OneWay, Converter={StaticResource TimeSpanToDoubleConverter}}"
+                                      Maximum="{x:Bind PlayerViewModel.DurationTotal, Mode=OneWay, Converter={StaticResource TimeSpanToDoubleConverter}}"
+                                      ThumbToolTipValueConverter="{StaticResource DoubleToTimespanConverter}"
+                                      IsThumbToolTipEnabled="True"
+                                      LargeChange="7"
+                                      SmallChange="5"
+                                      PointerCaptureLost="Slider_PointerCaptureLost"
+                                      ManipulationStarted="Slider_ManipulationStarted"
+                                      ManipulationMode="All" />
+
+                    <TextBlock Grid.Column="3"
+                               Text="{x:Bind PlayerViewModel.DurationTotalStr, Mode=OneWay}"
+                               Foreground="White"
+                               FontSize="14"
+                               Margin="10,0,0,0"
+                               VerticalAlignment="Center" />
+                </Grid>
+            </StackPanel>
         </Grid>
     </Grid>
 </UserControl>
