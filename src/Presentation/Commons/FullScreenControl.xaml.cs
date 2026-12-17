@@ -58,7 +58,7 @@ public sealed partial class FullScreenControl : UserControl
     private const double NormalTitleMaxWidth = 900;
     private const double IdleDimOpacity = 0.2;
     private const double PointerMoveThreshold = 4;
-    private const float HaloInset = 0;
+    private const float HaloInset = 3;
     private static readonly TimeSpan IdleFadeDuration = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan IdleLayoutDuration = TimeSpan.FromSeconds(1.2);
     private static readonly TimeSpan IdleGrowDuration = TimeSpan.FromSeconds(0.7);
