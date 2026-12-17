@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Diagnostics;
 using System.Threading;
 using Microsoft.UI.Xaml.Controls;
@@ -27,6 +28,11 @@ public sealed partial class FullScreenControl : UserControl
     private readonly object _backdropsLock = new();
     private BackdropPicture? _backdropService;
     private readonly ILogger<FullScreenControl> _logger = App.ServiceProvider.GetRequiredService<ILogger<FullScreenControl>>();
+
+    private const double LyricSlideOffset = 113;
+    private Storyboard? _lyricStoryboard;
+    private int _displayedLyricIndex = -1;
+    private bool _isLyricsHooked;
 
     private readonly object _trackChangeLock = new();
     private CancellationTokenSource? _trackChangeCts;
@@ -192,6 +198,14 @@ public sealed partial class FullScreenControl : UserControl
 
         _progressionTimer.Start();
 
+        if (!_isLyricsHooked)
+        {
+            PlayerViewModel.PropertyChanged += PlayerViewModel_PropertyChanged;
+            _isLyricsHooked = true;
+        }
+
+        _displayedLyricIndex = PlayerViewModel.CurrentLyricIndex;
+
         if (_currentBackdropPath == null && PlayerViewModel.CurrentTrack != null)
             _ = LoadBackdropsForCurrentArtistAsync(PlayerViewModel.CurrentTrack.Track.ArtistName);
     }
@@ -206,6 +220,15 @@ public sealed partial class FullScreenControl : UserControl
         _crossfadeStoryboard = null;
         _pendingBackdropImage = null;
 
+        if (_isLyricsHooked)
+        {
+            PlayerViewModel.PropertyChanged -= PlayerViewModel_PropertyChanged;
+            _isLyricsHooked = false;
+        }
+
+        _lyricStoryboard?.Stop();
+        _lyricStoryboard = null;
+
         BackdropContainer.SizeChanged -= BackdropContainer_SizeChanged;
         BackdropImageA.ImageOpened -= BackdropImage_ImageOpened;
         BackdropImageB.ImageOpened -= BackdropImage_ImageOpened;
@@ -218,6 +241,68 @@ public sealed partial class FullScreenControl : UserControl
             _trackChangeCts?.Dispose();
             _trackChangeCts = null;
         }
+    }
+
+
+    private void PlayerViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(PlayerViewModel.CurrentLyricIndex))
+            return;
+
+        if (DispatcherQueue.HasThreadAccess)
+        {
+            AnimateLyricChange();
+            return;
+        }
+
+        DispatcherQueue.TryEnqueue(AnimateLyricChange);
+    }
+
+
+    private void AnimateLyricChange()
+    {
+        if (!_isLyricsHooked)
+            return;
+
+        int newIndex = PlayerViewModel.CurrentLyricIndex;
+        bool isNextLine = newIndex == _displayedLyricIndex + 1 && _displayedLyricIndex >= 0;
+        _displayedLyricIndex = newIndex;
+
+        _lyricStoryboard?.Stop();
+
+        Storyboard storyboard = new();
+
+        if (isNextLine)
+        {
+            DoubleAnimation slide = new()
+            {
+                From = LyricSlideOffset,
+                To = 0,
+                Duration = TimeSpan.FromMilliseconds(450),
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            Storyboard.SetTarget(slide, SyncedLyricsTranslate);
+            Storyboard.SetTargetProperty(slide, "Y");
+            storyboard.Children.Add(slide);
+        }
+        else
+        {
+            SyncedLyricsTranslate.Y = 0;
+        }
+
+        DoubleAnimation fade = new()
+        {
+            From = 0.6,
+            To = 1,
+            Duration = TimeSpan.FromMilliseconds(isNextLine ? 450 : 200),
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+        };
+        Storyboard.SetTarget(fade, CurrentLyricText);
+        Storyboard.SetTargetProperty(fade, "Opacity");
+        storyboard.Children.Add(fade);
+
+        _lyricStoryboard = storyboard;
+        storyboard.Begin();
     }
 
 

@@ -395,25 +395,45 @@
 
         <!-- Lyrics -->
         <Grid Margin="60,84,60,300">
-            <StackPanel VerticalAlignment="Center"
-                        HorizontalAlignment="Center"
-                        MaxWidth="1200"
-                        Spacing="16"
-                        Visibility="{x:Bind GetSynchronizedLyricsVisibility(PlayerViewModel.LyricsExist, PlayerViewModel.IsSynchronizedLyrics, lyricsToggle.IsChecked), Mode=OneWay}">
-                <TextBlock Text="{x:Bind PlayerViewModel.PreviousLyric, Mode=OneWay}"
+            <Grid x:Name="SyncedLyricsPanel"
+                  VerticalAlignment="Center"
+                  HorizontalAlignment="Center"
+                  MaxWidth="1200"
+                  Visibility="{x:Bind GetSynchronizedLyricsVisibility(PlayerViewModel.LyricsExist, PlayerViewModel.IsSynchronizedLyrics, lyricsToggle.IsChecked), Mode=OneWay}">
+                <Grid.RenderTransform>
+                    <TranslateTransform x:Name="SyncedLyricsTranslate" />
+                </Grid.RenderTransform>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="76" />
+                    <RowDefinition Height="150" />
+                    <RowDefinition Height="76" />
+                </Grid.RowDefinitions>
+
+                <TextBlock Grid.Row="0"
+                           Text="{x:Bind PlayerViewModel.PreviousLyric, Mode=OneWay}"
                            FontSize="22"
                            Foreground="#66FFFFFF"
+                           VerticalAlignment="Center"
                            TextAlignment="Center"
-                           TextWrapping="Wrap" />
-                <local:LyricText Text="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay}"
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+                <local:LyricText x:Name="CurrentLyricText"
+                                 Grid.Row="1"
+                                 Text="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay}"
                                  LyricColor="{x:Bind PlayerViewModel.CurrentLyricIndex, Mode=OneWay, Converter={StaticResource LyricColorConverter}}"
+                                 VerticalAlignment="Center"
                                  HorizontalAlignment="Center" />
-                <TextBlock Text="{x:Bind PlayerViewModel.NextLyric, Mode=OneWay}"
+                <TextBlock Grid.Row="2"
+                           Text="{x:Bind PlayerViewModel.NextLyric, Mode=OneWay}"
                            FontSize="22"
                            Foreground="#A6FFFFFF"
+                           VerticalAlignment="Center"
                            TextAlignment="Center"
-                           TextWrapping="Wrap" />
-            </StackPanel>
+                           TextWrapping="Wrap"
+                           MaxLines="2"
+                           TextTrimming="CharacterEllipsis" />
+            </Grid>
 
             <ScrollViewer Width="660"
                           HorizontalAlignment="Center"
