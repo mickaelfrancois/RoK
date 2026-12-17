@@ -259,8 +259,11 @@ public class BackdropPictureTests
         }
     }
 
-    [Fact(DisplayName = "downloaded_backdrop_picture_is_listed")]
-    public void DownloadedBackdropPicture_IsListed()
+    [Theory(DisplayName = "downloaded_backdrop_picture_is_listed")]
+    [InlineData(".jpg")]
+    [InlineData(".jpeg")]
+    [InlineData(".png")]
+    public void DownloadedBackdropPicture_IsListed(string extension)
     {
         // Arrange
         string cachePath = Path.Combine(Path.GetTempPath(), $"rok-backdrop-{Guid.NewGuid():N}");
@@ -269,7 +272,7 @@ public class BackdropPictureTests
         BackdropPicture sut = new(options.Object, NullLogger<BackdropPicture>.Instance);
         string folder = sut.GetArtistPictureFolder(ArtistName);
         Directory.CreateDirectory(folder);
-        string picture = Path.Combine(folder, $"backdrop{Guid.NewGuid():d}.jpg");
+        string picture = Path.Combine(folder, $"backdrop{Guid.NewGuid():d}{extension}");
         File.WriteAllBytes(picture, [1, 2, 3]);
 
         try
