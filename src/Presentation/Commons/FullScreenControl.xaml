@@ -485,8 +485,12 @@
                     <Border.RenderTransform>
                         <CompositeTransform x:Name="coverTransform" />
                     </Border.RenderTransform>
-                    <Image Source="{x:Bind PlayerViewModel.CurrentAlbum.Picture, Mode=OneWay}"
-                           Stretch="UniformToFill" />
+                    <Grid>
+                        <Image Source="{ThemeResource AlbumFallbackImage}"
+                               Stretch="UniformToFill" />
+                        <Image Source="{x:Bind PlayerViewModel.CurrentAlbum.Picture, Mode=OneWay}"
+                               Stretch="UniformToFill" />
+                    </Grid>
                 </Border>
             </Grid>
 
