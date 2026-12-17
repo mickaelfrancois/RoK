@@ -71,7 +71,6 @@ public static class DependencyInjection
         services.AddSingleton<IPlaylistMenuService, PlaylistMenuService>();
         services.AddSingleton<IFolderResolver, FolderResolver>();
         services.AddSingleton<IBackdropLoader, BackdropLoader>();
-        services.AddSingleton<IHaloTempoProvider, HaloTempoProvider>();
         services.AddSingleton<ICrashStore, CrashStore>();
         services.AddSingleton<IStoreReviewService, StoreReviewService>();
 

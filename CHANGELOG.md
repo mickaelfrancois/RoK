@@ -4,7 +4,7 @@
 
 ### Added
 
-- pulse the idle halo at the track tempo (#623)
+- make the idle halo follow the live audio level (#623)
 
 ## [2.3.1] Store – 14 décembre 2026
 

@@ -4,14 +4,14 @@ using NAudio.Wave.SampleProviders;
 namespace Rok.Infrastructure.Player;
 
 /// <summary>
-/// Rendering chain shared by consecutive tracks: per-track ReplayGain, gapless chain, Mix time-stretch, equalizer, bass swap, volume then crossfade ramp.
+/// Rendering chain shared by consecutive tracks: per-track ReplayGain, gapless chain, Mix time-stretch, equalizer, bass swap, volume, crossfade ramp then level meter.
 /// <see cref="Output"/> plugs into any <see cref="IWavePlayer"/>.
 /// </summary>
 internal sealed class PlaybackPipeline : IDisposable
 {
     internal static readonly float[] BandFrequencies = [32f, 64f, 125f, 250f, 500f, 1000f, 2000f, 4000f, 8000f, 16000f];
 
-    private PlaybackPipeline(AudioFileReader reader, ReplayGainSampleProvider source, long trackId, GaplessChainSampleProvider chain, TimeStretchSampleProvider timeStretch, Equalizer equalizer, BassSwapSampleProvider bassSwap, VolumeSampleProvider volume, FadeSampleProvider fade)
+    private PlaybackPipeline(AudioFileReader reader, ReplayGainSampleProvider source, long trackId, GaplessChainSampleProvider chain, TimeStretchSampleProvider timeStretch, Equalizer equalizer, BassSwapSampleProvider bassSwap, VolumeSampleProvider volume, FadeSampleProvider fade, LevelMeterSampleProvider meter)
     {
         Reader = reader;
         Source = source;
@@ -22,6 +22,7 @@ internal sealed class PlaybackPipeline : IDisposable
         BassSwap = bassSwap;
         Volume = volume;
         Fade = fade;
+        Meter = meter;
     }
 
     /// <summary>Reader of the track currently rendered; replaced on each gapless switch.</summary>
@@ -48,7 +49,10 @@ internal sealed class PlaybackPipeline : IDisposable
     /// <summary>Crossfade ramp, a pass-through outside a crossfade.</summary>
     public FadeSampleProvider Fade { get; }
 
-    public ISampleProvider Output => Fade;
+    /// <summary>Passive level meter at the end of the chain, measuring what leaves toward the output.</summary>
+    public LevelMeterSampleProvider Meter { get; }
+
+    public ISampleProvider Output => Meter;
 
     /// <summary>Builds a pipeline around <paramref name="reader"/> with its ReplayGain, the band gains and the volume.</summary>
     public static PlaybackPipeline Create(AudioFileReader reader, float replayGain, long trackId, IReadOnlyList<float> bandGains, float volume)
@@ -59,8 +63,9 @@ internal sealed class PlaybackPipeline : IDisposable
         Equalizer equalizer = new(timeStretch, CreateBands(reader.WaveFormat.Channels, bandGains));
         BassSwapSampleProvider bassSwap = new(equalizer);
         VolumeSampleProvider volumeProvider = new(bassSwap) { Volume = volume };
+        FadeSampleProvider fade = new(volumeProvider);
 
-        return new PlaybackPipeline(reader, source, trackId, chain, timeStretch, equalizer, bassSwap, volumeProvider, new FadeSampleProvider(volumeProvider));
+        return new PlaybackPipeline(reader, source, trackId, chain, timeStretch, equalizer, bassSwap, volumeProvider, fade, new LevelMeterSampleProvider(fade));
     }
 
     /// <summary>Creates one band per <see cref="BandFrequencies"/> entry, set to the matching gain of <paramref name="bandGains"/>.</summary>

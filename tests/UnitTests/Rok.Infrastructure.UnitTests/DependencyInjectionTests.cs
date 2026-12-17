@@ -5,6 +5,7 @@ using Rok.Application.Interfaces.Repositories;
 using Rok.Application.Tag;
 using Rok.Infrastructure.Migration;
 using Rok.Infrastructure.Network;
+using Rok.Infrastructure.Player;
 using Rok.Infrastructure.Repositories;
 using Rok.Infrastructure.Scrobbling;
 
@@ -280,5 +281,22 @@ public class DependencyInjectionTests
         var descriptor = Assert.Single(services, d => d.ServiceType == typeof(INetworkStatusProvider));
         Assert.Equal(typeof(NetworkStatusProvider), descriptor.ImplementationType);
         Assert.Equal(ServiceLifetime.Singleton, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "audio_level_source_is_the_player_engine_instance")]
+    public void AddInfrastructure_ExposesAudioLevelSourceThroughThePlayerEngineSingleton()
+    {
+        // Arrange
+        var services = Register();
+        services.AddLogging();
+        using var provider = services.BuildServiceProvider();
+
+        // Act
+        var engine = provider.GetRequiredService<IPlayerEngine>();
+        var levelSource = provider.GetRequiredService<IAudioLevelSource>();
+
+        // Assert
+        Assert.IsType<NAudioMediaPlayer>(engine);
+        Assert.Same(engine, levelSource);
     }
 }

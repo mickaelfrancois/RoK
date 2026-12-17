@@ -84,7 +84,9 @@ public static class DependencyInjection
         services.AddSingleton<IAudioDeviceService, WasapiDeviceService>();
         services.AddSingleton<IAudioOutputFactory, WasapiOutputFactory>();
         services.AddSingleton<IAudioFormatProbe, TagLibAudioFormatProbe>();
-        services.AddSingleton<IPlayerEngine, NAudioMediaPlayer>();
+        services.AddSingleton<NAudioMediaPlayer>();
+        services.AddSingleton<IPlayerEngine>(provider => provider.GetRequiredService<NAudioMediaPlayer>());
+        services.AddSingleton<IAudioLevelSource>(provider => provider.GetRequiredService<NAudioMediaPlayer>());
         services.AddSingleton<IAudioEnvelopeReader, NAudioEnvelopeReader>();
         services.AddSingleton<ILyricsService, LyricsService>();
         services.AddSingleton<ILyricsParser, LyricsParser>();

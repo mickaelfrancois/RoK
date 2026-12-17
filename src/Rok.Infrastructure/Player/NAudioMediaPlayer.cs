@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using NAudio.Wave;
 using Rok.Application.Dto;
 using Rok.Application.Interfaces;
+using Rok.Application.Player;
 using Rok.Application.Player.Mix;
 using Rok.Application.Player.Output;
 using Rok.Infrastructure.Player.Output;
@@ -11,7 +12,7 @@ using Rok.Infrastructure.Player.Streaming;
 
 namespace Rok.Infrastructure.Player;
 
-public class NAudioMediaPlayer : IPlayerEngine, IDisposable
+public class NAudioMediaPlayer : IPlayerEngine, IAudioLevelSource, IDisposable
 {
     public event EventHandler? OnMediaChanged;
     public event EventHandler? OnMediaEnded;
@@ -33,6 +34,7 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
     private PlaybackPipeline? _pipeline;
     private PendingNext? _pendingNext;
     private PlaybackPipeline? _crossfadeIncoming;
+    private LevelMeterSampleProvider? _radioMeter;
     private int _generation;
     private float _volume = 1f;
     private readonly float[] _bandGains = new float[PlaybackPipeline.BandFrequencies.Length];
@@ -183,6 +185,7 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
     {
         _isPlaying = false;
         _cueGate.Clear();
+        _radioMeter = null;
 
         if (_isLive)
         {
@@ -382,8 +385,57 @@ public class NAudioMediaPlayer : IPlayerEngine, IDisposable
     }
 
     /// <summary>The radio always plays shared, on the device chosen for the music.</summary>
-    private AudioOutputHandle OpenRadioOutput(ISampleProvider source) =>
-        _outputFactory.Open(_target with { Mode = EAudioOutputMode.Shared }, source, 0);
+    private AudioOutputHandle OpenRadioOutput(ISampleProvider source)
+    {
+        LevelMeterSampleProvider meter = new(source);
+        AudioOutputHandle output = _outputFactory.Open(_target with { Mode = EAudioOutputMode.Shared }, meter, 0);
+
+        _radioMeter = meter;
+
+        return output;
+    }
+
+    /// <inheritdoc />
+    /// <remarks>Called from the UI thread without a lock: the meter references are read once into locals.</remarks>
+    public bool TryGetLevel(out AudioLevel level) => TryGetLevel(Stopwatch.GetTimestamp(), out level);
+
+    internal bool TryGetLevel(long nowTimestamp, out AudioLevel level)
+    {
+        LevelMeterSampleProvider? current = _pipeline?.Meter;
+        LevelMeterSampleProvider? incoming = _crossfadeIncoming?.Meter;
+        LevelMeterSampleProvider? radio = _radioMeter;
+
+        Span<AudioLevel> levels = stackalloc AudioLevel[3];
+        int count = 0;
+
+        if (current is not null && current.TryRead(nowTimestamp, out AudioLevel currentLevel))
+            levels[count++] = currentLevel;
+
+        if (incoming is not null && incoming.TryRead(nowTimestamp, out AudioLevel incomingLevel))
+            levels[count++] = incomingLevel;
+
+        if (radio is not null && radio.TryRead(nowTimestamp, out AudioLevel radioLevel))
+            levels[count++] = radioLevel;
+
+        level = Combine(levels[..count]);
+
+        return count > 0;
+    }
+
+    /// <summary>Sums the levels as powers, so two simultaneous sources add up as they do on the speakers; capped at 1.</summary>
+    internal static AudioLevel Combine(ReadOnlySpan<AudioLevel> levels)
+    {
+        double rmsPower = 0;
+        double bassPower = 0;
+
+        foreach (AudioLevel level in levels)
+        {
+            rmsPower += (double)level.Rms * level.Rms;
+            bassPower += (double)level.Bass * level.Bass;
+        }
+
+        return new AudioLevel(Math.Min(1f, (float)Math.Sqrt(rmsPower)), Math.Min(1f, (float)Math.Sqrt(bassPower)));
+    }
 
     private void Streaming_OutputLost(object? sender, AudioOutputHandle lost)
     {
