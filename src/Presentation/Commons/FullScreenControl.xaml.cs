@@ -58,7 +58,7 @@ public sealed partial class FullScreenControl : UserControl
     private const double NormalTitleMaxWidth = 900;
     private const double IdleDimOpacity = 0.2;
     private const double PointerMoveThreshold = 4;
-    private const float HaloInset = 3;
+    private const float HaloInset = 0;
     private static readonly TimeSpan IdleFadeDuration = TimeSpan.FromSeconds(0.5);
     private static readonly TimeSpan IdleLayoutDuration = TimeSpan.FromSeconds(1.2);
     private static readonly TimeSpan IdleGrowDuration = TimeSpan.FromSeconds(0.7);
@@ -900,8 +900,8 @@ public sealed partial class FullScreenControl : UserControl
         fadeIn.Duration = TimeSpan.FromSeconds(0.8);
         _haloVisual.StartAnimation("Opacity", fadeIn);
 
-        _haloShadow.StartAnimation("BlurRadius", CreateBreathingAnimation(compositor, 16f, 40f));
-        _haloShadow.StartAnimation("Opacity", CreateBreathingAnimation(compositor, 0.55f, 0.9f));
+        _haloShadow.StartAnimation("BlurRadius", CreateBreathingAnimation(compositor, 22f, 40f));
+        _haloShadow.StartAnimation("Opacity", CreateBreathingAnimation(compositor, 0.85f, 1f));
     }
 
 
@@ -978,7 +978,7 @@ public sealed partial class FullScreenControl : UserControl
         Compositor compositor = ElementCompositionPreview.GetElementVisual(CoverHaloHost).Compositor;
 
         _haloShadow = compositor.CreateDropShadow();
-        _haloShadow.BlurRadius = 16f;
+        _haloShadow.BlurRadius = 22f;
         _haloShadow.Opacity = 0f;
 
         _haloBrush = compositor.CreateColorBrush(GetHaloColor());
