@@ -58,13 +58,35 @@ public sealed class ReviewPromptService(
         if (sentiment == false)
         {
             Capture("SentimentNo");
-
-            if (await view.AskFeedbackAsync() == true)
-            {
-                await view.OpenFeedbackPageAsync();
-                Capture("FeedbackOpened");
-            }
+            await RunFeedbackFlowAsync(view);
+            return;
         }
+
+        Capture("SentimentDismissed");
+    }
+
+    private async Task RunFeedbackFlowAsync(IReviewPromptView view)
+    {
+        Capture("FeedbackPrompted");
+
+        bool? accepted = await view.AskFeedbackAsync();
+
+        if (accepted == false)
+        {
+            Capture("FeedbackDeclined");
+            return;
+        }
+
+        if (accepted is null)
+        {
+            Capture("FeedbackDismissed");
+            return;
+        }
+
+        Capture("FeedbackAccepted");
+
+        bool opened = await view.OpenFeedbackPageAsync();
+        Capture(opened ? "FeedbackOpened" : "FeedbackOpenFailed");
     }
 
     private async Task SaveSettingsAsync()

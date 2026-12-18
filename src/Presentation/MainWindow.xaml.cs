@@ -480,7 +480,7 @@ public sealed partial class MainWindow : Window, IReviewPromptView
             _resourceLoader.GetString("reviewNegativeSend"),
             _resourceLoader.GetString("reviewNegativeClose"));
 
-    public Task OpenFeedbackPageAsync() =>
+    public Task<bool> OpenFeedbackPageAsync() =>
         Launcher.LaunchUriAsync(new Uri("https://github.com/mickaelfrancois/RoK/issues/new")).AsTask();
 
 

@@ -16,7 +16,7 @@ public interface IReviewPromptView
     Task<bool?> AskFeedbackAsync();
 
     /// <summary>
-    /// Opens the page where the user can send feedback.
+    /// Opens the page where the user can send feedback: <c>true</c> when the page was launched.
     /// </summary>
-    Task OpenFeedbackPageAsync();
+    Task<bool> OpenFeedbackPageAsync();
 }

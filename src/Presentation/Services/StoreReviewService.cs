@@ -10,7 +10,7 @@ internal sealed class StoreReviewService(ILogger<StoreReviewService> logger) : I
         if (App.MainWindowHandle == 0)
         {
             logger.LogWarning("Store rating dialog skipped: the main window handle is not available.");
-            return StoreReviewStatus.Error;
+            return StoreReviewStatus.Unavailable;
         }
 
         try

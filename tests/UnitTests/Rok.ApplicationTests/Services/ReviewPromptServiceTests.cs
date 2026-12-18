@@ -120,6 +120,7 @@ public class ReviewPromptServiceTests
     [Theory(DisplayName = "store_dialog_error_keeps_has_rated_false")]
     [InlineData(StoreReviewStatus.NetworkError)]
     [InlineData(StoreReviewStatus.Error)]
+    [InlineData(StoreReviewStatus.Unavailable)]
     public async Task StoreDialogError_KeepsHasRatedFalse(StoreReviewStatus status)
     {
         // Arrange
@@ -182,13 +183,70 @@ public class ReviewPromptServiceTests
         SetupEligible();
         _view.Setup(v => v.AskSentimentAsync()).ReturnsAsync(false);
         _view.Setup(v => v.AskFeedbackAsync()).ReturnsAsync(true);
+        _view.Setup(v => v.OpenFeedbackPageAsync()).ReturnsAsync(true);
 
         // Act
         await CreateService().OnTrackStartedAsync(_view.Object);
 
         // Assert
         _view.Verify(v => v.OpenFeedbackPageAsync(), Times.Once);
+        VerifyEvent("FeedbackAccepted", Times.Once());
         VerifyEvent("FeedbackOpened", Times.Once());
+        VerifyEvent("FeedbackOpenFailed", Times.Never());
+    }
+
+    [Fact(DisplayName = "feedback_page_launch_failure_emits_feedback_open_failed")]
+    public async Task FeedbackPageLaunchFailure_EmitsFeedbackOpenFailed()
+    {
+        // Arrange
+        SetupEligible();
+        _view.Setup(v => v.AskSentimentAsync()).ReturnsAsync(false);
+        _view.Setup(v => v.AskFeedbackAsync()).ReturnsAsync(true);
+        _view.Setup(v => v.OpenFeedbackPageAsync()).ReturnsAsync(false);
+
+        // Act
+        await CreateService().OnTrackStartedAsync(_view.Object);
+
+        // Assert
+        VerifyEvent("FeedbackAccepted", Times.Once());
+        VerifyEvent("FeedbackOpenFailed", Times.Once());
+        VerifyEvent("FeedbackOpened", Times.Never());
+    }
+
+    [Fact(DisplayName = "sentiment_no_emits_feedback_prompted_before_asking")]
+    public async Task SentimentNo_EmitsFeedbackPrompted_BeforeAsking()
+    {
+        // Arrange
+        SetupEligible();
+        _view.Setup(v => v.AskSentimentAsync()).ReturnsAsync(false);
+        bool promptedBeforeAsk = false;
+        _view.Setup(v => v.AskFeedbackAsync())
+            .Callback(() => promptedBeforeAsk = _telemetry.Invocations.Any(i => Equals(i.Arguments[1], "FeedbackPrompted")))
+            .ReturnsAsync(false);
+
+        // Act
+        await CreateService().OnTrackStartedAsync(_view.Object);
+
+        // Assert
+        Assert.True(promptedBeforeAsk);
+        VerifyEvent("FeedbackPrompted", Times.Once());
+    }
+
+    [Fact(DisplayName = "feedback_dismissed_emits_feedback_dismissed_and_does_not_open_page")]
+    public async Task FeedbackDismissed_EmitsFeedbackDismissed()
+    {
+        // Arrange
+        SetupEligible();
+        _view.Setup(v => v.AskSentimentAsync()).ReturnsAsync(false);
+        _view.Setup(v => v.AskFeedbackAsync()).ReturnsAsync((bool?)null);
+
+        // Act
+        await CreateService().OnTrackStartedAsync(_view.Object);
+
+        // Assert
+        VerifyEvent("FeedbackDismissed", Times.Once());
+        VerifyEvent("FeedbackDeclined", Times.Never());
+        _view.Verify(v => v.OpenFeedbackPageAsync(), Times.Never);
     }
 
     [Fact(DisplayName = "feedback_declined_does_not_open_page")]
@@ -204,11 +262,13 @@ public class ReviewPromptServiceTests
 
         // Assert
         _view.Verify(v => v.OpenFeedbackPageAsync(), Times.Never);
+        VerifyEvent("FeedbackDeclined", Times.Once());
+        VerifyEvent("FeedbackAccepted", Times.Never());
         VerifyEvent("FeedbackOpened", Times.Never());
     }
 
-    [Fact(DisplayName = "sentiment_dismissed_emits_only_prompted")]
-    public async Task SentimentDismissed_EmitsOnlyPrompted()
+    [Fact(DisplayName = "sentiment_dismissed_emits_prompted_and_sentiment_dismissed")]
+    public async Task SentimentDismissed_EmitsPromptedAndSentimentDismissed()
     {
         // Arrange
         SetupEligible();
@@ -219,7 +279,8 @@ public class ReviewPromptServiceTests
 
         // Assert
         VerifyEvent("Prompted", Times.Once());
-        _telemetry.Verify(t => t.CaptureEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Dictionary<string, object>?>()), Times.Once);
+        VerifyEvent("SentimentDismissed", Times.Once());
+        _telemetry.Verify(t => t.CaptureEventAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<Dictionary<string, object>?>()), Times.Exactly(2));
         _storeReview.Verify(s => s.RequestRateAndReviewAsync(), Times.Never);
     }
 

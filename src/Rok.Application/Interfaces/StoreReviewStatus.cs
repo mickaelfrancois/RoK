@@ -8,5 +8,6 @@ public enum StoreReviewStatus
     Succeeded,
     CanceledByUser,
     NetworkError,
-    Error
+    Error,
+    Unavailable
 }
