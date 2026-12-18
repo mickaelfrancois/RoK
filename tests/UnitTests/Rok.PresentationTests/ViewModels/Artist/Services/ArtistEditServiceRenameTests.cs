@@ -26,7 +26,7 @@ public class ArtistEditServiceRenameTests
         _appOptions.SetupGet(options => options.WriteTagsEnabled).Returns(writeTagsEnabled);
         _strings.Setup(strings => strings.GetString(It.IsAny<string>())).Returns<string>(key => key);
 
-        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, NullLogger<ArtistEditService>.Instance);
+        return new ArtistEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, Mock.Of<ITelemetryClient>(), NullLogger<ArtistEditService>.Instance);
     }
 
     private static ArtistRenamePreview Preview(string oldName = "Old", string newName = "New", ArtistRenameCollision? collision = null, bool isResume = false)

@@ -10,7 +10,7 @@ using Rok.Application.Features.Genres.Requests;
 namespace Rok.ViewModels.Album.Services;
 
 /// <summary>Edits an album: its fields, its name, artist, year and genre through the write dialog, its merge with another album, and the finish of an interrupted write.</summary>
-public class AlbumEditService(IMediator mediator, IDialogService dialogService, IAppOptions appOptions, IStringResourceProvider strings, ILogger<AlbumEditService> logger)
+public class AlbumEditService(IMediator mediator, IDialogService dialogService, IAppOptions appOptions, IStringResourceProvider strings, ITelemetryClient telemetryClient, ILogger<AlbumEditService> logger)
 {
     private const string UnchangedCode = "album.edit.unchanged";
     private const int MaxSuggestions = 8;
@@ -52,6 +52,8 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
 
         if (edited is null)
             return AlbumEditResult.Nothing;
+
+        _ = telemetryClient.CaptureEventAsync("Feature", "AlbumEdited");
 
         UpdateAlbumRequest command = new()
         {
@@ -470,6 +472,8 @@ public class AlbumEditService(IMediator mediator, IDialogService dialogService, 
 
             if (result.Value.State == EArtistRenameState.Partial)
                 session.Partial = result.Value;
+
+            _ = telemetryClient.CaptureEventAsync("Feature", "AlbumMerged");
 
             return AlbumTagWriteAttempt.Success(result.Value);
         }

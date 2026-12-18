@@ -41,7 +41,7 @@ public class ArtistStatisticsServiceTests
             Mock.Of<IAlbumApiService>(),
             new AlbumStatisticsService(_mediator),
             Mock.Of<IDominantColorCalculator>(),
-            new AlbumEditService(_mediator, dialogService.Object, appOptions.Object, resources.Object, NullLogger<AlbumEditService>.Instance),
+            new AlbumEditService(_mediator, dialogService.Object, appOptions.Object, resources.Object, Mock.Of<ITelemetryClient>(), NullLogger<AlbumEditService>.Instance),
             appOptions.Object,
             Mock.Of<ITitleCasingService>(),
             dialogService.Object,

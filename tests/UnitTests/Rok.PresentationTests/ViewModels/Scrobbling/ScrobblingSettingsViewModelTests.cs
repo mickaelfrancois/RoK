@@ -16,6 +16,7 @@ public class ScrobblingSettingsViewModelTests
     private readonly Mock<IScrobbleQueueRepository> _queue = new();
     private readonly Mock<ISettingsFile> _settingsFile = new();
     private readonly Mock<IScrobbleQueueFlusher> _flusher = new();
+    private readonly Mock<ITelemetryClient> _telemetry = new();
     private readonly AppOptions _options = new();
 
     public ScrobblingSettingsViewModelTests()
@@ -38,6 +39,7 @@ public class ScrobblingSettingsViewModelTests
             _options,
             _settingsFile.Object,
             _flusher.Object,
+            _telemetry.Object,
             NullLogger<ScrobblingSettingsViewModel>.Instance);
     }
 
@@ -60,6 +62,7 @@ public class ScrobblingSettingsViewModelTests
         _credentials.Verify(c => c.Set(EScrobbleService.ListenBrainz, "alice", "tok"), Times.Once);
         _settingsFile.Verify(s => s.SaveAsync(_options), Times.Once);
         _flusher.Verify(f => f.RequestFlush(), Times.Once);
+        _telemetry.Verify(t => t.CaptureEventAsync("Feature", "ListenBrainzConnected", null), Times.Once);
     }
 
     [Fact(DisplayName = "disconnect_listenbrainz_reports_failure_and_stays_linked_when_the_secret_cannot_be_removed")]
@@ -178,6 +181,7 @@ public class ScrobblingSettingsViewModelTests
             _options,
             _settingsFile.Object,
             _flusher.Object,
+            _telemetry.Object,
             NullLogger<ScrobblingSettingsViewModel>.Instance);
 
         // Act

@@ -21,12 +21,13 @@ public class ArtistEditServiceTests
 
     private readonly Mock<IStringResourceProvider> _strings = new();
     private readonly Mock<IArtistPictureService> _artistPictures = new();
+    private readonly Mock<ITelemetryClient> _telemetry = new();
 
     private ArtistEditService BuildService()
     {
         _strings.Setup(x => x.GetString(It.IsAny<string>())).Returns<string>(key => key);
 
-        return new(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, NullLogger<ArtistEditService>.Instance);
+        return new(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, _artistPictures.Object, _telemetry.Object, NullLogger<ArtistEditService>.Instance);
     }
 
     [Fact(DisplayName = "UpdateFavoriteAsync should send the favorite command and update the artist state")]
@@ -362,6 +363,22 @@ public class ArtistEditServiceTests
         Assert.Empty(_mediator.Sent<UpdateArtistRequest>());
         Assert.Equal("old bio", artist.Biography);
         Assert.Equal(1980, artist.FormedYear);
+        _telemetry.Verify(t => t.CaptureEventAsync("Feature", "ArtistEdited", It.IsAny<Dictionary<string, object>?>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "edit_artist_confirmed_counts_one_artist_edit")]
+    public async Task EditArtistAsync_Confirmed_ReportsArtistEdited()
+    {
+        // Arrange
+        ArtistDto artist = new() { Id = 7, Biography = "old bio" };
+        SetupDialog(new ArtistEditValues { Biography = "new bio" });
+        ArtistEditService sut = BuildService();
+
+        // Act
+        await sut.EditArtistAsync(artist);
+
+        // Assert
+        _telemetry.Verify(t => t.CaptureEventAsync("Feature", "ArtistEdited", null), Times.Once);
     }
 
     private void SetupDialog(ArtistEditValues edited)

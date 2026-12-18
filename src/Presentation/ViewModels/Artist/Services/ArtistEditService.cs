@@ -6,7 +6,7 @@ using Rok.Application.Interfaces.Pictures;
 namespace Rok.ViewModels.Artist.Services;
 
 /// <summary>Edits an artist: its fields, its name through the rename dialogs, and its merge with another artist.</summary>
-public class ArtistEditService(IMediator mediator, IDialogService dialogService, IAppOptions appOptions, IStringResourceProvider strings, IArtistPictureService artistPictures, ILogger<ArtistEditService> logger)
+public class ArtistEditService(IMediator mediator, IDialogService dialogService, IAppOptions appOptions, IStringResourceProvider strings, IArtistPictureService artistPictures, ITelemetryClient telemetryClient, ILogger<ArtistEditService> logger)
 {
     private const int MaxSuggestions = 8;
     private const int MinYear = 1000;
@@ -39,6 +39,8 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
 
         if (edited is null)
             return ArtistEditResult.Nothing;
+
+        _ = telemetryClient.CaptureEventAsync("Feature", "ArtistEdited");
 
         int? formedYear = ParseYear(edited.FormedYear, artist.FormedYear);
         int? bornYear = ParseYear(edited.BornYear, artist.BornYear);
@@ -310,6 +312,8 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
 
             if (result.Value.State == EArtistRenameState.Partial)
                 session.Partial = result.Value;
+
+            _ = telemetryClient.CaptureEventAsync("Feature", "ArtistMerged");
 
             return ArtistMergeAttempt.Success(result.Value);
         }

@@ -15,6 +15,7 @@ public partial class ScrobblingSettingsViewModel : ObservableObject
     private readonly IAppOptions _options;
     private readonly ISettingsFile _settingsFile;
     private readonly IScrobbleQueueFlusher _flusher;
+    private readonly ITelemetryClient _telemetryClient;
     private readonly ILogger<ScrobblingSettingsViewModel> _logger;
 
     /// <summary>Initializes a new instance of the <see cref="ScrobblingSettingsViewModel"/> class.</summary>
@@ -22,18 +23,21 @@ public partial class ScrobblingSettingsViewModel : ObservableObject
     /// <param name="options">Application options.</param>
     /// <param name="settingsFile">Settings file, saved after every change.</param>
     /// <param name="flusher">Queue flusher, asked to send when a service is switched on.</param>
+    /// <param name="telemetryClient">Telemetry client, told when an account is connected.</param>
     /// <param name="logger">Logger.</param>
     public ScrobblingSettingsViewModel(
         ScrobbleAccountService accounts,
         IAppOptions options,
         ISettingsFile settingsFile,
         IScrobbleQueueFlusher flusher,
+        ITelemetryClient telemetryClient,
         ILogger<ScrobblingSettingsViewModel> logger)
     {
         _accounts = Guard.NotNull(accounts);
         _options = Guard.NotNull(options);
         _settingsFile = Guard.NotNull(settingsFile);
         _flusher = Guard.NotNull(flusher);
+        _telemetryClient = Guard.NotNull(telemetryClient);
         _logger = Guard.NotNull(logger);
 
         Refresh();
@@ -110,6 +114,7 @@ public partial class ScrobblingSettingsViewModel : ObservableObject
                 ListenBrainzState = EScrobbleConnectionState.Disconnected;
                 Refresh();
                 await EnableAndSaveAsync();
+                _ = _telemetryClient.CaptureEventAsync("Feature", "ListenBrainzConnected");
 
                 return;
             }
