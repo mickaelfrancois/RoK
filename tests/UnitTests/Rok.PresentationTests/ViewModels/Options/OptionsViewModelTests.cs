@@ -7,6 +7,7 @@ using Rok.Application.Features.LibraryHealth;
 using Rok.Application.Features.Statistics;
 using Rok.Application.Features.Statistics.Requests;
 using Rok.Application.Features.Tracks.Requests;
+using Rok.Application.Interfaces;
 using Rok.Services;
 using Rok.ViewModels.LibraryHealth;
 using Rok.ViewModels.Options;
@@ -19,6 +20,7 @@ public class OptionsViewModelTests
     private readonly FakeMediator _mediator = new();
     private readonly Mock<IOptionsPrompts> _prompts = new();
     private readonly OptionsNavigationState _state = new();
+    private readonly Mock<ITelemetryClient> _telemetry = new();
 
     public OptionsViewModelTests()
     {
@@ -34,6 +36,7 @@ public class OptionsViewModelTests
         _state,
         new StatisticsViewModel(_mediator),
         _prompts.Object,
+        _telemetry.Object,
         NullLogger<OptionsViewModel>.Instance);
 
     private static LibraryHealthViewState HealthState() => new(
@@ -244,5 +247,31 @@ public class OptionsViewModelTests
 
         // Assert
         Assert.Equal(2, _mediator.Sent<GetStatisticsRequest>().Count());
+    }
+
+    [Fact(DisplayName = "opening_options_reports_the_options_screen")]
+    public void BeginVisit_NewVisit_ReportsScreen()
+    {
+        // Arrange
+        OptionsViewModel sut = CreateSut();
+
+        // Act
+        sut.BeginVisit(false);
+
+        // Assert
+        _telemetry.Verify(t => t.CaptureScreenAsync("OptionsPage"), Times.Once);
+    }
+
+    [Fact(DisplayName = "coming_back_to_options_reports_no_screen")]
+    public void BeginVisit_BackNavigation_ReportsNoScreen()
+    {
+        // Arrange
+        OptionsViewModel sut = CreateSut();
+
+        // Act
+        sut.BeginVisit(true);
+
+        // Assert
+        _telemetry.Verify(t => t.CaptureScreenAsync(It.IsAny<string>()), Times.Never);
     }
 }

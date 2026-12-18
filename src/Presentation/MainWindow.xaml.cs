@@ -5,6 +5,7 @@ using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 using Rok.Application.Player;
+using Rok.Application.Player.Output;
 using Rok.Commons;
 using Rok.Dialogs;
 using Rok.Infrastructure;
@@ -123,7 +124,12 @@ public sealed partial class MainWindow : Window, IReviewPromptView
 
     private Task SendMetricsAsync()
     {
-        return _telemetryClient.CaptureEventAsync("Event", "Start");
+        return _telemetryClient.CaptureEventAsync("Event", "Start", new Dictionary<string, object>
+        {
+            ["crossFade"] = _appOptions.CrossFade,
+            ["mixMode"] = _appOptions.MixMode,
+            ["exclusiveOutput"] = _appOptions.OutputMode == EAudioOutputMode.Exclusive
+        });
     }
 
 
@@ -169,6 +175,7 @@ public sealed partial class MainWindow : Window, IReviewPromptView
 
             if (navMenu.SelectedItem is NavigationViewItem item && item.Tag is string tag && PageMap.TryGetValue(tag, out Type? pageType))
             {
+                _ = _telemetryClient.CaptureScreenAsync(pageType.Name);
                 ContentFrame.Navigate(pageType, null, new EntranceNavigationTransitionInfo());
             }
 
@@ -213,6 +220,9 @@ public sealed partial class MainWindow : Window, IReviewPromptView
 
     private void FullScreenHandle(FullScreenMessage message)
     {
+        if (message.IsFullScreen && !IsInFullScreenMode())
+            _ = _telemetryClient.CaptureEventAsync("DisplayMode", "FullScreenEntered");
+
         if (message.IsFullScreen)
         {
             FullScreenGrid.Visibility = Visibility.Visible;
@@ -260,6 +270,7 @@ public sealed partial class MainWindow : Window, IReviewPromptView
             MainGrid.Visibility = Visibility.Collapsed;
 
             _compactModeEnabled = true;
+            _ = _telemetryClient.CaptureEventAsync("DisplayMode", "CompactEntered");
         }
     }
 
@@ -402,6 +413,7 @@ public sealed partial class MainWindow : Window, IReviewPromptView
 
     private void CompleteOnboardingExit()
     {
+        _ = _telemetryClient.CaptureEventAsync("Onboarding", "Completed");
         _breadcrumbs.Add("onboarding.pane", "show");
         navMenu.IsPaneVisible = true;
 

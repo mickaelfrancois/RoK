@@ -25,7 +25,7 @@ public class AlbumEditServiceTests
     {
         _strings.Setup(strings => strings.GetString(It.IsAny<string>())).Returns<string>(key => key);
 
-        return new AlbumEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, NullLogger<AlbumEditService>.Instance);
+        return new AlbumEditService(_mediator, _dialogService.Object, _appOptions.Object, _strings.Object, Mock.Of<ITelemetryClient>(), NullLogger<AlbumEditService>.Instance);
     }
 
     private void SetupEditDialog(AlbumEditValues? returned)

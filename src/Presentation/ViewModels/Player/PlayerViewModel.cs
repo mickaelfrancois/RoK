@@ -124,7 +124,13 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
     public bool IsLyricsPanelVisible => PlayerBarVisibility.IsLyricsPanelVisible(IsLyricsPanelOpen, Mode, LyricsExist);
 
     [RelayCommand]
-    private void ToggleLyricsPanel() => IsLyricsPanelOpen = !IsLyricsPanelOpen;
+    private void ToggleLyricsPanel()
+    {
+        IsLyricsPanelOpen = !IsLyricsPanelOpen;
+
+        if (IsLyricsPanelOpen)
+            _ = _telemetryClient.CaptureEventAsync("Feature", "LyricsPanelOpened");
+    }
 
     [RelayCommand]
     private void CloseLyricsPanel() => IsLyricsPanelOpen = false;
@@ -586,7 +592,7 @@ public partial class PlayerViewModel : ObservableObject, IDisposable
 
         if (newTrack != null)
         {
-            await _telemetryClient.CaptureEventAsync("Player", "TrackChanged");
+            _ = _telemetryClient.CaptureEventAsync("Player", "TrackChanged");
 
             trackViewModel = _dataLoader.CreateTrackViewModel(newTrack);
 

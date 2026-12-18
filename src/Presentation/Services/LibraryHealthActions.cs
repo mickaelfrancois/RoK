@@ -32,6 +32,7 @@ public class LibraryHealthActions(
     ISettingsFile settingsFile,
     IMessenger messenger,
     IDialogService dialogService,
+    ITelemetryClient telemetryClient,
     ILogger<LibraryHealthActions> logger) : ILibraryHealthActions
 {
     private const long KMaxDroppedPictureBytes = 20 * 1024 * 1024;
@@ -693,6 +694,7 @@ public class LibraryHealthActions(
 
             logger.LogInformation("Album {AlbumId} replaced by a rip from the library health screen, {Warnings} warnings", albumId, result.Value.Warnings.Count);
             messenger.Send(new AlbumUpdateMessage(albumId, ActionType.Update));
+            _ = telemetryClient.CaptureEventAsync("Feature", "AlbumReplacedFromRip");
 
             return new AlbumReplacementApplyResult(result.Value, null, null);
         }

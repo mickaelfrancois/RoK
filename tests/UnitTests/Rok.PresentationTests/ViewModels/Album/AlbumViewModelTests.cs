@@ -65,7 +65,7 @@ public class AlbumViewModelTests
             _apiService.Object,
             new AlbumStatisticsService(_mediator),
             _dominantColor.Object,
-            new AlbumEditService(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, NullLogger<AlbumEditService>.Instance),
+            new AlbumEditService(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, Mock.Of<ITelemetryClient>(), NullLogger<AlbumEditService>.Instance),
             _appOptions.Object,
             _titleCasing.Object,
             _dialogService.Object,

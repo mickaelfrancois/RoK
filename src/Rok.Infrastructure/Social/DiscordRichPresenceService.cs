@@ -19,15 +19,18 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
     private readonly DiscordRpcClient? _client;
     private readonly ILogger<DiscordRichPresenceService> _logger;
     private readonly IAppOptions _appOptions;
+    private readonly ITelemetryClient _telemetryClient;
     private readonly object _lock = new();
+    private int _connectionReported;
     private bool _isInitialized;
     private bool _disposed;
     private string _currentStationName = string.Empty;
 
-    public DiscordRichPresenceService(ILogger<DiscordRichPresenceService> logger, IOptions<DiscordOptions> discordOptions, IAppOptions appOptions)
+    public DiscordRichPresenceService(ILogger<DiscordRichPresenceService> logger, IOptions<DiscordOptions> discordOptions, IAppOptions appOptions, ITelemetryClient telemetryClient)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
         _appOptions = appOptions ?? throw new ArgumentNullException(nameof(appOptions));
+        _telemetryClient = telemetryClient ?? throw new ArgumentNullException(nameof(telemetryClient));
 
         string? applicationId = discordOptions?.Value?.ApplicationId;
 
@@ -48,6 +51,9 @@ public sealed class DiscordRichPresenceService : IDisposable, IDiscordRichPresen
             {
                 if (_disposed || e?.User == null) return;
                 _logger.LogInformation("Discord Rich Presence connected for {User}", e.User.Username);
+
+                if (Interlocked.Exchange(ref _connectionReported, 1) == 0)
+                    _ = _telemetryClient.CaptureEventAsync("Feature", "DiscordConnected");
             };
 
             _client.OnError += (sender, e) =>

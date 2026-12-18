@@ -26,6 +26,7 @@ public partial class OptionsViewModel : ObservableObject
 {
     private readonly OptionsNavigationState _navigationState;
     private readonly IOptionsPrompts _prompts;
+    private readonly ITelemetryClient _telemetryClient;
     private readonly ILogger<OptionsViewModel> _logger;
     private bool _isBackVisit;
     private bool _healthActivated;
@@ -35,11 +36,13 @@ public partial class OptionsViewModel : ObservableObject
         OptionsNavigationState navigationState,
         StatisticsViewModel statistics,
         IOptionsPrompts prompts,
+        ITelemetryClient telemetryClient,
         ILogger<OptionsViewModel> logger)
     {
         _navigationState = Guard.NotNull(navigationState);
         Statistics = Guard.NotNull(statistics);
         _prompts = Guard.NotNull(prompts);
+        _telemetryClient = Guard.NotNull(telemetryClient);
         _logger = Guard.NotNull(logger);
     }
 
@@ -59,6 +62,9 @@ public partial class OptionsViewModel : ObservableObject
         _isBackVisit = isBackNavigation;
         _healthActivated = false;
         _statisticsActivated = false;
+
+        if (!isBackNavigation)
+            _ = _telemetryClient.CaptureScreenAsync("OptionsPage");
 
         EOptionsSection section = isBackNavigation ? _navigationState.Section : EOptionsSection.Library;
         SetCurrentSection(section);
