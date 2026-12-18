@@ -105,7 +105,7 @@ public partial class GenreViewModel : ObservableObject
                     label += _resourceLoader.GetString("tracks");
                 else
                     label += _resourceLoader.GetString("track");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Genre.AlbumCount > 0)
@@ -115,7 +115,7 @@ public partial class GenreViewModel : ObservableObject
                     label += _resourceLoader.GetString("albums");
                 else
                     label += _resourceLoader.GetString("album");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Genre.BestofCount > 0)
@@ -125,7 +125,7 @@ public partial class GenreViewModel : ObservableObject
                     label += _resourceLoader.GetString("bestOf");
                 else
                     label += _resourceLoader.GetString("bestOf");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Genre.LiveCount > 0)
@@ -135,7 +135,7 @@ public partial class GenreViewModel : ObservableObject
                     label += _resourceLoader.GetString("live");
                 else
                     label += _resourceLoader.GetString("live");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Genre.CompilationCount > 0)

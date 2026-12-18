@@ -227,7 +227,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Grid headers -->
-                        <Grid Style="{StaticResource HeaderTracksGridStyle}" Padding="8,0,0,0">
+                        <Grid Style="{StaticResource HeaderTracksGridStyle}" Padding="8,0,12,0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="{StaticResource GridHeaderTracksTitleColumnWidth}" />
                                 <ColumnDefinition Width="{StaticResource GridHeaderTracksAlbumColumnWidth}" />

@@ -54,11 +54,13 @@ public class ArtistsGroupCategoryTests
         Assert.Equal(new[] { "2020", "2000" }, groups.Select(g => g.Title).ToArray());
     }
 
-    [Fact(DisplayName = "Strategy Country should fall back to placeholder for null code")]
-    public void Strategy_Country_ShouldFallBackToPlaceholder()
+    [Fact(DisplayName = "Strategy Country should put a null code in the localized unknown group")]
+    public void Strategy_Country_ShouldFallBackToUnknownGroup()
     {
         // Arrange
-        ArtistsGroupCategory sut = CreateService();
+        Mock<IResourceService> resource = new();
+        resource.Setup(r => r.GetString("groupUnknownCountry")).Returns("Unknown country");
+        ArtistsGroupCategory sut = CreateService(resource.Object);
         List<IGroupableArtist> input = new()
         {
             new FakeArtist { Name = "A", CountryCode = "US" },
@@ -69,8 +71,7 @@ public class ArtistsGroupCategoryTests
         List<ArtistGroupResult> groups = sut.GetGroupedItems(GroupingConstants.Country, input).ToList();
 
         // Assert
-        Assert.Contains(groups, g => g.Title == "#123");
-        Assert.Contains(groups, g => g.Title == "US");
+        Assert.Equal(new[] { "US", "Unknown country" }, groups.Select(g => g.Title).ToArray());
     }
 
     [Fact(DisplayName = "Strategy LastListen should sort artists by descending last listen")]

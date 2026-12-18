@@ -107,24 +107,27 @@ public class AlbumsGroupCategoryTests
         Assert.Equal(new[] { "2024", "2003" }, groups.Select(g => g.Title).ToArray());
     }
 
-    [Fact(DisplayName = "GroupByCountry should bucket null country code into the hash placeholder")]
-    public void Strategy_Country_ShouldBucketNullCodeAsPlaceholder()
+    [Fact(DisplayName = "GroupByCountry should bucket missing country codes into the last, localized unknown group")]
+    public void Strategy_Country_ShouldBucketMissingCodesIntoLastUnknownGroup()
     {
         // Arrange
-        AlbumsGroupCategory sut = CreateService();
+        Mock<IResourceService> resource = new();
+        resource.Setup(r => r.GetString("groupUnknownCountry")).Returns("Pays inconnu");
+        AlbumsGroupCategory sut = CreateService(resource.Object);
         List<IGroupableAlbum> input = new()
         {
             new FakeAlbum { Name = "A1", CountryCode = "FR" },
             new FakeAlbum { Name = "A2", CountryCode = null },
-            new FakeAlbum { Name = "A3", CountryCode = "" }
+            new FakeAlbum { Name = "A3", CountryCode = "" },
+            new FakeAlbum { Name = "A4", CountryCode = "US" }
         };
 
         // Act
         List<AlbumGroupResult> groups = sut.GetGroupedItems(GroupingConstants.Country, input).ToList();
 
         // Assert
-        Assert.Contains(groups, g => g.Title == "#123" && g.Items.Count == 2);
-        Assert.Contains(groups, g => g.Title == "FR" && g.Items.Count == 1);
+        Assert.Equal(new[] { "FR", "US", "Pays inconnu" }, groups.Select(g => g.Title).ToArray());
+        Assert.Equal(2, groups[^1].Items.Count);
     }
 
     [Fact(DisplayName = "GroupByCreatDate should bucket items older than one year into the legacy bucket")]

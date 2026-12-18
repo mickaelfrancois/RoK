@@ -209,17 +209,17 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
                     label += _resourceLoader.GetString("tracks");
                 else
                     label += _resourceLoader.GetString("track");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Album.Duration > 0)
             {
                 label += separator + DurationTotal + " min";
-                separator = ", ";
+                separator = " · ";
             }
 
             if (!string.IsNullOrEmpty(ReleaseDateYear))
-                label += separator + ' ' + ReleaseDateYear;
+                label += separator + ReleaseDateYear;
 
             return label;
         }
