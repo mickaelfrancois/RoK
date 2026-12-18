@@ -124,7 +124,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
                     label += _resourceLoader.GetString("tracks");
                 else
                     label += _resourceLoader.GetString("track");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Artist.AlbumCount > 0)
@@ -134,7 +134,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
                     label += _resourceLoader.GetString("albums");
                 else
                     label += _resourceLoader.GetString("album");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Artist.BestofCount > 0)
@@ -144,7 +144,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
                     label += _resourceLoader.GetString("bestOf");
                 else
                     label += _resourceLoader.GetString("bestOf");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Artist.LiveCount > 0)
@@ -154,7 +154,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
                     label += _resourceLoader.GetString("live");
                 else
                     label += _resourceLoader.GetString("live");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Artist.CompilationCount > 0)
@@ -164,12 +164,12 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
                     label += _resourceLoader.GetString("compilations");
                 else
                     label += _resourceLoader.GetString("compilation");
-                separator = ", ";
+                separator = " · ";
             }
 
             if (Artist.TotalDurationSeconds > 0)
             {
-                label += separator + _resourceLoader.GetString("duration") + DurationTotal + " min";
+                label += separator + DurationTotal + " min";
             }
 
             return label;

@@ -114,7 +114,7 @@
                 <RowDefinition />
             </Grid.RowDefinitions>
 
-            <Grid Style="{StaticResource HeaderTracksGridStyle}">
+            <Grid Style="{StaticResource HeaderTracksGridStyle}" Padding="0,0,32,0">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="{StaticResource GridHeaderTracksTitleColumnWidth}" />
                     <ColumnDefinition Width="{StaticResource GridHeaderTracksArtistColumnWidth}" />
@@ -133,6 +133,12 @@
             <SemanticZoom Grid.Row="1" Margin="6,12,0,0" x:Name="tracksListZoom" ScrollViewer.ZoomMode="Enabled" IsZoomOutButtonEnabled="True">
                 <SemanticZoom.ZoomedInView>
                     <common:ListViewExtended x:Name="tracksList" SelectionMode="Single" IsItemClickEnabled="True" IncrementalLoadingTrigger="Edge" IncrementalLoadingThreshold="50">
+                        <ListView.ItemContainerStyle>
+                            <Style TargetType="ListViewItem" BasedOn="{StaticResource DefaultListViewItemStyle}">
+                                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                            </Style>
+                        </ListView.ItemContainerStyle>
+
                         <ListView.ItemsPanel>
                             <ItemsPanelTemplate>
                                 <ItemsStackPanel />

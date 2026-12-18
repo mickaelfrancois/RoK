@@ -6,6 +6,8 @@ namespace Rok.Application.Services.Grouping;
 public abstract class GroupCategoryService<TViewModel, TGroupCategory>(IResourceService resourceLoader)
     where TGroupCategory : IGroupCategory<TViewModel>, new()
 {
+    protected const string UnknownCountryResourceKey = "groupUnknownCountry";
+
     protected readonly IResourceService ResourceLoader = resourceLoader;
     private readonly Dictionary<string, Func<List<TViewModel>, IEnumerable<TGroupCategory>>> _groupStrategies = new();
 
@@ -47,11 +49,22 @@ public abstract class GroupCategoryService<TViewModel, TGroupCategory>(IResource
 
     protected IEnumerable<TGroupCategory> GroupByCountry(List<TViewModel> items, Func<TViewModel, string?> countryCodeSelector, Func<TViewModel, string> sortSelector)
     {
-        IEnumerable<TGroupCategory> selectedItems = items
-            .GroupBy(x => string.IsNullOrEmpty(countryCodeSelector(x)) ? "#123" : countryCodeSelector(x))
-            .Select(x => new TGroupCategory { Title = x.Key!, Items = x.OrderBy(sortSelector).ToList() });
+        List<TGroupCategory> groups = items
+            .Where(x => !string.IsNullOrEmpty(countryCodeSelector(x)))
+            .GroupBy(x => countryCodeSelector(x)!)
+            .Select(x => new TGroupCategory { Title = x.Key, Items = x.OrderBy(sortSelector).ToList() })
+            .OrderBy(c => c.Title)
+            .ToList();
 
-        return BuildGroupedCollection(selectedItems, orderByDescending: false);
+        List<TViewModel> withoutCountry = items
+            .Where(x => string.IsNullOrEmpty(countryCodeSelector(x)))
+            .OrderBy(sortSelector)
+            .ToList();
+
+        if (withoutCountry.Count > 0)
+            groups.Add(new TGroupCategory { Title = ResourceLoader.GetString(UnknownCountryResourceKey), Items = withoutCountry });
+
+        return groups;
     }
 
 

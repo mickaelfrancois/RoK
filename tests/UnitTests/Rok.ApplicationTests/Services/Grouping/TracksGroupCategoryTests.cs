@@ -120,11 +120,13 @@ public class TracksGroupCategoryTests
         Assert.Equal(2, groups[0].Items.Count);
     }
 
-    [Fact(DisplayName = "Strategy Country should bucket tracks with empty country code into the placeholder")]
-    public void Strategy_Country_ShouldBucketNullCodeAsPlaceholder()
+    [Fact(DisplayName = "Strategy Country should put tracks with empty country code in the localized unknown group")]
+    public void Strategy_Country_ShouldBucketNullCodeAsUnknownGroup()
     {
         // Arrange
-        TracksGroupCategory sut = CreateService();
+        Mock<IResourceService> resource = new();
+        resource.Setup(r => r.GetString("groupUnknownCountry")).Returns("Unknown country");
+        TracksGroupCategory sut = CreateService(resource.Object);
         List<IGroupableTrack> input = new()
         {
             new FakeTrack { Title = "T1", CountryCode = "FR" },
@@ -135,8 +137,7 @@ public class TracksGroupCategoryTests
         List<TrackGroupResult> groups = sut.GetGroupedItems(GroupingConstants.Country, input).ToList();
 
         // Assert
-        Assert.Contains(groups, g => g.Title == "#123");
-        Assert.Contains(groups, g => g.Title == "FR");
+        Assert.Equal(new[] { "FR", "Unknown country" }, groups.Select(g => g.Title).ToArray());
     }
 
     [Fact(DisplayName = "Strategy LastListen should sort tracks by descending last listen")]

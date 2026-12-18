@@ -2,6 +2,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Dispatching;
+using Rok.Application.Services.Grouping;
 using Rok.ViewModels.Albums;
 using Rok.ViewModels.Artist;
 using Rok.ViewModels.Artists.Interfaces;
@@ -315,9 +316,10 @@ public partial class ArtistsViewModel : ObservableObject, IDisposable
     private void ApplyNewBadge()
     {
         bool allNew = _filteredArtists.Count > 0 && _filteredArtists.All(a => a.IsNew);
+        bool groupedByAddDate = SelectedGroupBy == GroupingConstants.CreatDate;
 
         foreach (ArtistViewModel viewModel in _filteredArtists)
-            viewModel.ShowNewBadge = viewModel.IsNew && !allNew;
+            viewModel.ShowNewBadge = viewModel.IsNew && !allNew && !groupedByAddDate;
     }
 
     [RelayCommand]

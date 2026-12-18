@@ -220,7 +220,7 @@
     <value>durée : </value>
   </data>
   <data name="artistViewListenCount.Text" xml:space="preserve">
-    <value>Ecouté</value>
+    <value>Écouté</value>
   </data>
   <data name="artistViewListenCountTimes.Text" xml:space="preserve">
     <value>fois</value>
@@ -229,7 +229,7 @@
     <value>dernière écoute le</value>
   </data>
   <data name="artistViewListen.Label" xml:space="preserve">
-    <value>Ecouter</value>
+    <value>Écouter</value>
   </data>
   <data name="artistsViewSurpriseMe.Label" xml:space="preserve">
     <value>Surprends-moi</value>
@@ -538,7 +538,7 @@
     <value>durée : </value>
   </data>
   <data name="listenCount" xml:space="preserve">
-    <value>Ecouté</value>
+    <value>Écouté</value>
   </data>
   <data name="listenCountTimes" xml:space="preserve">
     <value>fois</value>
@@ -550,7 +550,7 @@
     <value>Sortie le :</value>
   </data>
   <data name="albumViewListen.Label" xml:space="preserve">
-    <value>Ecouter</value>
+    <value>Écouter</value>
   </data>
   <data name="albumViewLike.Label" xml:space="preserve">
     <value>J'aime</value>
@@ -619,7 +619,7 @@
     <value>Voir les paroles</value>
   </data>
   <data name="trackFlyoutListen.Text" xml:space="preserve">
-    <value>Ecouter</value>
+    <value>Écouter</value>
   </data>
   <data name="toggleTheme.ToolTipService.ToolTip" xml:space="preserve">
     <value>Changer le thème</value>
@@ -676,7 +676,7 @@
     <value>{sans titre}</value>
   </data>
   <data name="AlbumViewListenCount.Text" xml:space="preserve">
-    <value>Ecouté</value>
+    <value>Écouté</value>
   </data>
   <data name="AlbumViewListenCountTimes.Text" xml:space="preserve">
     <value>fois</value>
@@ -691,7 +691,7 @@
     <value>Nouvelle playlist intelligente</value>
   </data>
   <data name="playlistListen.Label" xml:space="preserve">
-    <value>Ecouter</value>
+    <value>Écouter</value>
   </data>
   <data name="playlistDelete.Label" xml:space="preserve">
     <value>Supprimer</value>
@@ -949,7 +949,7 @@
     <value>Artistes par genre</value>
   </data>
   <data name="StatListened.Text" xml:space="preserve">
-    <value>🔹Ecoutés :</value>
+    <value>🔹Écoutés :</value>
   </data>
   <data name="playlistHeader.Text" xml:space="preserve">
     <value>Playlists</value>
@@ -979,7 +979,7 @@
     <value>+ ajouter tag</value>
   </data>
   <data name="MenuFlyout_CurrentListening_Text" xml:space="preserve">
-    <value>Ecoute en cours</value>
+    <value>Écoute en cours</value>
   </data>
   <data name="MenuFlyout_PlayNext_Text" xml:space="preserve">
     <value>Lire ensuite</value>
@@ -1123,7 +1123,7 @@
     <value>Écoute profonde</value>
   </data>
   <data name="Insights_BadgeLongPlayerName " xml:space="preserve">
-    <value>Ecoute longue</value>
+    <value>Écoute longue</value>
   </data>
   <data name="Insights_BadgeShortSessionsName" xml:space="preserve">
     <value>Séances courtes</value>
@@ -4688,5 +4688,8 @@
   </data>
   <data name="fullScreenLyricsLabel.Text" xml:space="preserve">
     <value>Paroles</value>
+  </data>
+  <data name="groupUnknownCountry" xml:space="preserve">
+    <value>Pays inconnu</value>
   </data>
 </root>

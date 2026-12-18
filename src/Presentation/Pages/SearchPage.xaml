@@ -185,7 +185,7 @@
                         <RowDefinition />
                     </Grid.RowDefinitions>
 
-                    <Grid Style="{StaticResource HeaderTracksGridStyle}">
+                    <Grid Style="{StaticResource HeaderTracksGridStyle}" Padding="0,0,20,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="{StaticResource GridHeaderTracksTitleColumnWidth}" />
                             <ColumnDefinition Width="{StaticResource GridHeaderTracksArtistColumnWidth}" />

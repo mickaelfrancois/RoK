@@ -35,10 +35,10 @@
     <x:Double x:Key="CountryFlagHeight">10</x:Double>
 
     <!-- Tracks list -->
-    <GridLength x:Key="GridHeaderTracksTitleColumnWidth">350</GridLength>
-    <GridLength x:Key="GridHeaderTracksAlbumColumnWidth">250</GridLength>
-    <GridLength x:Key="GridHeaderTracksArtistColumnWidth">350</GridLength>
-    <GridLength x:Key="GridHeaderTracksGenreColumnWidth">250</GridLength>
+    <GridLength x:Key="GridHeaderTracksTitleColumnWidth">7*</GridLength>
+    <GridLength x:Key="GridHeaderTracksAlbumColumnWidth">5*</GridLength>
+    <GridLength x:Key="GridHeaderTracksArtistColumnWidth">5*</GridLength>
+    <GridLength x:Key="GridHeaderTracksGenreColumnWidth">3*</GridLength>
     <GridLength x:Key="GridHeaderTracksDurationColumnWidth">80</GridLength>
     <GridLength x:Key="GridHeaderTracksScoreColumnWidth">150</GridLength>
     <GridLength x:Key="GridHeaderTracksHeight">25</GridLength>
