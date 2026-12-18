@@ -104,12 +104,6 @@
     <SolidColorBrush x:Key="CoverOverlayBackgroundBrush" Color="{StaticResource Black67}"/>
 
 
-    <!-- Content area background -->
-    <LinearGradientBrush x:Key="ContentListBackgroundBrush" StartPoint="0.5,0" EndPoint="0.5,1">
-        <GradientStop Color="{ThemeResource NavigationViewExpandedPaneBackground}" Offset="0.8" />
-        <GradientStop Color="{ThemeResource SystemChromeBlackMediumColor}" Offset="1" />
-    </LinearGradientBrush>
-
     <!-- Badge brushes (not theme-dependent) -->
     <SolidColorBrush x:Key="BadgeLiveBrush" Color="{StaticResource BadgeLive}" />
     <SolidColorBrush x:Key="BadgeCompilationBrush" Color="{StaticResource BadgeCompilation}" />
