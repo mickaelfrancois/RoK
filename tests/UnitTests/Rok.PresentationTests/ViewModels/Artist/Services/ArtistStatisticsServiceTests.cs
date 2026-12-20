@@ -49,6 +49,7 @@ public class ArtistStatisticsServiceTests
             Mock.Of<Rok.Application.Features.Playlists.PlaylistMenu.IPlaylistMenuService>(),
             new Messenger(),
             TimeProvider.System,
+            Mock.Of<ITelemetryClient>(),
             NullLogger<AlbumViewModel>.Instance);
 
         viewModel.SetData(album);

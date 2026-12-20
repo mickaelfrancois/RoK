@@ -8,6 +8,10 @@
 
 --
 
+### Fixed
+
+- make the album refresh menu skip the API retry delay (#634)
+
 ## [2.4.0] Store – 19 décembre 2026
 
 ### Ajouté

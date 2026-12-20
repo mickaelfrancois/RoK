@@ -26,6 +26,22 @@ public class AlbumApiService(
         if (!musicDataApiService.IsApiRetryAllowed(album.GetMetaDataLastAttempt))
             return AlbumApiUpdateResult.None;
 
+        return await FetchAndApplyAsync(album, pictureService, kind, cancellationToken);
+    }
+
+    public async Task<AlbumApiUpdateResult> RefreshAlbumDataAsync(AlbumDto album, IAlbumPictureService pictureService, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(album.Name) || string.IsNullOrEmpty(album.ArtistName))
+            return AlbumApiUpdateResult.None;
+
+        if (album.IsLock)
+            return AlbumApiUpdateResult.None;
+
+        return await FetchAndApplyAsync(album, pictureService, RepositoryConnectionKind.Foreground, cancellationToken);
+    }
+
+    private async Task<AlbumApiUpdateResult> FetchAndApplyAsync(AlbumDto album, IAlbumPictureService pictureService, RepositoryConnectionKind kind, CancellationToken cancellationToken)
+    {
         (MusicDataAlbumDto? albumApi, bool isDefinitive) = await musicDataApiService.GetAlbumAsync(album.Name, album.ArtistName, album.MusicBrainzID, album.ArtistMusicBrainzID);
 
         if (isDefinitive)

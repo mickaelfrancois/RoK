@@ -450,6 +450,7 @@ public class ArtistViewModelTests
             _playlistMenu.Object,
             _messenger,
             TimeProvider.System,
+            Mock.Of<ITelemetryClient>(),
             NullLogger<AlbumViewModel>.Instance);
     }
 

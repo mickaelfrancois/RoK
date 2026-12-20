@@ -40,6 +40,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     private readonly IDominantColorCalculator _dominantColorCalculator;
     private readonly IMessenger _messenger;
     private readonly TimeProvider _timeProvider;
+    private readonly ITelemetryClient _telemetryClient;
 
     private CancellationTokenSource _navigationCts = new();
 
@@ -60,7 +61,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     [NotifyCanExecuteChangedFor(nameof(ListenCommand))]
     [NotifyCanExecuteChangedFor(nameof(ShuffleCommand))]
     [NotifyCanExecuteChangedFor(nameof(AlbumFavoriteCommand))]
-    [NotifyCanExecuteChangedFor(nameof(GetDataFromApiCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RefreshFromApiCommand))]
     [NotifyCanExecuteChangedFor(nameof(EditAlbumCommand))]
     [NotifyCanExecuteChangedFor(nameof(ResumeTagWriteCommand))]
     [NotifyCanExecuteChangedFor(nameof(MergeWithCommand))]
@@ -73,6 +74,8 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     public bool IsNotFound => LoadState == DetailLoadState.NotFound;
 
     private bool IsEntityLoaded => LoadState == DetailLoadState.Loaded;
+
+    private bool CanExecuteRefreshFromApi => IsEntityLoaded && !Album.IsLock;
 
     private AlbumDto _album = new();
 
@@ -190,6 +193,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         OnPropertyChanged(nameof(ShowPendingTagWrite));
         OnPropertyChanged(nameof(CanMerge));
         MergeWithCommand.NotifyCanExecuteChanged();
+        RefreshFromApiCommand.NotifyCanExecuteChanged();
     }
 
     public override string ToString()
@@ -349,8 +353,10 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         IPlaylistMenuService playlistMenuService,
         IMessenger messenger,
         TimeProvider timeProvider,
+        ITelemetryClient telemetryClient,
         ILogger<AlbumViewModel> logger)
     {
+        _telemetryClient = Guard.NotNull(telemetryClient);
         _backdropLoader = Guard.NotNull(backdropLoader);
         _navigationService = Guard.NotNull(navigationService);
         _playerService = Guard.NotNull(playerService);
@@ -670,13 +676,29 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         _messenger.Send(new AlbumUpdateMessage(Album.Id, ActionType.Update));
     }
 
-    [RelayCommand(CanExecute = nameof(IsEntityLoaded))]
     private async Task GetDataFromApiAsync()
     {
         CancellationToken token = _navigationCts.Token;
 
         AlbumApiUpdateResult result = await _apiService.GetAndUpdateAlbumDataAsync(Album, _pictureService);
 
+        await ApplyApiResultAsync(result, token);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExecuteRefreshFromApi))]
+    private async Task RefreshFromApiAsync()
+    {
+        CancellationToken token = _navigationCts.Token;
+
+        AlbumApiUpdateResult result = await _apiService.RefreshAlbumDataAsync(Album, _pictureService, token);
+
+        _ = _telemetryClient.CaptureEventAsync("Feature", "AlbumRefreshed");
+
+        await ApplyApiResultAsync(result, token);
+    }
+
+    private async Task ApplyApiResultAsync(AlbumApiUpdateResult result, CancellationToken token)
+    {
         if (token.IsCancellationRequested)
             return;
 
