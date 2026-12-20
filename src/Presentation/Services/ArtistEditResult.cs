@@ -1,3 +1,4 @@
+using Rok.Application.Features.Albums.Edit;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 
@@ -19,4 +20,10 @@ public sealed record ArtistEditResult(bool Updated, ArtistRenameOutcome? Rename)
 
     /// <summary>Gets a value indicating whether the database changed because of a merge.</summary>
     public bool MergeApplied => Merge?.State is EArtistRenameState.Completed or EArtistRenameState.Partial;
+
+    /// <summary>Gets the outcome of the genre write when one was started, otherwise null.</summary>
+    public AlbumTagWriteOutcome? GenreOutcome { get; init; }
+
+    /// <summary>Gets a value indicating whether the database carries a new genre after the edit.</summary>
+    public bool GenreChanged => GenreOutcome?.State is EArtistRenameState.Completed or EArtistRenameState.Partial;
 }

@@ -4561,4 +4561,82 @@
   <data name="groupUnknownCountry" xml:space="preserve">
     <value>País desconocido</value>
   </data>
+  <data name="artistEditError_InvalidLink" xml:space="preserve">
+    <value>El enlace de {0} no es válido. Introduce una dirección completa que empiece por http:// o https://.</value>
+  </data>
+  <data name="artistEditLinkOfficialSite" xml:space="preserve">
+    <value>Sitio oficial</value>
+  </data>
+  <data name="artistEditDuplicateName" xml:space="preserve">
+    <value>Ya existe otro artista llamado «{0}».</value>
+  </data>
+  <data name="artistGenreChange" xml:space="preserve">
+    <value>Género: {0} → {1}</value>
+  </data>
+  <data name="artistGenreCounts" xml:space="preserve">
+    <value>Se actualizarán {0} archivos.</value>
+  </data>
+  <data name="artistGenreCreated" xml:space="preserve">
+    <value>Se creará el género {0}.</value>
+  </data>
+  <data name="artistGenreKept" xml:space="preserve">
+    <value>{0} pistas del artista conservan su propio género.</value>
+  </data>
+  <data name="artistGenreResumeIntro" xml:space="preserve">
+    <value>Terminar de escribir el género en los archivos que siguen esperando.</value>
+  </data>
+  <data name="artistGenreError_Generic" xml:space="preserve">
+    <value>No se pudo cambiar el género.</value>
+  </data>
+  <data name="artistGenreError_InvalidGenre" xml:space="preserve">
+    <value>El nombre del género es demasiado largo.</value>
+  </data>
+  <data name="artistGenreError_Pending" xml:space="preserve">
+    <value>Algunos archivos de este artista siguen esperando una escritura. Termínala primero.</value>
+  </data>
+  <data name="artistGenreError_RenamePending" xml:space="preserve">
+    <value>Un cambio de nombre de este artista sigue pendiente. Termínalo primero.</value>
+  </data>
+  <data name="artistGenreError_Unchanged" xml:space="preserve">
+    <value>El artista ya tiene este género.</value>
+  </data>
+  <data name="artistGenreError_Unused" xml:space="preserve">
+    <value>Ninguna pista del artista tiene el género actual, así que un género nuevo se eliminaría en la próxima limpieza de la biblioteca. Elige un género existente.</value>
+  </data>
+  <data name="artistMenuRefresh.Text" xml:space="preserve">
+    <value>Actualizar información</value>
+  </data>
+  <data name="artistTagWritePendingBar.Title" xml:space="preserve">
+    <value>Modificación incompleta</value>
+  </data>
+  <data name="artistTagWritePendingBar.Message" xml:space="preserve">
+    <value>Algunos archivos aún tienen los valores anteriores. Termina la modificación para actualizarlos.</value>
+  </data>
+  <data name="artistTagWriteResumeButton.Content" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="artistCountryLabel.Text" xml:space="preserve">
+    <value>País</value>
+  </data>
+  <data name="artistCountryNone.Content" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="artistGenreLabel.Text" xml:space="preserve">
+    <value>Género</value>
+  </data>
+  <data name="artistGenreLockedNote.Text" xml:space="preserve">
+    <value>El género no se puede cambiar ahora: activa la escritura de etiquetas o termina antes el cambio de nombre o la actualización de archivos pendiente.</value>
+  </data>
+  <data name="artistTagsLabel.Text" xml:space="preserve">
+    <value>Etiquetas (separadas por comas)</value>
+  </data>
+  <data name="artistTagsInput.PlaceholderText" xml:space="preserve">
+    <value>rock, indie, años 90</value>
+  </data>
+  <data name="artistLinksExpander.Header" xml:space="preserve">
+    <value>Enlaces</value>
+  </data>
+  <data name="artistLinkOfficialSite.Header" xml:space="preserve">
+    <value>Sitio oficial</value>
+  </data>
 </root>

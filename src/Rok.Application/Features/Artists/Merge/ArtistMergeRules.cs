@@ -46,7 +46,7 @@ public static class ArtistMergeRules
             TiktokUrl = Text(nameof(ArtistEntity.TiktokUrl), target.TiktokUrl, source.TiktokUrl, conflicts),
             ThreadsUrl = Text(nameof(ArtistEntity.ThreadsUrl), target.ThreadsUrl, source.ThreadsUrl, conflicts),
             SongkickUrl = Text(nameof(ArtistEntity.SongkickUrl), target.SongkickUrl, source.SongkickUrl, conflicts),
-            SoundcloundUrl = Text(nameof(ArtistEntity.SoundcloundUrl), target.SoundcloundUrl, source.SoundcloundUrl, conflicts),
+            SoundcloudUrl = Text(nameof(ArtistEntity.SoundcloudUrl), target.SoundcloudUrl, source.SoundcloudUrl, conflicts),
             ImdbUrl = Text(nameof(ArtistEntity.ImdbUrl), target.ImdbUrl, source.ImdbUrl, conflicts),
             LastFmUrl = Text(nameof(ArtistEntity.LastFmUrl), target.LastFmUrl, source.LastFmUrl, conflicts),
             DiscogsUrl = Text(nameof(ArtistEntity.DiscogsUrl), target.DiscogsUrl, source.DiscogsUrl, conflicts),

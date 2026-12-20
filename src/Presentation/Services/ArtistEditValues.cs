@@ -27,4 +27,51 @@ public sealed record ArtistEditValues
     public string? Members { get; init; }
 
     public string? Biography { get; init; }
+
+    public string? WikipediaUrl { get; init; }
+
+    public string? OfficialSiteUrl { get; init; }
+
+    public string? FacebookUrl { get; init; }
+
+    public string? TwitterUrl { get; init; }
+
+    public string? FlickrUrl { get; init; }
+
+    public string? InstagramUrl { get; init; }
+
+    public string? TiktokUrl { get; init; }
+
+    public string? ThreadsUrl { get; init; }
+
+    public string? SongkickUrl { get; init; }
+
+    public string? SoundcloudUrl { get; init; }
+
+    public string? ImdbUrl { get; init; }
+
+    public string? LastFmUrl { get; init; }
+
+    public string? DiscogsUrl { get; init; }
+
+    public string? BandsintownUrl { get; init; }
+
+    public string? YoutubeUrl { get; init; }
+
+    public string? AllMusicUrl { get; init; }
+
+    /// <summary>Gets the AudioDB identifier. It is an identifier, not a link: the URL rule does not apply to it.</summary>
+    public string? AudioDbID { get; init; }
+
+    /// <summary>Gets the chosen country; <see langword="null"/> when the artist has none.</summary>
+    public long? CountryId { get; init; }
+
+    /// <summary>Gets the genre typed in the dialog. It is only used when <see cref="GenreEditable"/> is true.</summary>
+    public string? GenreName { get; init; }
+
+    /// <summary>Gets a value indicating whether the genre field can be edited.</summary>
+    public bool GenreEditable { get; init; }
+
+    /// <summary>Gets the tags as typed: names separated by commas.</summary>
+    public string? Tags { get; init; }
 }

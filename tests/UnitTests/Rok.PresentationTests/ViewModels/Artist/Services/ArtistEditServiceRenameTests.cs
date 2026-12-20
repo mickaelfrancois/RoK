@@ -41,15 +41,22 @@ public class ArtistEditServiceRenameTests
         ArtistNameMode mode = default;
 
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
-            .Callback<ArtistEditValues, ArtistNameMode, Func<string, Task<string?>>>((_, nameMode, validateNameAsync) =>
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
+            .Callback<ArtistEditValues, ArtistNameMode, ArtistEditSuggestions, Func<ArtistEditValues, Task<ArtistEditError?>>, Func<string, string?>>((_, nameMode, _, validateAsync, _) =>
             {
                 mode = nameMode;
-                validate = validateNameAsync;
+                validate = typed => NameMessageAsync(validateAsync, typed);
             })
             .ReturnsAsync(returned);
 
         return (name => validate!(name), mode);
+    }
+
+    private static async Task<string?> NameMessageAsync(Func<ArtistEditValues, Task<ArtistEditError?>> validate, string typed)
+    {
+        ArtistEditError? error = await validate(new ArtistEditValues { Name = typed });
+
+        return error?.Message;
     }
 
     private void SetupRenameDialog(Func<ArtistRenameAttempt, ArtistRenameOutcome?> map, Action<ArtistRenameAttempt>? onAttempt = null)
@@ -93,8 +100,8 @@ public class ArtistEditServiceRenameTests
         ArtistNameMode? shown = null;
 
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
-            .Callback<ArtistEditValues, ArtistNameMode, Func<string, Task<string?>>>((_, mode, _) => shown = mode)
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
+            .Callback<ArtistEditValues, ArtistNameMode, ArtistEditSuggestions, Func<ArtistEditValues, Task<ArtistEditError?>>, Func<string, string?>>((_, mode, _, _, _) => shown = mode)
             .ReturnsAsync(new ArtistEditValues { Name = "Other" });
 
         // Act
@@ -115,8 +122,8 @@ public class ArtistEditServiceRenameTests
         ArtistNameMode? shown = null;
 
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
-            .Callback<ArtistEditValues, ArtistNameMode, Func<string, Task<string?>>>((_, mode, _) => shown = mode)
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
+            .Callback<ArtistEditValues, ArtistNameMode, ArtistEditSuggestions, Func<ArtistEditValues, Task<ArtistEditError?>>, Func<string, string?>>((_, mode, _, _, _) => shown = mode)
             .ReturnsAsync(new ArtistEditValues { Name = "Yet another" });
 
         // Act
@@ -160,8 +167,8 @@ public class ArtistEditServiceRenameTests
         string? validation = "not validated";
 
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
-            .Callback<ArtistEditValues, ArtistNameMode, Func<string, Task<string?>>>((_, _, validateNameAsync) => validate = validateNameAsync)
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
+            .Callback<ArtistEditValues, ArtistNameMode, ArtistEditSuggestions, Func<ArtistEditValues, Task<ArtistEditError?>>, Func<string, string?>>((_, _, _, validateAsync, _) => validate = typed => NameMessageAsync(validateAsync, typed))
             .Returns(async () =>
             {
                 validation = await validate!("Taken");
@@ -198,7 +205,7 @@ public class ArtistEditServiceRenameTests
     [Theory(DisplayName = "a_blank_or_too_long_name_is_refused_without_a_request")]
     [InlineData("")]
     [InlineData("   ")]
-    public async Task ValidateName_BlankOrTooLong_ReturnsTheInvalidNameMessage(string typed)
+    public async Task ValidateName_BlankOrTooLong_ReturnsTheInvalidNameMessageAsync(string typed)
     {
         // Arrange
         ArtistDto artist = new() { Id = 7, Name = "Old" };
@@ -263,8 +270,8 @@ public class ArtistEditServiceRenameTests
         Func<string, Task<string?>>? validate = null;
 
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
-            .Callback<ArtistEditValues, ArtistNameMode, Func<string, Task<string?>>>((_, _, validateNameAsync) => validate = validateNameAsync)
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
+            .Callback<ArtistEditValues, ArtistNameMode, ArtistEditSuggestions, Func<ArtistEditValues, Task<ArtistEditError?>>, Func<string, string?>>((_, _, _, validateAsync, _) => validate = typed => NameMessageAsync(validateAsync, typed))
             .Returns(async () =>
             {
                 await validate!("New");

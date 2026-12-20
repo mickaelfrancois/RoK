@@ -49,7 +49,7 @@ public class PostImportApiEnrichmentTask(
                     continue;
                 }
 
-                await artistApiService.GetAndUpdateArtistDataAsync(result.Value, artistPictureService, backdropPicture, ArtistApiMergeMode.Default, RepositoryConnectionKind.Background, cancellationToken);
+                await artistApiService.GetAndUpdateArtistDataAsync(result.Value, artistPictureService, backdropPicture, RepositoryConnectionKind.Background, cancellationToken);
                 enriched++;
             }
             catch (Exception ex)

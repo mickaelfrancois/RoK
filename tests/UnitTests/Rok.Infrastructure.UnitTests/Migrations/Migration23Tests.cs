@@ -11,6 +11,7 @@ public class Migration23Tests
 
     private static void SimulateVersion22(SqliteDatabaseFixture fixture)
     {
+        fixture.Connection.Execute("ALTER TABLE Artists RENAME COLUMN soundcloudUrl TO soundcloundUrl");
         fixture.Connection.Execute("DROP INDEX IF EXISTS Artists_name");
         fixture.Connection.Execute("CREATE UNIQUE INDEX Artists_name ON Artists(name)");
         fixture.Connection.Execute("DROP INDEX IF EXISTS Genres_name");

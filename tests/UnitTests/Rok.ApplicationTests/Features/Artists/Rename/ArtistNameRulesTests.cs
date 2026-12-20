@@ -73,6 +73,40 @@ public class ArtistNameRulesTests
         Assert.Null(result);
     }
 
+    [Theory(DisplayName = "find_duplicate_matches_another_artist_with_case_or_space_variant")]
+    [InlineData("élodie")]
+    [InlineData("  Élodie  ")]
+    [InlineData("ÉLODIE")]
+    public void FindDuplicate_Variant_ReturnsOther(string typed)
+    {
+        // Arrange
+        var artists = new (long Id, string Name)[] { (1, "Old"), (2, "Élodie") };
+
+        // Act
+        (long Id, string Name)? result = ArtistNameRules.FindDuplicate(artists, 1, typed);
+
+        // Assert
+        Assert.Equal((2L, "Élodie"), result);
+    }
+
+    [Theory(DisplayName = "find_duplicate_returns_null_for_unchanged_self_empty_or_free_name")]
+    [InlineData("Old")]
+    [InlineData("old")]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData("Brand New")]
+    public void FindDuplicate_NoDuplicate_ReturnsNull(string typed)
+    {
+        // Arrange
+        var artists = new (long Id, string Name)[] { (1, "Old"), (2, "Other") };
+
+        // Act
+        (long Id, string Name)? result = ArtistNameRules.FindDuplicate(artists, 1, typed);
+
+        // Assert
+        Assert.Null(result);
+    }
+
     [Fact(DisplayName = "has_same_key_is_true_for_case_only_difference")]
     public void HasSameKey_CaseOnly_ReturnsTrue()
     {

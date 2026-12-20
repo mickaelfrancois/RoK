@@ -33,7 +33,7 @@ public class UpdateArtistRequest : IRequest<Result<bool>>
 
     public PatchField<string?> SongkickUrl { get; set; } = new();
 
-    public PatchField<string?> SoundcloundUrl { get; set; } = new();
+    public PatchField<string?> SoundcloudUrl { get; set; } = new();
 
     public PatchField<string?> ImdbUrl { get; set; } = new();
 
@@ -64,6 +64,9 @@ public class UpdateArtistRequest : IRequest<Result<bool>>
     public PatchField<string?> Biography { get; set; } = new();
 
     public PatchField<bool> IsLock { get; set; } = new();
+
+    /// <summary>Gets or sets the country of the artist. A null value clears the country.</summary>
+    public PatchField<long?> CountryId { get; set; } = new();
 }
 
 public sealed class UpdateArtistRequestValidator : Validator<UpdateArtistRequest>
@@ -72,13 +75,25 @@ public sealed class UpdateArtistRequestValidator : Validator<UpdateArtistRequest
 }
 
 
-public class UpdateArtistRequestHandler(IArtistRepository _artistRepository) : IRequestHandler<UpdateArtistRequest, Result<bool>>
+public class UpdateArtistRequestHandler(IArtistRepository _artistRepository, ICountryRepository _countryRepository) : IRequestHandler<UpdateArtistRequest, Result<bool>>
 {
     public async Task<Result<bool>> Handle(UpdateArtistRequest command, CancellationToken cancellationToken)
     {
         ArtistEntity? entity = await _artistRepository.GetByIdAsync(command.Id, command.Kind);
         if (entity is null)
             return Result<bool>.Fail(NotFoundError.ForEntity("Artist", command.Id));
+
+        if (command.CountryId.TryGetValue(out long? countryId))
+        {
+            if (countryId.HasValue)
+            {
+                CountryEntity? country = await _countryRepository.GetByIdAsync(countryId.Value, command.Kind);
+                if (country is null)
+                    return Result<bool>.Fail(NotFoundError.ForEntity("Country", countryId.Value));
+            }
+
+            entity.CountryId = countryId;
+        }
 
         bool identifierChanged = false;
 
@@ -115,8 +130,8 @@ public class UpdateArtistRequestHandler(IArtistRepository _artistRepository) : I
         if (command.SongkickUrl.TryGetValue(out string? songkickUrl))
             entity.SongkickUrl = songkickUrl;
 
-        if (command.SoundcloundUrl.TryGetValue(out string? soundcloundUrl))
-            entity.SoundcloundUrl = soundcloundUrl;
+        if (command.SoundcloudUrl.TryGetValue(out string? soundcloudUrl))
+            entity.SoundcloudUrl = soundcloudUrl;
 
         if (command.ImdbUrl.TryGetValue(out string? imdbUrl))
             entity.ImdbUrl = imdbUrl;

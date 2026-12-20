@@ -5,6 +5,7 @@ using Rok.Application.Features.Albums.Compilation;
 using Rok.Application.Features.Albums.Edit;
 using Rok.Application.Features.Albums.Merge;
 using Rok.Application.Features.Albums.Requests;
+using Rok.Application.Features.Artists.Genre;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Requests;
@@ -131,6 +132,36 @@ public class DependencyInjectionTests
         // Assert
         var descriptor = Assert.Single(services, d => d.ServiceType == typeof(AlbumEditService));
         Assert.Equal(ServiceLifetime.Transient, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "artist_genre_edit_service_is_registered")]
+    public void AddApplication_RegistersArtistGenreEditService()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(ArtistGenreEditService));
+        Assert.Equal(ServiceLifetime.Transient, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "artist_genre_edit_handlers_are_registered")]
+    public void AddApplication_RegistersArtistGenreEditHandlers()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetArtistGenreEditPreviewRequest, Result<ArtistGenreEditPreview>>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<EditArtistGenreRequest, Result<AlbumTagWriteOutcome>>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<ResumeArtistTagWriteRequest, Result<AlbumTagWriteOutcome>>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetArtistPendingTagWriteRequest, Result<bool>>));
     }
 
     [Fact(DisplayName = "album_edit_handlers_are_registered")]

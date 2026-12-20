@@ -11,6 +11,17 @@
                CloseButtonText="">
 
     <StackPanel>
+        <InfoBar x:Name="FieldErrorBar"
+                 Severity="Error"
+                 IsOpen="False"
+                 IsClosable="False"
+                 Margin="0,0,0,8" />
+
+        <ScrollViewer MaxHeight="680"
+                      VerticalScrollBarVisibility="Auto"
+                      VerticalScrollMode="Auto"
+                      HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,16,0">
         <TextBox x:Uid="artistNameInput"
                  x:Name="NameInput"
                  Header=""
@@ -85,5 +96,86 @@
                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                  Margin="0,4,0,0"></TextBox>
 
+        <Grid ColumnSpacing="16"
+              Margin="0,8,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <StackPanel Spacing="4">
+                <TextBlock x:Uid="artistCountryLabel" />
+                <ComboBox x:Name="CountryInput"
+                          HorizontalAlignment="Stretch"
+                          SelectionChanged="CountryInput_SelectionChanged">
+                    <ComboBoxItem x:Uid="artistCountryNone" />
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Column="1"
+                        Spacing="4">
+                <TextBlock x:Uid="artistGenreLabel" />
+                <AutoSuggestBox x:Name="GenreInput"
+                                Text="{x:Bind GenreName, Mode=TwoWay}"
+                                IsEnabled="{x:Bind GenreEditable}"
+                                TextChanged="GenreInput_TextChanged" />
+                <TextBlock x:Uid="artistGenreLockedNote"
+                           Visibility="{x:Bind GenreLockedVisibility}"
+                           TextWrapping="Wrap"
+                           Style="{StaticResource CaptionTextBlockStyle}" />
+            </StackPanel>
+        </Grid>
+
+        <TextBlock x:Uid="artistTagsLabel"
+                   Margin="0,8,0,0" />
+        <TextBox x:Uid="artistTagsInput"
+                 Text="{x:Bind Tags, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 Margin="0,4,0,0" />
+
+        <Expander x:Name="LinksExpander"
+                  x:Uid="artistLinksExpander"
+                  HorizontalAlignment="Stretch"
+                  HorizontalContentAlignment="Stretch"
+                  Margin="0,12,0,0">
+            <Grid ColumnSpacing="16"
+                  RowSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <TextBox x:Name="WikipediaUrlInput" Header="Wikipedia" Text="{x:Bind WikipediaUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="OfficialSiteUrlInput" x:Uid="artistLinkOfficialSite" Grid.Column="1" Text="{x:Bind OfficialSiteUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="FacebookUrlInput" Header="Facebook" Grid.Row="1" Text="{x:Bind FacebookUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="TwitterUrlInput" Header="Twitter" Grid.Row="1" Grid.Column="1" Text="{x:Bind TwitterUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="FlickrUrlInput" Header="Flickr" Grid.Row="2" Text="{x:Bind FlickrUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="InstagramUrlInput" Header="Instagram" Grid.Row="2" Grid.Column="1" Text="{x:Bind InstagramUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="TiktokUrlInput" Header="TikTok" Grid.Row="3" Text="{x:Bind TiktokUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="ThreadsUrlInput" Header="Threads" Grid.Row="3" Grid.Column="1" Text="{x:Bind ThreadsUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="SongkickUrlInput" Header="Songkick" Grid.Row="4" Text="{x:Bind SongkickUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="SoundcloudUrlInput" Header="SoundCloud" Grid.Row="4" Grid.Column="1" Text="{x:Bind SoundcloudUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="ImdbUrlInput" Header="IMDb" Grid.Row="5" Text="{x:Bind ImdbUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="LastFmUrlInput" Header="Last.fm" Grid.Row="5" Grid.Column="1" Text="{x:Bind LastFmUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="DiscogsUrlInput" Header="Discogs" Grid.Row="6" Text="{x:Bind DiscogsUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="BandsintownUrlInput" Header="Bandsintown" Grid.Row="6" Grid.Column="1" Text="{x:Bind BandsintownUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="YoutubeUrlInput" Header="YouTube" Grid.Row="7" Text="{x:Bind YoutubeUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="AllMusicUrlInput" Header="AllMusic" Grid.Row="7" Grid.Column="1" Text="{x:Bind AllMusicUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <TextBox x:Name="AudioDbIDInput" Header="AudioDB ID" Grid.Row="8" Text="{x:Bind AudioDbID, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+        </Expander>
+
+    </StackPanel>
+        </ScrollViewer>
     </StackPanel>
 </ContentDialog>

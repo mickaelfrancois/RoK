@@ -14,7 +14,7 @@ public class ArtistMergeRepository(IDbConnection connection, ILogger<ArtistMerge
             musicBrainzID = @MusicBrainzID, pictureDominantColor = @PictureDominantColor,
             wikipediaUrl = @WikipediaUrl, officialSiteUrl = @OfficialSiteUrl, facebookUrl = @FacebookUrl, twitterUrl = @TwitterUrl,
             flickrUrl = @FlickrUrl, instagramUrl = @InstagramUrl, tiktokUrl = @TiktokUrl, threadsUrl = @ThreadsUrl,
-            songkickUrl = @SongkickUrl, soundcloundUrl = @SoundcloundUrl, imdbUrl = @ImdbUrl, lastFmUrl = @LastFmUrl,
+            songkickUrl = @SongkickUrl, soundcloudUrl = @SoundcloudUrl, imdbUrl = @ImdbUrl, lastFmUrl = @LastFmUrl,
             discogsUrl = @DiscogsUrl, bandsintownUrl = @BandsintownUrl, youtubeUrl = @YoutubeUrl, allMusicUrl = @AllMusicUrl,
             audioDbID = @AudioDbID, formedYear = @FormedYear, bornYear = @BornYear, diedYear = @DiedYear, disbanded = @Disbanded,
             members = @Members, similarArtists = @SimilarArtists, biography = @Biography, genreId = @GenreId, countryId = @CountryId,
