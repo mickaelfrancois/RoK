@@ -47,6 +47,7 @@ public class AlbumViewModelTests
     private readonly Mock<ILastFmClient> _lastFm = new();
     private readonly IMessenger _messenger = new Messenger();
     private readonly Mock<ILibraryHealthActions> _healthActions = new();
+    private readonly Mock<ITelemetryClient> _telemetry = new();
     private bool _replaceEnabled = true;
 
     private sealed class RecordingNavigationService() : NavigationService(Mock.Of<ITelemetryClient>())
@@ -79,6 +80,7 @@ public class AlbumViewModelTests
             _playlistMenu.Object,
             _messenger,
             TimeProvider.System,
+            _telemetry.Object,
             NullLogger<AlbumViewModel>.Instance);
     }
 
@@ -98,7 +100,7 @@ public class AlbumViewModelTests
         Watch(nameof(sut.ListenCommand), sut.ListenCommand);
         Watch(nameof(sut.ShuffleCommand), sut.ShuffleCommand);
         Watch(nameof(sut.AlbumFavoriteCommand), sut.AlbumFavoriteCommand);
-        Watch(nameof(sut.GetDataFromApiCommand), sut.GetDataFromApiCommand);
+        Watch(nameof(sut.RefreshFromApiCommand), sut.RefreshFromApiCommand);
         Watch(nameof(sut.EditAlbumCommand), sut.EditAlbumCommand);
         Watch(nameof(sut.ResumeTagWriteCommand), sut.ResumeTagWriteCommand);
         Watch(nameof(sut.ReplaceFromRipCommand), sut.ReplaceFromRipCommand);
@@ -117,7 +119,7 @@ public class AlbumViewModelTests
         Assert.Equal(expected, sut.ListenCommand.CanExecute(null));
         Assert.Equal(expected, sut.ShuffleCommand.CanExecute(null));
         Assert.Equal(expected, sut.AlbumFavoriteCommand.CanExecute(null));
-        Assert.Equal(expected, sut.GetDataFromApiCommand.CanExecute(null));
+        Assert.Equal(expected, sut.RefreshFromApiCommand.CanExecute(null));
         Assert.Equal(expected, sut.EditAlbumCommand.CanExecute(null));
         Assert.Equal(expected, sut.ResumeTagWriteCommand.CanExecute(null));
         Assert.Equal(expected, sut.ReplaceFromRipCommand.CanExecute(null));
@@ -284,13 +286,13 @@ public class AlbumViewModelTests
     }
 
     [Fact(DisplayName = "when_the_api_refreshes_the_album_then_the_album_and_the_subtitle_are_notified")]
-    public async Task GetDataFromApi_ShouldNotifyAlbumAndSubTitle_WhenDataIsUpdated()
+    public async Task RefreshFromApi_ShouldNotifyAlbumAndSubTitle_WhenDataIsUpdated()
     {
         // Arrange
         AlbumViewModel sut = BuildViewModel();
         sut.SetData(new AlbumDto { Id = 42, Name = "Greatest Hits" });
 
-        _apiService.Setup(a => a.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()))
+        _apiService.Setup(a => a.RefreshAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()))
                    .ReturnsAsync(new AlbumApiUpdateResult(DataUpdated: true, PictureDownloaded: false));
         _mediator.Setup<GetAlbumByIdRequest, Result<AlbumDto>>()
                  .Returns(Result<AlbumDto>.Ok(new AlbumDto { Id = 42, Name = "Greatest Hits", TrackCount = 11 }));
@@ -299,12 +301,60 @@ public class AlbumViewModelTests
         sut.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
 
         // Act
-        await sut.GetDataFromApiCommand.ExecuteAsync(null);
+        await sut.RefreshFromApiCommand.ExecuteAsync(null);
 
         // Assert
         Assert.Contains(nameof(sut.Album), raised);
         Assert.Contains(nameof(sut.SubTitle), raised);
         Assert.Equal(11, sut.Album.TrackCount);
+    }
+
+    [Fact(DisplayName = "refresh_command_calls_the_manual_refresh_and_captures_the_event")]
+    public async Task RefreshFromApi_ShouldCallTheManualRefreshAndCaptureTheEvent()
+    {
+        // Arrange
+        _apiService.Setup(a => a.RefreshAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()))
+                   .ReturnsAsync(AlbumApiUpdateResult.None);
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42, Name = "Greatest Hits" });
+
+        // Act
+        await sut.RefreshFromApiCommand.ExecuteAsync(null);
+
+        // Assert
+        _apiService.Verify(a => a.RefreshAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()), Times.Once);
+        _apiService.Verify(a => a.GetAndUpdateAlbumDataAsync(It.IsAny<AlbumDto>(), It.IsAny<IAlbumPictureService>(), It.IsAny<CancellationToken>()), Times.Never);
+        _telemetry.Verify(t => t.CaptureEventAsync("Feature", "AlbumRefreshed", It.IsAny<Dictionary<string, object>?>()), Times.Once);
+    }
+
+    [Fact(DisplayName = "refresh_command_is_disabled_on_a_locked_album")]
+    public void RefreshFromApi_ShouldBeDisabled_WhenAlbumIsLocked()
+    {
+        // Arrange
+        AlbumViewModel sut = BuildViewModel();
+
+        // Act
+        sut.SetData(new AlbumDto { Id = 42, Name = "Greatest Hits", IsLock = true });
+
+        // Assert
+        Assert.False(sut.RefreshFromApiCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "locking_a_loaded_album_raises_can_execute_changed_on_refresh")]
+    public void RefreshFromApi_ShouldRaiseCanExecuteChanged_WhenTheLoadedAlbumBecomesLocked()
+    {
+        // Arrange
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42, Name = "Greatest Hits" });
+        int raised = 0;
+        sut.RefreshFromApiCommand.CanExecuteChanged += (_, _) => raised++;
+
+        // Act
+        sut.SetData(new AlbumDto { Id = 42, Name = "Greatest Hits", IsLock = true });
+
+        // Assert
+        Assert.True(raised > 0);
+        Assert.False(sut.RefreshFromApiCommand.CanExecute(null));
     }
 
     [Fact(DisplayName = "when_the_album_has_tracks_and_a_duration_then_the_header_summary_joins_them")]

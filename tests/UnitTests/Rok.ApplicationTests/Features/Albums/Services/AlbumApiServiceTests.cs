@@ -301,4 +301,94 @@ public class AlbumApiServiceTests
         UpdateAlbumRequest sent = Assert.Single(_mediator.Sent<UpdateAlbumRequest>());
         Assert.Equal("CD", sent.ReleaseFormat.Value);
     }
+
+    [Fact(DisplayName = "refresh_ignores_the_delay_between_two_api_calls")]
+    public async Task RefreshAlbumDataAsync_IgnoresRetryDelay()
+    {
+        // Arrange
+        AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", Label = "L1", GetMetaDataLastAttempt = DateTime.UtcNow };
+        _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(false);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()))
+                  .ReturnsAsync((new MusicDataAlbumDto { MusicBrainzID = "mbid", Label = "L2" }, true));
+        _pictureService.Setup(p => p.PictureExists(It.IsAny<string>())).Returns(true);
+
+        // Act
+        AlbumApiUpdateResult result = await BuildService().RefreshAlbumDataAsync(album, _pictureService.Object);
+
+        // Assert
+        Assert.True(result.DataUpdated);
+        _musicData.Verify(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()), Times.Once);
+        Assert.Single(_mediator.Sent<UpdateAlbumGetMetaDataLastAttemptRequest>());
+    }
+
+    [Fact(DisplayName = "refresh_downloads_a_missing_cover_despite_the_delay")]
+    public async Task RefreshAlbumDataAsync_DownloadsMissingCover_DespiteRetryDelay()
+    {
+        // Arrange
+        AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", AlbumPath = "C:/music/Album", GetMetaDataLastAttempt = DateTime.UtcNow };
+        MusicDataAlbumDto albumApi = new() { MusicBrainzID = "mbid" };
+        _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(false);
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync((albumApi, true));
+        _pictureService.SetupSequence(p => p.PictureExists(album.AlbumPath)).Returns(false).Returns(true);
+        _pictureService.Setup(p => p.GetPictureFilePath(album.AlbumPath)).Returns("C:/music/Album/cover.jpg");
+
+        // Act
+        AlbumApiUpdateResult result = await BuildService().RefreshAlbumDataAsync(album, _pictureService.Object);
+
+        // Assert
+        Assert.True(result.PictureDownloaded);
+        _musicData.Verify(m => m.DownloadCoverAsync(albumApi, "C:/music/Album/cover.jpg", It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact(DisplayName = "refresh_on_a_locked_album_does_nothing")]
+    public async Task RefreshAlbumDataAsync_DoesNothing_WhenAlbumIsLocked()
+    {
+        // Arrange
+        AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", AlbumPath = "C:/music/Album", IsLock = true };
+        _musicData.Setup(m => m.IsApiRetryAllowed(It.IsAny<DateTime?>())).Returns(true);
+        _pictureService.Setup(p => p.PictureExists(It.IsAny<string>())).Returns(false);
+
+        // Act
+        AlbumApiUpdateResult result = await BuildService().RefreshAlbumDataAsync(album, _pictureService.Object);
+
+        // Assert
+        Assert.Equal(AlbumApiUpdateResult.None, result);
+        _musicData.Verify(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()), Times.Never);
+        _musicData.Verify(m => m.DownloadCoverAsync(It.IsAny<MusicDataAlbumDto>(), It.IsAny<string>(), It.IsAny<CancellationToken>()), Times.Never);
+        Assert.Empty(_mediator.Sent<UpdateAlbumRequest>());
+    }
+
+    [Theory(DisplayName = "refresh_returns_none_when_names_are_missing")]
+    [InlineData("", "Beatles")]
+    [InlineData("Album", "")]
+    [InlineData("", "")]
+    public async Task RefreshAlbumDataAsync_ReturnsNone_WhenNamesMissing(string name, string artistName)
+    {
+        // Arrange
+        AlbumDto album = new() { Id = 1, Name = name, ArtistName = artistName };
+
+        // Act
+        AlbumApiUpdateResult result = await BuildService().RefreshAlbumDataAsync(album, _pictureService.Object);
+
+        // Assert
+        Assert.Equal(AlbumApiUpdateResult.None, result);
+        _musicData.Verify(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "refresh_after_a_transient_failure_does_not_record_the_last_attempt")]
+    public async Task RefreshAlbumDataAsync_DoesNotRecordLastAttempt_AfterTransientFailure()
+    {
+        // Arrange
+        DateTime lastAttempt = DateTime.UtcNow.AddHours(-1);
+        AlbumDto album = new() { Id = 1, Name = "Album", ArtistName = "Artist", GetMetaDataLastAttempt = lastAttempt };
+        _musicData.Setup(m => m.GetAlbumAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<string?>())).ReturnsAsync(((MusicDataAlbumDto?)null, false));
+
+        // Act
+        AlbumApiUpdateResult result = await BuildService().RefreshAlbumDataAsync(album, _pictureService.Object);
+
+        // Assert
+        Assert.Equal(AlbumApiUpdateResult.None, result);
+        Assert.Empty(_mediator.Sent<UpdateAlbumGetMetaDataLastAttemptRequest>());
+        Assert.Equal(lastAttempt, album.GetMetaDataLastAttempt);
+    }
 }
