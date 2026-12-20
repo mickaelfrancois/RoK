@@ -1,3 +1,4 @@
+using CleanArch.DevKit.Messaging;
 using Dapper;
 using Microsoft.Extensions.Logging.Abstractions;
 using Rok.Application.Interfaces;
@@ -509,6 +510,82 @@ public class ArtistRepositoryTests
         Assert.True(result);
         ArtistEntity? updated = await repo.GetByIdAsync(testArtistId);
         Assert.Equal(isLock, updated?.IsLock);
+    }
+
+    [Fact(DisplayName = "update_then_get_round_trips_every_link_and_country")]
+    public async Task UpdateAsync_PersistsLinksAndCountry_RoundTrip()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ArtistRepository repo = CreateRepository(fixture);
+        await fixture.Connection.ExecuteAsync("UPDATE Countries SET english = 'France' WHERE id = 1");
+
+        ArtistEntity? artist = await repo.GetByIdAsync(1);
+        Assert.NotNull(artist);
+        artist!.WikipediaUrl = "https://wikipedia.test/a";
+        artist.OfficialSiteUrl = "https://site.test/a";
+        artist.FacebookUrl = "https://facebook.test/a";
+        artist.TwitterUrl = "https://twitter.test/a";
+        artist.FlickrUrl = "https://flickr.test/a";
+        artist.InstagramUrl = "https://instagram.test/a";
+        artist.TiktokUrl = "https://tiktok.test/a";
+        artist.ThreadsUrl = "https://threads.test/a";
+        artist.SongkickUrl = "https://songkick.test/a";
+        artist.SoundcloudUrl = "https://soundcloud.test/a";
+        artist.ImdbUrl = "https://imdb.test/a";
+        artist.LastFmUrl = "https://lastfm.test/a";
+        artist.DiscogsUrl = "https://discogs.test/a";
+        artist.BandsintownUrl = "https://bandsintown.test/a";
+        artist.YoutubeUrl = "https://youtube.test/a";
+        artist.AllMusicUrl = "https://allmusic.test/a";
+        artist.AudioDbID = "12345";
+        artist.CountryId = 1;
+
+        // Act
+        bool ok = await repo.UpdateAsync(artist);
+
+        // Assert
+        Assert.True(ok);
+        ArtistEntity? updated = await repo.GetByIdAsync(1);
+        Assert.NotNull(updated);
+        Assert.Equal("https://wikipedia.test/a", updated!.WikipediaUrl);
+        Assert.Equal("https://site.test/a", updated.OfficialSiteUrl);
+        Assert.Equal("https://facebook.test/a", updated.FacebookUrl);
+        Assert.Equal("https://twitter.test/a", updated.TwitterUrl);
+        Assert.Equal("https://flickr.test/a", updated.FlickrUrl);
+        Assert.Equal("https://instagram.test/a", updated.InstagramUrl);
+        Assert.Equal("https://tiktok.test/a", updated.TiktokUrl);
+        Assert.Equal("https://threads.test/a", updated.ThreadsUrl);
+        Assert.Equal("https://songkick.test/a", updated.SongkickUrl);
+        Assert.Equal("https://soundcloud.test/a", updated.SoundcloudUrl);
+        Assert.Equal("https://imdb.test/a", updated.ImdbUrl);
+        Assert.Equal("https://lastfm.test/a", updated.LastFmUrl);
+        Assert.Equal("https://discogs.test/a", updated.DiscogsUrl);
+        Assert.Equal("https://bandsintown.test/a", updated.BandsintownUrl);
+        Assert.Equal("https://youtube.test/a", updated.YoutubeUrl);
+        Assert.Equal("https://allmusic.test/a", updated.AllMusicUrl);
+        Assert.Equal("12345", updated.AudioDbID);
+        Assert.Equal(1, updated.CountryId);
+        Assert.Equal("France", updated.CountryName);
+    }
+
+    [Fact(DisplayName = "update_then_get_round_trips_artist_tags")]
+    public async Task UpdateEntityTags_PersistsArtistTags_RoundTrip()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = CreateFixture();
+        ArtistRepository repo = CreateRepository(fixture);
+        TagRepository tagRepository = new(fixture.Connection, fixture.Connection, new Messenger(), NullLogger<TagRepository>.Instance, TimeProvider.System);
+
+        // Act
+        bool ok = await tagRepository.UpdateEntityTagsAsync(1, new[] { "rock", "live" }, "artisttags", "artistid");
+
+        // Assert
+        Assert.True(ok);
+        ArtistEntity? artist = await repo.GetByIdAsync(1);
+        Assert.NotNull(artist);
+        string[] tags = artist!.TagsAsString!.Split(',').OrderBy(t => t).ToArray();
+        Assert.Equal(new[] { "live", "rock" }, tags);
     }
 
     [Fact]

@@ -28,7 +28,7 @@ public class CreateArtistRequest : IRequest<Result<long>>
 
     public string? SongkickUrl { get; set; }
 
-    public string? SoundcloundUrl { get; set; }
+    public string? SoundcloudUrl { get; set; }
 
     public string? ImdbUrl { get; set; }
 

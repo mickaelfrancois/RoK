@@ -38,7 +38,7 @@ public interface IArtistEntity : IEntity
     string? OfficialSiteUrl { get; set; }
     string? SimilarArtists { get; set; }
     string? SongkickUrl { get; set; }
-    string? SoundcloundUrl { get; set; }
+    string? SoundcloudUrl { get; set; }
     string? ThreadsUrl { get; set; }
     string? TiktokUrl { get; set; }
     long TotalDurationSeconds { get; set; }

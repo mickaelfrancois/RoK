@@ -4,7 +4,6 @@ using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Shared;
-using Rok.Shared.Extensions;
 
 namespace Rok.Application.Features.Artists.Services;
 
@@ -15,15 +14,10 @@ public class ArtistApiService(
 {
     public Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, CancellationToken cancellationToken = default)
     {
-        return GetAndUpdateArtistDataAsync(artist, pictureService, backdropPicture, ArtistApiMergeMode.Default, RepositoryConnectionKind.Foreground, cancellationToken);
+        return GetAndUpdateArtistDataAsync(artist, pictureService, backdropPicture, RepositoryConnectionKind.Foreground, cancellationToken);
     }
 
-    public Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, ArtistApiMergeMode mode, CancellationToken cancellationToken = default)
-    {
-        return GetAndUpdateArtistDataAsync(artist, pictureService, backdropPicture, mode, RepositoryConnectionKind.Foreground, cancellationToken);
-    }
-
-    public async Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, ArtistApiMergeMode mode, RepositoryConnectionKind kind, CancellationToken cancellationToken = default)
+    public async Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, RepositoryConnectionKind kind, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrEmpty(artist.Name))
             return ArtistApiUpdateResult.None;
@@ -31,6 +25,22 @@ public class ArtistApiService(
         if (!musicDataApiService.IsApiRetryAllowed(artist.GetMetaDataLastAttempt))
             return ArtistApiUpdateResult.None;
 
+        return await FetchAndApplyAsync(artist, pictureService, backdropPicture, kind, cancellationToken);
+    }
+
+    public async Task<ArtistApiUpdateResult> RefreshArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrEmpty(artist.Name))
+            return ArtistApiUpdateResult.None;
+
+        if (artist.IsLock)
+            return ArtistApiUpdateResult.None;
+
+        return await FetchAndApplyAsync(artist, pictureService, backdropPicture, RepositoryConnectionKind.Foreground, cancellationToken);
+    }
+
+    private async Task<ArtistApiUpdateResult> FetchAndApplyAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, RepositoryConnectionKind kind, CancellationToken cancellationToken)
+    {
         (MusicDataArtistDto? artistApi, bool isDefinitive) = await musicDataApiService.GetArtistAsync(artist.Name, artist.MusicBrainzID);
 
         if (isDefinitive)
@@ -50,7 +60,7 @@ public class ArtistApiService(
 
         bool dataUpdated = false;
         if (!artist.IsLock)
-            dataUpdated = await UpdateArtistDataIfNeededAsync(artist, artistApi, mode, kind);
+            dataUpdated = await UpdateArtistDataIfNeededAsync(artist, artistApi, kind);
 
         return new ArtistApiUpdateResult(dataUpdated, pictureDownloaded, backdropsDownloaded);
     }
@@ -82,11 +92,11 @@ public class ArtistApiService(
         return backdropPicture.HasBackdrops(artist.Name);
     }
 
-    private async Task<bool> UpdateArtistDataIfNeededAsync(ArtistDto artist, MusicDataArtistDto artistApi, ArtistApiMergeMode mode, RepositoryConnectionKind kind)
+    private async Task<bool> UpdateArtistDataIfNeededAsync(ArtistDto artist, MusicDataArtistDto artistApi, RepositoryConnectionKind kind)
     {
         UpdateArtistRequest command = new() { Id = artist.Id, Kind = kind };
 
-        if (!BuildPatch(command, artist, artistApi, mode))
+        if (!BuildPatch(command, artist, artistApi))
             return false;
 
         logger.LogTrace("Patch artist '{Name}' with API data.", artist.Name);
@@ -96,33 +106,32 @@ public class ArtistApiService(
         return true;
     }
 
-    private static bool BuildPatch(UpdateArtistRequest command, ArtistDto artist, MusicDataArtistDto artistApi, ArtistApiMergeMode mode)
+    private static bool BuildPatch(UpdateArtistRequest command, ArtistDto artist, MusicDataArtistDto artistApi)
     {
         bool hasChanges = false;
-        bool fillOnly = mode == ArtistApiMergeMode.FillEmptyOnly;
 
         hasChanges |= FillIfEmpty(command.MusicBrainzID, artist.MusicBrainzID, artistApi.MusicBrainzID);
         hasChanges |= FillIfEmpty(command.BornYear, artist.BornYear, artistApi.BeginYear);
         hasChanges |= FillIfEmpty(command.DiedYear, artist.DiedYear, artistApi.EndYear);
         hasChanges |= FillIfEmpty(command.Biography, artist.Biography, artistApi.Biography);
 
-        hasChanges |= UpdateUrl(fillOnly, command.AllMusicUrl, artist.AllMusicUrl, artistApi.AllMusic);
-        hasChanges |= UpdateUrl(fillOnly, command.WikipediaUrl, artist.WikipediaUrl, artistApi.Wikipedia);
-        hasChanges |= UpdateUrl(fillOnly, command.OfficialSiteUrl, artist.OfficialSiteUrl, artistApi.Website);
-        hasChanges |= UpdateUrl(fillOnly, command.FacebookUrl, artist.FacebookUrl, artistApi.Facebook);
-        hasChanges |= UpdateUrl(fillOnly, command.TwitterUrl, artist.TwitterUrl, artistApi.Twitter);
-        hasChanges |= UpdateUrl(fillOnly, command.FlickrUrl, artist.FlickrUrl, artistApi.Flickr);
-        hasChanges |= UpdateUrl(fillOnly, command.InstagramUrl, artist.InstagramUrl, artistApi.Instagram);
-        hasChanges |= UpdateUrl(fillOnly, command.TiktokUrl, artist.TiktokUrl, artistApi.TikTok);
-        hasChanges |= UpdateUrl(fillOnly, command.ThreadsUrl, artist.ThreadsUrl, artistApi.Threads);
-        hasChanges |= UpdateUrl(fillOnly, command.SongkickUrl, artist.SongkickUrl, artistApi.SongKick);
-        hasChanges |= UpdateUrl(fillOnly, command.SoundcloundUrl, artist.SoundcloundUrl, artistApi.SoundCloud);
-        hasChanges |= UpdateUrl(fillOnly, command.ImdbUrl, artist.ImdbUrl, artistApi.Imdb);
-        hasChanges |= UpdateUrl(fillOnly, command.LastFmUrl, artist.LastFmUrl, artistApi.LastFM);
-        hasChanges |= UpdateUrl(fillOnly, command.DiscogsUrl, artist.DiscogsUrl, artistApi.Discogs);
-        hasChanges |= UpdateUrl(fillOnly, command.BandsintownUrl, artist.BandsintownUrl, artistApi.Bandsintown);
-        hasChanges |= UpdateUrl(fillOnly, command.YoutubeUrl, artist.YoutubeUrl, artistApi.Youtube);
-        hasChanges |= UpdateUrl(fillOnly, command.AudioDbID, artist.AudioDbID, artistApi.AudioDbID);
+        hasChanges |= FillIfEmpty(command.AllMusicUrl, artist.AllMusicUrl, artistApi.AllMusic);
+        hasChanges |= FillIfEmpty(command.WikipediaUrl, artist.WikipediaUrl, artistApi.Wikipedia);
+        hasChanges |= FillIfEmpty(command.OfficialSiteUrl, artist.OfficialSiteUrl, artistApi.Website);
+        hasChanges |= FillIfEmpty(command.FacebookUrl, artist.FacebookUrl, artistApi.Facebook);
+        hasChanges |= FillIfEmpty(command.TwitterUrl, artist.TwitterUrl, artistApi.Twitter);
+        hasChanges |= FillIfEmpty(command.FlickrUrl, artist.FlickrUrl, artistApi.Flickr);
+        hasChanges |= FillIfEmpty(command.InstagramUrl, artist.InstagramUrl, artistApi.Instagram);
+        hasChanges |= FillIfEmpty(command.TiktokUrl, artist.TiktokUrl, artistApi.TikTok);
+        hasChanges |= FillIfEmpty(command.ThreadsUrl, artist.ThreadsUrl, artistApi.Threads);
+        hasChanges |= FillIfEmpty(command.SongkickUrl, artist.SongkickUrl, artistApi.SongKick);
+        hasChanges |= FillIfEmpty(command.SoundcloudUrl, artist.SoundcloudUrl, artistApi.SoundCloud);
+        hasChanges |= FillIfEmpty(command.ImdbUrl, artist.ImdbUrl, artistApi.Imdb);
+        hasChanges |= FillIfEmpty(command.LastFmUrl, artist.LastFmUrl, artistApi.LastFM);
+        hasChanges |= FillIfEmpty(command.DiscogsUrl, artist.DiscogsUrl, artistApi.Discogs);
+        hasChanges |= FillIfEmpty(command.BandsintownUrl, artist.BandsintownUrl, artistApi.Bandsintown);
+        hasChanges |= FillIfEmpty(command.YoutubeUrl, artist.YoutubeUrl, artistApi.Youtube);
+        hasChanges |= FillIfEmpty(command.AudioDbID, artist.AudioDbID, artistApi.AudioDbID);
 
         return hasChanges;
     }
@@ -140,21 +149,6 @@ public class ArtistApiService(
     private static bool FillIfEmpty(PatchField<int?> field, int? current, int? api)
     {
         if (!api.HasValue || current.HasValue)
-            return false;
-
-        field.Set(api);
-
-        return true;
-    }
-
-    private static bool UpdateUrl(bool fillOnly, PatchField<string?> field, string? current, string? api)
-    {
-        return fillOnly ? FillIfEmpty(field, current, api) : UpdateIfDifferent(field, current, api);
-    }
-
-    private static bool UpdateIfDifferent(PatchField<string?> field, string? current, string? api)
-    {
-        if (string.IsNullOrWhiteSpace(api) || !current.AreDifferent(api))
             return false;
 
         field.Set(api);

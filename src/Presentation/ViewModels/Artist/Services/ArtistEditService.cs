@@ -1,6 +1,11 @@
 ﻿using System.Globalization;
+using Rok.Application.Features.Albums.Edit;
+using Rok.Application.Features.Artists;
+using Rok.Application.Features.Artists.Genre;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
+using Rok.Application.Features.Countries.Requests;
+using Rok.Application.Features.Genres.Requests;
 using Rok.Application.Interfaces.Pictures;
 
 namespace Rok.ViewModels.Artist.Services;
@@ -12,13 +17,18 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
     private const int MinYear = 1000;
 
     private ArtistRenamePreview? _validatedPreview;
+    private ArtistGenreEditPreview? _validatedGenre;
+    private IReadOnlyList<(long Id, string Name)> _artistNames = [];
+    private IReadOnlyList<CountryDto> _countries = [];
 
-    /// <summary>Opens the edit dialog, saves the fields, then renames the artist when the name changed.</summary>
+    /// <summary>Opens the edit dialog, saves the fields, then writes the genre and renames the artist when they changed.</summary>
     /// <param name="artist">The artist; its fields are updated when the dialog is confirmed.</param>
     /// <returns>What the edit changed.</returns>
     public async Task<ArtistEditResult> EditArtistAsync(ArtistDto artist)
     {
         ArtistNameMode nameMode = ArtistRenameRules.NameMode(appOptions.WriteTagsEnabled, artist.RenamePendingFrom);
+        bool genreEditable = await IsGenreEditableAsync(artist);
+        ArtistEditSuggestions suggestions = await LoadSuggestionsAsync(genreEditable);
 
         ArtistEditValues current = new()
         {
@@ -30,12 +40,34 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
             Disbanded = artist.Disbanded,
             IsLock = artist.IsLock,
             Members = artist.Members,
-            Biography = artist.Biography
+            Biography = artist.Biography,
+            WikipediaUrl = artist.WikipediaUrl,
+            OfficialSiteUrl = artist.OfficialSiteUrl,
+            FacebookUrl = artist.FacebookUrl,
+            TwitterUrl = artist.TwitterUrl,
+            FlickrUrl = artist.FlickrUrl,
+            InstagramUrl = artist.InstagramUrl,
+            TiktokUrl = artist.TiktokUrl,
+            ThreadsUrl = artist.ThreadsUrl,
+            SongkickUrl = artist.SongkickUrl,
+            SoundcloudUrl = artist.SoundcloudUrl,
+            ImdbUrl = artist.ImdbUrl,
+            LastFmUrl = artist.LastFmUrl,
+            DiscogsUrl = artist.DiscogsUrl,
+            BandsintownUrl = artist.BandsintownUrl,
+            YoutubeUrl = artist.YoutubeUrl,
+            AllMusicUrl = artist.AllMusicUrl,
+            AudioDbID = artist.AudioDbID,
+            CountryId = artist.CountryId,
+            GenreName = artist.GenreName,
+            GenreEditable = genreEditable,
+            Tags = string.Join(", ", artist.GetTags())
         };
 
         _validatedPreview = null;
+        _validatedGenre = null;
 
-        ArtistEditValues? edited = await dialogService.ShowEditArtistAsync(current, nameMode, name => ValidateNameAsync(artist, name));
+        ArtistEditValues? edited = await dialogService.ShowEditArtistAsync(current, nameMode, suggestions, values => ValidateAsync(artist, nameMode, genreEditable, values), typed => DuplicateHint(artist.Id, typed));
 
         if (edited is null)
             return ArtistEditResult.Nothing;
@@ -56,6 +88,16 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         command.Members.Set(edited.Members);
         command.Biography.Set(edited.Biography);
 
+        List<(ArtistLinkField Field, string? Value)> changedLinks = ChangedLinks(artist, edited);
+
+        foreach ((ArtistLinkField field, string? value) in changedLinks)
+            field.ToPatch(command, value);
+
+        bool countryChanged = edited.CountryId != artist.CountryId;
+
+        if (countryChanged)
+            command.CountryId.Set(edited.CountryId);
+
         Result<bool> updated = await mediator.Send(command);
 
         if (updated.IsFailure)
@@ -73,27 +115,79 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         artist.Members = edited.Members;
         artist.Biography = edited.Biography;
 
+        foreach ((ArtistLinkField field, string? value) in changedLinks)
+            field.ToArtist(artist, value);
+
+        if (countryChanged)
+            ApplyCountry(artist, edited.CountryId);
+
+        await SaveTagsAsync(artist, edited.Tags);
+
+        AlbumTagWriteOutcome? genreOutcome = null;
+
+        if (genreEditable && GenreChanged(artist, edited.GenreName))
+        {
+            bool proceed;
+
+            (proceed, genreOutcome) = await ApplyGenreAsync(artist, edited.GenreName!.Trim());
+
+            if (!proceed)
+                return new ArtistEditResult(true, null) { GenreOutcome = genreOutcome };
+        }
+
         if (nameMode != ArtistNameMode.Editable)
-            return new ArtistEditResult(true, null);
+            return new ArtistEditResult(true, null) { GenreOutcome = genreOutcome };
 
         ArtistNameChange change = ArtistRenameRules.Evaluate(artist.Name, edited.Name);
 
         if (change.Kind != ArtistNameChangeKind.Changed)
-            return new ArtistEditResult(true, null);
+            return new ArtistEditResult(true, null) { GenreOutcome = genreOutcome };
 
         ArtistRenamePreview? preview = _validatedPreview is not null && _validatedPreview.NewName == change.Name
             ? _validatedPreview
             : await LoadPreviewAsync(artist, change.Name);
 
         if (preview is null)
-            return new ArtistEditResult(true, null);
+            return new ArtistEditResult(true, null) { GenreOutcome = genreOutcome };
 
         if (preview.Collision is not null)
-            return new ArtistEditResult(true, null) { Merge = await OfferMergeAsync(artist, preview.Collision) };
+            return new ArtistEditResult(true, null) { Merge = await OfferMergeAsync(artist, preview.Collision), GenreOutcome = genreOutcome };
 
-        ArtistRenameOutcome? outcome = await ShowRenameAsync(artist.Id, preview);
+        ArtistRenameOutcome? outcome = await ShowRenameAsync(artist.Id, preview, false);
 
-        return new ArtistEditResult(true, outcome);
+        return new ArtistEditResult(true, outcome) { GenreOutcome = genreOutcome };
+    }
+
+    /// <summary>Gets whether some files of the artist still wait for a genre write left half done.</summary>
+    /// <param name="artistId">Id of the artist.</param>
+    /// <returns><see langword="true"/> when a write is pending; <see langword="false"/> when none is or the check failed.</returns>
+    public async Task<bool> HasPendingTagWriteAsync(long artistId)
+    {
+        try
+        {
+            Result<bool> result = await mediator.Send(new GetArtistPendingTagWriteRequest(artistId));
+
+            return result.IsSuccess && result.Value;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to check the pending tag write of artist {ArtistId}", artistId);
+
+            return false;
+        }
+    }
+
+    /// <summary>Finishes a genre write that was interrupted, after the user confirmed it in the write dialog.</summary>
+    /// <param name="artist">The artist whose files still wait for a write.</param>
+    /// <returns>What the resume changed.</returns>
+    public async Task<ArtistEditResult> ResumeTagWriteAsync(ArtistDto artist)
+    {
+        if (!appOptions.WriteTagsEnabled)
+            return ArtistEditResult.Nothing;
+
+        AlbumTagWriteOutcome? outcome = await dialogService.ShowAlbumTagWriteAsync(ArtistGenreTexts.ResumePrompt(Localize), progress => TryResumeGenreAsync(artist.Id, progress));
+
+        return new ArtistEditResult(false, null) { GenreOutcome = outcome };
     }
 
     /// <summary>Opens the merge dialog so the user picks the other artist, after the displayed artist.</summary>
@@ -140,9 +234,280 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         if (preview is null)
             return ArtistEditResult.Nothing;
 
-        ArtistRenameOutcome? outcome = await ShowRenameAsync(artist.Id, preview);
+        ArtistRenameOutcome? outcome = await ShowRenameAsync(artist.Id, preview, true);
 
         return new ArtistEditResult(false, outcome);
+    }
+
+    private async Task<ArtistEditError?> ValidateAsync(ArtistDto artist, ArtistNameMode nameMode, bool genreEditable, ArtistEditValues values)
+    {
+        ArtistEditError? linkError = ValidateLinks(artist, values);
+
+        if (linkError is not null)
+            return linkError;
+
+        if (nameMode == ArtistNameMode.Editable)
+        {
+            string? nameError = await ValidateNameAsync(artist, values.Name ?? string.Empty);
+
+            if (nameError is not null)
+                return new ArtistEditError(ArtistEditError.NameField, nameError);
+        }
+
+        if (!genreEditable || !GenreChanged(artist, values.GenreName))
+            return null;
+
+        string? genreError = await ValidateGenreAsync(artist, values.GenreName!.Trim());
+
+        return genreError is null ? null : new ArtistEditError(ArtistEditError.GenreField, genreError);
+    }
+
+    private ArtistEditError? ValidateLinks(ArtistDto artist, ArtistEditValues values)
+    {
+        foreach ((ArtistLinkField field, string? value) in ChangedLinks(artist, values))
+        {
+            if (field.IsUrl && !ArtistLinkRules.IsValid(value))
+            {
+                string label = field.LabelKey is null ? field.Label : Localize(field.LabelKey);
+                string message = string.Format(CultureInfo.CurrentCulture, Localize(ArtistEditTextKeys.InvalidLink), label);
+
+                return new ArtistEditError(field.Name, message);
+            }
+        }
+
+        return null;
+    }
+
+    private static List<(ArtistLinkField Field, string? Value)> ChangedLinks(ArtistDto artist, ArtistEditValues values)
+    {
+        List<(ArtistLinkField Field, string? Value)> changed = [];
+
+        foreach (ArtistLinkField field in ArtistLinkField.All)
+        {
+            string? typed = ArtistLinkRules.Normalize(field.FromValues(values));
+
+            if (typed != ArtistLinkRules.Normalize(field.FromArtist(artist)))
+                changed.Add((field, typed));
+        }
+
+        return changed;
+    }
+
+    private string? DuplicateHint(long artistId, string typedName)
+    {
+        (long Id, string Name)? duplicate = ArtistNameRules.FindDuplicate(_artistNames, artistId, typedName);
+
+        return duplicate is null ? null : string.Format(CultureInfo.CurrentCulture, Localize(ArtistEditTextKeys.DuplicateName), duplicate.Value.Name);
+    }
+
+    private static bool GenreChanged(ArtistDto artist, string? typedGenre)
+    {
+        string typed = typedGenre?.Trim() ?? string.Empty;
+
+        return typed.Length > 0 && !string.Equals(typed, artist.GenreName, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private async Task<bool> IsGenreEditableAsync(ArtistDto artist)
+    {
+        if (!appOptions.WriteTagsEnabled || !string.IsNullOrEmpty(artist.RenamePendingFrom))
+            return false;
+
+        return !await HasPendingTagWriteAsync(artist.Id);
+    }
+
+    private async Task<ArtistEditSuggestions> LoadSuggestionsAsync(bool withGenres)
+    {
+        _artistNames = [];
+        _countries = [];
+
+        try
+        {
+            IEnumerable<ArtistDto> artists = await mediator.Send(new GetAllArtistsRequest());
+            IEnumerable<CountryDto> countries = await mediator.Send(new GetAllCountriesRequest());
+
+            _artistNames = [.. artists.Select(artist => (artist.Id, artist.Name))];
+            _countries = [.. countries.OrderBy(country => country.English, StringComparer.CurrentCultureIgnoreCase)];
+
+            IReadOnlyList<string> genres = [];
+
+            if (withGenres)
+            {
+                IEnumerable<GenreDto> allGenres = await mediator.Send(new GetAllGenresRequest());
+
+                genres = [.. allGenres.Select(genre => genre.Name)];
+            }
+
+            return new ArtistEditSuggestions(_countries, genres);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to load the countries, genres and artist names to suggest");
+
+            return new ArtistEditSuggestions(_countries, []);
+        }
+    }
+
+    private void ApplyCountry(ArtistDto artist, long? countryId)
+    {
+        CountryDto? country = countryId is null ? null : _countries.FirstOrDefault(item => item.Id == countryId);
+
+        artist.CountryId = countryId;
+        artist.CountryCode = country?.Code ?? string.Empty;
+        artist.CountryName = country?.English ?? string.Empty;
+    }
+
+    private async Task SaveTagsAsync(ArtistDto artist, string? typedTags)
+    {
+        List<string> tags = ParseTags(typedTags);
+
+        if (new HashSet<string>(tags, StringComparer.OrdinalIgnoreCase).SetEquals(artist.GetTags()))
+            return;
+
+        Result<bool> result = await mediator.Send(new UpdateArtistTagsRequest(artist.Id, tags));
+
+        if (result.IsFailure)
+        {
+            logger.LogError("Failed to update the tags of artist {ArtistId}. Error: {Error}", artist.Id, result.Errors[0]);
+            return;
+        }
+
+        artist.TagsAsString = string.Join(",", tags);
+    }
+
+    private static List<string> ParseTags(string? typed)
+    {
+        if (string.IsNullOrWhiteSpace(typed))
+            return [];
+
+        return
+        [
+            .. typed
+                .Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+        ];
+    }
+
+    private async Task<string?> ValidateGenreAsync(ArtistDto artist, string typedGenre)
+    {
+        if (typedGenre.Length > AlbumEditLimits.MaxNameLength)
+            return Localize(ArtistGenreTextKeys.InvalidGenre);
+
+        try
+        {
+            Result<ArtistGenreEditPreview> result = await mediator.Send(new GetArtistGenreEditPreviewRequest(artist.Id, typedGenre));
+
+            if (!result.IsSuccess)
+                return ArtistGenreTexts.ErrorMessage(result.Errors.FirstOrDefault()?.Code, Localize);
+
+            _validatedGenre = result.Value;
+
+            return null;
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to check the new genre of artist {ArtistId}", artist.Id);
+
+            return ArtistGenreTexts.ErrorMessage(null, Localize);
+        }
+    }
+
+    private async Task<(bool Proceed, AlbumTagWriteOutcome? Outcome)> ApplyGenreAsync(ArtistDto artist, string typedGenre)
+    {
+        ArtistGenreEditPreview? preview = _validatedGenre is not null && string.Equals(_validatedGenre.NewGenre, typedGenre, StringComparison.OrdinalIgnoreCase)
+            ? _validatedGenre
+            : await LoadGenrePreviewAsync(artist, typedGenre);
+
+        if (preview is null)
+            return (true, null);
+
+        GenreWriteSession session = new();
+        AlbumTagWriteOutcome? outcome = await dialogService.ShowAlbumTagWriteAsync(ArtistGenreTexts.Prompt(preview, Localize), progress => TryWriteGenreAsync(artist.Id, typedGenre, session, progress));
+
+        if (outcome?.State is EArtistRenameState.Completed or EArtistRenameState.Partial)
+            artist.GenreName = preview.NewGenre;
+
+        return (outcome is null || outcome.State == EArtistRenameState.Completed, outcome);
+    }
+
+    private async Task<ArtistGenreEditPreview?> LoadGenrePreviewAsync(ArtistDto artist, string typedGenre)
+    {
+        string error;
+
+        try
+        {
+            Result<ArtistGenreEditPreview> result = await mediator.Send(new GetArtistGenreEditPreviewRequest(artist.Id, typedGenre));
+
+            if (result.IsSuccess)
+                return result.Value;
+
+            error = ArtistGenreTexts.ErrorMessage(result.Errors.FirstOrDefault()?.Code, Localize);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to prepare the genre change of artist {ArtistId}", artist.Id);
+            error = ArtistGenreTexts.ErrorMessage(null, Localize);
+        }
+
+        await dialogService.ShowTextAsync(artist.Name, error);
+
+        return null;
+    }
+
+    private async Task<AlbumTagWriteAttempt> TryWriteGenreAsync(long artistId, string genreName, GenreWriteSession session, IProgress<ArtistRenameProgress> progress)
+    {
+        try
+        {
+            AlbumTagWriteOutcome? partial = session.Partial;
+
+            Result<AlbumTagWriteOutcome> result = partial is not null
+                ? await mediator.Send(new ResumeArtistTagWriteRequest(artistId) { Progress = progress })
+                : await mediator.Send(new EditArtistGenreRequest(artistId, genreName) { Progress = progress });
+
+            if (!result.IsSuccess)
+                return AlbumTagWriteAttempt.Failure(ArtistGenreTexts.ErrorMessage(result.Errors.FirstOrDefault()?.Code, Localize));
+
+            AlbumTagWriteOutcome outcome = partial is null
+                ? result.Value
+                : partial with
+                {
+                    State = result.Value.State,
+                    Blockers = result.Value.Blockers,
+                    Failures = result.Value.Failures,
+                    UpdatedArtistIds = [.. partial.UpdatedArtistIds.Union(result.Value.UpdatedArtistIds)],
+                    DeletedAlbumIds = [.. partial.DeletedAlbumIds.Union(result.Value.DeletedAlbumIds)]
+                };
+
+            if (result.Value.State == EArtistRenameState.Partial)
+                session.Partial = outcome;
+            else if (result.Value.State == EArtistRenameState.Completed)
+                session.Partial = null;
+
+            return AlbumTagWriteAttempt.Success(outcome);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to write the genre of artist {ArtistId}", artistId);
+
+            return AlbumTagWriteAttempt.Failure(ArtistGenreTexts.ErrorMessage(null, Localize));
+        }
+    }
+
+    private async Task<AlbumTagWriteAttempt> TryResumeGenreAsync(long artistId, IProgress<ArtistRenameProgress> progress)
+    {
+        try
+        {
+            Result<AlbumTagWriteOutcome> result = await mediator.Send(new ResumeArtistTagWriteRequest(artistId) { Progress = progress });
+
+            return result.IsSuccess
+                ? AlbumTagWriteAttempt.Success(result.Value)
+                : AlbumTagWriteAttempt.Failure(ArtistGenreTexts.ErrorMessage(result.Errors.FirstOrDefault()?.Code, Localize));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Failed to resume the tag write of artist {ArtistId}", artistId);
+
+            return AlbumTagWriteAttempt.Failure(ArtistGenreTexts.ErrorMessage(null, Localize));
+        }
     }
 
     private async Task<string?> ValidateNameAsync(ArtistDto artist, string typedName)
@@ -198,19 +563,24 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
         return null;
     }
 
-    private Task<ArtistRenameOutcome?> ShowRenameAsync(long artistId, ArtistRenamePreview preview)
+    private Task<ArtistRenameOutcome?> ShowRenameAsync(long artistId, ArtistRenamePreview preview, bool isResume)
     {
-        return dialogService.ShowRenameArtistAsync(preview, progress => TryRenameAsync(artistId, preview.NewName, progress));
+        return dialogService.ShowRenameArtistAsync(preview, progress => TryRenameAsync(artistId, preview.NewName, isResume, progress));
     }
 
-    private async Task<ArtistRenameAttempt> TryRenameAsync(long artistId, string newName, IProgress<ArtistRenameProgress> progress)
+    private async Task<ArtistRenameAttempt> TryRenameAsync(long artistId, string newName, bool isResume, IProgress<ArtistRenameProgress> progress)
     {
         try
         {
             Result<ArtistRenameOutcome> result = await mediator.Send(new RenameArtistRequest(artistId, newName) { Progress = progress });
 
             if (result.IsSuccess)
+            {
+                if (result.Value.State == EArtistRenameState.Completed)
+                    _ = telemetryClient.CaptureEventAsync("Feature", isResume ? "ArtistRenameResumed" : "ArtistRenamed");
+
                 return ArtistRenameAttempt.Success(result.Value);
+            }
 
             return ArtistRenameAttempt.Failure(ArtistRenameTexts.ErrorMessage(result.Errors.FirstOrDefault()?.Code, Localize));
         }
@@ -382,6 +752,11 @@ public class ArtistEditService(IMediator mediator, IDialogService dialogService,
     }
 
     private string Localize(string key) => strings.GetString(key);
+
+    private sealed class GenreWriteSession
+    {
+        public AlbumTagWriteOutcome? Partial { get; set; }
+    }
 
     private sealed class MergeSession
     {

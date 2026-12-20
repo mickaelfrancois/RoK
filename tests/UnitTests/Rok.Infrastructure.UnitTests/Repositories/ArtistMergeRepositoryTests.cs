@@ -84,6 +84,7 @@ public class ArtistMergeRepositoryTests
             LastListen = LastListen,
             MusicBrainzID = "mbid",
             WikipediaUrl = "https://wiki",
+            SoundcloudUrl = "https://soundcloud.com/merged",
             FormedYear = 1980
         };
 
@@ -99,6 +100,23 @@ public class ArtistMergeRepositoryTests
             new { name, picture, groupsJson, now = DateTime.UtcNow });
 
         return await fixture.Connection.ExecuteScalarAsync<long>("SELECT last_insert_rowid()");
+    }
+
+    [Fact(DisplayName = "apply_merge_keeps_the_soundcloud_url_of_the_merged_artist")]
+    public async Task ApplyAsync_KeepsTheSoundcloudUrlOfTheMergedArtist()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        await SeedAsync(fixture);
+        ArtistMergeRepository repo = CreateRepository(fixture);
+
+        // Act
+        await repo.ApplyAsync(BuildChange());
+
+        // Assert
+        ArtistEntity? target = await CreateArtistRepository(fixture).GetByIdAsync(TargetId);
+        Assert.NotNull(target);
+        Assert.Equal("https://soundcloud.com/merged", target!.SoundcloudUrl);
     }
 
     [Fact(DisplayName = "apply_merge_moves_every_reference_and_deletes_the_source_last")]

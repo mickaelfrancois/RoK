@@ -9,6 +9,8 @@ public class PendingTagWriteRepository(IDbConnection connection, ILogger<Pending
 {
     private const string SelectByAlbumSql = "SELECT p.trackId AS TrackId, p.fields AS Fields FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.albumId = @albumId ORDER BY p.trackId";
     private const string CountByAlbumSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.albumId = @albumId";
+    private const string CountByArtistSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.artistId = @artistId";
+    private const string SelectAlbumIdsByArtistSql = "SELECT DISTINCT t.albumId FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.artistId = @artistId ORDER BY t.albumId";
     private const string UpsertSql = "INSERT INTO pendingTagWrites(trackId, fields) VALUES (@trackId, @fields) ON CONFLICT(trackId) DO UPDATE SET fields = fields | excluded.fields";
     private const string UpdateFileInfoSql = "UPDATE tracks SET fileDate = @fileDate, size = @size WHERE id = @trackId";
     private const string DeleteSql = "DELETE FROM pendingTagWrites WHERE trackId = @trackId";
@@ -28,6 +30,22 @@ public class PendingTagWriteRepository(IDbConnection connection, ILogger<Pending
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(albumId);
 
         return connection.ExecuteScalarAsync<int>(new CommandDefinition(CountByAlbumSql, new { albumId }, cancellationToken: cancellationToken));
+    }
+
+    public Task<int> CountByArtistAsync(long artistId, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(artistId);
+
+        return connection.ExecuteScalarAsync<int>(new CommandDefinition(CountByArtistSql, new { artistId }, cancellationToken: cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<long>> GetAlbumIdsByArtistAsync(long artistId, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(artistId);
+
+        IEnumerable<long> ids = await connection.QueryAsync<long>(new CommandDefinition(SelectAlbumIdsByArtistSql, new { artistId }, cancellationToken: cancellationToken));
+
+        return [.. ids];
     }
 
     public async Task AddAsync(long trackId, ETagWriteFields fields, IDbTransaction? transaction = null, CancellationToken cancellationToken = default)

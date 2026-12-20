@@ -4695,4 +4695,82 @@
   <data name="groupUnknownCountry" xml:space="preserve">
     <value>Pays inconnu</value>
   </data>
+  <data name="artistEditError_InvalidLink" xml:space="preserve">
+    <value>Le lien {0} n'est pas valide. Saisissez une adresse complète commençant par http:// ou https://.</value>
+  </data>
+  <data name="artistEditLinkOfficialSite" xml:space="preserve">
+    <value>Site officiel</value>
+  </data>
+  <data name="artistEditDuplicateName" xml:space="preserve">
+    <value>Un autre artiste porte déjà le nom « {0} ».</value>
+  </data>
+  <data name="artistGenreChange" xml:space="preserve">
+    <value>Genre : {0} → {1}</value>
+  </data>
+  <data name="artistGenreCounts" xml:space="preserve">
+    <value>{0} fichiers seront mis à jour.</value>
+  </data>
+  <data name="artistGenreCreated" xml:space="preserve">
+    <value>Le genre {0} sera créé.</value>
+  </data>
+  <data name="artistGenreKept" xml:space="preserve">
+    <value>{0} pistes de l'artiste gardent leur propre genre.</value>
+  </data>
+  <data name="artistGenreResumeIntro" xml:space="preserve">
+    <value>Terminer l'écriture du genre dans les fichiers qui attendent encore.</value>
+  </data>
+  <data name="artistGenreError_Generic" xml:space="preserve">
+    <value>Le genre n'a pas pu être modifié.</value>
+  </data>
+  <data name="artistGenreError_InvalidGenre" xml:space="preserve">
+    <value>Le nom du genre est trop long.</value>
+  </data>
+  <data name="artistGenreError_Pending" xml:space="preserve">
+    <value>Des fichiers de cet artiste attendent encore une écriture. Terminez-la d'abord.</value>
+  </data>
+  <data name="artistGenreError_RenamePending" xml:space="preserve">
+    <value>Un renommage de cet artiste est encore en attente. Terminez-le d'abord.</value>
+  </data>
+  <data name="artistGenreError_Unchanged" xml:space="preserve">
+    <value>L'artiste a déjà ce genre.</value>
+  </data>
+  <data name="artistGenreError_Unused" xml:space="preserve">
+    <value>Aucune piste de l'artiste n'a le genre actuel : un genre neuf serait supprimé au prochain nettoyage de la bibliothèque. Choisissez un genre existant.</value>
+  </data>
+  <data name="artistMenuRefresh.Text" xml:space="preserve">
+    <value>Rafraîchir les informations</value>
+  </data>
+  <data name="artistTagWritePendingBar.Title" xml:space="preserve">
+    <value>Modification incomplète</value>
+  </data>
+  <data name="artistTagWritePendingBar.Message" xml:space="preserve">
+    <value>Certains fichiers portent encore les anciennes valeurs. Terminez la modification pour les mettre à jour.</value>
+  </data>
+  <data name="artistTagWriteResumeButton.Content" xml:space="preserve">
+    <value>Relancer</value>
+  </data>
+  <data name="artistCountryLabel.Text" xml:space="preserve">
+    <value>Pays</value>
+  </data>
+  <data name="artistCountryNone.Content" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="artistGenreLabel.Text" xml:space="preserve">
+    <value>Genre</value>
+  </data>
+  <data name="artistGenreLockedNote.Text" xml:space="preserve">
+    <value>Le genre ne peut pas être modifié maintenant : activez l'écriture des tags, ou terminez d'abord le renommage ou la mise à jour des fichiers en attente.</value>
+  </data>
+  <data name="artistTagsLabel.Text" xml:space="preserve">
+    <value>Étiquettes (séparées par des virgules)</value>
+  </data>
+  <data name="artistTagsInput.PlaceholderText" xml:space="preserve">
+    <value>rock, indie, années 90</value>
+  </data>
+  <data name="artistLinksExpander.Header" xml:space="preserve">
+    <value>Liens</value>
+  </data>
+  <data name="artistLinkOfficialSite.Header" xml:space="preserve">
+    <value>Site officiel</value>
+  </data>
 </root>

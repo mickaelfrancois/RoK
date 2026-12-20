@@ -49,7 +49,7 @@ public class UpdateArtistRequestHandlerTests
         Mock<IArtistRepository> repository = new();
         repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
         repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
-        UpdateArtistRequestHandler handler = new(repository.Object);
+        UpdateArtistRequestHandler handler = new(repository.Object, new Mock<ICountryRepository>().Object);
 
         UpdateArtistRequest command = new() { Id = 1 };
         command.WikipediaUrl.Set("wiki");
@@ -74,7 +74,7 @@ public class UpdateArtistRequestHandlerTests
         Mock<IArtistRepository> repository = new();
         repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
         repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
-        UpdateArtistRequestHandler handler = new(repository.Object);
+        UpdateArtistRequestHandler handler = new(repository.Object, new Mock<ICountryRepository>().Object);
 
         UpdateArtistRequest command = new() { Id = 1 };
         command.Biography.Set("  ");
@@ -95,7 +95,7 @@ public class UpdateArtistRequestHandlerTests
         Mock<IArtistRepository> repository = new();
         repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
         repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
-        UpdateArtistRequestHandler handler = new(repository.Object);
+        UpdateArtistRequestHandler handler = new(repository.Object, new Mock<ICountryRepository>().Object);
 
         UpdateArtistRequest command = new() { Id = 1 };
         command.WikipediaUrl.Set("wiki");
@@ -118,7 +118,7 @@ public class UpdateArtistRequestHandlerTests
         Mock<IArtistRepository> repository = new();
         repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
         repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
-        UpdateArtistRequestHandler handler = new(repository.Object);
+        UpdateArtistRequestHandler handler = new(repository.Object, new Mock<ICountryRepository>().Object);
 
         UpdateArtistRequest command = new() { Id = 1 };
         command.IsLock.Set(true);
@@ -140,7 +140,7 @@ public class UpdateArtistRequestHandlerTests
         Mock<IArtistRepository> repository = new();
         repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
         repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
-        UpdateArtistRequestHandler handler = new(repository.Object);
+        UpdateArtistRequestHandler handler = new(repository.Object, new Mock<ICountryRepository>().Object);
 
         UpdateArtistRequest command = new() { Id = 1 };
         command.MusicBrainzID.Set("new");
@@ -162,7 +162,7 @@ public class UpdateArtistRequestHandlerTests
         Mock<IArtistRepository> repository = new();
         repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
         repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
-        UpdateArtistRequestHandler handler = new(repository.Object);
+        UpdateArtistRequestHandler handler = new(repository.Object, new Mock<ICountryRepository>().Object);
 
         UpdateArtistRequest command = new() { Id = 1 };
         command.MusicBrainzID.Set("same");
@@ -175,13 +175,82 @@ public class UpdateArtistRequestHandlerTests
         Assert.Equal(attempt, entity.GetMetaDataLastAttempt);
     }
 
+    [Fact(DisplayName = "when_country_patch_is_set_handler_applies_country")]
+    public async Task Handle_ShouldApplyCountry_WhenCountryExists()
+    {
+        // Arrange
+        ArtistEntity entity = new() { Id = 1 };
+        Mock<IArtistRepository> repository = new();
+        repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
+        repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
+        Mock<ICountryRepository> countries = new();
+        countries.Setup(r => r.GetByIdAsync(5, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(new CountryEntity { Id = 5, Code = "FR" });
+        UpdateArtistRequestHandler handler = new(repository.Object, countries.Object);
+
+        UpdateArtistRequest command = new() { Id = 1 };
+        command.CountryId.Set(5);
+
+        // Act
+        Result<bool> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(5, entity.CountryId);
+    }
+
+    [Fact(DisplayName = "when_country_patch_is_null_handler_clears_country")]
+    public async Task Handle_ShouldClearCountry_WhenPatchIsNull()
+    {
+        // Arrange
+        ArtistEntity entity = new() { Id = 1, CountryId = 5 };
+        Mock<IArtistRepository> repository = new();
+        repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
+        repository.Setup(r => r.UpdateAsync(entity, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(true);
+        Mock<ICountryRepository> countries = new();
+        UpdateArtistRequestHandler handler = new(repository.Object, countries.Object);
+
+        UpdateArtistRequest command = new() { Id = 1 };
+        command.CountryId.Set(null);
+
+        // Act
+        Result<bool> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Null(entity.CountryId);
+        countries.Verify(r => r.GetByIdAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "when_country_is_unknown_handler_fails_with_not_found")]
+    public async Task Handle_ShouldReturnNotFound_WhenCountryIsUnknown()
+    {
+        // Arrange
+        ArtistEntity entity = new() { Id = 1, CountryId = 2 };
+        Mock<IArtistRepository> repository = new();
+        repository.Setup(r => r.GetByIdAsync(1, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(entity);
+        Mock<ICountryRepository> countries = new();
+        countries.Setup(r => r.GetByIdAsync(99, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync((CountryEntity?)null);
+        UpdateArtistRequestHandler handler = new(repository.Object, countries.Object);
+
+        UpdateArtistRequest command = new() { Id = 1 };
+        command.CountryId.Set(99);
+
+        // Act
+        Result<bool> result = await handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        result.Should().BeFailure().And.HaveError<NotFoundError>();
+        Assert.Equal(2, entity.CountryId);
+        repository.Verify(r => r.UpdateAsync(It.IsAny<ArtistEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
     [Fact(DisplayName = "Handle should return failure when artist is not found")]
     public async Task Handle_ShouldReturnFailure_WhenArtistNotFound()
     {
         // Arrange
         Mock<IArtistRepository> repository = new();
         repository.Setup(r => r.GetByIdAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>())).ReturnsAsync((ArtistEntity?)null);
-        UpdateArtistRequestHandler handler = new(repository.Object);
+        UpdateArtistRequestHandler handler = new(repository.Object, new Mock<ICountryRepository>().Object);
 
         // Act
         Result<bool> result = await handler.Handle(new UpdateArtistRequest { Id = 99 }, CancellationToken.None);

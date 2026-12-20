@@ -120,6 +120,7 @@ public static class DependencyInjection
         services.AddSingleton<IMigration, Migration25>();
         services.AddSingleton<IMigration, Migration26>();
         services.AddSingleton<IMigration, Migration27>();
+        services.AddSingleton<IMigration, Migration28>();
 
         services.AddScoped<IArtistRepository, ArtistRepository>();
         services.AddScoped<IArtistRenameRepository, ArtistRenameRepository>();
@@ -127,6 +128,7 @@ public static class DependencyInjection
         services.AddScoped<IPendingTagWriteRepository, PendingTagWriteRepository>();
         services.AddScoped<IYearRecapRepository, YearRecapRepository>();
         services.AddScoped<IAlbumEditRepository, AlbumEditRepository>();
+        services.AddScoped<IArtistGenreEditRepository, ArtistGenreEditRepository>();
         services.AddScoped<IAlbumMergeRepository, AlbumMergeRepository>();
         services.AddScoped<IAlbumReplacementRepository, AlbumReplacementRepository>();
         services.AddSingleton<IRipFolderReader, RipFolderReader>();

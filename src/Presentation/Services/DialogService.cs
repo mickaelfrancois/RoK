@@ -211,67 +211,49 @@ public sealed class DialogService(ResourceLoader resourceLoader, ITranslateServi
         await dialog.ShowAsync();
     }
 
-    public async Task<ArtistEditValues?> ShowEditArtistAsync(ArtistEditValues current, ArtistNameMode nameMode, Func<string, Task<string?>> validateNameAsync)
+    public async Task<ArtistEditValues?> ShowEditArtistAsync(ArtistEditValues current, ArtistNameMode nameMode, ArtistEditSuggestions suggestions, Func<ArtistEditValues, Task<ArtistEditError?>> validateAsync, Func<string, string?> duplicateHint)
     {
         EditArtistDialog dialog = new()
         {
             NameMode = nameMode,
-            NameText = current.Name ?? string.Empty,
-            MusicBrainzID = current.MusicBrainzID,
-            FormedYear = current.FormedYear,
-            BornYear = current.BornYear,
-            DiedYear = current.DiedYear,
-            Disbanded = current.Disbanded,
-            IsLock = current.IsLock,
-            Members = current.Members,
-            Biography = current.Biography,
+            Countries = suggestions.Countries,
+            GenreSuggestions = suggestions.Genres,
+            DuplicateHint = duplicateHint,
 
             XamlRoot = App.MainWindow.Content.XamlRoot
         };
 
-        if (nameMode == ArtistNameMode.Editable)
+        dialog.Load(current);
+
+        dialog.PrimaryButtonClick += async (_, args) =>
         {
-            dialog.PrimaryButtonClick += async (_, args) =>
+            ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+
+            try
             {
-                ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+                dialog.SetBusy(true);
 
-                try
+                ArtistEditError? error = await validateAsync(dialog.ReadValues());
+
+                if (error is not null)
                 {
-                    dialog.SetBusy(true);
-
-                    string? error = await validateNameAsync(dialog.NameText);
-
-                    if (error is not null)
-                    {
-                        args.Cancel = true;
-                        dialog.ShowNameError(error);
-                    }
+                    args.Cancel = true;
+                    dialog.ShowFieldError(error);
                 }
-                finally
-                {
-                    dialog.SetBusy(false);
-                    deferral.Complete();
-                }
-            };
-        }
+            }
+            finally
+            {
+                dialog.SetBusy(false);
+                deferral.Complete();
+            }
+        };
 
         ContentDialogResult result = await dialog.ShowAsync();
 
         if (result != ContentDialogResult.Primary)
             return null;
 
-        return new ArtistEditValues
-        {
-            Name = dialog.NameText,
-            MusicBrainzID = dialog.MusicBrainzID,
-            FormedYear = dialog.FormedYear,
-            BornYear = dialog.BornYear,
-            DiedYear = dialog.DiedYear,
-            Disbanded = dialog.Disbanded,
-            IsLock = dialog.IsLock,
-            Members = dialog.Members,
-            Biography = dialog.Biography
-        };
+        return dialog.ReadValues();
     }
 
     public async Task<ArtistRenameOutcome?> ShowRenameArtistAsync(ArtistRenamePreview preview, Func<IProgress<ArtistRenameProgress>, Task<ArtistRenameAttempt>> renameAsync)

@@ -4619,4 +4619,82 @@
   <data name="groupUnknownCountry" xml:space="preserve">
     <value>Невідома країна</value>
   </data>
+  <data name="artistEditError_InvalidLink" xml:space="preserve">
+    <value>Посилання {0} недійсне. Введіть повну адресу, що починається з http:// або https://.</value>
+  </data>
+  <data name="artistEditLinkOfficialSite" xml:space="preserve">
+    <value>Офіційний сайт</value>
+  </data>
+  <data name="artistEditDuplicateName" xml:space="preserve">
+    <value>Інший виконавець уже має ім’я «{0}».</value>
+  </data>
+  <data name="artistGenreChange" xml:space="preserve">
+    <value>Жанр: {0} → {1}</value>
+  </data>
+  <data name="artistGenreCounts" xml:space="preserve">
+    <value>Буде оновлено файлів: {0}.</value>
+  </data>
+  <data name="artistGenreCreated" xml:space="preserve">
+    <value>Буде створено жанр {0}.</value>
+  </data>
+  <data name="artistGenreKept" xml:space="preserve">
+    <value>Треків виконавця, що зберігають власний жанр: {0}.</value>
+  </data>
+  <data name="artistGenreResumeIntro" xml:space="preserve">
+    <value>Завершити запис жанру у файлах, які ще очікують.</value>
+  </data>
+  <data name="artistGenreError_Generic" xml:space="preserve">
+    <value>Не вдалося змінити жанр.</value>
+  </data>
+  <data name="artistGenreError_InvalidGenre" xml:space="preserve">
+    <value>Назва жанру задовга.</value>
+  </data>
+  <data name="artistGenreError_Pending" xml:space="preserve">
+    <value>Деякі файли цього виконавця ще очікують запису. Спершу завершіть його.</value>
+  </data>
+  <data name="artistGenreError_RenamePending" xml:space="preserve">
+    <value>Перейменування цього виконавця ще не завершено. Спершу завершіть його.</value>
+  </data>
+  <data name="artistGenreError_Unchanged" xml:space="preserve">
+    <value>У виконавця вже є цей жанр.</value>
+  </data>
+  <data name="artistGenreError_Unused" xml:space="preserve">
+    <value>Жоден трек виконавця не має поточного жанру, тож новий жанр буде видалено під час наступного очищення бібліотеки. Виберіть наявний жанр.</value>
+  </data>
+  <data name="artistMenuRefresh.Text" xml:space="preserve">
+    <value>Оновити інформацію</value>
+  </data>
+  <data name="artistTagWritePendingBar.Title" xml:space="preserve">
+    <value>Незавершена зміна</value>
+  </data>
+  <data name="artistTagWritePendingBar.Message" xml:space="preserve">
+    <value>Деякі файли досі містять старі значення. Завершіть зміну, щоб оновити їх.</value>
+  </data>
+  <data name="artistTagWriteResumeButton.Content" xml:space="preserve">
+    <value>Продовжити</value>
+  </data>
+  <data name="artistCountryLabel.Text" xml:space="preserve">
+    <value>Країна</value>
+  </data>
+  <data name="artistCountryNone.Content" xml:space="preserve">
+    <value>Немає</value>
+  </data>
+  <data name="artistGenreLabel.Text" xml:space="preserve">
+    <value>Жанр</value>
+  </data>
+  <data name="artistGenreLockedNote.Text" xml:space="preserve">
+    <value>Зараз жанр змінити неможливо: увімкніть запис тегів або спершу завершіть відкладене перейменування чи оновлення файлів.</value>
+  </data>
+  <data name="artistTagsLabel.Text" xml:space="preserve">
+    <value>Теги (через кому)</value>
+  </data>
+  <data name="artistTagsInput.PlaceholderText" xml:space="preserve">
+    <value>рок, інді, 90-ті</value>
+  </data>
+  <data name="artistLinksExpander.Header" xml:space="preserve">
+    <value>Посилання</value>
+  </data>
+  <data name="artistLinkOfficialSite.Header" xml:space="preserve">
+    <value>Офіційний сайт</value>
+  </data>
 </root>

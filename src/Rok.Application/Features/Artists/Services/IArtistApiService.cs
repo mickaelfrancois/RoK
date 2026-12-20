@@ -9,12 +9,13 @@ public interface IArtistApiService
     Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Same as the overload without a mode, with an explicit merge mode.
+    /// Same as the overload without a connection kind, reading and writing the database on the given connection.
     /// </summary>
-    Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, ArtistApiMergeMode mode, CancellationToken cancellationToken = default);
+    Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, RepositoryConnectionKind kind, CancellationToken cancellationToken = default);
 
     /// <summary>
-    /// Same as the overload with a mode, reading and writing the database on the given connection.
+    /// Fetches the API data on demand: skips the retry delay, fills only the empty fields and downloads the missing pictures.
+    /// Returns <see cref="ArtistApiUpdateResult.None"/> without any call when the artist is locked.
     /// </summary>
-    Task<ArtistApiUpdateResult> GetAndUpdateArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, ArtistApiMergeMode mode, RepositoryConnectionKind kind, CancellationToken cancellationToken = default);
+    Task<ArtistApiUpdateResult> RefreshArtistDataAsync(ArtistDto artist, IArtistPictureService pictureService, IBackdropPicture backdropPicture, CancellationToken cancellationToken = default);
 }

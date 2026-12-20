@@ -121,6 +121,16 @@ public class DependencyInjectionTests
         Assert.Contains(services, d => d.ServiceType == typeof(IAlbumEditRepository) && d.ImplementationType == typeof(AlbumEditRepository));
     }
 
+    [Fact(DisplayName = "artist_genre_edit_repository_is_registered")]
+    public void AddInfrastructure_RegistersArtistGenreEditRepository()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IArtistGenreEditRepository) && d.ImplementationType == typeof(ArtistGenreEditRepository));
+    }
+
     [Fact(DisplayName = "album_compilation_repository_is_registered")]
     public void AddInfrastructure_RegistersAlbumCompilationRepository()
     {
@@ -214,6 +224,16 @@ public class DependencyInjectionTests
 
         // Assert
         Assert.Contains(services, d => d.ServiceType == typeof(IMigration) && d.ImplementationType == typeof(Migration27));
+    }
+
+    [Fact(DisplayName = "migration_28_is_registered")]
+    public void AddInfrastructure_RegistersMigration28()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IMigration) && d.ImplementationType == typeof(Migration28));
     }
 
     [Fact(DisplayName = "scrobble_queue_repository_is_registered_as_singleton")]

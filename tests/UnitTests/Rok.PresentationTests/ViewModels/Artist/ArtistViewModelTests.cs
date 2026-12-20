@@ -5,26 +5,33 @@ using Moq;
 using Rok.Application.Dto;
 using Rok.Application.Errors;
 using Rok.Application.Features.Albums.Requests;
+using Rok.Application.Features.Albums.Services;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Features.Artists.Services;
+using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.Playlists.PlaylistMenu;
 using Rok.Application.Features.Tags.Requests;
 using Rok.Application.Features.Tracks.Requests;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Messages;
+using Rok.Application.Options;
 using Rok.Application.Player;
 using Rok.Commons;
 using Rok.Infrastructure.Files;
 using Rok.Services;
 using Rok.Shared.Enums;
+using Rok.ViewModels.Album;
+using Rok.ViewModels.Album.Services;
 using Rok.ViewModels.Albums.Interfaces;
 using Rok.ViewModels.Artist;
 using Rok.ViewModels.Artist.Services;
 using Rok.ViewModels.Common;
+using Rok.ViewModels.LibraryHealth;
 using Rok.ViewModels.Tracks.Interfaces;
+using AlbumTagWriteOutcome = Rok.Application.Features.Albums.Edit.AlbumTagWriteOutcome;
 
 namespace Rok.PresentationTests.ViewModels.Artist;
 
@@ -42,6 +49,7 @@ public class ArtistViewModelTests
     private readonly Mock<IPlaylistMenuService> _playlistMenu = new();
     private readonly Mock<IDialogService> _dialogService = new();
     private readonly Mock<IAppOptions> _appOptions = new();
+    private readonly Mock<ITelemetryClient> _telemetry = new();
     private readonly IMessenger _messenger = new Messenger();
 
     private sealed class RecordingNavigationService() : NavigationService(Mock.Of<ITelemetryClient>())
@@ -73,6 +81,7 @@ public class ArtistViewModelTests
             _playlistMenu.Object,
             _messenger,
             new ArtistMergeNotifier(_messenger),
+            _telemetry.Object,
             NullLogger<ArtistViewModel>.Instance);
     }
 
@@ -221,7 +230,7 @@ public class ArtistViewModelTests
         Assert.Contains(("album", 23L, ActionType.Update), sent);
         Assert.Contains(("playlist", 4L, ActionType.Update), sent);
         Assert.Empty(_mediator.Sent<GetArtistByIdRequest>());
-        _apiService.Verify(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<CancellationToken>()), Times.Never);
+        _apiService.Verify(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact(DisplayName = "merging_another_artist_into_the_displayed_one_reloads_it_without_navigating_or_calling_the_api")]
@@ -249,7 +258,7 @@ public class ArtistViewModelTests
         Assert.Equal("Kept", sut.Artist.Name);
         Assert.False(sut.CanMerge);
         Assert.True(sut.ShowPendingRename);
-        _apiService.Verify(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<ArtistApiMergeMode>(), It.IsAny<CancellationToken>()), Times.Never);
+        _apiService.Verify(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Theory(DisplayName = "a_blocked_or_cancelled_merge_changes_nothing_on_the_page")]
@@ -297,7 +306,7 @@ public class ArtistViewModelTests
             .Setup(d => d.ShowRenameArtistAsync(It.IsAny<ArtistRenamePreview>(), It.IsAny<Func<IProgress<ArtistRenameProgress>, Task<ArtistRenameAttempt>>>()))
             .ReturnsAsync(new ArtistRenameOutcome(state, "Artist X", [], [], []));
         _apiService
-            .Setup(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), ArtistApiMergeMode.FillEmptyOnly, It.IsAny<CancellationToken>()))
+            .Setup(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(ArtistApiUpdateResult.None);
         ArtistViewModel sut = BuildViewModel();
         sut.SetData(new ArtistDto { Id = 7, Name = "Artist X", RenamePendingFrom = "Old" });
@@ -306,8 +315,154 @@ public class ArtistViewModelTests
         await sut.ResumeRenameCommand.ExecuteAsync(null);
 
         // Assert
-        _apiService.Verify(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), ArtistApiMergeMode.FillEmptyOnly, It.IsAny<CancellationToken>()), Times.Once);
-        _apiService.Verify(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Never);
+        _apiService.Verify(a => a.GetAndUpdateArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory(DisplayName = "the_refresh_command_is_disabled_on_a_locked_artist")]
+    [InlineData(false, true)]
+    [InlineData(true, false)]
+    public void SetData_ShouldAllowTheRefresh_OnlyOnAnUnlockedArtist(bool isLock, bool expected)
+    {
+        // Arrange
+        ArtistViewModel sut = BuildViewModel();
+
+        // Act
+        sut.SetData(new ArtistDto { Id = 7, Name = "Artist X", IsLock = isLock });
+
+        // Assert
+        Assert.Equal(expected, sut.RefreshFromApiCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "the_refresh_command_is_disabled_until_the_artist_is_loaded")]
+    public void NewViewModel_ShouldNotAllowTheRefresh_WhileLoading()
+    {
+        // Arrange
+        // Act
+        ArtistViewModel sut = BuildViewModel();
+
+        // Assert
+        Assert.False(sut.RefreshFromApiCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "refreshing_from_the_api_calls_the_forced_refresh_and_counts_it")]
+    public async Task RefreshFromApi_ShouldCallTheRefreshAndCaptureTheEvent()
+    {
+        // Arrange
+        _apiService
+            .Setup(a => a.RefreshArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ArtistApiUpdateResult.None);
+        ArtistViewModel sut = BuildViewModel();
+        sut.SetData(new ArtistDto { Id = 7, Name = "Artist X" });
+
+        // Act
+        await sut.RefreshFromApiCommand.ExecuteAsync(null);
+
+        // Assert
+        _apiService.Verify(a => a.RefreshArtistDataAsync(It.IsAny<ArtistDto>(), It.IsAny<IArtistPictureService>(), It.IsAny<IBackdropPicture>(), It.IsAny<CancellationToken>()), Times.Once);
+        _telemetry.Verify(t => t.CaptureEventAsync("Feature", "ArtistRefreshed", It.IsAny<Dictionary<string, object>?>()), Times.Once);
+    }
+
+    [Theory(DisplayName = "the_pending_tag_write_bar_shows_only_with_a_pending_write_and_writing_tags_on")]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public async Task LoadDataAsync_ShouldShowThePendingTagWriteBar_OnlyWithAPendingWriteAndTheOptionOn(bool pending, bool writeTagsEnabled, bool expected)
+    {
+        // Arrange
+        _appOptions.SetupGet(o => o.WriteTagsEnabled).Returns(writeTagsEnabled);
+        SetupArtistLoad();
+        _mediator.Setup<GetArtistPendingTagWriteRequest, Result<bool>>().Returns(Result<bool>.Ok(pending));
+        ArtistViewModel sut = BuildViewModel();
+
+        // Act
+        await sut.LoadDataAsync(7, loadAlbums: true, loadTracks: true, fetchApi: false);
+
+        // Assert
+        Assert.Equal(pending, sut.HasPendingTagWrite);
+        Assert.Equal(expected, sut.ShowPendingTagWrite);
+        Assert.True(sut.ResumeTagWriteCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "resuming_a_pending_genre_write_sends_the_resume_request_and_refreshes_the_page")]
+    public async Task ResumeTagWrite_WhenCompleted_ShouldSendTheRequestAndNotifyTheArtistAndItsAlbums()
+    {
+        // Arrange
+        _appOptions.SetupGet(o => o.WriteTagsEnabled).Returns(true);
+        SetupArtistLoad(new AlbumDto { Id = 31, Name = "First" }, new AlbumDto { Id = 32, Name = "Second" });
+        _albumFactory.Setup(f => f.Create()).Returns(BuildAlbumViewModel);
+        _mediator.Setup<GetArtistPendingTagWriteRequest, Result<bool>>().Returns(Result<bool>.Ok(true));
+        _mediator.Setup<ResumeArtistTagWriteRequest, Result<AlbumTagWriteOutcome>>()
+                 .Returns(Result<AlbumTagWriteOutcome>.Ok(new AlbumTagWriteOutcome(EArtistRenameState.Completed, 0, [], [], [7], [])));
+        _dialogService
+            .Setup(d => d.ShowAlbumTagWriteAsync(It.IsAny<AlbumTagWritePrompt>(), It.IsAny<Func<IProgress<ArtistRenameProgress>, Task<AlbumTagWriteAttempt>>>()))
+            .Returns<AlbumTagWritePrompt, Func<IProgress<ArtistRenameProgress>, Task<AlbumTagWriteAttempt>>>(async (_, attempt) => (await attempt(new Progress<ArtistRenameProgress>())).Outcome);
+        ArtistViewModel sut = BuildViewModel();
+        await sut.LoadDataAsync(7, loadAlbums: true, loadTracks: true, fetchApi: false);
+        List<(string Kind, long Id)> sent = [];
+        _messenger.Subscribe<ArtistUpdateMessage>(m => sent.Add(("artist", m.Id)));
+        _messenger.Subscribe<AlbumUpdateMessage>(m => sent.Add(("album", m.Id)));
+
+        // Act
+        await sut.ResumeTagWriteCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Single(_mediator.Sent<ResumeArtistTagWriteRequest>());
+        Assert.False(sut.HasPendingTagWrite);
+        Assert.Contains(("artist", 7L), sent);
+        Assert.Contains(("album", 31L), sent);
+        Assert.Contains(("album", 32L), sent);
+    }
+
+    [Fact(DisplayName = "when_the_artist_is_locked_in_place_the_refresh_command_raises_can_execute_changed")]
+    public void SetData_ShouldRaiseTheRefreshCanExecuteChanged_WhenTheArtistChanges()
+    {
+        // Arrange
+        ArtistViewModel sut = BuildViewModel();
+        int raised = 0;
+        sut.RefreshFromApiCommand.CanExecuteChanged += (_, _) => raised++;
+
+        // Act
+        sut.SetData(new ArtistDto { Id = 7, Name = "Artist X", IsLock = true });
+
+        // Assert
+        Assert.True(raised > 0);
+        Assert.False(sut.RefreshFromApiCommand.CanExecute(null));
+    }
+
+    private AlbumViewModel BuildAlbumViewModel()
+    {
+        return new AlbumViewModel(
+            _backdropLoader.Object,
+            Mock.Of<ILastFmClient>(),
+            new NavigationService(Mock.Of<ITelemetryClient>()),
+            _player.Object,
+            _resources.Object,
+            new AlbumDataLoader(_mediator, _trackFactory.Object, NullLogger<AlbumDataLoader>.Instance),
+            new AlbumPictureService(Mock.Of<IAlbumPicture>(), NullLogger<AlbumPictureService>.Instance),
+            Mock.Of<IAlbumApiService>(),
+            new AlbumStatisticsService(_mediator),
+            _dominantColor.Object,
+            new AlbumEditService(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, Mock.Of<ITelemetryClient>(), NullLogger<AlbumEditService>.Instance),
+            new AlbumReplaceService(Mock.Of<ILibraryHealthActions>(), _resources.Object, Microsoft.Extensions.Options.Options.Create(new FeatureOptions())),
+            _appOptions.Object,
+            Mock.Of<ITitleCasingService>(),
+            _dialogService.Object,
+            _playlistMenu.Object,
+            _messenger,
+            TimeProvider.System,
+            NullLogger<AlbumViewModel>.Instance);
+    }
+
+    private void SetupArtistLoad(params AlbumDto[] albums)
+    {
+        _mediator.Setup<GetArtistByIdRequest, Result<ArtistDto>>()
+                 .Returns(Result<ArtistDto>.Ok(new ArtistDto { Id = 7, Name = "Artist X" }));
+        _mediator.Setup<GetAlbumsByArtistIdRequest, Result<IEnumerable<AlbumDto>>>()
+                 .Returns(Result<IEnumerable<AlbumDto>>.Ok(albums.ToList()));
+        _mediator.Setup<GetTracksByArtistIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
+        _mediator.Setup<GetAllTagsRequest, IEnumerable<TagDto>>()
+                 .Returns(new List<TagDto>());
     }
 
     [Fact(DisplayName = "when_the_artist_is_not_found_then_the_state_is_not_found_and_commands_stay_disabled")]

@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Rok.Application.Features.Albums.Edit;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Services;
@@ -41,6 +42,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
     private readonly IDominantColorCalculator _dominantColorCalculator;
     private readonly IMessenger _messenger;
     private readonly ArtistMergeNotifier _mergeNotifier;
+    private readonly ITelemetryClient _telemetryClient;
 
     private IEnumerable<TrackDto>? _tracks = null;
     private CancellationTokenSource _navigationCts = new();
@@ -83,6 +85,8 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
     [NotifyCanExecuteChangedFor(nameof(OpenOfficialSiteCommand))]
     [NotifyCanExecuteChangedFor(nameof(EditArtistCommand))]
     [NotifyCanExecuteChangedFor(nameof(ResumeRenameCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResumeTagWriteCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RefreshFromApiCommand))]
     [NotifyCanExecuteChangedFor(nameof(MergeWithCommand))]
     [NotifyCanExecuteChangedFor(nameof(SelectPictureCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenUrlCommand))]
@@ -92,6 +96,16 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
     public bool IsNotFound => LoadState == DetailLoadState.NotFound;
 
     private bool IsEntityLoaded => LoadState == DetailLoadState.Loaded;
+
+    private bool CanExecuteRefreshFromApi => IsEntityLoaded && !Artist.IsLock;
+
+    /// <summary>Gets or sets a value indicating whether some files of the artist still wait for a genre write.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPendingTagWrite))]
+    public partial bool HasPendingTagWrite { get; set; }
+
+    /// <summary>Gets a value indicating whether an interrupted genre write can be finished: one is pending and writing tags is on.</summary>
+    public bool ShowPendingTagWrite => HasPendingTagWrite && _appOptions.WriteTagsEnabled;
 
     public ListeningStatsViewModel ListeningStats { get; } = new();
 
@@ -334,8 +348,10 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
         OnPropertyChanged(nameof(HasLinks));
         OnPropertyChanged(nameof(ArtistFavoriteLabel));
         OnPropertyChanged(nameof(ShowPendingRename));
+        OnPropertyChanged(nameof(ShowPendingTagWrite));
         OnPropertyChanged(nameof(CanMerge));
         MergeWithCommand.NotifyCanExecuteChanged();
+        RefreshFromApiCommand.NotifyCanExecuteChanged();
     }
 
     public override string ToString() => Artist?.Name ?? string.Empty;
@@ -358,8 +374,10 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
         IPlaylistMenuService playlistMenuService,
         IMessenger messenger,
         ArtistMergeNotifier mergeNotifier,
+        ITelemetryClient telemetryClient,
         ILogger<ArtistViewModel> logger)
     {
+        _telemetryClient = Guard.NotNull(telemetryClient);
         _mergeNotifier = Guard.NotNull(mergeNotifier);
         _backdropLoader = Guard.NotNull(backdropLoader);
         _navigationService = Guard.NotNull(navigationService);
@@ -403,13 +421,14 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
     public async Task LoadDataAsync(long artistId, bool loadAlbums = true, bool loadTracks = true, bool fetchApi = true)
     {
         LoadState = DetailLoadState.Loading;
+        HasPendingTagWrite = false;
 
         CancellationToken cancellationToken = InitNavigationCancellation();
 
         Stopwatch stopwatch = new();
         stopwatch.Start();
 
-        bool artistLoaded = await LoadArtistAsync(artistId);
+        bool artistLoaded = await LoadArtistAsync(artistId, cancellationToken);
 
         if (!artistLoaded || cancellationToken.IsCancellationRequested)
             return;
@@ -467,7 +486,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
     }
 
 
-    private async Task<bool> LoadArtistAsync(long artistId)
+    private async Task<bool> LoadArtistAsync(long artistId, CancellationToken cancellationToken)
     {
         ArtistDto? artist = await _dataLoader.LoadArtistAsync(artistId);
         if (artist == null)
@@ -476,7 +495,13 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
             return false;
         }
 
+        bool hasPendingTagWrite = await _editService.HasPendingTagWriteAsync(artistId);
+
+        if (cancellationToken.IsCancellationRequested)
+            return false;
+
         Artist = artist;
+        HasPendingTagWrite = hasPendingTagWrite;
         LoadState = DetailLoadState.Loaded;
 
         IsNew = Artist.CreatDate > DateTime.UtcNow.AddDays(-_appOptions.ArtistRecentThresholdDays);
@@ -602,14 +627,17 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
         }
     }
 
-    private async Task GetDataFromApiAsync(ArtistApiMergeMode mode = ArtistApiMergeMode.Default)
+    private async Task GetDataFromApiAsync()
     {
         CancellationToken token = _navigationCts.Token;
 
-        ArtistApiUpdateResult result = mode == ArtistApiMergeMode.Default
-            ? await _apiService.GetAndUpdateArtistDataAsync(Artist, _pictureService, _backdropPicture)
-            : await _apiService.GetAndUpdateArtistDataAsync(Artist, _pictureService, _backdropPicture, mode);
+        ArtistApiUpdateResult result = await _apiService.GetAndUpdateArtistDataAsync(Artist, _pictureService, _backdropPicture);
 
+        await ApplyApiResultAsync(result, token);
+    }
+
+    private async Task ApplyApiResultAsync(ArtistApiUpdateResult result, CancellationToken token)
+    {
         if (token.IsCancellationRequested)
             return;
 
@@ -693,10 +721,52 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
             NotifyArtistDerivedProperties();
         }
 
+        if (result.GenreChanged)
+            await ApplyGenreWriteAsync(result.GenreOutcome!);
+
         if (result.MergeApplied)
             await ApplyMergeAsync(result.Merge!);
         else if (result.NameChanged)
             await ApplyRenameAsync(result.Rename!);
+    }
+
+    [RelayCommand(CanExecute = nameof(IsEntityLoaded))]
+    private async Task ResumeTagWriteAsync()
+    {
+        ArtistEditResult result = await _editService.ResumeTagWriteAsync(Artist);
+
+        if (result.GenreChanged)
+            await ApplyGenreWriteAsync(result.GenreOutcome!);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExecuteRefreshFromApi))]
+    private async Task RefreshFromApiAsync()
+    {
+        CancellationToken token = _navigationCts.Token;
+
+        ArtistApiUpdateResult result = await _apiService.RefreshArtistDataAsync(Artist, _pictureService, _backdropPicture, token);
+
+        _ = _telemetryClient.CaptureEventAsync("Feature", "ArtistRefreshed");
+
+        await ApplyApiResultAsync(result, token);
+    }
+
+    private async Task ApplyGenreWriteAsync(AlbumTagWriteOutcome outcome)
+    {
+        CancellationToken token = _navigationCts.Token;
+
+        HasPendingTagWrite = outcome.State == EArtistRenameState.Partial;
+
+        if (!await ReloadArtistAsync(token))
+            return;
+
+        _messenger.Send(new ArtistUpdateMessage(Artist.Id, ActionType.Update));
+
+        foreach (long artistId in outcome.UpdatedArtistIds.Where(id => id != Artist.Id))
+            _messenger.Send(new ArtistUpdateMessage(artistId, ActionType.Update));
+
+        foreach (AlbumViewModel album in Albums)
+            _messenger.Send(new AlbumUpdateMessage(album.Album.Id, ActionType.Update));
     }
 
     [RelayCommand(CanExecute = nameof(IsEntityLoaded))]
@@ -765,7 +835,7 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
             _messenger.Send(new PlaylistUpdatedMessage(playlistId, ActionType.Update));
 
         if (outcome.State is EArtistRenameState.Completed or EArtistRenameState.Partial && !token.IsCancellationRequested)
-            await GetDataFromApiAsync(ArtistApiMergeMode.FillEmptyOnly);
+            await GetDataFromApiAsync();
     }
 
     [RelayCommand(CanExecute = nameof(IsEntityLoaded))]
@@ -782,6 +852,8 @@ public partial class ArtistViewModel : ObservableObject, IFilterableArtist, IGro
         await CalculatePictureDominantColorAsync();
 
         Picture = newPicture;
+
+        _ = _telemetryClient.CaptureEventAsync("Feature", "ArtistPictureChanged");
 
         _messenger.Send(new ArtistUpdateMessage(Artist.Id, ActionType.Picture));
     }

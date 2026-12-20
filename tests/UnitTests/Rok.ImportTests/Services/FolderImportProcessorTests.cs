@@ -379,6 +379,54 @@ public sealed class FolderImportProcessorTests : IDisposable
         _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Once);
     }
 
+    [Fact(DisplayName = "completed_artist_genre_write_is_not_reverted_by_a_rescan_of_a_newer_file")]
+    public async Task ImportFolder_ArtistGenreWriteCompletedAndFileNewer_ShouldKeepTheNewGenre()
+    {
+        // Arrange
+        string[] paths = CreateFiles("a-edited", "b-known");
+        PendingScenario scenario = await BuildPendingScenarioAsync(
+            paths,
+            file =>
+            {
+                file.Genre = "New Genre";
+                file.Disc = file.FullPath == paths[0] ? 3 : 2;
+            });
+
+        // Act
+        await scenario.Sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.Is<TrackEntity>(t => t.Id == 1 && t.Disc == 3 && t.GenreId == 7 && t.GenreName == "New Genre"), It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        scenario.Genres.Verify(r => r.AddAsync(It.IsAny<GenreEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        scenario.Artists.Verify(r => r.AddAsync(It.IsAny<ArtistEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        scenario.Artists.Verify(r => r.UpdateAsync(It.IsAny<ArtistEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "failed_artist_genre_write_keeps_the_database_genre_when_the_newer_file_still_has_the_old_one")]
+    public async Task ImportFolder_ArtistGenreWriteFailedAndFileNewer_ShouldKeepTheDatabaseGenre()
+    {
+        // Arrange
+        string[] paths = CreateFiles("a-failed", "b-known");
+        PendingScenario scenario = await BuildPendingScenarioAsync(
+            paths,
+            file =>
+            {
+                file.Genre = file.FullPath == paths[0] ? "Old Genre" : "New Genre";
+                file.Disc = file.FullPath == paths[0] ? 3 : 2;
+            },
+            new PendingTagWrite(1, ETagWriteFields.Genre));
+
+        // Act
+        await scenario.Sut.ImportFolderAsync(_folder.FullName, new ImportStatisticsDto(), CancellationToken.None);
+
+        // Assert
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.Is<TrackEntity>(t => t.Id == 1 && t.Disc == 3 && t.GenreId == 7 && t.GenreName == "New Genre"), It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        _trackRepository.Verify(r => r.UpdateImportedFieldsAsync(It.IsAny<TrackEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Once);
+        scenario.Genres.Verify(r => r.AddAsync(It.IsAny<GenreEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+        scenario.Artists.Verify(r => r.UpdateAsync(It.IsAny<ArtistEntity>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
     public void Dispose()
     {
         try
@@ -767,7 +815,7 @@ public sealed class FolderImportProcessorTests : IDisposable
 
         Mock<IArtistRepository> artists = new();
         artists.Setup(r => r.GetAllAsync(It.IsAny<RepositoryConnectionKind>()))
-            .ReturnsAsync([new ArtistEntity { Id = 1, Name = "Artist A" }]);
+            .ReturnsAsync([new ArtistEntity { Id = 1, Name = "Artist A", GenreId = 7 }]);
 
         Mock<IGenreRepository> genres = new();
         genres.Setup(r => r.GetAllAsync(It.IsAny<RepositoryConnectionKind>()))

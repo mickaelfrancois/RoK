@@ -105,6 +105,19 @@
                     </InfoBar.ActionButton>
                 </InfoBar>
 
+                <InfoBar x:Uid="artistTagWritePendingBar"
+                         Severity="Warning"
+                         IsOpen="True"
+                         IsClosable="False"
+                         HorizontalAlignment="Left"
+                         MaxWidth="640"
+                         Visibility="{x:Bind ViewModel.ShowPendingTagWrite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <InfoBar.ActionButton>
+                        <Button x:Uid="artistTagWriteResumeButton"
+                                Command="{x:Bind ViewModel.ResumeTagWriteCommand}" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+
                 <!-- Actions -->
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" Margin="0,6,0,0">
                     <AppBarButton x:Uid="artistViewListen" Style="{StaticResource ListenAppBarButtonStyle}" Width="Auto" MinWidth="0" Command="{x:Bind ViewModel.ListenCommand}" />
@@ -150,6 +163,8 @@
                                     <MenuFlyoutItem x:Uid="listeningLinkTikTok" Command="{x:Bind ViewModel.OpenUrlCommand, Mode=OneWay}" CommandParameter="{x:Bind ViewModel.Artist.TiktokUrl, Mode=OneWay}" Visibility="{x:Bind ViewModel.Artist.TiktokUrl, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
                                     <MenuFlyoutItem x:Uid="listeningLinkYoutube" Command="{x:Bind ViewModel.OpenUrlCommand, Mode=OneWay}" CommandParameter="{x:Bind ViewModel.Artist.YoutubeUrl, Mode=OneWay}" Visibility="{x:Bind ViewModel.Artist.YoutubeUrl, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
                                 </MenuFlyoutSubItem>
+                                <MenuFlyoutSeparator />
+                                <MenuFlyoutItem x:Uid="artistMenuRefresh" Icon="Refresh" Command="{x:Bind ViewModel.RefreshFromApiCommand}" />
                             </MenuFlyout>
                         </Button.Flyout>
                     </Button>

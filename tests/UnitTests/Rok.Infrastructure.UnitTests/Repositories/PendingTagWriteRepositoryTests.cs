@@ -32,6 +32,30 @@ public class PendingTagWriteRepositoryTests
         Assert.Equal(0, await repo.CountByAlbumAsync(3));
     }
 
+    [Fact(DisplayName = "pending_rows_are_counted_and_listed_by_artist")]
+    public async Task CountByArtistAsync_AndGetAlbumIdsByArtistAsync_CoverTheTracksOfThatArtistOnly()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PendingTagWriteRepository repo = CreateRepository(fixture);
+        await repo.AddAsync(1, ETagWriteFields.Genre);
+        await repo.AddAsync(2, ETagWriteFields.Genre);
+        await repo.AddAsync(3, ETagWriteFields.Genre);
+
+        // Act
+        int countArtist1 = await repo.CountByArtistAsync(1);
+        IReadOnlyList<long> albumsArtist1 = await repo.GetAlbumIdsByArtistAsync(1);
+        IReadOnlyList<long> albumsArtist2 = await repo.GetAlbumIdsByArtistAsync(2);
+
+        // Assert
+        Assert.Equal(2, countArtist1);
+        Assert.Equal(new long[] { 1 }, albumsArtist1.ToArray());
+        Assert.Equal(new long[] { 2 }, albumsArtist2.ToArray());
+        Assert.Equal(0, await repo.CountByArtistAsync(999));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repo.CountByArtistAsync(0));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repo.GetAlbumIdsByArtistAsync(0));
+    }
+
     [Fact(DisplayName = "pending_insert_ors_the_fields_of_an_existing_row")]
     public async Task AddAsync_ExistingRow_OrsTheFields()
     {

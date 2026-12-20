@@ -254,7 +254,7 @@ public class ArtistEditServiceTests
             SimilarArtists = "Some Other Band"
         };
 
-        SetupDialog(new ArtistEditValues { Biography = "bio" });
+        SetupDialog(new ArtistEditValues { Biography = "bio", FacebookUrl = artist.FacebookUrl, WikipediaUrl = artist.WikipediaUrl });
         ArtistEditService sut = BuildService();
 
         // Act
@@ -282,9 +282,9 @@ public class ArtistEditServiceTests
         ArtistEditValues? shown = null;
 
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
-            .Callback<ArtistEditValues, ArtistNameMode, Func<string, Task<string?>>>((values, _, _) => shown = values)
-            .ReturnsAsync(new ArtistEditValues { IsLock = true });
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
+            .Callback<ArtistEditValues, ArtistNameMode, ArtistEditSuggestions, Func<ArtistEditValues, Task<ArtistEditError?>>, Func<string, string?>>((values, _, _, _, _) => shown = values)
+            .ReturnsAsync(new ArtistEditValues { IsLock = true, FacebookUrl = artist.FacebookUrl, WikipediaUrl = artist.WikipediaUrl });
 
         ArtistEditService sut = BuildService();
 
@@ -350,7 +350,7 @@ public class ArtistEditServiceTests
         ArtistDto artist = new() { Id = 7, Biography = "old bio", FormedYear = 1980 };
 
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
             .ReturnsAsync((ArtistEditValues?)null);
 
         ArtistEditService sut = BuildService();
@@ -384,7 +384,7 @@ public class ArtistEditServiceTests
     private void SetupDialog(ArtistEditValues edited)
     {
         _dialogService
-            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<Func<string, Task<string?>>>()))
+            .Setup(x => x.ShowEditArtistAsync(It.IsAny<ArtistEditValues>(), It.IsAny<ArtistNameMode>(), It.IsAny<ArtistEditSuggestions>(), It.IsAny<Func<ArtistEditValues, Task<ArtistEditError?>>>(), It.IsAny<Func<string, string?>>()))
             .ReturnsAsync(edited);
     }
 }

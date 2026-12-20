@@ -33,9 +33,11 @@ public interface IDialogService
     /// <summary>Shows the artist edit dialog seeded with <paramref name="current"/>.</summary>
     /// <param name="current">The values the artist has now.</param>
     /// <param name="nameMode">Whether the name field is hidden, locked or editable.</param>
-    /// <param name="validateNameAsync">Judges the typed name when the user saves; returns the message to show, or <see langword="null"/> when the name is accepted.</param>
+    /// <param name="suggestions">The countries to pick and the genre names to suggest.</param>
+    /// <param name="validateAsync">Judges the typed values (name and links included) when the user saves, whatever the name mode; returns the faulty field and its message, or <see langword="null"/> when the values are accepted.</param>
+    /// <param name="duplicateHint">Gives, while the name is typed, a warning when another artist already carries it, or <see langword="null"/>.</param>
     /// <returns>The edited values when the user confirms; <see langword="null"/> when the dialog is dismissed.</returns>
-    Task<ArtistEditValues?> ShowEditArtistAsync(ArtistEditValues current, ArtistNameMode nameMode, Func<string, Task<string?>> validateNameAsync);
+    Task<ArtistEditValues?> ShowEditArtistAsync(ArtistEditValues current, ArtistNameMode nameMode, ArtistEditSuggestions suggestions, Func<ArtistEditValues, Task<ArtistEditError?>> validateAsync, Func<string, string?> duplicateHint);
 
     /// <summary>Shows the rename dialog: the confirmation, then the progress, then the result.</summary>
     /// <param name="preview">What the rename would do.</param>
