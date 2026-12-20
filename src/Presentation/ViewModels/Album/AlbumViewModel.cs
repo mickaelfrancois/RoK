@@ -36,6 +36,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     private readonly IAlbumApiService _apiService;
     private readonly AlbumStatisticsService _statisticsService;
     private readonly AlbumEditService _editService;
+    private readonly AlbumReplaceService _replaceService;
     private readonly IDominantColorCalculator _dominantColorCalculator;
     private readonly IMessenger _messenger;
     private readonly TimeProvider _timeProvider;
@@ -63,6 +64,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     [NotifyCanExecuteChangedFor(nameof(EditAlbumCommand))]
     [NotifyCanExecuteChangedFor(nameof(ResumeTagWriteCommand))]
     [NotifyCanExecuteChangedFor(nameof(MergeWithCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ReplaceFromRipCommand))]
     [NotifyCanExecuteChangedFor(nameof(SelectPictureCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenUrlCommand))]
     [NotifyCanExecuteChangedFor(nameof(OpenBiographyCommand))]
@@ -100,6 +102,11 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
     public bool CanMerge => _appOptions.WriteTagsEnabled && !Album.IsCompilation && !HasPendingTagWrite;
 
     private bool CanExecuteMerge => IsEntityLoaded && CanMerge;
+
+    /// <summary>Gets a value indicating whether the album can be replaced by a rip: the action is turned on by the Features section.</summary>
+    public bool CanReplaceFromRip => _replaceService.IsEnabled;
+
+    private bool CanExecuteReplaceFromRip => IsEntityLoaded && CanReplaceFromRip;
 
     public bool IsFavorite
     {
@@ -335,6 +342,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         AlbumStatisticsService statisticsService,
         IDominantColorCalculator dominantColorCalculator,
         AlbumEditService editService,
+        AlbumReplaceService replaceService,
         IAppOptions appOptions,
         ITitleCasingService titleCasing,
         IDialogService dialogService,
@@ -354,6 +362,7 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         _statisticsService = Guard.NotNull(statisticsService);
         _dominantColorCalculator = Guard.NotNull(dominantColorCalculator);
         _editService = Guard.NotNull(editService);
+        _replaceService = Guard.NotNull(replaceService);
         _appOptions = Guard.NotNull(appOptions);
         _titleCasing = Guard.NotNull(titleCasing);
         _dialogService = Guard.NotNull(dialogService);
@@ -745,6 +754,22 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
             _navigationService.NavigateToAlbum(outcome.AlbumId);
             return;
         }
+
+        await ReloadDisplayedAlbumAsync(token);
+    }
+
+    [RelayCommand(CanExecute = nameof(CanExecuteReplaceFromRip))]
+    private Task ReplaceFromRipAsync()
+    {
+        CancellationToken token = _navigationCts.Token;
+
+        return _replaceService.ReplaceFromRipAsync(Album, () => ReloadDisplayedAlbumAsync(token));
+    }
+
+    private async Task ReloadDisplayedAlbumAsync(CancellationToken token)
+    {
+        if (token.IsCancellationRequested)
+            return;
 
         AlbumDto? reloaded = await _dataLoader.ReloadAlbumAsync(Album.Id);
 

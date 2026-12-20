@@ -8,12 +8,14 @@ using Rok.Application.Errors;
 using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Albums.Services;
 using Rok.Application.Features.Artists.Rename;
+using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.ListeningEvents;
 using Rok.Application.Features.Playlists.PlaylistMenu;
 using Rok.Application.Features.Tracks.Requests;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Messages;
+using Rok.Application.Options;
 using Rok.Application.Player;
 using Rok.Commons;
 using Rok.Services;
@@ -21,7 +23,9 @@ using Rok.Shared.Enums;
 using Rok.ViewModels.Album;
 using Rok.ViewModels.Album.Services;
 using Rok.ViewModels.Common;
+using Rok.ViewModels.LibraryHealth;
 using Rok.ViewModels.Tracks.Interfaces;
+using static Rok.PresentationTests.ViewModels.LibraryHealth.ReplaceAlbumTestData;
 using AlbumTagWriteOutcome = Rok.Application.Features.Albums.Edit.AlbumTagWriteOutcome;
 
 namespace Rok.PresentationTests.ViewModels.Album;
@@ -42,6 +46,8 @@ public class AlbumViewModelTests
     private readonly Mock<ITitleCasingService> _titleCasing = new();
     private readonly Mock<ILastFmClient> _lastFm = new();
     private readonly IMessenger _messenger = new Messenger();
+    private readonly Mock<ILibraryHealthActions> _healthActions = new();
+    private bool _replaceEnabled = true;
 
     private sealed class RecordingNavigationService() : NavigationService(Mock.Of<ITelemetryClient>())
     {
@@ -66,6 +72,7 @@ public class AlbumViewModelTests
             new AlbumStatisticsService(_mediator),
             _dominantColor.Object,
             new AlbumEditService(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, Mock.Of<ITelemetryClient>(), NullLogger<AlbumEditService>.Instance),
+            new AlbumReplaceService(_healthActions.Object, _resources.Object, Microsoft.Extensions.Options.Options.Create(new FeatureOptions { ReplaceAlbumFromRip = _replaceEnabled })),
             _appOptions.Object,
             _titleCasing.Object,
             _dialogService.Object,
@@ -94,6 +101,7 @@ public class AlbumViewModelTests
         Watch(nameof(sut.GetDataFromApiCommand), sut.GetDataFromApiCommand);
         Watch(nameof(sut.EditAlbumCommand), sut.EditAlbumCommand);
         Watch(nameof(sut.ResumeTagWriteCommand), sut.ResumeTagWriteCommand);
+        Watch(nameof(sut.ReplaceFromRipCommand), sut.ReplaceFromRipCommand);
         Watch(nameof(sut.SelectPictureCommand), sut.SelectPictureCommand);
         Watch(nameof(sut.OpenUrlCommand), sut.OpenUrlCommand);
         Watch(nameof(sut.OpenBiographyCommand), sut.OpenBiographyCommand);
@@ -112,6 +120,7 @@ public class AlbumViewModelTests
         Assert.Equal(expected, sut.GetDataFromApiCommand.CanExecute(null));
         Assert.Equal(expected, sut.EditAlbumCommand.CanExecute(null));
         Assert.Equal(expected, sut.ResumeTagWriteCommand.CanExecute(null));
+        Assert.Equal(expected, sut.ReplaceFromRipCommand.CanExecute(null));
         Assert.Equal(expected, sut.SelectPictureCommand.CanExecute(null));
         Assert.Equal(expected, sut.OpenUrlCommand.CanExecute(null));
         Assert.Equal(expected, sut.OpenBiographyCommand.CanExecute(null));
@@ -701,5 +710,71 @@ public class AlbumViewModelTests
 
         // Assert
         Assert.Equal("title", name);
+    }
+
+    [Fact(DisplayName = "when_the_replace_feature_is_off_then_the_replace_action_is_hidden_and_disabled")]
+    public void ReplaceFromRip_FeatureOff_ShouldBeHiddenAndDisabled()
+    {
+        // Arrange
+        _replaceEnabled = false;
+        AlbumViewModel sut = BuildViewModel();
+
+        // Act
+        sut.SetData(new AlbumDto { Id = 42, Name = "Album" });
+
+        // Assert
+        Assert.False(sut.CanReplaceFromRip);
+        Assert.False(sut.ReplaceFromRipCommand.CanExecute(null));
+    }
+
+    [Fact(DisplayName = "replace_from_rip_starts_the_quality_page_flow_for_the_displayed_album")]
+    public async Task ReplaceFromRip_ShouldPreviewTheDisplayedAlbumWithThePickedFolder()
+    {
+        // Arrange
+        _healthActions.Setup(a => a.PickRipFolderAsync(It.IsAny<string?>())).ReturnsAsync("D:\\Rips\\Album");
+        _healthActions
+            .Setup(a => a.PreviewReplacementAsync(42, "D:\\Rips\\Album", It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>()))
+            .ReturnsAsync(new AlbumReplacementPreviewResult(null, "album.not_found", null));
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42, Name = "Album" });
+
+        // Act
+        await sut.ReplaceFromRipCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.True(sut.CanReplaceFromRip);
+        _healthActions.Verify(a => a.PreviewReplacementAsync(42, "D:\\Rips\\Album", It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>()), Times.Once);
+        _healthActions.Verify(a => a.ShowReplaceAlbumDialogAsync(It.IsAny<ReplaceAlbumDialogViewModel>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "when_the_import_after_a_replacement_ends_then_the_album_page_is_reloaded")]
+    public async Task ReplaceFromRip_WhenTheImportEnds_ShouldReloadTheAlbum()
+    {
+        // Arrange
+        Func<Task>? onImportEnded = null;
+        _healthActions.Setup(a => a.PickRipFolderAsync(It.IsAny<string?>())).ReturnsAsync("D:\\Rips\\Album");
+        _healthActions
+            .Setup(a => a.PreviewReplacementAsync(42, "D:\\Rips\\Album", It.IsAny<IReadOnlyDictionary<long, string?>>(), null, It.IsAny<bool>()))
+            .ReturnsAsync(new AlbumReplacementPreviewResult(Preview(AlbumOf([TrackOf(1, "Intro", 1, 100)]), [RipOf("Intro", 1, 100)]), null, null));
+        _healthActions
+            .Setup(a => a.WatchLibraryImportEnd(It.IsAny<Func<Task>>()))
+            .Callback<Func<Task>>(callback => onImportEnded = callback)
+            .Returns(Mock.Of<IDisposable>());
+        _mediator.Setup<GetAlbumByIdRequest, Result<AlbumDto>>()
+                 .Returns(Result<AlbumDto>.Ok(new AlbumDto { Id = 42, Name = "Replaced" }));
+        _mediator.Setup<GetTracksByAlbumIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
+        _mediator.Setup<GetAlbumListeningStatsRequest, Result<ListeningStatsDto>>()
+                 .Returns(Result<ListeningStatsDto>.Ok(new ListeningStatsDto()));
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42, Name = "Album" });
+        await sut.ReplaceFromRipCommand.ExecuteAsync(null);
+
+        // Act
+        await onImportEnded!();
+
+        // Assert
+        Assert.Equal("Replaced", sut.Album.Name);
+        Assert.Single(_mediator.Sent<GetTracksByAlbumIdRequest>());
     }
 }
