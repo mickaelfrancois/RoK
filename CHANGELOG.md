@@ -2,9 +2,27 @@
 
 ## [Unreleased]
 
-### Added
+### Ajouté
 
-- make the idle halo follow the live audio level (#623)
+- Remplacement d'un album par un rip directement depuis le menu de la page Album (#630)
+
+--
+
+## [2.4.0] Store – 19 décembre 2026
+
+### Ajouté
+
+- Plein écran repensé : nouvel en-tête et nouvelles commandes de lecture (#622)
+- En veille plein écran, le halo autour de la pochette suit le niveau sonore en direct (#623, #624)
+
+### Corrigé
+
+- Les dialogues ouverts suivent le changement de thème de Windows (#621)
+- Plein écran : la première ligne des paroles synchronisées n'apparaît qu'à son horodatage (#625)
+- Fond uni derrière les listes d'albums, d'artistes, de playlists et de radios (#627)
+- Listes de titres ajustées à la largeur de la fenêtre (la note n'est plus tronquée), pistes sans pays regroupées sous « Pays inconnu » et libellés des tuiles nettoyés (#628)
+
+--
 
 ## [2.3.1] Store – 14 décembre 2026
 
