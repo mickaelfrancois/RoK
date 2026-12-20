@@ -2572,6 +2572,9 @@
   <data name="albumMenuMerge.Text" xml:space="preserve">
     <value>Merge with…</value>
   </data>
+  <data name="albumMenuReplaceFromRip.Text" xml:space="preserve">
+    <value>Replace with a rip…</value>
+  </data>
   <data name="albumMergeCollision" xml:space="preserve">
     <value>An album “{0}” by {1} already exists ({2} tracks). Merge the two albums?</value>
   </data>

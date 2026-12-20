@@ -2462,6 +2462,9 @@
   <data name="albumMenuMerge.Text" xml:space="preserve">
     <value>Об'єднати з…</value>
   </data>
+  <data name="albumMenuReplaceFromRip.Text" xml:space="preserve">
+    <value>Замінити ріпом…</value>
+  </data>
   <data name="albumMergeCollision" xml:space="preserve">
     <value>Альбом «{0}» виконавця {1} уже існує (композицій: {2}). Об'єднати ці два альбоми?</value>
   </data>

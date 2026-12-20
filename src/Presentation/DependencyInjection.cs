@@ -128,6 +128,7 @@ public static class DependencyInjection
         services.AddTransient<AlbumPictureService>(sp => (AlbumPictureService)sp.GetRequiredService<IAlbumPictureService>());
         services.AddTransient<AlbumStatisticsService>();
         services.AddTransient<AlbumEditService>();
+        services.AddTransient<AlbumReplaceService>();
 
         // Genre ViewModel and services
         services.AddTransient<GenreViewModel>();

@@ -2571,6 +2571,9 @@
   <data name="albumMenuMerge.Text" xml:space="preserve">
     <value>Fusionner avec…</value>
   </data>
+  <data name="albumMenuReplaceFromRip.Text" xml:space="preserve">
+    <value>Remplacer par un rip…</value>
+  </data>
   <data name="albumMergeCollision" xml:space="preserve">
     <value>Un album « {0} » de {1} existe déjà ({2} titres). Fusionner les deux albums ?</value>
   </data>
