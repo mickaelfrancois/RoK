@@ -56,6 +56,57 @@ public class PendingTagWriteRepositoryTests
         await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repo.GetAlbumIdsByArtistAsync(0));
     }
 
+    [Fact(DisplayName = "pending_rows_are_counted_and_listed_by_genre")]
+    public async Task CountByGenreAsync_AndGetAlbumIdsByGenreAsync_CoverTheTracksOfThatGenreOnly()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PendingTagWriteRepository repo = CreateRepository(fixture);
+        fixture.Connection.Execute("UPDATE tracks SET genreId = 1 WHERE id IN (1, 2)");
+        fixture.Connection.Execute("UPDATE tracks SET genreId = 2 WHERE id = 3");
+        await repo.AddAsync(1, ETagWriteFields.Genre);
+        await repo.AddAsync(2, ETagWriteFields.Genre);
+        await repo.AddAsync(3, ETagWriteFields.Genre);
+
+        // Act
+        int countGenre1 = await repo.CountByGenreAsync([1]);
+        int countBoth = await repo.CountByGenreAsync([1, 2]);
+        IReadOnlyList<long> albumsGenre1 = await repo.GetAlbumIdsByGenreAsync(1);
+        IReadOnlyList<long> albumsGenre2 = await repo.GetAlbumIdsByGenreAsync(2);
+
+        // Assert
+        Assert.Equal(2, countGenre1);
+        Assert.Equal(3, countBoth);
+        Assert.Equal(0, await repo.CountByGenreAsync([999]));
+        Assert.Equal(new long[] { 1 }, albumsGenre1.ToArray());
+        Assert.Equal(new long[] { 2 }, albumsGenre2.ToArray());
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repo.CountByGenreAsync([0]));
+        await Assert.ThrowsAsync<ArgumentOutOfRangeException>(() => repo.GetAlbumIdsByGenreAsync(0));
+    }
+
+    [Fact(DisplayName = "pending_genre_queries_ignore_orphans_and_tracks_without_album")]
+    public async Task GenreQueries_OrphanRowsAndTracksWithoutAlbum_AreIgnored()
+    {
+        // Arrange
+        using SqliteDatabaseFixture fixture = new();
+        PendingTagWriteRepository repo = CreateRepository(fixture);
+        fixture.Connection.Execute("UPDATE tracks SET genreId = 1 WHERE id IN (1, 3)");
+        fixture.Connection.Execute("UPDATE tracks SET albumId = NULL WHERE id = 3");
+        await repo.AddAsync(1, ETagWriteFields.Genre);
+        await repo.AddAsync(3, ETagWriteFields.Genre);
+        fixture.Connection.Execute("PRAGMA foreign_keys = OFF");
+        fixture.Connection.Execute("INSERT INTO pendingTagWrites(trackId, fields) VALUES (9999, 8)");
+        fixture.Connection.Execute("PRAGMA foreign_keys = ON");
+
+        // Act
+        int count = await repo.CountByGenreAsync([1]);
+        IReadOnlyList<long> albums = await repo.GetAlbumIdsByGenreAsync(1);
+
+        // Assert
+        Assert.Equal(2, count);
+        Assert.Equal(new long[] { 1 }, albums.ToArray());
+    }
+
     [Fact(DisplayName = "pending_insert_ors_the_fields_of_an_existing_row")]
     public async Task AddAsync_ExistingRow_OrsTheFields()
     {

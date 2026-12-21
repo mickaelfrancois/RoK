@@ -1,0 +1,25 @@
+<ContentDialog x:Class="Rok.Dialogs.MergeGenreDialog"
+               xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+               xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+               xmlns:services="using:Rok.Services"
+               x:Uid="MergeGenreDialog"
+               Title=""
+               MinWidth="480"
+               PrimaryButtonText=""
+               CloseButtonText=""
+               DefaultButton="Primary"
+               IsPrimaryButtonEnabled="False">
+
+    <StackPanel Spacing="12">
+        <ComboBox x:Name="TargetBox"
+                  x:Uid="genreMergeTargetBox"
+                  HorizontalAlignment="Stretch"
+                  SelectionChanged="TargetBox_SelectionChanged">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="services:GenreMergeChoice">
+                    <TextBlock Text="{x:Bind Name}" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+    </StackPanel>
+</ContentDialog>

@@ -9,6 +9,10 @@ using Rok.Application.Features.Artists.Genre;
 using Rok.Application.Features.Artists.Merge;
 using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Requests;
+using Rok.Application.Features.Genres;
+using Rok.Application.Features.Genres.Merge;
+using Rok.Application.Features.Genres.Rename;
+using Rok.Application.Features.Genres.Requests;
 using Rok.Application.Features.Scrobbling;
 using Rok.Application.Features.Tags;
 using Rok.Application.Interfaces;
@@ -162,6 +166,90 @@ public class DependencyInjectionTests
         Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<EditArtistGenreRequest, Result<AlbumTagWriteOutcome>>));
         Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<ResumeArtistTagWriteRequest, Result<AlbumTagWriteOutcome>>));
         Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetArtistPendingTagWriteRequest, Result<bool>>));
+    }
+
+    [Fact(DisplayName = "genre_rename_service_is_registered")]
+    public void AddApplication_RegistersGenreRenameService()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(GenreRenameService));
+        Assert.Equal(ServiceLifetime.Transient, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "genre_rename_handlers_are_registered")]
+    public void AddApplication_RegistersGenreRenameHandlers()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetGenreRenamePreviewRequest, Result<GenreRenamePreview>>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<RenameGenreRequest, Result<GenreRenameOutcome>>));
+    }
+
+    [Fact(DisplayName = "genre_merge_service_is_registered")]
+    public void AddApplication_RegistersGenreMergeService()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(GenreMergeService));
+        Assert.Equal(ServiceLifetime.Transient, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "genre_merge_handlers_are_registered")]
+    public void AddApplication_RegistersGenreMergeHandlers()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetGenreMergePreviewRequest, Result<GenreMergePreview>>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<MergeGenresRequest, Result<GenreMergeOutcome>>));
+    }
+
+    [Fact(DisplayName = "genre_tag_write_resume_service_is_registered")]
+    public void AddApplication_RegistersGenreTagWriteResumeService()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(GenreTagWriteResumeService));
+        Assert.Equal(ServiceLifetime.Transient, descriptor.Lifetime);
+    }
+
+    [Fact(DisplayName = "genre_resume_handlers_are_registered")]
+    public void AddApplication_RegistersGenreResumeHandlers()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<ResumeGenreTagWriteRequest, Result<AlbumTagWriteOutcome>>));
+        Assert.Contains(services, d => d.ServiceType == typeof(IRequestHandler<GetGenrePendingTagWriteRequest, Result<bool>>));
     }
 
     [Fact(DisplayName = "album_edit_handlers_are_registered")]

@@ -3,7 +3,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Rok.Application.Dto;
 using Rok.Application.Errors;
+using Rok.Application.Features.Albums.Edit;
 using Rok.Application.Features.Albums.Requests;
+using Rok.Application.Features.Artists.Rename;
+using Rok.Application.Features.Genres.Merge;
+using Rok.Application.Features.Genres.Rename;
 using Rok.Application.Features.Genres.Requests;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
@@ -25,10 +29,23 @@ public class GenreViewModelTests
     private readonly Mock<IAlbumViewModelFactory> _albumFactory = new();
     private readonly Mock<IArtistPicture> _artistPicture = new();
     private readonly Mock<IBackdropLoader> _backdropLoader = new();
+    private readonly Mock<IDialogService> _dialogService = new();
+    private readonly Mock<IAppOptions> _appOptions = new();
+    private readonly RecordingNavigationService _navigation = new();
+
+    private sealed class RecordingNavigationService() : NavigationService(Mock.Of<ITelemetryClient>())
+    {
+        public List<long> NavigatedGenres { get; } = [];
+
+        public override void NavigateToGenre(long genreId) => NavigatedGenres.Add(genreId);
+    }
 
     private GenreViewModel BuildViewModel()
     {
         _resources.Setup(r => r.GetString(It.IsAny<string>())).Returns(string.Empty);
+        _appOptions.SetupGet(options => options.WriteTagsEnabled).Returns(true);
+
+        GenreEditService editService = new(_mediator, _dialogService.Object, _appOptions.Object, _resources.Object, new Messenger(), Mock.Of<ITelemetryClient>(), NullLogger<GenreEditService>.Instance);
 
         return new GenreViewModel(
             _player.Object,
@@ -36,7 +53,8 @@ public class GenreViewModelTests
             new GenreDataLoader(_mediator, _albumFactory.Object, NullLogger<GenreDataLoader>.Instance),
             new ArtistPictureService(_artistPicture.Object, NullLogger<ArtistPictureService>.Instance),
             _backdropLoader.Object,
-            new GenreEditService(_mediator),
+            editService,
+            _navigation,
             NullLogger<GenreViewModel>.Instance);
     }
 
@@ -241,5 +259,101 @@ public class GenreViewModelTests
 
         // Assert
         Assert.Equal("Remove Jazz", sut.GenreFavoriteLabel);
+    }
+
+    [Fact(DisplayName = "when_the_genre_loads_then_the_rename_merge_and_resume_commands_are_enabled")]
+    public async Task LoadDataAsync_ShouldEnableTheEditCommands()
+    {
+        // Arrange
+        SetupGenreFound(7);
+        GenreViewModel sut = BuildViewModel();
+        bool enabledBefore = sut.RenameGenreCommand.CanExecute(null) || sut.MergeGenreCommand.CanExecute(null) || sut.ResumeTagWriteCommand.CanExecute(null);
+
+        // Act
+        await sut.LoadDataAsync(7);
+
+        // Assert
+        Assert.False(enabledBefore);
+        Assert.True(sut.RenameGenreCommand.CanExecute(null));
+        Assert.True(sut.MergeGenreCommand.CanExecute(null));
+        Assert.True(sut.ResumeTagWriteCommand.CanExecute(null));
+    }
+
+    [Theory(DisplayName = "the_pending_write_bar_shows_only_when_a_write_is_pending_and_writing_tags_is_on")]
+    [InlineData(true, true, true)]
+    [InlineData(true, false, false)]
+    [InlineData(false, true, false)]
+    public async Task ShowPendingTagWrite_FollowsThePendingStateAndTheOption(bool pending, bool writeTagsEnabled, bool expected)
+    {
+        // Arrange
+        SetupGenreFound(7);
+        _mediator.Setup<GetGenrePendingTagWriteRequest, Result<bool>>().Returns(Result<bool>.Ok(pending));
+        GenreViewModel sut = BuildViewModel();
+        _appOptions.SetupGet(options => options.WriteTagsEnabled).Returns(writeTagsEnabled);
+
+        // Act
+        await sut.LoadDataAsync(7);
+
+        // Assert
+        Assert.Equal(expected, sut.ShowPendingTagWrite);
+    }
+
+    [Fact(DisplayName = "a_merge_navigates_to_the_kept_genre")]
+    public async Task MergeGenreCommand_Merged_NavigatesToTheKeptGenre()
+    {
+        // Arrange
+        SetupGenreFound(7);
+        _mediator.Setup<GetAllGenresRequest, IEnumerable<GenreDto>>().Returns([new GenreDto { Id = 9, Name = "Blues" }]);
+        _mediator.Setup<GetGenreMergePreviewRequest, Result<GenreMergePreview>>()
+                 .Returns(Result<GenreMergePreview>.Ok(new GenreMergePreview(7, "Jazz", 9, "Blues", 1, 1, 1, 1, 0, [])));
+        _mediator.Setup<MergeGenresRequest, Result<GenreMergeOutcome>>()
+                 .Returns(Result<GenreMergeOutcome>.Ok(new GenreMergeOutcome(new AlbumTagWriteOutcome(EArtistRenameState.Completed, 0, [], [], [], []), 9, [])));
+        _dialogService.Setup(dialog => dialog.ShowMergeGenreAsync(It.IsAny<IReadOnlyList<GenreMergeChoice>>())).ReturnsAsync(new GenreMergeChoice(9, "Blues"));
+        SetupWriteDialog();
+        GenreViewModel sut = BuildViewModel();
+        await sut.LoadDataAsync(7);
+
+        // Act
+        await sut.MergeGenreCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Equal([9L], _navigation.NavigatedGenres);
+    }
+
+    [Fact(DisplayName = "a_rename_reloads_the_displayed_genre_instead_of_navigating")]
+    public async Task RenameGenreCommand_Renamed_ReloadsTheGenre()
+    {
+        // Arrange
+        SetupGenreFound(7);
+        _mediator.Setup<GetAllGenresRequest, IEnumerable<GenreDto>>().Returns([]);
+        _mediator.Setup<GetGenreRenamePreviewRequest, Result<GenreRenamePreview>>()
+                 .Returns(Result<GenreRenamePreview>.Ok(new GenreRenamePreview(7, "Jazz", "Nu Jazz", 1, 1, 1, [], null)));
+        _mediator.Setup<RenameGenreRequest, Result<GenreRenameOutcome>>()
+                 .Returns(Result<GenreRenameOutcome>.Ok(new GenreRenameOutcome(new AlbumTagWriteOutcome(EArtistRenameState.Completed, 0, [], [], [], []), [])));
+        _dialogService
+            .Setup(dialog => dialog.ShowRenameGenreAsync(It.IsAny<string>(), It.IsAny<Func<string, string?>>(), It.IsAny<Func<string, Task<string?>>>()))
+            .Returns<string, Func<string, string?>, Func<string, Task<string?>>>(async (_, _, validate) =>
+            {
+                await validate("Nu Jazz");
+
+                return "Nu Jazz";
+            });
+        SetupWriteDialog();
+        GenreViewModel sut = BuildViewModel();
+        await sut.LoadDataAsync(7);
+
+        // Act
+        await sut.RenameGenreCommand.ExecuteAsync(null);
+
+        // Assert
+        Assert.Empty(_navigation.NavigatedGenres);
+        Assert.Equal(2, _mediator.Sent<GetGenreByIdRequest>().Count());
+    }
+
+    private void SetupWriteDialog()
+    {
+        _dialogService
+            .Setup(dialog => dialog.ShowAlbumTagWriteAsync(It.IsAny<AlbumTagWritePrompt>(), It.IsAny<Func<IProgress<ArtistRenameProgress>, Task<AlbumTagWriteAttempt>>>()))
+            .Returns<AlbumTagWritePrompt, Func<IProgress<ArtistRenameProgress>, Task<AlbumTagWriteAttempt>>>(async (_, write) => (await write(new Progress<ArtistRenameProgress>())).Outcome);
     }
 }

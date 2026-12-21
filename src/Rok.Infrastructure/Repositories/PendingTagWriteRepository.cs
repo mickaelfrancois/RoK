@@ -11,6 +11,8 @@ public class PendingTagWriteRepository(IDbConnection connection, ILogger<Pending
     private const string CountByAlbumSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.albumId = @albumId";
     private const string CountByArtistSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.artistId = @artistId";
     private const string SelectAlbumIdsByArtistSql = "SELECT DISTINCT t.albumId FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.artistId = @artistId ORDER BY t.albumId";
+    private const string CountByGenreSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.genreId IN @genreIds";
+    private const string SelectAlbumIdsByGenreSql = "SELECT DISTINCT t.albumId FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.genreId = @genreId AND t.albumId IS NOT NULL ORDER BY t.albumId";
     private const string UpsertSql = "INSERT INTO pendingTagWrites(trackId, fields) VALUES (@trackId, @fields) ON CONFLICT(trackId) DO UPDATE SET fields = fields | excluded.fields";
     private const string UpdateFileInfoSql = "UPDATE tracks SET fileDate = @fileDate, size = @size WHERE id = @trackId";
     private const string DeleteSql = "DELETE FROM pendingTagWrites WHERE trackId = @trackId";
@@ -44,6 +46,28 @@ public class PendingTagWriteRepository(IDbConnection connection, ILogger<Pending
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(artistId);
 
         IEnumerable<long> ids = await connection.QueryAsync<long>(new CommandDefinition(SelectAlbumIdsByArtistSql, new { artistId }, cancellationToken: cancellationToken));
+
+        return [.. ids];
+    }
+
+    public Task<int> CountByGenreAsync(IReadOnlyCollection<long> genreIds, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(genreIds);
+
+        if (genreIds.Count == 0)
+            return Task.FromResult(0);
+
+        if (genreIds.Any(id => id <= 0))
+            throw new ArgumentOutOfRangeException(nameof(genreIds));
+
+        return connection.ExecuteScalarAsync<int>(new CommandDefinition(CountByGenreSql, new { genreIds }, cancellationToken: cancellationToken));
+    }
+
+    public async Task<IReadOnlyList<long>> GetAlbumIdsByGenreAsync(long genreId, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(genreId);
+
+        IEnumerable<long> ids = await connection.QueryAsync<long>(new CommandDefinition(SelectAlbumIdsByGenreSql, new { genreId }, cancellationToken: cancellationToken));
 
         return [.. ids];
     }

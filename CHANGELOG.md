@@ -12,6 +12,10 @@
 
 - make the album refresh menu skip the API retry delay (#634)
 
+### Added
+
+- rename and merge genres (#511)
+
 ## [2.4.0] Store – 19 décembre 2026
 
 ### Ajouté

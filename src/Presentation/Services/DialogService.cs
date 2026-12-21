@@ -297,6 +297,53 @@ public sealed class DialogService(ResourceLoader resourceLoader, ITranslateServi
         return last;
     }
 
+    public async Task<string?> ShowRenameGenreAsync(string currentName, Func<string, string?> collisionHint, Func<string, Task<string?>> validateAsync)
+    {
+        RenameGenreDialog dialog = new(currentName, collisionHint)
+        {
+            XamlRoot = App.MainWindow.Content.XamlRoot
+        };
+
+        dialog.PrimaryButtonClick += async (_, args) =>
+        {
+            ContentDialogButtonClickDeferral deferral = args.GetDeferral();
+
+            try
+            {
+                dialog.SetBusy(true);
+
+                string? error = await validateAsync(dialog.NameText);
+
+                if (error is not null)
+                {
+                    args.Cancel = true;
+                    dialog.ShowError(error);
+                }
+            }
+            finally
+            {
+                dialog.SetBusy(false);
+                deferral.Complete();
+            }
+        };
+
+        ContentDialogResult result = await dialog.ShowAsync();
+
+        return result == ContentDialogResult.Primary ? dialog.NameText : null;
+    }
+
+    public async Task<GenreMergeChoice?> ShowMergeGenreAsync(IReadOnlyList<GenreMergeChoice> candidates)
+    {
+        MergeGenreDialog dialog = new(candidates)
+        {
+            XamlRoot = App.MainWindow.Content.XamlRoot
+        };
+
+        ContentDialogResult result = await dialog.ShowAsync();
+
+        return result == ContentDialogResult.Primary ? dialog.Selected : null;
+    }
+
     public async Task<ArtistMergeOutcome?> ShowMergeArtistsAsync(ArtistMergeDialogRequest request, ArtistMergeDialogActions actions)
     {
         MergeArtistDialog dialog = new(request, actions, resourceLoader)

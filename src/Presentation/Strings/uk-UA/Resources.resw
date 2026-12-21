@@ -4697,4 +4697,91 @@
   <data name="artistLinkOfficialSite.Header" xml:space="preserve">
     <value>Офіційний сайт</value>
   </data>
+  <data name="RenameGenreDialog.Title" xml:space="preserve">
+    <value>Перейменувати жанр</value>
+  </data>
+  <data name="RenameGenreDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Продовжити</value>
+  </data>
+  <data name="RenameGenreDialog.CloseButtonText" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="genreRenameNameBox.Header" xml:space="preserve">
+    <value>Нова назва</value>
+  </data>
+  <data name="MergeGenreDialog.Title" xml:space="preserve">
+    <value>Об'єднати жанр</value>
+  </data>
+  <data name="MergeGenreDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Продовжити</value>
+  </data>
+  <data name="MergeGenreDialog.CloseButtonText" xml:space="preserve">
+    <value>Скасувати</value>
+  </data>
+  <data name="genreMergeTargetBox.Header" xml:space="preserve">
+    <value>Об'єднати з</value>
+  </data>
+  <data name="genreMergeTargetBox.PlaceholderText" xml:space="preserve">
+    <value>Виберіть жанр</value>
+  </data>
+  <data name="genreMenuRename.Text" xml:space="preserve">
+    <value>Перейменувати…</value>
+  </data>
+  <data name="genreMenuMerge.Text" xml:space="preserve">
+    <value>Об'єднати з…</value>
+  </data>
+  <data name="genreTagWritePendingBar.Title" xml:space="preserve">
+    <value>Незавершена зміна</value>
+  </data>
+  <data name="genreTagWritePendingBar.Message" xml:space="preserve">
+    <value>Деякі файли досі мають старий жанр. Завершіть зміну, щоб оновити їх.</value>
+  </data>
+  <data name="genreTagWriteResumeButton.Content" xml:space="preserve">
+    <value>Продовжити запис</value>
+  </data>
+  <data name="genreRenameChange" xml:space="preserve">
+    <value>Жанр: {0} → {1}</value>
+  </data>
+  <data name="genreRenameCounts" xml:space="preserve">
+    <value>Файлів для оновлення: {0} · Альбомів: {1} · Треків: {2}</value>
+  </data>
+  <data name="genreRenameCollisionHint" xml:space="preserve">
+    <value>{0} уже існує. Підтвердження об'єднає цей жанр з ним.</value>
+  </data>
+  <data name="genreRenameError_InvalidName" xml:space="preserve">
+    <value>Назва жанру не може бути порожньою або довшою за 255 символів.</value>
+  </data>
+  <data name="genreMergeChange" xml:space="preserve">
+    <value>{0} об'єднується з {1}</value>
+  </data>
+  <data name="genreMergeCounts" xml:space="preserve">
+    <value>Файлів для оновлення: {0} · Треків: {1} · Альбомів: {2} · Виконавців: {3}</value>
+  </data>
+  <data name="genreMergePlaylists" xml:space="preserve">
+    <value>Розумні плейлисти, що використовують один із цих жанрів: {0}. Їхні критерії відповідатимуть об'єднанню.</value>
+  </data>
+  <data name="genreMergeCollisionIntro" xml:space="preserve">
+    <value>{0} уже існує ({1} треків). {2} буде об'єднано з ним.</value>
+  </data>
+  <data name="genreResumeIntro" xml:space="preserve">
+    <value>Завершіть запис жанру у файли, які ще очікують.</value>
+  </data>
+  <data name="genreEditError_Generic" xml:space="preserve">
+    <value>Не вдалося завершити зміну.</value>
+  </data>
+  <data name="genreRenameError_Collision" xml:space="preserve">
+    <value>Інший жанр уже має цю назву.</value>
+  </data>
+  <data name="genreEditError_Pending" xml:space="preserve">
+    <value>Деякі файли цього жанру досі очікують запису. Спочатку завершіть його.</value>
+  </data>
+  <data name="genreRenameError_Unchanged" xml:space="preserve">
+    <value>Жанр уже має цю назву.</value>
+  </data>
+  <data name="genreMergeError_SameGenre" xml:space="preserve">
+    <value>Жанр не можна об'єднати із самим собою.</value>
+  </data>
+  <data name="genreEditError_NotFound" xml:space="preserve">
+    <value>Жанру більше не існує.</value>
+  </data>
 </root>

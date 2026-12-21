@@ -111,6 +111,26 @@ public class DependencyInjectionTests
         Assert.Contains(services, d => d.ServiceType == typeof(IPendingTagWriteRepository) && d.ImplementationType == typeof(PendingTagWriteRepository));
     }
 
+    [Fact(DisplayName = "genre_rename_repository_is_registered")]
+    public void AddInfrastructure_RegistersGenreRenameRepository()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IGenreRenameRepository) && d.ImplementationType == typeof(GenreRenameRepository));
+    }
+
+    [Fact(DisplayName = "genre_merge_repository_is_registered")]
+    public void AddInfrastructure_RegistersGenreMergeRepository()
+    {
+        // Act
+        var services = Register();
+
+        // Assert
+        Assert.Contains(services, d => d.ServiceType == typeof(IGenreMergeRepository) && d.ImplementationType == typeof(GenreMergeRepository));
+    }
+
     [Fact(DisplayName = "album_edit_repository_is_registered")]
     public void AddInfrastructure_RegistersAlbumEditRepository()
     {
