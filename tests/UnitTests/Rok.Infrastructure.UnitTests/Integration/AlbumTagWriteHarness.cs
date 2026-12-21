@@ -12,7 +12,9 @@ using Rok.Application.Features.Albums.Edit;
 using Rok.Application.Features.Albums.Merge;
 using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Albums.Services;
+using Rok.Application.Features.Artists.Genre;
 using Rok.Application.Features.Artists.Rename;
+using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Features.Artists.Services;
 using Rok.Application.Features.Genres;
 using Rok.Application.Features.Genres.Merge;
@@ -166,6 +168,7 @@ internal sealed class AlbumTagWriteHarness : IDisposable
     private readonly GenreRenameService _genreRenameService;
     private readonly GenreMergeService _genreMergeService;
     private readonly GenreTagWriteResumeService _genreResumeService;
+    private readonly ArtistGenreEditService _artistGenreService;
 
     /// <summary>
     /// Creates the harness and the library: an album of three tracks (the third one has its own genre), a neighbour in
@@ -209,6 +212,8 @@ internal sealed class AlbumTagWriteHarness : IDisposable
             _options,
             NullLogger<AlbumMergeService>.Instance);
 
+        PendingTagWriteResumer resumer = new(_albumRepository, _pendingRepository, fileWriter, NullLogger<PendingTagWriteResumer>.Instance);
+
         _service = new AlbumEditService(
             _albumRepository,
             _artistRepository,
@@ -217,6 +222,7 @@ internal sealed class AlbumTagWriteHarness : IDisposable
             new AlbumEditRepository(_fixture.Connection, _pendingRepository, TimeProvider.System, NullLogger<AlbumEditRepository>.Instance),
             _pendingRepository,
             fileWriter,
+            resumer,
             import.Object,
             _writeGate,
             _options,
@@ -260,7 +266,20 @@ internal sealed class AlbumTagWriteHarness : IDisposable
             Mock.Of<ISettingsFile>(),
             NullLogger<GenreMergeService>.Instance);
 
-        _genreResumeService = new GenreTagWriteResumeService(_pendingRepository, _service, _options);
+        _genreResumeService = new GenreTagWriteResumeService(_pendingRepository, _trackRepository, resumer, import.Object, _writeGate, _options);
+
+        _artistGenreService = new ArtistGenreEditService(
+            _artistRepository,
+            _genreRepository,
+            _trackRepository,
+            new ArtistGenreEditRepository(_fixture.Connection, _pendingRepository, TimeProvider.System, NullLogger<ArtistGenreEditRepository>.Instance),
+            _pendingRepository,
+            fileWriter,
+            import.Object,
+            _writeGate,
+            _options,
+            resumer,
+            NullLogger<ArtistGenreEditService>.Instance);
 
         AddFile("album", FirstFile, AlbumName, OldArtist, OldGenre, OldYear);
         AddFile("album", SecondFile, AlbumName, OldArtist, OldGenre, OldYear);
@@ -586,6 +605,42 @@ internal sealed class AlbumTagWriteHarness : IDisposable
         Assert.True(result.IsSuccess);
 
         return result.Value;
+    }
+
+    /// <summary>
+    /// Changes the genre of the artist through <see cref="EditArtistGenreRequestHandler"/>, the production caller of the service.
+    /// </summary>
+    public async Task<AlbumTagWriteOutcome> EditArtistGenreAsync(long artistId, string genreName)
+    {
+        EditArtistGenreRequestHandler handler = new(_artistGenreService);
+
+        Result<AlbumTagWriteOutcome> result = await handler.Handle(new EditArtistGenreRequest(artistId, genreName), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+
+        return result.Value;
+    }
+
+    /// <summary>
+    /// Writes again the pending files of an artist through <see cref="ResumeArtistTagWriteRequestHandler"/>.
+    /// </summary>
+    public async Task<AlbumTagWriteOutcome> ResumeArtistAsync(long artistId)
+    {
+        ResumeArtistTagWriteRequestHandler handler = new(_artistGenreService);
+
+        Result<AlbumTagWriteOutcome> result = await handler.Handle(new ResumeArtistTagWriteRequest(artistId), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+
+        return result.Value;
+    }
+
+    /// <summary>
+    /// Counts the pending writes of the tracks of an artist, as the resume does.
+    /// </summary>
+    public Task<int> PendingCountOfArtistAsync(long artistId)
+    {
+        return _pendingRepository.CountByArtistAsync(artistId);
     }
 
     /// <summary>

@@ -8,11 +8,11 @@ namespace Rok.Infrastructure.Repositories;
 public class PendingTagWriteRepository(IDbConnection connection, ILogger<PendingTagWriteRepository> logger) : IPendingTagWriteRepository
 {
     private const string SelectByAlbumSql = "SELECT p.trackId AS TrackId, p.fields AS Fields FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.albumId = @albumId ORDER BY p.trackId";
+    private const string SelectByArtistSql = "SELECT p.trackId AS TrackId, p.fields AS Fields FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.artistId = @artistId ORDER BY p.trackId";
+    private const string SelectByGenreSql = "SELECT p.trackId AS TrackId, p.fields AS Fields FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.genreId = @genreId ORDER BY p.trackId";
     private const string CountByAlbumSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.albumId = @albumId";
     private const string CountByArtistSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.artistId = @artistId";
-    private const string SelectAlbumIdsByArtistSql = "SELECT DISTINCT t.albumId FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.artistId = @artistId ORDER BY t.albumId";
     private const string CountByGenreSql = "SELECT COUNT(*) FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.genreId IN @genreIds";
-    private const string SelectAlbumIdsByGenreSql = "SELECT DISTINCT t.albumId FROM pendingTagWrites p INNER JOIN tracks t ON t.id = p.trackId WHERE t.genreId = @genreId AND t.albumId IS NOT NULL ORDER BY t.albumId";
     private const string UpsertSql = "INSERT INTO pendingTagWrites(trackId, fields) VALUES (@trackId, @fields) ON CONFLICT(trackId) DO UPDATE SET fields = fields | excluded.fields";
     private const string UpdateFileInfoSql = "UPDATE tracks SET fileDate = @fileDate, size = @size WHERE id = @trackId";
     private const string DeleteSql = "DELETE FROM pendingTagWrites WHERE trackId = @trackId";
@@ -23,6 +23,24 @@ public class PendingTagWriteRepository(IDbConnection connection, ILogger<Pending
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(albumId);
 
         IEnumerable<PendingRow> rows = await connection.QueryAsync<PendingRow>(new CommandDefinition(SelectByAlbumSql, new { albumId }, cancellationToken: cancellationToken));
+
+        return rows.Select(r => new PendingTagWrite(r.TrackId, (ETagWriteFields)(int)r.Fields)).ToList();
+    }
+
+    public async Task<IReadOnlyList<PendingTagWrite>> GetByArtistAsync(long artistId, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(artistId);
+
+        IEnumerable<PendingRow> rows = await connection.QueryAsync<PendingRow>(new CommandDefinition(SelectByArtistSql, new { artistId }, cancellationToken: cancellationToken));
+
+        return rows.Select(r => new PendingTagWrite(r.TrackId, (ETagWriteFields)(int)r.Fields)).ToList();
+    }
+
+    public async Task<IReadOnlyList<PendingTagWrite>> GetByGenreAsync(long genreId, CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(genreId);
+
+        IEnumerable<PendingRow> rows = await connection.QueryAsync<PendingRow>(new CommandDefinition(SelectByGenreSql, new { genreId }, cancellationToken: cancellationToken));
 
         return rows.Select(r => new PendingTagWrite(r.TrackId, (ETagWriteFields)(int)r.Fields)).ToList();
     }
@@ -41,15 +59,6 @@ public class PendingTagWriteRepository(IDbConnection connection, ILogger<Pending
         return connection.ExecuteScalarAsync<int>(new CommandDefinition(CountByArtistSql, new { artistId }, cancellationToken: cancellationToken));
     }
 
-    public async Task<IReadOnlyList<long>> GetAlbumIdsByArtistAsync(long artistId, CancellationToken cancellationToken = default)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(artistId);
-
-        IEnumerable<long> ids = await connection.QueryAsync<long>(new CommandDefinition(SelectAlbumIdsByArtistSql, new { artistId }, cancellationToken: cancellationToken));
-
-        return [.. ids];
-    }
-
     public Task<int> CountByGenreAsync(IReadOnlyCollection<long> genreIds, CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(genreIds);
@@ -61,15 +70,6 @@ public class PendingTagWriteRepository(IDbConnection connection, ILogger<Pending
             throw new ArgumentOutOfRangeException(nameof(genreIds));
 
         return connection.ExecuteScalarAsync<int>(new CommandDefinition(CountByGenreSql, new { genreIds }, cancellationToken: cancellationToken));
-    }
-
-    public async Task<IReadOnlyList<long>> GetAlbumIdsByGenreAsync(long genreId, CancellationToken cancellationToken = default)
-    {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(genreId);
-
-        IEnumerable<long> ids = await connection.QueryAsync<long>(new CommandDefinition(SelectAlbumIdsByGenreSql, new { genreId }, cancellationToken: cancellationToken));
-
-        return [.. ids];
     }
 
     public async Task AddAsync(long trackId, ETagWriteFields fields, IDbTransaction? transaction = null, CancellationToken cancellationToken = default)

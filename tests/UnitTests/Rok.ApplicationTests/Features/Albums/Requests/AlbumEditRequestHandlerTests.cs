@@ -42,6 +42,8 @@ public class AlbumEditRequestHandlerTests
         _writer.Setup(w => w.WriteAsync(It.IsAny<IReadOnlyList<TagWriteRequest>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new TagWriteResult(MusicFile, ETagWriteOutcome.Succeeded, ETagWriteReason.None, DateTimeOffset.UnixEpoch, 1) { Values = new TagFieldValues("T", 1, null, "", null) { Album = "New" } }]);
 
+        TrackFileTagWriter fileWriter = new(_writer.Object, Mock.Of<IPlayerService>(), NullLogger<TrackFileTagWriter>.Instance);
+
         _service = new AlbumEditService(
             _albums.Object,
             _artists.Object,
@@ -49,7 +51,8 @@ public class AlbumEditRequestHandlerTests
             _tracks.Object,
             _editRepository.Object,
             _pending.Object,
-            new TrackFileTagWriter(_writer.Object, Mock.Of<IPlayerService>(), NullLogger<TrackFileTagWriter>.Instance),
+            fileWriter,
+            new PendingTagWriteResumer(_albums.Object, _pending.Object, fileWriter, NullLogger<PendingTagWriteResumer>.Instance),
             Mock.Of<IImport>(),
             new LibraryWriteGate(),
             _options.Object,

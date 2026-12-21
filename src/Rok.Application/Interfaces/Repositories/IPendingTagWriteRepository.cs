@@ -12,20 +12,20 @@ public interface IPendingTagWriteRepository
     /// <summary>Gets the pending rows of the tracks of an album. Rows of deleted tracks are ignored.</summary>
     Task<IReadOnlyList<PendingTagWrite>> GetByAlbumAsync(long albumId, CancellationToken cancellationToken = default);
 
+    /// <summary>Gets the pending rows of the tracks of an artist (as track artist), tracks without album included. Rows of deleted tracks are ignored.</summary>
+    Task<IReadOnlyList<PendingTagWrite>> GetByArtistAsync(long artistId, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the pending rows of the tracks of a genre, tracks without album included. Rows of deleted tracks are ignored.</summary>
+    Task<IReadOnlyList<PendingTagWrite>> GetByGenreAsync(long genreId, CancellationToken cancellationToken = default);
+
     /// <summary>Counts the tracks of an album that have a pending row.</summary>
     Task<int> CountByAlbumAsync(long albumId, CancellationToken cancellationToken = default);
 
     /// <summary>Counts the tracks of an artist (as track artist) that have a pending row.</summary>
     Task<int> CountByArtistAsync(long artistId, CancellationToken cancellationToken = default);
 
-    /// <summary>Gets the distinct ids of the albums holding at least one track of the artist that has a pending row.</summary>
-    Task<IReadOnlyList<long>> GetAlbumIdsByArtistAsync(long artistId, CancellationToken cancellationToken = default);
-
     /// <summary>Counts the tracks of one or several genres that have a pending row.</summary>
     Task<int> CountByGenreAsync(IReadOnlyCollection<long> genreIds, CancellationToken cancellationToken = default);
-
-    /// <summary>Gets the distinct ids of the albums holding at least one track of the genre that has a pending row. Tracks without album are ignored.</summary>
-    Task<IReadOnlyList<long>> GetAlbumIdsByGenreAsync(long genreId, CancellationToken cancellationToken = default);
 
     /// <summary>
     /// Adds the fields to the row of a track (a row that exists keeps its fields, the new ones are added).

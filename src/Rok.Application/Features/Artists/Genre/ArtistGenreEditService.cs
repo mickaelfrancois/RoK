@@ -29,7 +29,7 @@ public class ArtistGenreEditService(
     IImport import,
     ILibraryWriteGate libraryWriteGate,
     IAppOptions appOptions,
-    AlbumEditService albumEditService,
+    PendingTagWriteResumer pendingTagWriteResumer,
     ILogger<ArtistGenreEditService> logger)
 {
     private const long NoAlbum = 0;
@@ -99,58 +99,41 @@ public class ArtistGenreEditService(
     }
 
     /// <summary>
-    /// Writes again, from the database values, the files of the albums of an artist that an earlier genre change left half done.
-    /// The write gate is not held here: each album resume takes it itself.
+    /// Writes again, from the database values, the files of the tracks of an artist that an earlier genre change left half done.
+    /// The tracks without album are included. The write gate is held for the whole resume, like for a genre change.
     /// </summary>
     /// <param name="artistId">Id of the artist.</param>
-    /// <param name="progress">Receives the progress of the file writing, album by album.</param>
+    /// <param name="progress">Receives the progress of the file writing, group by group.</param>
     /// <param name="cancellationToken">Token observed between two files.</param>
-    /// <returns>The outcome with the worst state of the albums, or the first error met.</returns>
+    /// <returns>The outcome with the worst state of the groups, or an error when writing tags is turned off.</returns>
     public async Task<Result<AlbumTagWriteOutcome>> ResumeAsync(long artistId, IProgress<ArtistRenameProgress>? progress, CancellationToken cancellationToken)
     {
         if (!appOptions.WriteTagsEnabled)
             return Result<AlbumTagWriteOutcome>.Fail(new OperationError("artist.genre.disabled", "Writing tags is turned off."));
 
-        await pendingTagWriteRepository.DeleteOrphansAsync(cancellationToken);
+        if (await pendingTagWriteRepository.CountByArtistAsync(artistId, cancellationToken) == 0)
+            return Result<AlbumTagWriteOutcome>.Ok(new AlbumTagWriteOutcome(EArtistRenameState.Completed, NoAlbum, [], [], [artistId], []));
 
-        IReadOnlyList<long> albumIds = await pendingTagWriteRepository.GetAlbumIdsByArtistAsync(artistId, cancellationToken);
-        EArtistRenameState state = EArtistRenameState.Completed;
-        List<ArtistRenameBlocker> blockers = [];
-        List<ArtistRenameFailure> failures = [];
-        List<long> artistIds = [artistId];
+        IDisposable? lease = null;
 
-        foreach (long albumId in albumIds)
+        try
         {
-            Result<AlbumTagWriteOutcome> result = await albumEditService.ResumeAsync(albumId, progress, cancellationToken);
+            if (import.UpdateInProgress || !libraryWriteGate.TryEnter(out lease))
+                return Result<AlbumTagWriteOutcome>.Ok(Busy());
 
-            if (result.IsFailure)
-                return result;
+            await pendingTagWriteRepository.DeleteOrphansAsync(cancellationToken);
 
-            AlbumTagWriteOutcome outcome = result.Value;
+            IReadOnlyList<PendingTagWrite> pending = await pendingTagWriteRepository.GetByArtistAsync(artistId, cancellationToken);
+            IEnumerable<TrackEntity> tracks = await trackRepository.GetByArtistIdAsync(artistId);
+            AlbumTagWriteOutcome outcome = await pendingTagWriteResumer.ResumeAsync(tracks, pending, progress, cancellationToken);
+            List<long> artistIds = [artistId, .. outcome.UpdatedArtistIds];
 
-            state = Worst(state, outcome.State);
-            blockers.AddRange(outcome.Blockers);
-            failures.AddRange(outcome.Failures);
-            artistIds.AddRange(outcome.UpdatedArtistIds);
+            return Result<AlbumTagWriteOutcome>.Ok(outcome with { AlbumId = NoAlbum, UpdatedArtistIds = artistIds.Distinct().ToList() });
         }
-
-        return Result<AlbumTagWriteOutcome>.Ok(new AlbumTagWriteOutcome(state, NoAlbum, blockers, failures, artistIds.Distinct().ToList(), []));
-    }
-
-    private static EArtistRenameState Worst(EArtistRenameState left, EArtistRenameState right)
-    {
-        return Severity(right) > Severity(left) ? right : left;
-    }
-
-    private static int Severity(EArtistRenameState state)
-    {
-        return state switch
+        finally
         {
-            EArtistRenameState.Failed => 3,
-            EArtistRenameState.Blocked => 2,
-            EArtistRenameState.Partial => 1,
-            _ => 0
-        };
+            lease?.Dispose();
+        }
     }
 
     private async Task<AlbumTagWriteOutcome> ApplyAsync(Context context, Analysis analysis, IProgress<ArtistRenameProgress>? progress, CancellationToken cancellationToken)

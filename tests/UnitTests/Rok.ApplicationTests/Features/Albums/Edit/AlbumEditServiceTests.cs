@@ -72,6 +72,8 @@ public class AlbumEditServiceTests
                 return (IReadOnlyList<TagWriteResult>)[Written(requests[0])];
             });
 
+        TrackFileTagWriter fileWriter = new(_writer.Object, _player.Object, NullLogger<TrackFileTagWriter>.Instance);
+
         _sut = new AlbumEditService(
             _albums.Object,
             _artists.Object,
@@ -79,7 +81,8 @@ public class AlbumEditServiceTests
             _tracks.Object,
             _editRepository.Object,
             _pending.Object,
-            new TrackFileTagWriter(_writer.Object, _player.Object, NullLogger<TrackFileTagWriter>.Instance),
+            fileWriter,
+            new PendingTagWriteResumer(_albums.Object, _pending.Object, fileWriter, NullLogger<PendingTagWriteResumer>.Instance),
             _import.Object,
             _gate,
             _options.Object,

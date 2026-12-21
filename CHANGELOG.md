@@ -11,6 +11,7 @@
 ### Fixed
 
 - make the album refresh menu skip the API retry delay (#634)
+- resume pending tag writes of tracks without album (#637)
 
 ### Added
 
