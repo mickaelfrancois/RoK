@@ -12,7 +12,12 @@ using Rok.Application.Features.Albums.Edit;
 using Rok.Application.Features.Albums.Merge;
 using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Albums.Services;
+using Rok.Application.Features.Artists.Rename;
 using Rok.Application.Features.Artists.Services;
+using Rok.Application.Features.Genres;
+using Rok.Application.Features.Genres.Merge;
+using Rok.Application.Features.Genres.Rename;
+using Rok.Application.Features.Genres.Requests;
 using Rok.Application.Features.Tags;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
@@ -158,6 +163,9 @@ internal sealed class AlbumTagWriteHarness : IDisposable
     private readonly AlbumEditService _service;
     private readonly AlbumMergeService _mergeService;
     private readonly AlbumCompilationService _compilationService;
+    private readonly GenreRenameService _genreRenameService;
+    private readonly GenreMergeService _genreMergeService;
+    private readonly GenreTagWriteResumeService _genreResumeService;
 
     /// <summary>
     /// Creates the harness and the library: an album of three tracks (the third one has its own genre), a neighbour in
@@ -224,6 +232,35 @@ internal sealed class AlbumTagWriteHarness : IDisposable
             _writeGate,
             _options,
             NullLogger<AlbumCompilationService>.Instance);
+
+        PlaylistHeaderRepository playlistHeaderRepository = new(_fixture.Connection, _fixture.Connection, NullLogger<PlaylistHeaderRepository>.Instance, TimeProvider.System);
+
+        _genreRenameService = new GenreRenameService(
+            _genreRepository,
+            _trackRepository,
+            playlistHeaderRepository,
+            new GenreRenameRepository(_fixture.Connection, _pendingRepository, TimeProvider.System, NullLogger<GenreRenameRepository>.Instance),
+            _pendingRepository,
+            fileWriter,
+            import.Object,
+            _writeGate,
+            _options,
+            NullLogger<GenreRenameService>.Instance);
+
+        _genreMergeService = new GenreMergeService(
+            _genreRepository,
+            _trackRepository,
+            playlistHeaderRepository,
+            new GenreMergeRepository(_fixture.Connection, _pendingRepository, NullLogger<GenreMergeRepository>.Instance),
+            _pendingRepository,
+            fileWriter,
+            import.Object,
+            _writeGate,
+            _options,
+            Mock.Of<ISettingsFile>(),
+            NullLogger<GenreMergeService>.Instance);
+
+        _genreResumeService = new GenreTagWriteResumeService(_pendingRepository, _service, _options);
 
         AddFile("album", FirstFile, AlbumName, OldArtist, OldGenre, OldYear);
         AddFile("album", SecondFile, AlbumName, OldArtist, OldGenre, OldYear);
@@ -503,6 +540,48 @@ internal sealed class AlbumTagWriteHarness : IDisposable
         GetAlbumMergePreviewRequestHandler handler = new(_mergeService);
 
         Result<AlbumMergePreview> result = await handler.Handle(new GetAlbumMergePreviewRequest(sourceId, targetId), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+
+        return result.Value;
+    }
+
+    /// <summary>
+    /// Renames the genre through <see cref="RenameGenreRequestHandler"/>, the production caller of the service.
+    /// </summary>
+    public async Task<GenreRenameOutcome> RenameGenreAsync(long genreId, string newName)
+    {
+        RenameGenreRequestHandler handler = new(_genreRenameService);
+
+        Result<GenreRenameOutcome> result = await handler.Handle(new RenameGenreRequest(genreId, newName), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+
+        return result.Value;
+    }
+
+    /// <summary>
+    /// Merges the genres through <see cref="MergeGenresRequestHandler"/>, the production caller of the service.
+    /// </summary>
+    public async Task<GenreMergeOutcome> MergeGenresAsync(long sourceId, long targetId)
+    {
+        MergeGenresRequestHandler handler = new(_genreMergeService);
+
+        Result<GenreMergeOutcome> result = await handler.Handle(new MergeGenresRequest(sourceId, targetId), CancellationToken.None);
+
+        Assert.True(result.IsSuccess);
+
+        return result.Value;
+    }
+
+    /// <summary>
+    /// Writes again the pending files of a genre through <see cref="ResumeGenreTagWriteRequestHandler"/>.
+    /// </summary>
+    public async Task<AlbumTagWriteOutcome> ResumeGenreAsync(long genreId)
+    {
+        ResumeGenreTagWriteRequestHandler handler = new(_genreResumeService);
+
+        Result<AlbumTagWriteOutcome> result = await handler.Handle(new ResumeGenreTagWriteRequest(genreId), CancellationToken.None);
 
         Assert.True(result.IsSuccess);
 

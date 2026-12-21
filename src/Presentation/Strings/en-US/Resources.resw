@@ -4774,4 +4774,91 @@
   <data name="artistLinkOfficialSite.Header" xml:space="preserve">
     <value>Official site</value>
   </data>
+  <data name="RenameGenreDialog.Title" xml:space="preserve">
+    <value>Rename genre</value>
+  </data>
+  <data name="RenameGenreDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="RenameGenreDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="genreRenameNameBox.Header" xml:space="preserve">
+    <value>New name</value>
+  </data>
+  <data name="MergeGenreDialog.Title" xml:space="preserve">
+    <value>Merge genre</value>
+  </data>
+  <data name="MergeGenreDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="MergeGenreDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="genreMergeTargetBox.Header" xml:space="preserve">
+    <value>Merge into</value>
+  </data>
+  <data name="genreMergeTargetBox.PlaceholderText" xml:space="preserve">
+    <value>Choose a genre</value>
+  </data>
+  <data name="genreMenuRename.Text" xml:space="preserve">
+    <value>Rename…</value>
+  </data>
+  <data name="genreMenuMerge.Text" xml:space="preserve">
+    <value>Merge into…</value>
+  </data>
+  <data name="genreTagWritePendingBar.Title" xml:space="preserve">
+    <value>Incomplete change</value>
+  </data>
+  <data name="genreTagWritePendingBar.Message" xml:space="preserve">
+    <value>Some files still carry the old genre. Finish the change to update them.</value>
+  </data>
+  <data name="genreTagWriteResumeButton.Content" xml:space="preserve">
+    <value>Resume</value>
+  </data>
+  <data name="genreRenameChange" xml:space="preserve">
+    <value>Genre: {0} → {1}</value>
+  </data>
+  <data name="genreRenameCounts" xml:space="preserve">
+    <value>Files to update: {0} · Albums: {1} · Tracks: {2}</value>
+  </data>
+  <data name="genreRenameCollisionHint" xml:space="preserve">
+    <value>{0} already exists. Confirming merges this genre into it.</value>
+  </data>
+  <data name="genreRenameError_InvalidName" xml:space="preserve">
+    <value>The genre name must not be empty or longer than 255 characters.</value>
+  </data>
+  <data name="genreMergeChange" xml:space="preserve">
+    <value>{0} is merged into {1}</value>
+  </data>
+  <data name="genreMergeCounts" xml:space="preserve">
+    <value>Files to update: {0} · Tracks: {1} · Albums: {2} · Artists: {3}</value>
+  </data>
+  <data name="genreMergePlaylists" xml:space="preserve">
+    <value>Smart playlists that use one of these genres: {0}. Their criteria follow the merge.</value>
+  </data>
+  <data name="genreMergeCollisionIntro" xml:space="preserve">
+    <value>{0} already exists ({1} tracks). {2} will be merged into it.</value>
+  </data>
+  <data name="genreResumeIntro" xml:space="preserve">
+    <value>Finish writing the genre into the files that are still waiting.</value>
+  </data>
+  <data name="genreEditError_Generic" xml:space="preserve">
+    <value>The change could not be completed.</value>
+  </data>
+  <data name="genreRenameError_Collision" xml:space="preserve">
+    <value>Another genre already has this name.</value>
+  </data>
+  <data name="genreEditError_Pending" xml:space="preserve">
+    <value>Some files of this genre are still waiting for a write. Finish it first.</value>
+  </data>
+  <data name="genreRenameError_Unchanged" xml:space="preserve">
+    <value>The genre already has this name.</value>
+  </data>
+  <data name="genreMergeError_SameGenre" xml:space="preserve">
+    <value>A genre cannot be merged into itself.</value>
+  </data>
+  <data name="genreEditError_NotFound" xml:space="preserve">
+    <value>The genre no longer exists.</value>
+  </data>
 </root>

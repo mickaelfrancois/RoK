@@ -3,6 +3,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Rok.Application.Player;
 using Rok.Application.Randomizer;
+using Rok.Services;
 using Rok.ViewModels.Album;
 using Rok.ViewModels.Artist.Services;
 using Rok.ViewModels.Common;
@@ -23,6 +24,7 @@ public partial class GenreViewModel : ObservableObject
     private readonly IBackdropLoader _backdropLoader;
     private readonly ArtistPictureService _pictureService;
     private readonly GenreEditService _editService;
+    private readonly NavigationService _navigationService;
 
     private CancellationTokenSource _navigationCts = new();
 
@@ -53,9 +55,19 @@ public partial class GenreViewModel : ObservableObject
     [NotifyCanExecuteChangedFor(nameof(ListenCommand))]
     [NotifyCanExecuteChangedFor(nameof(GenreFavoriteCommand))]
     [NotifyCanExecuteChangedFor(nameof(SortAlbumsCommand))]
+    [NotifyCanExecuteChangedFor(nameof(RenameGenreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(MergeGenreCommand))]
+    [NotifyCanExecuteChangedFor(nameof(ResumeTagWriteCommand))]
     public partial DetailLoadState LoadState { get; set; } = DetailLoadState.Loading;
 
     public bool IsNotFound => LoadState == DetailLoadState.NotFound;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowPendingTagWrite))]
+    public partial bool HasPendingTagWrite { get; set; }
+
+    /// <summary>Gets whether the banner that offers to finish an interrupted tag write is shown.</summary>
+    public bool ShowPendingTagWrite => HasPendingTagWrite && _editService.CanEdit;
 
     private bool IsEntityLoaded => LoadState == DetailLoadState.Loaded;
 
@@ -202,6 +214,7 @@ public partial class GenreViewModel : ObservableObject
                           ArtistPictureService pictureService,
                           IBackdropLoader backdropLoader,
                           GenreEditService editService,
+                          NavigationService navigationService,
                           ILogger<GenreViewModel> logger)
     {
         _playerService = playerService;
@@ -210,6 +223,7 @@ public partial class GenreViewModel : ObservableObject
         _backdropLoader = backdropLoader;
         _resourceLoader = resourceLoader;
         _editService = editService;
+        _navigationService = navigationService;
         _logger = logger;
     }
 
@@ -227,6 +241,13 @@ public partial class GenreViewModel : ObservableObject
 
         if (!genreLoaded || cancellationToken.IsCancellationRequested)
             return;
+
+        bool hasPendingTagWrite = await _editService.HasPendingTagWriteAsync(genreId);
+
+        if (cancellationToken.IsCancellationRequested)
+            return;
+
+        HasPendingTagWrite = hasPendingTagWrite;
 
         await LoadAlbumsAsync(genreId, cancellationToken);
 
@@ -337,5 +358,44 @@ public partial class GenreViewModel : ObservableObject
 
         OnPropertyChanged(nameof(IsFavorite));
         OnPropertyChanged(nameof(GenreFavoriteLabel));
+    }
+
+    [RelayCommand(CanExecute = nameof(IsEntityLoaded))]
+    private async Task RenameGenreAsync()
+    {
+        GenreEditResult? result = await _editService.RenameAsync(Genre);
+
+        if (result is not null)
+            await ApplyEditAsync(result);
+    }
+
+    [RelayCommand(CanExecute = nameof(IsEntityLoaded))]
+    private async Task MergeGenreAsync()
+    {
+        GenreEditResult? result = await _editService.MergeWithAsync(Genre);
+
+        if (result is not null)
+            await ApplyEditAsync(result);
+    }
+
+    [RelayCommand(CanExecute = nameof(IsEntityLoaded))]
+    private async Task ResumeTagWriteAsync()
+    {
+        GenreEditResult? result = await _editService.ResumeTagWriteAsync(Genre);
+
+        if (result is not null)
+            await ApplyEditAsync(result);
+    }
+
+    private async Task ApplyEditAsync(GenreEditResult result)
+    {
+        if (result.Kind == EGenreEditKind.Merged)
+        {
+            _navigationService.NavigateToGenre(result.GenreId);
+
+            return;
+        }
+
+        await LoadDataAsync(result.GenreId);
     }
 }

@@ -141,7 +141,7 @@ public class NavigationService(ITelemetryClient telemetryClient, NavigationTrail
         MainFrame.Navigate(typeof(AlbumPage), new AlbumOpenArgs(albumId));
     }
 
-    public void NavigateToGenre(long genreId)
+    public virtual void NavigateToGenre(long genreId)
     {
         Guard.NotNegativeOrZero(genreId);
         _ = telemetryClient.CaptureScreenAsync("GenrePage");

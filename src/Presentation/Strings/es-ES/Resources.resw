@@ -4639,4 +4639,91 @@
   <data name="artistLinkOfficialSite.Header" xml:space="preserve">
     <value>Sitio oficial</value>
   </data>
+  <data name="RenameGenreDialog.Title" xml:space="preserve">
+    <value>Renombrar género</value>
+  </data>
+  <data name="RenameGenreDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="RenameGenreDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="genreRenameNameBox.Header" xml:space="preserve">
+    <value>Nuevo nombre</value>
+  </data>
+  <data name="MergeGenreDialog.Title" xml:space="preserve">
+    <value>Fusionar género</value>
+  </data>
+  <data name="MergeGenreDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Continuar</value>
+  </data>
+  <data name="MergeGenreDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="genreMergeTargetBox.Header" xml:space="preserve">
+    <value>Fusionar en</value>
+  </data>
+  <data name="genreMergeTargetBox.PlaceholderText" xml:space="preserve">
+    <value>Elige un género</value>
+  </data>
+  <data name="genreMenuRename.Text" xml:space="preserve">
+    <value>Renombrar…</value>
+  </data>
+  <data name="genreMenuMerge.Text" xml:space="preserve">
+    <value>Fusionar en…</value>
+  </data>
+  <data name="genreTagWritePendingBar.Title" xml:space="preserve">
+    <value>Cambio incompleto</value>
+  </data>
+  <data name="genreTagWritePendingBar.Message" xml:space="preserve">
+    <value>Algunos archivos aún tienen el género antiguo. Termina el cambio para actualizarlos.</value>
+  </data>
+  <data name="genreTagWriteResumeButton.Content" xml:space="preserve">
+    <value>Reanudar</value>
+  </data>
+  <data name="genreRenameChange" xml:space="preserve">
+    <value>Género: {0} → {1}</value>
+  </data>
+  <data name="genreRenameCounts" xml:space="preserve">
+    <value>Archivos por actualizar: {0} · Álbumes: {1} · Pistas: {2}</value>
+  </data>
+  <data name="genreRenameCollisionHint" xml:space="preserve">
+    <value>{0} ya existe. Al confirmar, este género se fusiona en él.</value>
+  </data>
+  <data name="genreRenameError_InvalidName" xml:space="preserve">
+    <value>El nombre del género no puede estar vacío ni superar los 255 caracteres.</value>
+  </data>
+  <data name="genreMergeChange" xml:space="preserve">
+    <value>{0} se fusiona en {1}</value>
+  </data>
+  <data name="genreMergeCounts" xml:space="preserve">
+    <value>Archivos por actualizar: {0} · Pistas: {1} · Álbumes: {2} · Artistas: {3}</value>
+  </data>
+  <data name="genreMergePlaylists" xml:space="preserve">
+    <value>Listas inteligentes que usan uno de estos géneros: {0}. Sus criterios siguen la fusión.</value>
+  </data>
+  <data name="genreMergeCollisionIntro" xml:space="preserve">
+    <value>{0} ya existe ({1} pistas). {2} se fusionará en él.</value>
+  </data>
+  <data name="genreResumeIntro" xml:space="preserve">
+    <value>Termina de escribir el género en los archivos que siguen esperando.</value>
+  </data>
+  <data name="genreEditError_Generic" xml:space="preserve">
+    <value>No se pudo completar el cambio.</value>
+  </data>
+  <data name="genreRenameError_Collision" xml:space="preserve">
+    <value>Otro género ya tiene este nombre.</value>
+  </data>
+  <data name="genreEditError_Pending" xml:space="preserve">
+    <value>Algunos archivos de este género siguen esperando una escritura. Termínala primero.</value>
+  </data>
+  <data name="genreRenameError_Unchanged" xml:space="preserve">
+    <value>El género ya tiene este nombre.</value>
+  </data>
+  <data name="genreMergeError_SameGenre" xml:space="preserve">
+    <value>Un género no puede fusionarse en sí mismo.</value>
+  </data>
+  <data name="genreEditError_NotFound" xml:space="preserve">
+    <value>El género ya no existe.</value>
+  </data>
 </root>

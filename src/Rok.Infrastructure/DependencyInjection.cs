@@ -129,6 +129,8 @@ public static class DependencyInjection
         services.AddScoped<IYearRecapRepository, YearRecapRepository>();
         services.AddScoped<IAlbumEditRepository, AlbumEditRepository>();
         services.AddScoped<IArtistGenreEditRepository, ArtistGenreEditRepository>();
+        services.AddScoped<IGenreRenameRepository, GenreRenameRepository>();
+        services.AddScoped<IGenreMergeRepository, GenreMergeRepository>();
         services.AddScoped<IAlbumMergeRepository, AlbumMergeRepository>();
         services.AddScoped<IAlbumReplacementRepository, AlbumReplacementRepository>();
         services.AddSingleton<IRipFolderReader, RipFolderReader>();

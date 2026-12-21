@@ -61,6 +61,19 @@
 
                 <TextBlock x:Name="summaryText" Text="{x:Bind ViewModel.HeaderSummary, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
+                <InfoBar x:Uid="genreTagWritePendingBar"
+                         Severity="Warning"
+                         IsOpen="True"
+                         IsClosable="False"
+                         HorizontalAlignment="Left"
+                         MaxWidth="640"
+                         Visibility="{x:Bind ViewModel.ShowPendingTagWrite, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <InfoBar.ActionButton>
+                        <Button x:Uid="genreTagWriteResumeButton"
+                                Command="{x:Bind ViewModel.ResumeTagWriteCommand}" />
+                    </InfoBar.ActionButton>
+                </InfoBar>
+
                 <!-- Actions -->
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" Margin="0,6,0,0">
                     <AppBarButton x:Uid="albumViewListen" Style="{StaticResource ListenAppBarButtonStyle}" Width="Auto" MinWidth="0" Command="{x:Bind ViewModel.ListenCommand}" />
@@ -90,6 +103,16 @@
                             </MenuFlyout>
                         </DropDownButton.Flyout>
                     </DropDownButton>
+
+                    <Button x:Uid="albumMoreButton">
+                        <FontIcon Glyph="&#xE712;" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="Bottom">
+                                <MenuFlyoutItem x:Uid="genreMenuRename" Icon="Edit" Command="{x:Bind ViewModel.RenameGenreCommand}" />
+                                <MenuFlyoutItem x:Uid="genreMenuMerge" Icon="Switch" Command="{x:Bind ViewModel.MergeGenreCommand}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
                 </StackPanel>
             </StackPanel>
         </Grid>

@@ -51,6 +51,18 @@ public interface IDialogService
     /// <returns>The last outcome that changed the library (completed or partial); <see langword="null"/> when nothing was merged.</returns>
     Task<ArtistMergeOutcome?> ShowMergeArtistsAsync(ArtistMergeDialogRequest request, ArtistMergeDialogActions actions);
 
+    /// <summary>Shows the dialog that asks for the new name of a genre. The dialog stays open while <paramref name="validateAsync"/> returns a refusal.</summary>
+    /// <param name="currentName">The name the genre has now.</param>
+    /// <param name="collisionHint">Gives, while the name is typed, a hint when another genre already carries it, or <see langword="null"/>.</param>
+    /// <param name="validateAsync">Judges the typed name when the user confirms; returns the message to show, or <see langword="null"/> when the name is accepted.</param>
+    /// <returns>The typed name when the user confirms; <see langword="null"/> when the dialog is dismissed.</returns>
+    Task<string?> ShowRenameGenreAsync(string currentName, Func<string, string?> collisionHint, Func<string, Task<string?>> validateAsync);
+
+    /// <summary>Shows the dialog that asks which genre another genre is merged into.</summary>
+    /// <param name="candidates">The genres the user can pick.</param>
+    /// <returns>The picked genre; <see langword="null"/> when the dialog is dismissed.</returns>
+    Task<GenreMergeChoice?> ShowMergeGenreAsync(IReadOnlyList<GenreMergeChoice> candidates);
+
     /// <summary>Shows the track edit dialog. The dialog stays open while <paramref name="trySaveAsync"/> returns a refusal.</summary>
     /// <param name="current">The tag fields the track has now.</param>
     /// <param name="trySaveAsync">Saves the changed fields; returns the saved values, or the message to show.</param>

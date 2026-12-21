@@ -21,6 +21,12 @@ public interface IPendingTagWriteRepository
     /// <summary>Gets the distinct ids of the albums holding at least one track of the artist that has a pending row.</summary>
     Task<IReadOnlyList<long>> GetAlbumIdsByArtistAsync(long artistId, CancellationToken cancellationToken = default);
 
+    /// <summary>Counts the tracks of one or several genres that have a pending row.</summary>
+    Task<int> CountByGenreAsync(IReadOnlyCollection<long> genreIds, CancellationToken cancellationToken = default);
+
+    /// <summary>Gets the distinct ids of the albums holding at least one track of the genre that has a pending row. Tracks without album are ignored.</summary>
+    Task<IReadOnlyList<long>> GetAlbumIdsByGenreAsync(long genreId, CancellationToken cancellationToken = default);
+
     /// <summary>
     /// Adds the fields to the row of a track (a row that exists keeps its fields, the new ones are added).
     /// Pass the transaction when one is open on the shared connection.
