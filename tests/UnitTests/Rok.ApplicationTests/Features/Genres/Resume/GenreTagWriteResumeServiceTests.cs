@@ -25,7 +25,6 @@ public class GenreTagWriteResumeServiceTests
     private readonly Mock<IArtistRepository> _artists = new();
     private readonly Mock<IGenreRepository> _genres = new();
     private readonly Mock<ITrackRepository> _tracks = new();
-    private readonly Mock<IAlbumEditRepository> _albumEditRepository = new();
     private readonly Mock<IPendingTagWriteRepository> _pending = new();
     private readonly Mock<ITagWriter> _writer = new();
     private readonly Mock<IPlayerService> _player = new();
@@ -39,9 +38,9 @@ public class GenreTagWriteResumeServiceTests
     {
         _options.SetupGet(o => o.WriteTagsEnabled).Returns(true);
         _albums.Setup(r => r.GetByIdAsync(AlbumId, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(() => new AlbumEntity { Id = AlbumId, Name = "Album", ArtistId = ArtistId, ArtistName = "Artist", GenreId = GenreId, GenreName = "Hip-Hop" });
-        _tracks.Setup(r => r.GetByAlbumIdAsync(AlbumId, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(() => AlbumTracks);
-        _pending.Setup(r => r.GetAlbumIdsByGenreAsync(GenreId, It.IsAny<CancellationToken>())).ReturnsAsync(() => PendingAlbumIds);
-        _pending.Setup(r => r.GetByAlbumAsync(AlbumId, It.IsAny<CancellationToken>())).ReturnsAsync(() => PendingRows);
+        _tracks.Setup(r => r.GetByGenreIdAsync(GenreId, It.IsAny<RepositoryConnectionKind>())).ReturnsAsync(() => GenreTracks);
+        _pending.Setup(r => r.CountByGenreAsync(It.IsAny<IReadOnlyCollection<long>>(), It.IsAny<CancellationToken>())).ReturnsAsync(() => PendingRows.Count);
+        _pending.Setup(r => r.GetByGenreAsync(GenreId, It.IsAny<CancellationToken>())).ReturnsAsync(() => PendingRows);
         _pending.Setup(r => r.DeleteOrphansAsync(It.IsAny<CancellationToken>())).ReturnsAsync(0);
         _pending.Setup(r => r.CompleteAsync(It.IsAny<long>(), It.IsAny<DateTime>(), It.IsAny<long>(), It.IsAny<CancellationToken>()))
             .Callback<long, DateTime, long, CancellationToken>((id, _, _, _) => _calls.Add($"complete:{id}"))
@@ -57,27 +56,14 @@ public class GenreTagWriteResumeServiceTests
             });
 
         TrackFileTagWriter fileWriter = new(_writer.Object, _player.Object, NullLogger<TrackFileTagWriter>.Instance);
-        AlbumEditService albumEditService = new(
-            _albums.Object,
-            _artists.Object,
-            _genres.Object,
-            _tracks.Object,
-            _albumEditRepository.Object,
-            _pending.Object,
-            fileWriter,
-            _import.Object,
-            _gate,
-            _options.Object,
-            NullLogger<AlbumEditService>.Instance);
+        PendingTagWriteResumer resumer = new(_albums.Object, _pending.Object, fileWriter, NullLogger<PendingTagWriteResumer>.Instance);
 
-        _sut = new GenreTagWriteResumeService(_pending.Object, albumEditService, _options.Object);
+        _sut = new GenreTagWriteResumeService(_pending.Object, _tracks.Object, resumer, _import.Object, _gate, _options.Object);
     }
-
-    private List<long> PendingAlbumIds { get; set; } = [];
 
     private List<PendingTagWrite> PendingRows { get; set; } = [];
 
-    private List<TrackEntity> AlbumTracks { get; set; } =
+    private List<TrackEntity> GenreTracks { get; set; } =
     [
         new TrackEntity { Id = 100, AlbumId = AlbumId, ArtistId = ArtistId, GenreId = GenreId, GenreName = "Hip-Hop", ArtistName = "Artist", MusicFile = FileA }
     ];
@@ -101,7 +87,6 @@ public class GenreTagWriteResumeServiceTests
     public async Task ResumeAsync_PendingGenre_WritesTheDatabaseNameAndCompletesTheRow()
     {
         // Arrange
-        PendingAlbumIds = [AlbumId];
         PendingRows = [new PendingTagWrite(100, ETagWriteFields.Genre)];
 
         // Act
@@ -121,7 +106,6 @@ public class GenreTagWriteResumeServiceTests
     public async Task ResumeAsync_FileStillFails_ReturnsPartialAndKeepsTheRow()
     {
         // Arrange
-        PendingAlbumIds = [AlbumId];
         PendingRows = [new PendingTagWrite(100, ETagWriteFields.Genre)];
         _writer.Setup(w => w.WriteAsync(It.IsAny<IReadOnlyList<TagWriteRequest>>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync([new TagWriteResult(FileA, ETagWriteOutcome.Skipped, ETagWriteReason.Locked, null, null)]);
@@ -151,7 +135,7 @@ public class GenreTagWriteResumeServiceTests
     public async Task ResumeAsync_WriteTagsDisabled_ReturnsTheError()
     {
         // Arrange
-        PendingAlbumIds = [AlbumId];
+        PendingRows = [new PendingTagWrite(100, ETagWriteFields.Genre)];
         _options.SetupGet(o => o.WriteTagsEnabled).Returns(false);
 
         // Act
@@ -166,7 +150,6 @@ public class GenreTagWriteResumeServiceTests
     public async Task ResumeAsync_ImportInProgress_ReturnsBlocked()
     {
         // Arrange
-        PendingAlbumIds = [AlbumId];
         PendingRows = [new PendingTagWrite(100, ETagWriteFields.Genre)];
         _import.SetupGet(i => i.UpdateInProgress).Returns(true);
 
@@ -175,6 +158,40 @@ public class GenreTagWriteResumeServiceTests
 
         // Assert
         Assert.Equal(EArtistRenameState.Blocked, result.Value.State);
+        Assert.Equal(EArtistRenameBlock.ImportInProgress, Assert.Single(result.Value.Blockers).Reason);
         Assert.Empty(_calls);
+    }
+
+    [Fact(DisplayName = "resume_writes_a_track_without_album_of_the_genre_and_clears_its_row")]
+    public async Task ResumeAsync_TrackWithoutAlbum_WritesTheGenreAndClearsTheRow()
+    {
+        // Arrange
+        GenreTracks = [new TrackEntity { Id = 103, AlbumId = null, ArtistId = ArtistId, GenreId = GenreId, GenreName = "Hip-Hop", ArtistName = "Artist", MusicFile = FileA }];
+        PendingRows = [new PendingTagWrite(103, ETagWriteFields.Genre)];
+
+        // Act
+        Result<AlbumTagWriteOutcome> result = await _sut.ResumeAsync(GenreId, null, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(EArtistRenameState.Completed, result.Value.State);
+        Assert.Equal(0, result.Value.AlbumId);
+        Assert.Equal([@"write:C:\music\a.flac:Hip-Hop", "complete:103"], _calls);
+        _albums.Verify(r => r.GetByIdAsync(It.IsAny<long>(), It.IsAny<RepositoryConnectionKind>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "resume_without_pending_row_completes_even_during_an_import")]
+    public async Task ResumeAsync_NothingPendingDuringAnImport_CompletesWithoutReadingTheRows()
+    {
+        // Arrange
+        _import.SetupGet(i => i.UpdateInProgress).Returns(true);
+
+        // Act
+        Result<AlbumTagWriteOutcome> result = await _sut.ResumeAsync(GenreId, null, CancellationToken.None);
+
+        // Assert
+        result.Should().BeSuccess();
+        Assert.Equal(EArtistRenameState.Completed, result.Value.State);
+        _pending.Verify(r => r.GetByGenreAsync(It.IsAny<long>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 }

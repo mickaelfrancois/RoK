@@ -81,6 +81,20 @@ public class DependencyInjectionTests
         Assert.Equal(ServiceLifetime.Transient, descriptor.Lifetime);
     }
 
+    [Fact(DisplayName = "pending_tag_write_resumer_is_registered")]
+    public void AddApplication_RegistersPendingTagWriteResumer()
+    {
+        // Arrange
+        var services = new ServiceCollection();
+
+        // Act
+        services.AddApplication();
+
+        // Assert
+        var descriptor = Assert.Single(services, d => d.ServiceType == typeof(PendingTagWriteResumer));
+        Assert.Equal(ServiceLifetime.Transient, descriptor.Lifetime);
+    }
+
     [Fact(DisplayName = "artist_rename_handlers_are_registered")]
     public void AddApplication_RegistersArtistRenameHandlers()
     {

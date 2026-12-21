@@ -26,6 +26,7 @@ public class AlbumEditService(
     IAlbumEditRepository albumEditRepository,
     IPendingTagWriteRepository pendingTagWriteRepository,
     TrackFileTagWriter fileWriter,
+    PendingTagWriteResumer pendingTagWriteResumer,
     IImport import,
     ILibraryWriteGate libraryWriteGate,
     IAppOptions appOptions,
@@ -160,78 +161,15 @@ public class AlbumEditService(
             if (pending.Count == 0)
                 return Result<AlbumTagWriteOutcome>.Ok(new AlbumTagWriteOutcome(EArtistRenameState.Completed, albumId, [], [], artistIds, []));
 
-            Dictionary<long, ETagWriteFields> fieldsByTrack = pending.ToDictionary(p => p.TrackId, p => p.Fields);
-            List<TrackEntity> tracks = (await trackRepository.GetByAlbumIdAsync(albumId)).Where(t => fieldsByTrack.ContainsKey(t.Id)).ToList();
-            TrackFileAnalysis analysis = await fileWriter.AnalyzeAsync(tracks, [], cancellationToken);
+            IEnumerable<TrackEntity> tracks = await trackRepository.GetByAlbumIdAsync(albumId);
+            AlbumTagWriteOutcome outcome = await pendingTagWriteResumer.ResumeAsync(tracks, pending, progress, cancellationToken);
 
-            if (analysis.Blockers.Count > 0)
-                return Result<AlbumTagWriteOutcome>.Ok(new AlbumTagWriteOutcome(EArtistRenameState.Blocked, albumId, analysis.Blockers, [], [], []));
-
-            return Result<AlbumTagWriteOutcome>.Ok(await ResumeFilesAsync(album, analysis, fieldsByTrack, artistIds, progress, cancellationToken));
+            return Result<AlbumTagWriteOutcome>.Ok(outcome with { AlbumId = albumId });
         }
         finally
         {
             lease?.Dispose();
         }
-    }
-
-    private async Task<AlbumTagWriteOutcome> ResumeFilesAsync(
-        AlbumEntity album,
-        TrackFileAnalysis analysis,
-        Dictionary<long, ETagWriteFields> fieldsByTrack,
-        IReadOnlyList<long> artistIds,
-        IProgress<ArtistRenameProgress>? progress,
-        CancellationToken cancellationToken)
-    {
-        List<PlannedFileWrite> toWrite = [];
-        List<long> unsaved = [];
-
-        foreach (CheckedTrackFile file in analysis.Files)
-        {
-            TagChanges changes = BuildResumeChanges(album, file.Track, fieldsByTrack[file.Track.Id]);
-
-            if (IsAlreadyWritten(changes, file.Check.Current))
-            {
-                await CompleteTrackAsync(file.Track, file.Check.FileDateModified, file.Check.Size, unsaved);
-                continue;
-            }
-
-            toWrite.Add(new PlannedFileWrite(file.Track, changes));
-        }
-
-        List<ArtistRenameFailure> failures = await WriteAsync(toWrite, unsaved, progress, cancellationToken);
-
-        failures.AddRange(ToFailures(analysis.Files.Select(f => f.Track), unsaved));
-
-        EArtistRenameState state = failures.Count == 0 ? EArtistRenameState.Completed : EArtistRenameState.Partial;
-
-        return new AlbumTagWriteOutcome(state, album.Id, [], failures, artistIds, []);
-    }
-
-    private static TagChanges BuildResumeChanges(AlbumEntity album, TrackEntity track, ETagWriteFields fields)
-    {
-        return new TagChanges
-        {
-            Album = fields.HasFlag(ETagWriteFields.Album) ? album.Name : null,
-            Artist = fields.HasFlag(ETagWriteFields.Artist) && !string.IsNullOrEmpty(track.ArtistName) ? track.ArtistName : null,
-            Year = fields.HasFlag(ETagWriteFields.Year) ? album.Year : null,
-            Genre = fields.HasFlag(ETagWriteFields.Genre) && !string.IsNullOrEmpty(track.GenreName) ? track.GenreName : null,
-            Disc = fields.HasFlag(ETagWriteFields.Disc) ? track.Disc : null,
-            IsCompilation = fields.HasFlag(ETagWriteFields.Compilation) ? album.IsCompilation : null
-        };
-    }
-
-    private static bool IsAlreadyWritten(TagChanges changes, TagFieldValues? current)
-    {
-        if (current is null)
-            return false;
-
-        return (changes.Album is null || string.Equals(current.Album, changes.Album, StringComparison.Ordinal))
-            && (changes.Artist is null || string.Equals(current.Artist, changes.Artist, StringComparison.Ordinal))
-            && (changes.Genre is null || string.Equals(current.Genre, changes.Genre, StringComparison.Ordinal))
-            && (changes.Year is null || current.Year == changes.Year)
-            && (changes.Disc is null || current.Disc == changes.Disc)
-            && (changes.IsCompilation is null || current.IsCompilation == changes.IsCompilation);
     }
 
     private async Task<AlbumTagWriteOutcome> ApplyAsync(Context context, AlbumEditPlan plan, IProgress<ArtistRenameProgress>? progress, CancellationToken cancellationToken)

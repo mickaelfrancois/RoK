@@ -56,6 +56,7 @@ public static class DependencyInjection
         services.AddTransient<TrackLyricsService>();
         services.AddTransient<TrackTagEditService>();
         services.AddTransient<TrackFileTagWriter>();
+        services.AddTransient<PendingTagWriteResumer>();
         services.AddTransient<ArtistFileRewriter>();
         services.AddTransient<ArtistRenameService>();
         services.AddTransient<ArtistMergeService>();
