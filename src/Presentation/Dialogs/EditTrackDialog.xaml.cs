@@ -122,8 +122,7 @@ public sealed partial class EditTrackDialog : ContentDialog
             box.Description = new TextBlock
             {
                 Text = _resourceLoader.GetString(field.ErrorKey),
-                TextWrapping = TextWrapping.Wrap,
-                Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["SystemFillColorCriticalBrush"]
+                Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["FieldErrorTextBlockStyle"]
             };
 
             return;

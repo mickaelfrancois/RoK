@@ -91,6 +91,29 @@
         <Setter Property="FontWeight" Value="SemiBold" />
     </Style>
 
+    <!-- Text and badges built in code: a style keeps the brushes on the theme of the element -->
+    <Style x:Key="FieldErrorTextBlockStyle" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCriticalBrush}" />
+    </Style>
+
+    <Style x:Key="FieldWarningTextBlockStyle" TargetType="TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{ThemeResource SystemFillColorCautionBrush}" />
+    </Style>
+
+    <Style x:Key="SecondaryTextBlockStyle" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+    </Style>
+
+    <Style x:Key="AccentBadgeBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
+    </Style>
+
+    <Style x:Key="AccentBadgeTextBlockStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+        <Setter Property="Foreground" Value="{ThemeResource TextOnAccentFillColorPrimaryBrush}" />
+    </Style>
+
     <!-- Buttons -->
 
     <Style x:Key="ListenAppBarButtonCompactStyle" TargetType="AppBarButton">
@@ -441,7 +464,7 @@
     </Style>
 
     <Style x:Key="HyperlinkSmallButtonStyle" TargetType="HyperlinkButton">
-        <Setter Property="Foreground" Value="{StaticResource HyperlinkForegroundBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource HyperlinkForegroundBrush}" />
         <Setter Property="Background" Value="{ThemeResource HyperlinkButtonBackgroundThemeBrush}" />
         <Setter Property="BorderBrush" Value="{ThemeResource HyperlinkButtonBorderThemeBrush}" />
         <Setter Property="BorderThickness" Value="{ThemeResource HyperlinkButtonBorderThemeThickness}" />
@@ -1129,7 +1152,7 @@
                                 <VisualState x:Name="PointerOver">
                                     <Storyboard>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetProperty="Foreground" Storyboard.TargetName="Presenter">
-                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource BrandPrimaryHoverBrush}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource BrandLinkHoverBrush}" />
                                         </ObjectAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </VisualState>
@@ -1317,7 +1340,7 @@
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
-        <Setter Property="UseSystemFocusVisuals" Value="False" />
+        <Setter Property="UseSystemFocusVisuals" Value="True" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">

@@ -74,10 +74,10 @@
             </ControlTemplate>
         </StackPanel.Resources>
 
-        <ToggleButton Tag="1" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
-        <ToggleButton Tag="2" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
-        <ToggleButton Tag="3" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
-        <ToggleButton Tag="4" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
-        <ToggleButton Tag="5" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
+        <ToggleButton x:Uid="ratingStar1" Tag="1" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
+        <ToggleButton x:Uid="ratingStar2" Tag="2" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
+        <ToggleButton x:Uid="ratingStar3" Tag="3" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
+        <ToggleButton x:Uid="ratingStar4" Tag="4" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
+        <ToggleButton x:Uid="ratingStar5" Tag="5" Template="{StaticResource StarToggleTemplate}" Click="RatingButtonClickEventHandler"/>
     </StackPanel>
 </UserControl>
