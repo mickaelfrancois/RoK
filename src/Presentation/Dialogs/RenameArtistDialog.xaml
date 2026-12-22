@@ -8,7 +8,7 @@
                CloseButtonText=""
                DefaultButton="Close">
 
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="{StaticResource SpacingXMedium}">
         <TextBlock x:Name="SummaryText"
                    Style="{StaticResource BodyStrongTextBlockStyle}"
                    TextWrapping="Wrap"
@@ -39,7 +39,7 @@
         </ScrollViewer>
 
         <StackPanel x:Name="ProgressPanel"
-                    Spacing="4"
+                    Spacing="{StaticResource SpacingXSmall}"
                     Visibility="Collapsed">
             <ProgressBar x:Name="RenameProgress"
                          Minimum="0"

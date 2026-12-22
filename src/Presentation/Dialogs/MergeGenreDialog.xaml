@@ -10,7 +10,7 @@
                DefaultButton="Primary"
                IsPrimaryButtonEnabled="False">
 
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="{StaticResource SpacingXMedium}">
         <ComboBox x:Name="TargetBox"
                   x:Uid="genreMergeTargetBox"
                   HorizontalAlignment="Stretch"

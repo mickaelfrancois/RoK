@@ -550,7 +550,7 @@
                 </Image.RenderTransform>
             </Image>
 
-            <StackPanel x:Name="Bars" Orientation="Horizontal" Spacing="6" Height="44" Margin="0,130,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False">
+            <StackPanel x:Name="Bars" Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}" Height="44" Margin="0,130,0,0" HorizontalAlignment="Center" VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False">
                 <Rectangle Width="8" Height="44" RadiusX="3" RadiusY="3" Fill="#0B70B3" VerticalAlignment="Bottom" RenderTransformOrigin="0.5,1">
                     <Rectangle.RenderTransform>
                         <ScaleTransform x:Name="Bar1Scale" ScaleY="0.05" />

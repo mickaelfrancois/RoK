@@ -106,7 +106,7 @@
                     <NavigationView.MenuItems>
                         <NavigationViewItem x:Uid="menuAlbums" Tag="Albums" x:Name="albumsItem">
                             <NavigationViewItem.Icon>
-                                <FontIcon Glyph="&#xe93c;" FontFamily="Segoe Fluent Icons" />
+                                <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" FontFamily="Segoe Fluent Icons" />
                             </NavigationViewItem.Icon>
                         </NavigationViewItem>
                         <NavigationViewItem x:Uid="menuArtists" Tag="Artists" x:Name="artistsItem">
@@ -116,7 +116,7 @@
                         </NavigationViewItem>
                         <NavigationViewItem x:Uid="menuTracks" Tag="Tracks" x:Name="tracksItem">
                             <NavigationViewItem.Icon>
-                                <FontIcon Glyph="&#xE8D6;" FontFamily="Segoe Fluent Icons" />
+                                <FontIcon Glyph="{StaticResource GlyphAudio}" FontFamily="Segoe Fluent Icons" />
                             </NavigationViewItem.Icon>
                         </NavigationViewItem>
                         <NavigationViewItem x:Uid="menuPlaylists" Tag="Playlists" x:Name="playlistItem">

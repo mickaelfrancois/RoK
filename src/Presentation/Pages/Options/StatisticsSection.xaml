@@ -7,7 +7,7 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
 
-        <StackPanel Spacing="16"
+        <StackPanel Spacing="{StaticResource SpacingMedium}"
                     Margin="24,18,24,18">
 
 
@@ -72,17 +72,17 @@
 
             <!-- Top lists: three columns side by side -->
             <StackPanel Orientation="Horizontal"
-                        Spacing="12">
+                        Spacing="{StaticResource SpacingXMedium}">
 
                 <!-- Top Genres -->
                 <Border Background="{ThemeResource ContentDialogBackground}"
                         Padding="8"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         Width="300">
                     <StackPanel>
                         <TextBlock x:Uid="StatTopGenres"
                                    FontWeight="SemiBold"
-                                   FontSize="14" />
+                                   FontSize="{StaticResource FontSizeSmall}" />
                         <ScrollViewer Height="550"
                                       VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{x:Bind ViewModel.TopGenres, Mode=OneWay}">
@@ -118,12 +118,12 @@
                 <!-- Top Artists -->
                 <Border Background="{ThemeResource ContentDialogBackground}"
                         Padding="8"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         Width="300">
                     <StackPanel>
                         <TextBlock x:Uid="StatTopArtists"
                                    FontWeight="SemiBold"
-                                   FontSize="14" />
+                                   FontSize="{StaticResource FontSizeSmall}" />
                         <ScrollViewer Height="550"
                                       VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{x:Bind ViewModel.TopArtists, Mode=OneWay}">
@@ -159,12 +159,12 @@
                 <!-- Top Albums -->
                 <Border Background="{ThemeResource ContentDialogBackground}"
                         Padding="8"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         Width="300">
                     <StackPanel>
                         <TextBlock x:Uid="StatTopAlbums"
                                    FontWeight="SemiBold"
-                                   FontSize="14" />
+                                   FontSize="{StaticResource FontSizeSmall}" />
                         <ScrollViewer Height="550"
                                       VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{x:Bind ViewModel.TopAlbums, Mode=OneWay}">
@@ -200,12 +200,12 @@
                 <!-- Top Tracks -->
                 <Border Background="{ThemeResource ContentDialogBackground}"
                         Padding="8"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         Width="300">
                     <StackPanel>
                         <TextBlock x:Uid="StatTopSongs"
                                    FontWeight="SemiBold"
-                                   FontSize="14" />
+                                   FontSize="{StaticResource FontSizeSmall}" />
                         <ScrollViewer Height="550"
                                       VerticalScrollBarVisibility="Auto">
                             <ItemsControl ItemsSource="{x:Bind ViewModel.TopTracks, Mode=OneWay}">
@@ -242,11 +242,11 @@
 
             <!-- Charts -->
             <StackPanel Orientation="Horizontal"
-                        Spacing="12">
+                        Spacing="{StaticResource SpacingXMedium}">
 
                 <Border Background="{ThemeResource ContentDialogBackground}"
                         Padding="8"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         Width="300">
                     <ScrollViewer Height="500"
                                   VerticalScrollBarVisibility="Auto">
@@ -257,7 +257,7 @@
 
                 <Border Background="{ThemeResource ContentDialogBackground}"
                         Padding="8"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         Width="300">
                     <ScrollViewer Height="500"
                                   VerticalScrollBarVisibility="Auto">
@@ -268,7 +268,7 @@
 
                 <Border Background="{ThemeResource ContentDialogBackground}"
                         Padding="8"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         Width="300">
                     <ScrollViewer Height="500"
                                   VerticalScrollBarVisibility="Auto">

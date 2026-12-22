@@ -57,7 +57,7 @@
             <!-- Hero section -->
             <StackPanel Grid.Row="0"
                         Padding="40,60,40,28"
-                        Spacing="4"
+                        Spacing="{StaticResource SpacingXSmall}"
                         HorizontalAlignment="Center">
                 <StackPanel.RenderTransform>
                     <TranslateTransform x:Name="heroTranslate" />
@@ -120,11 +120,11 @@
                 </GridView.ItemsPanel>
                 <GridView.ItemTemplate>
                     <DataTemplate x:DataType="start:AlbumImportedModel">
-                        <Grid Width="220" Height="220" Margin="6" CornerRadius="12">
+                        <Grid Width="220" Height="220" Margin="6" CornerRadius="{StaticResource CornerRadiusLargeValue}">
                             <Grid.Shadow>
                                 <ThemeShadow />
                             </Grid.Shadow>
-                            <Grid CornerRadius="12">
+                            <Grid CornerRadius="{StaticResource CornerRadiusLargeValue}">
                                 <common:PictureControl Cover="{x:Bind Picture}"
                                                        VerticalAlignment="Center"
                                                        HorizontalAlignment="Center"
@@ -136,7 +136,7 @@
                                             <GradientStop Color="#E6000000" Offset="1" />
                                         </LinearGradientBrush>
                                     </Grid.Background>
-                                    <StackPanel Padding="10,20,10,10" Spacing="2">
+                                    <StackPanel Padding="10,20,10,10" Spacing="{StaticResource SpacingXXSmall}">
                                         <TextBlock Text="{x:Bind Name}"
                                                    FontSize="13"
                                                    FontWeight="SemiBold"
@@ -174,11 +174,11 @@
                     <Grid.Shadow>
                         <ThemeShadow />
                     </Grid.Shadow>
-                    <StackPanel Spacing="16" MinWidth="340" MaxWidth="420">
+                    <StackPanel Spacing="{StaticResource SpacingMedium}" MinWidth="340" MaxWidth="420">
 
                         <!-- Identity header -->
-                        <StackPanel HorizontalAlignment="Center" Spacing="2">
-                            <FontIcon Glyph="&#xE8D6;"
+                        <StackPanel HorizontalAlignment="Center" Spacing="{StaticResource SpacingXXSmall}">
+                            <FontIcon Glyph="{StaticResource GlyphAudio}"
                                       FontSize="36"
                                       Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                                       HorizontalAlignment="Center" />
@@ -198,9 +198,9 @@
 
                         <!-- Explanation box -->
                         <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                                CornerRadius="8"
+                                CornerRadius="{StaticResource CornerRadiusCardValue}"
                                 Padding="14,12">
-                            <StackPanel Spacing="8">
+                            <StackPanel Spacing="{StaticResource SpacingSmall}">
                                 <TextBlock x:Uid="startViewExplanation"
                                            FontSize="{StaticResource FontSizeSmall}"
                                            TextWrapping="Wrap"
@@ -218,8 +218,8 @@
                         <Button Click="Button_Click"
                                 HorizontalAlignment="Stretch"
                                 Style="{StaticResource AccentButtonStyle}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE838;" FontSize="14" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
+                                <FontIcon Glyph="{StaticResource GlyphFolderOpen}" FontSize="14" />
                                 <TextBlock x:Uid="startViewAddFolder" />
                             </StackPanel>
                         </Button>
@@ -227,8 +227,8 @@
                         <!-- Secondary action: listen to the radio while no library is available -->
                         <Button Command="{x:Bind ViewModel.ListenToRadioCommand}"
                                 HorizontalAlignment="Stretch">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon Glyph="&#xE8D6;" FontSize="14" />
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
+                                <FontIcon Glyph="{StaticResource GlyphAudio}" FontSize="14" />
                                 <TextBlock x:Uid="startViewRadioFallback" />
                             </StackPanel>
                         </Button>
@@ -237,7 +237,7 @@
                         <Border Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                                 BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
                                 BorderThickness="1"
-                                CornerRadius="8"
+                                CornerRadius="{StaticResource CornerRadiusCardValue}"
                                 Padding="12,10"
                                 Visibility="{x:Bind ViewModel.ErrorBannerMessage, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}">
                             <TextBlock Text="{x:Bind ViewModel.ErrorBannerMessage, Mode=OneWay}"

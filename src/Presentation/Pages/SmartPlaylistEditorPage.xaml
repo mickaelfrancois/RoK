@@ -47,13 +47,13 @@
                         Tag="{x:Bind}"
                         AutomationProperties.Name="{x:Bind Name}"
                         AutomationProperties.HelpText="{x:Bind Description}">
-                    <StackPanel Spacing="8">
-                        <Border Width="36" Height="36" HorizontalAlignment="Left" CornerRadius="6"
+                    <StackPanel Spacing="{StaticResource SpacingSmall}">
+                        <Border Width="36" Height="36" HorizontalAlignment="Left" CornerRadius="{StaticResource CornerRadiusXMediumValue}"
                                 Background="{ThemeResource BrandPrimaryBrush}"
                                 Visibility="{x:Bind IsBlank, Converter={StaticResource BoolToInvertVisibilityConverter}}">
                             <FontIcon Glyph="{x:Bind Glyph}" FontSize="18" Foreground="White" />
                         </Border>
-                        <Border Width="36" Height="36" HorizontalAlignment="Left" CornerRadius="6"
+                        <Border Width="36" Height="36" HorizontalAlignment="Left" CornerRadius="{StaticResource CornerRadiusXMediumValue}"
                                 BorderBrush="{ThemeResource ControlStrongStrokeColorDefaultBrush}" BorderThickness="1"
                                 Visibility="{x:Bind IsBlank, Converter={StaticResource BoolToVisibilityConverter}}">
                             <FontIcon Glyph="{x:Bind Glyph}" FontSize="18" />
@@ -69,9 +69,7 @@
         <DataTemplate x:Key="RuleTemplate" x:DataType="vm:SmartPlaylistRuleViewModel">
           <Border Padding="12"
                   CornerRadius="{StaticResource CornerRadiusMediumValue}"
-                  Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                  BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                  BorderThickness="1">
+                  Style="{StaticResource CardBorderStyle}">
             <Grid ColumnSpacing="{StaticResource SpacingSmall}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
@@ -171,9 +169,9 @@
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
                                     <Button x:Uid="smartTokenChip" Padding="10,4" Click="OnRemoveTokenClick" Tag="{x:Bind}" AutomationProperties.Name="{x:Bind}">
-                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                                             <TextBlock Text="{x:Bind}" MaxWidth="200" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
-                                            <FontIcon Glyph="&#xE711;" FontSize="10" />
+                                            <FontIcon Glyph="{StaticResource GlyphCancel}" FontSize="10" />
                                         </StackPanel>
                                     </Button>
                                 </DataTemplate>
@@ -194,7 +192,7 @@
                         AutomationProperties.AutomationId="SmartPlaylistRemoveRuleButton"
                         AutomationProperties.Name="{x:Bind RemoveLabel}"
                         ToolTipService.ToolTip="{x:Bind RemoveLabel}">
-                    <FontIcon Glyph="&#xE711;" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+                    <FontIcon Glyph="{StaticResource GlyphCancel}" FontSize="12" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 </Button>
             </Grid>
           </Border>
@@ -229,7 +227,7 @@
                             Tag="{x:Bind}"
                             AutomationProperties.AutomationId="SmartPlaylistAddRuleButton"
                             AutomationProperties.Name="{x:Bind AddRuleText}">
-                        <StackPanel Orientation="Horizontal" Spacing="8">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                             <FontIcon Glyph="&#xE710;" FontSize="12" />
                             <TextBlock Text="{x:Bind AddRuleText}" VerticalAlignment="Center" />
                         </StackPanel>
@@ -244,11 +242,9 @@
         <!-- Card of a selection when several are mixed -->
         <DataTemplate x:Key="SelectionCardTemplate" x:DataType="vm:SmartPlaylistSelectionViewModel">
             <Border CornerRadius="{StaticResource CornerRadiusMediumValue}"
-                    Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                    BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                    BorderThickness="1">
+                    Style="{StaticResource CardBorderStyle}">
                 <StackPanel>
-                    <Grid Padding="14,12" ColumnSpacing="12">
+                    <Grid Padding="14,12" ColumnSpacing="{StaticResource SpacingXMedium}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
@@ -268,7 +264,7 @@
                                  AutomationProperties.AutomationId="SmartPlaylistSelectionNameBox"
                                  AutomationProperties.Name="{x:Bind NameLabel}" />
 
-                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" VerticalAlignment="Center">
                             <NumberBox Width="130" Minimum="1" SpinButtonPlacementMode="Inline"
                                        NumberFormatter="{StaticResource WholeNumberFormatter}"
                                        Value="{x:Bind TrackCount, Mode=TwoWay}"
@@ -334,7 +330,7 @@
         <!-- Track line of the preview -->
         <DataTemplate x:Key="PreviewTrackTemplate" x:DataType="vm:SmartPlaylistPreviewRow">
             <Border Padding="0,9" BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}" BorderThickness="0,1,0,0">
-                <Grid ColumnSpacing="12">
+                <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="24" />
                         <ColumnDefinition Width="*" />
@@ -408,7 +404,7 @@
                     <TextBlock Text="{x:Bind ViewModel.Texts.KickerEdit}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                Visibility="{x:Bind ViewModel.IsNew, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" />
                     <TextBox PlaceholderText="{x:Bind ViewModel.Texts.NameLabel}"
-                             FontSize="24"
+                             FontSize="{StaticResource FontSizeLarge}"
                              FontWeight="SemiBold"
                              Text="{x:Bind ViewModel.Name, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                              AutomationProperties.AutomationId="SmartPlaylistNameBox"
@@ -434,7 +430,7 @@
                                 <TextBlock Text="{x:Bind ViewModel.MixTotalText, Mode=OneWay}" FontSize="20" FontWeight="SemiBold" />
                                 <TextBlock Text="{x:Bind ViewModel.MixSpreadText, Mode=OneWay}" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </controls:WrapPanel>
-                            <Grid x:Name="distributionBar" Height="14" ColumnSpacing="2"
+                            <Grid x:Name="distributionBar" Height="14" ColumnSpacing="{StaticResource SpacingXXSmall}"
                                   AutomationProperties.AutomationId="SmartPlaylistDistributionBar" />
                         </StackPanel>
 
@@ -465,7 +461,7 @@
                                         Command="{x:Bind ViewModel.AddSelectionCommand}"
                                         AutomationProperties.AutomationId="SmartPlaylistAddSelectionButton"
                                         AutomationProperties.Name="{x:Bind ViewModel.Texts.AddSelectionButton}">
-                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                                         <FontIcon Glyph="&#xE710;" FontSize="12" />
                                         <TextBlock Text="{x:Bind ViewModel.Texts.AddSelectionButton}" VerticalAlignment="Center" />
                                     </StackPanel>
@@ -505,7 +501,7 @@
                         <HyperlinkButton Padding="0" Content="{x:Bind ViewModel.Texts.AddSelection}" Command="{x:Bind ViewModel.AddSelectionCommand}"
                                          AutomationProperties.AutomationId="SmartPlaylistMixButton"
                                          Visibility="{x:Bind ViewModel.IsSingleSelection, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <StackPanel Spacing="2" Visibility="{x:Bind ViewModel.IsMultiSelection, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="{StaticResource SpacingXXSmall}" Visibility="{x:Bind ViewModel.IsMultiSelection, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                             <HyperlinkButton Padding="0" Content="{x:Bind ViewModel.Texts.BackToSimple}" Command="{x:Bind ViewModel.UseSingleSelectionCommand}"
                                              AutomationProperties.AutomationId="SmartPlaylistBackToSimpleButton" />
                             <TextBlock Text="{x:Bind ViewModel.Texts.BackToSimpleHint}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
@@ -527,7 +523,7 @@
                                     <ColumnDefinition Width="Auto" />
                                 </Grid.ColumnDefinitions>
 
-                                <StackPanel Spacing="2">
+                                <StackPanel Spacing="{StaticResource SpacingXXSmall}">
                                     <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                                         <TextBlock Text="{x:Bind ViewModel.Texts.PreviewTitle}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
                                         <ProgressRing Width="16" Height="16" IsActive="{x:Bind ViewModel.IsPreviewLoading, Mode=OneWay}" />
@@ -538,7 +534,7 @@
 
                                 <Button Grid.Column="1" VerticalAlignment="Top" Command="{x:Bind ViewModel.RerollCommand}"
                                         AutomationProperties.AutomationId="SmartPlaylistRerollButton">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                                         <FontIcon Glyph="&#xE72C;" FontSize="14" />
                                         <TextBlock Text="{x:Bind ViewModel.Texts.PreviewReroll}" VerticalAlignment="Center" />
                                     </StackPanel>
@@ -571,8 +567,8 @@
 
                 <StackPanel VerticalAlignment="Center">
                     <StackPanel Visibility="{x:Bind ViewModel.IsNew, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}">
-                        <StackPanel Orientation="Horizontal" Spacing="6" Visibility="{x:Bind ViewModel.IsDirty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <FontIcon Glyph="&#xE7BA;" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}" Visibility="{x:Bind ViewModel.IsDirty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                            <FontIcon Glyph="{StaticResource GlyphWarning}" FontSize="14" Foreground="{ThemeResource SystemFillColorCautionBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.Texts.Unsaved}" Style="{StaticResource CaptionTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                     </StackPanel>

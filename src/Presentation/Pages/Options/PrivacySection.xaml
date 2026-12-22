@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:CommunityToolkit.WinUI.Controls">
 
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
         <TextBlock x:Uid="OptionsPagePrivacyTitle"
                    Style="{ThemeResource SubtitleTextBlockStyle}" />
         <TextBlock x:Uid="OptionsPagePrivacyIntro"
@@ -28,7 +28,7 @@
                 <FontIcon Glyph="&#xE8B7;" />
             </controls:SettingsCard.HeaderIcon>
             <controls:SettingsCard.ActionIcon>
-                <FontIcon Glyph="&#xE8A7;" />
+                <FontIcon Glyph="{StaticResource GlyphOpenInNewWindow}" />
             </controls:SettingsCard.ActionIcon>
         </controls:SettingsCard>
 
@@ -37,8 +37,8 @@
                 Background="{ThemeResource SystemFillColorCriticalBackgroundBrush}"
                 BorderBrush="{ThemeResource SystemFillColorCriticalBrush}"
                 BorderThickness="1"
-                CornerRadius="8">
-            <StackPanel Spacing="8">
+                CornerRadius="{StaticResource CornerRadiusCardValue}">
+            <StackPanel Spacing="{StaticResource SpacingSmall}">
                 <TextBlock x:Uid="OptionsPagePrivacyDangerTitle"
                            Style="{ThemeResource BodyStrongTextBlockStyle}"
                            Foreground="{ThemeResource SystemFillColorCriticalBrush}" />

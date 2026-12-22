@@ -270,16 +270,16 @@
 
             <StackPanel VerticalAlignment="Center">
                 <TextBlock x:Uid="fullScreenNowPlayingLabel"
-                           FontSize="12"
+                           FontSize="{StaticResource FontSizeXSmall}"
                            CharacterSpacing="80"
                            Foreground="#B8FFFFFF" />
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Text="{x:Bind PlayerViewModel.CurrentAlbum.DisplayName, Mode=OneWay}"
-                               FontSize="14"
+                               FontSize="{StaticResource FontSizeSmall}"
                                Foreground="White"
                                TextTrimming="CharacterEllipsis"
                                MaxWidth="600" />
-                    <TextBlock FontSize="14"
+                    <TextBlock FontSize="{StaticResource FontSizeSmall}"
                                Foreground="White"
                                Visibility="{x:Bind PlayerViewModel.CurrentAlbum.HasYear, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <Run Text=" · " /><Run Text="{x:Bind PlayerViewModel.CurrentAlbum.YearText, Mode=OneWay}" />
@@ -290,7 +290,7 @@
             <StackPanel Grid.Column="1"
                         Orientation="Horizontal"
                         VerticalAlignment="Center"
-                        Spacing="4">
+                        Spacing="{StaticResource SpacingXSmall}">
                 <ToggleButton x:Name="lyricsToggle"
                               AutomationProperties.AutomationId="FullScreenLyricsToggle"
                               AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowLyricsLabel}"
@@ -345,8 +345,8 @@
                                          Color="White" />
                     </ToggleButton.Resources>
                     <StackPanel Orientation="Horizontal"
-                                Spacing="8">
-                        <FontIcon Glyph="&#xE8D6;"
+                                Spacing="{StaticResource SpacingSmall}">
+                        <FontIcon Glyph="{StaticResource GlyphAudio}"
                                   FontSize="14" />
                         <TextBlock x:Uid="fullScreenLyricsLabel"
                                    FontSize="13"
@@ -475,7 +475,7 @@
                 <Border x:Name="cover"
                         Width="220"
                         Height="220"
-                        CornerRadius="8"
+                        CornerRadius="{StaticResource CornerRadiusCardValue}"
                         VerticalAlignment="Bottom"
                         Translation="0,0,32"
                         RenderTransformOrigin="0.5,0.5">
@@ -546,7 +546,7 @@
 
                     <StackPanel Orientation="Horizontal"
                                 VerticalAlignment="Center"
-                                Spacing="8">
+                                Spacing="{StaticResource SpacingSmall}">
                         <ToggleButton Style="{StaticResource FullScreenIconToggleButtonStyle}"
                                       AutomationProperties.AutomationId="FullScreenShuffleButton"
                                       Command="{x:Bind PlayerViewModel.ToggleShuffleCommand}"
@@ -618,7 +618,7 @@
                     <TextBlock Grid.Column="1"
                                Text="{x:Bind PlayerViewModel.ListenDurationStr, Mode=OneWay}"
                                Foreground="White"
-                               FontSize="14"
+                               FontSize="{StaticResource FontSizeSmall}"
                                Margin="24,0,10,0"
                                VerticalAlignment="Center" />
 
@@ -641,7 +641,7 @@
                     <TextBlock Grid.Column="3"
                                Text="{x:Bind PlayerViewModel.DurationTotalStr, Mode=OneWay}"
                                Foreground="White"
-                               FontSize="14"
+                               FontSize="{StaticResource FontSizeSmall}"
                                Margin="10,0,0,0"
                                VerticalAlignment="Center" />
                 </Grid>

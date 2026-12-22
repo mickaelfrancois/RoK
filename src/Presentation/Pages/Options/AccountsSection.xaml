@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:CommunityToolkit.WinUI.Controls">
 
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
         <TextBlock x:Uid="OptionsPageAccountsTitle"
                    Style="{ThemeResource SubtitleTextBlockStyle}" />
         <TextBlock x:Uid="OptionsPageAccountsIntro"
@@ -30,10 +30,10 @@
                                    Description="{x:Bind FormatListenBrainzDescription(ViewModel.IsListenBrainzConnected, ViewModel.ListenBrainzReconnectRequired, ViewModel.ListenBrainzUserName), Mode=OneWay}"
                                    IsExpanded="{x:Bind ViewModel.ShowListenBrainzSignup, Mode=OneWay}">
             <controls:SettingsExpander.HeaderIcon>
-                <FontIcon Glyph="&#xE8D6;" />
+                <FontIcon Glyph="{StaticResource GlyphAudio}" />
             </controls:SettingsExpander.HeaderIcon>
             <StackPanel Orientation="Horizontal"
-                        Spacing="12"
+                        Spacing="{StaticResource SpacingXMedium}"
                         Visibility="{x:Bind ViewModel.IsListenBrainzLinked, Mode=OneWay}">
                 <ToggleSwitch x:Uid="OptionsPageSwitch"
                               IsOn="{x:Bind ViewModel.ListenBrainzEnabled, Mode=TwoWay}" />
@@ -52,7 +52,7 @@
                 <controls:SettingsCard x:Uid="OptionsPageAccountsListenBrainzToken"
                                        Visibility="{x:Bind ViewModel.CanConnectListenBrainz, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal"
-                                Spacing="8">
+                                Spacing="{StaticResource SpacingSmall}">
                         <PasswordBox x:Uid="OptionsPageAccountsListenBrainzTokenBox"
                                      x:Name="ListenBrainzTokenBox"
                                      Width="260" />

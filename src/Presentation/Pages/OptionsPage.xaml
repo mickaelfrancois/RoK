@@ -59,7 +59,7 @@
                 <NavigationViewItem x:Uid="OptionsPageNavAccounts"
                                     Tag="Accounts">
                     <NavigationViewItem.Icon>
-                        <FontIcon Glyph="&#xE774;" />
+                        <FontIcon Glyph="{StaticResource GlyphGlobe}" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem x:Uid="OptionsPageNavRemote"

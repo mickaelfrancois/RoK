@@ -10,7 +10,7 @@
                IsPrimaryButtonEnabled="False">
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Spacing="12">
+        <StackPanel Spacing="{StaticResource SpacingXMedium}">
             <TextBox x:Uid="EditTrackTitleInput"
                      x:Name="TitleInput"
                      Header=""

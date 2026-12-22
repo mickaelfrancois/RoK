@@ -54,7 +54,7 @@
             </Grid>
 
             <!-- Infos -->
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingXSmall}">
                 <TextBlock x:Name="kickerText" x:Uid="genreKicker" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <TextBlock Style="{StaticResource HeaderTitleTextStyle}" Text="{x:Bind ViewModel.Genre.Name, Mode=OneWay}" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
@@ -82,15 +82,15 @@
                             Command="{x:Bind ViewModel.GenreFavoriteCommand}"
                             ToolTipService.ToolTip="{x:Bind ViewModel.GenreFavoriteLabel, Mode=OneWay}"
                             AutomationProperties.Name="{x:Bind ViewModel.GenreFavoriteLabel, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <common:FavoriteHeart IsFavorite="{x:Bind ViewModel.IsFavorite, Mode=OneWay}" TriggerButton="{x:Bind favoriteToggleButton}" Width="16" Height="16" VerticalAlignment="Center" />
                             <TextBlock x:Uid="albumFavoriteText" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
                     <DropDownButton>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <FontIcon Glyph="&#xE8CB;" FontSize="16" />
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
+                            <FontIcon Glyph="{StaticResource GlyphSort}" FontSize="16" />
                             <TextBlock x:Uid="genreSortLabel" VerticalAlignment="Center" />
                         </StackPanel>
                         <DropDownButton.Flyout>
@@ -105,7 +105,7 @@
                     </DropDownButton>
 
                     <Button x:Uid="albumMoreButton">
-                        <FontIcon Glyph="&#xE712;" />
+                        <FontIcon Glyph="{StaticResource GlyphMore}" />
                         <Button.Flyout>
                             <MenuFlyout Placement="Bottom">
                                 <MenuFlyoutItem x:Uid="genreMenuRename" Icon="Edit" Command="{x:Bind ViewModel.RenameGenreCommand}" />
@@ -175,7 +175,7 @@
                 </GridView.ItemTemplate>
             </common:GridViewExtended>
 
-            <common:EmptyStateControl x:Uid="genrePageNoAlbums" Glyph="&#xE93C;"
+            <common:EmptyStateControl x:Uid="genrePageNoAlbums" Glyph="{StaticResource GlyphMusicAlbum}"
                                       Visibility="{x:Bind ViewModel.HasNoAlbums, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
             <common:EmptyStateControl x:Uid="genrePageNotFound" Glyph="&#xE783;"

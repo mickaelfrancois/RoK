@@ -8,7 +8,7 @@
 
     <Grid Width="340"
           Padding="16,12"
-          RowSpacing="8"
+          RowSpacing="{StaticResource SpacingSmall}"
           Background="{ThemeResource LayerFillColorDefaultBrush}"
           BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
           BorderThickness="1,0,0,0"
@@ -52,21 +52,21 @@
 
         <StackPanel Grid.Row="2"
                     VerticalAlignment="Center"
-                    Spacing="16"
+                    Spacing="{StaticResource SpacingMedium}"
                     Visibility="{x:Bind PlayerViewModel.IsSynchronizedLyrics, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
             <TextBlock Text="{x:Bind PlayerViewModel.PreviousLyric, Mode=OneWay}"
-                       FontSize="16"
+                       FontSize="{StaticResource FontSizeXMedium}"
                        Opacity="0.5"
                        TextWrapping="Wrap"
                        TextAlignment="Center" />
             <TextBlock Text="{x:Bind PlayerViewModel.CurrentLyric.Lyric, Mode=OneWay}"
-                       FontSize="24"
+                       FontSize="{StaticResource FontSizeLarge}"
                        FontWeight="SemiBold"
                        Foreground="{ThemeResource AccentTextFillColorPrimaryBrush}"
                        TextWrapping="Wrap"
                        TextAlignment="Center" />
             <TextBlock Text="{x:Bind PlayerViewModel.NextLyric, Mode=OneWay}"
-                       FontSize="16"
+                       FontSize="{StaticResource FontSizeXMedium}"
                        Opacity="0.5"
                        TextWrapping="Wrap"
                        TextAlignment="Center" />

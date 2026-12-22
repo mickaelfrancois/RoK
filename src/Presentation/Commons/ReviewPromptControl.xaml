@@ -46,9 +46,7 @@
     <Grid x:Name="Overlay" Background="{ThemeResource SurfaceOverlayBrush}" Opacity="0">
 
         <Border x:Name="Card"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1"
+                Style="{StaticResource CardBorderStyle}"
                 CornerRadius="16"
                 Padding="32,28"
                 Width="380"
@@ -90,7 +88,7 @@
                            LineHeight="20"
                            Opacity="0.7" />
 
-                <StackPanel Spacing="8" Margin="0,4,0,0">
+                <StackPanel Spacing="{StaticResource SpacingSmall}" Margin="0,4,0,0">
                     <Button x:Name="PrimaryButton"
                             Style="{StaticResource AccentButtonStyle}"
                             HorizontalAlignment="Stretch"

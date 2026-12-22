@@ -149,7 +149,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <common:EmptyStateControl x:Uid="playlistsViewNoData" Glyph="&#xE8D6;"
+            <common:EmptyStateControl x:Uid="playlistsViewNoData" Glyph="{StaticResource GlyphAudio}"
                                       Visibility="{x:Bind ViewModel.HasNoData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </Grid>
     </Grid>

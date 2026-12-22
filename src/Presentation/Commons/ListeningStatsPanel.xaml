@@ -7,7 +7,7 @@
              xmlns:vmcommon="using:Rok.ViewModels.Common"
              mc:Ignorable="d">
 
-    <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}" BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}" BorderThickness="1" CornerRadius="8">
+    <Border Style="{StaticResource CardBorderStyle}">
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -17,27 +17,27 @@
             <Border Height="3" CornerRadius="7,7,0,0" Background="{x:Bind AccentBrush, Mode=OneWay}" />
 
             <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="16,12,16,16">
-                <StackPanel Spacing="16">
+                <StackPanel Spacing="{StaticResource SpacingMedium}">
                     <TextBlock x:Uid="albumStatsHeader" Style="{ThemeResource BodyStrongTextBlockStyle}" />
 
                     <TextBlock x:Uid="albumStatsNeverListened" Style="{ThemeResource CaptionTextBlockStyle}" Opacity="0.7" Visibility="{x:Bind Stats.ShowNeverListened, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
-                    <StackPanel Spacing="4">
+                    <StackPanel Spacing="{StaticResource SpacingXSmall}">
                         <StackPanel ToolTipService.ToolTip="{x:Bind ListenCountHelpText, Mode=OneWay}" AutomationProperties.HelpText="{x:Bind ListenCountHelpText, Mode=OneWay}" Visibility="{x:Bind Stats.ShowStats, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                             <TextBlock Text="{x:Bind Stats.ListenCountValue, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                             <TextBlock Text="{x:Bind SelectListenCountUnit(Stats.IsListenCountSingular, ListenCountUnitOne, ListenCountUnitOther), Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" Opacity="0.7" />
                         </StackPanel>
 
-                        <StackPanel Spacing="4" Visibility="{x:Bind Stats.ShowProgression, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}" Visibility="{x:Bind Stats.ShowProgression, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                             <ProgressBar Maximum="{x:Bind Stats.TotalItemCount, Mode=OneWay}" Value="{x:Bind Stats.ListenedItemCount, Mode=OneWay}" />
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                                 <TextBlock Text="{x:Bind Stats.ProgressionLabel, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" />
                                 <TextBlock Text="{x:Bind ProgressionUnitText, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" Opacity="0.7" />
                             </StackPanel>
                         </StackPanel>
                     </StackPanel>
 
-                    <StackPanel Spacing="16" Visibility="{x:Bind Stats.ShowStats, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel Spacing="{StaticResource SpacingMedium}" Visibility="{x:Bind Stats.ShowStats, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <StackPanel>
                             <TextBlock Text="{x:Bind Stats.DurationValue, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                             <TextBlock x:Uid="albumStatsDurationLabel" Style="{ThemeResource CaptionTextBlockStyle}" Opacity="0.7" />
@@ -53,11 +53,11 @@
                             <TextBlock x:Uid="albumStatsPeakLabel" Style="{ThemeResource CaptionTextBlockStyle}" Opacity="0.7" />
                         </StackPanel>
 
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <ItemsControl Height="40" ItemsSource="{x:Bind Stats.MonthlyBars, Mode=OneWay}">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate>
-                                        <StackPanel Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom" />
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXSmall}" VerticalAlignment="Bottom" />
                                     </ItemsPanelTemplate>
                                 </ItemsControl.ItemsPanel>
                                 <ItemsControl.ItemTemplate>

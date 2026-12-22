@@ -51,7 +51,7 @@
                 <common:PictureControl x:Name="playlistPicture" Width="160" Height="160" Style="{StaticResource HeaderPictureStyle}" Cover="{x:Bind ViewModel.Picture, Mode=OneWay}" />
             </Grid>
 
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingXSmall}">
                 <TextBlock x:Name="kickerText" x:Uid="playlistKicker" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <common:InlineEditableText x:Name="playlistName" Text="{x:Bind ViewModel.Name, Mode=TwoWay}" TextStyle="{StaticResource HeaderTitleTextStyle}" />
@@ -64,7 +64,7 @@
 
 
                     <Button x:Uid="albumMoreButton">
-                        <FontIcon Glyph="&#xE712;" />
+                        <FontIcon Glyph="{StaticResource GlyphMore}" />
                         <Button.Flyout>
                             <MenuFlyout Placement="Bottom">
                                 <MenuFlyoutItem x:Uid="playlistMenuShuffleOrder" Icon="Shuffle" Command="{x:Bind ViewModel.ShufflePlaylistCommand}" />
@@ -150,7 +150,7 @@
                                 <MenuFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Click="OnRemoveFromPlaylistClick" Tag="{x:Bind}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xECC9;" />
+                                            <FontIcon Glyph="{StaticResource GlyphRemoveFrom}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutSeparator />
@@ -158,7 +158,7 @@
                                     <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
                                     <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}" Visibility="Collapsed" >
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xe93c;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}"/>
@@ -166,7 +166,7 @@
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xE90B;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicInfo}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                 </MenuFlyout>
@@ -189,7 +189,7 @@
                 </ListView.ItemTemplate>
             </common:ListViewExtended>
 
-            <common:EmptyStateControl x:Uid="playlistPageNoTracks" Glyph="&#xE8D6;" Grid.Row="1"
+            <common:EmptyStateControl x:Uid="playlistPageNoTracks" Glyph="{StaticResource GlyphAudio}" Grid.Row="1"
                                       Visibility="{x:Bind ViewModel.IsTracksEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </Grid>
     </Grid>

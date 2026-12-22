@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:CommunityToolkit.WinUI.Controls">
 
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
         <TextBlock x:Uid="OptionsPageLibraryTitle"
                    Style="{ThemeResource SubtitleTextBlockStyle}" />
         <TextBlock x:Uid="OptionsPageLibraryIntro"
@@ -35,7 +35,7 @@
         <TextBlock x:Uid="OptionsPageLibraryGroupImport"
                    Margin="1,24,0,4"
                    Style="{ThemeResource BodyStrongTextBlockStyle}" />
-        <StackPanel Spacing="4">
+        <StackPanel Spacing="{StaticResource SpacingXSmall}">
             <controls:SettingsCard x:Uid="OptionsPageLibraryRefreshAtStartup">
                 <ToggleSwitch x:Uid="OptionsPageSwitch"
                               IsOn="{x:Bind ViewModel.RefreshLibraryAtStartup, Mode=TwoWay}" />

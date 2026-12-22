@@ -45,7 +45,7 @@
         <TextBox Text="{x:Bind MusicBrainzID, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                  Margin="0,4,0,0"></TextBox>
 
-        <StackPanel Orientation="Horizontal" Spacing="16">
+        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingMedium}">
             <StackPanel Width="180">
                 <TextBlock x:Uid="artistFormedYear"
                            Margin="0,8,0,0"
@@ -96,14 +96,14 @@
                  ScrollViewer.VerticalScrollBarVisibility="Auto"
                  Margin="0,4,0,0"></TextBox>
 
-        <Grid ColumnSpacing="16"
+        <Grid ColumnSpacing="{StaticResource SpacingMedium}"
               Margin="0,8,0,0">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Spacing="4">
+            <StackPanel Spacing="{StaticResource SpacingXSmall}">
                 <TextBlock x:Uid="artistCountryLabel" />
                 <ComboBox x:Name="CountryInput"
                           HorizontalAlignment="Stretch"
@@ -113,7 +113,7 @@
             </StackPanel>
 
             <StackPanel Grid.Column="1"
-                        Spacing="4">
+                        Spacing="{StaticResource SpacingXSmall}">
                 <TextBlock x:Uid="artistGenreLabel" />
                 <AutoSuggestBox x:Name="GenreInput"
                                 Text="{x:Bind GenreName, Mode=TwoWay}"
@@ -137,8 +137,8 @@
                   HorizontalAlignment="Stretch"
                   HorizontalContentAlignment="Stretch"
                   Margin="0,12,0,0">
-            <Grid ColumnSpacing="16"
-                  RowSpacing="8">
+            <Grid ColumnSpacing="{StaticResource SpacingMedium}"
+                  RowSpacing="{StaticResource SpacingSmall}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="*" />

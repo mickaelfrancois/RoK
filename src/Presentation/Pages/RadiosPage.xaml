@@ -49,7 +49,7 @@
                 <!-- Cover: cached station picture (if available) over a brand-coloured fallback panel with a centred radio glyph -->
                 <Border CornerRadius="{StaticResource CornerRadiusMediumValue}" Background="{ThemeResource BrandPrimaryBrush}">
                     <Grid>
-                        <FontIcon Glyph="&#xE8D6;"
+                        <FontIcon Glyph="{StaticResource GlyphAudio}"
                                   FontSize="56" Foreground="White" Opacity="0.35"
                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
                         <Image Source="{x:Bind Picture, Mode=OneWay}"
@@ -59,7 +59,7 @@
 
                 <!-- LIVE badge -->
                 <Border Background="{ThemeResource BadgeLiveBrush}"
-                        CornerRadius="4"
+                        CornerRadius="{StaticResource CornerRadiusSmallValue}"
                         HorizontalAlignment="Right" VerticalAlignment="Top"
                         Margin="{StaticResource CoverBadgeMargin}" Padding="6,2">
                     <TextBlock Text="LIVE" Foreground="White" FontSize="10" FontWeight="Bold" />
@@ -96,7 +96,7 @@
         <DataTemplate x:Key="RadioSuggestionTemplate" x:DataType="dto:RadioSearchResultDto">
             <Grid Style="{StaticResource MainGridCoverStyle}">
                 <Border CornerRadius="{StaticResource CornerRadiusMediumValue}" Background="{ThemeResource BrandPrimaryBrush}">
-                    <FontIcon Glyph="&#xE8D6;"
+                    <FontIcon Glyph="{StaticResource GlyphAudio}"
                               FontSize="56" Foreground="White" Opacity="0.35"
                               HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Border>
@@ -106,7 +106,7 @@
                         HorizontalAlignment="Right" VerticalAlignment="Top"
                         Margin="{StaticResource CoverBadgeMargin}"
                         Padding="8,4">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXSmall}">
                         <SymbolIcon Symbol="Add" />
                         <TextBlock x:Uid="radiosSuggestionAdd" />
                     </StackPanel>
@@ -153,7 +153,7 @@
                                   Style="{StaticResource AppBarButtonCompactStyle}"
                                   Click="OnPlayUrlClick">
                         <AppBarButton.Icon>
-                            <FontIcon Glyph="&#xE774;" />
+                            <FontIcon Glyph="{StaticResource GlyphGlobe}" />
                         </AppBarButton.Icon>
                     </AppBarButton>
 
@@ -199,7 +199,7 @@
                           HorizontalAlignment="Center" VerticalAlignment="Center" />
 
             <common:EmptyStateControl x:Uid="radiosNoData"
-                                      Glyph="&#xE8D6;"
+                                      Glyph="{StaticResource GlyphAudio}"
                                       Visibility="{x:Bind ViewModel.ShowEmptyMessage, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </Grid>
     </Grid>

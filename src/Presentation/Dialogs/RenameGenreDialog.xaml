@@ -8,7 +8,7 @@
                CloseButtonText=""
                DefaultButton="Primary">
 
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="{StaticResource SpacingXMedium}">
         <TextBox x:Name="NameBox"
                  x:Uid="genreRenameNameBox"
                  TextChanged="NameBox_TextChanged" />
