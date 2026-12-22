@@ -49,7 +49,7 @@
                     <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis"
                                LineHeight="20" LineStackingStrategy="BlockLineHeight" Height="40" ToolTipService.ToolTip="{x:Bind Name}" />
                     <TextBlock Text="{x:Bind Subtitle}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" />
+                    <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentTextBrush}" />
                 </StackPanel>
             </Border>
             </Button>
@@ -65,7 +65,7 @@
                 <TextBlock Text="{x:Bind RankText}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" HorizontalAlignment="Center" />
                 <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" TextAlignment="Center" HorizontalAlignment="Center"
                            LineHeight="20" LineStackingStrategy="BlockLineHeight" Height="40" ToolTipService.ToolTip="{x:Bind Name}" />
-                <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentTextBrush}" HorizontalAlignment="Center" />
             </StackPanel>
             </Button>
         </DataTemplate>
@@ -80,7 +80,7 @@
                     <TextBlock Grid.Column="0" Style="{ThemeResource BodyTextBlockStyle}" TextTrimming="CharacterEllipsis">
                         <Run Text="{x:Bind Rank}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" /><Run Text=". " /><Run Text="{x:Bind Name}" />
                     </TextBlock>
-                    <TextBlock Grid.Column="1" Text="{x:Bind PercentText}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}" />
+                    <TextBlock Grid.Column="1" Text="{x:Bind PercentText}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource BrandAccentTextBrush}" />
                 </Grid>
                 <ProgressBar Minimum="0" Maximum="100" Value="{x:Bind Percent}" />
             </StackPanel>
@@ -99,7 +99,7 @@
                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingXXSmall}">
                     <TextBlock Text="{x:Bind RankedName}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{x:Bind Subtitle}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" />
+                    <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentTextBrush}" />
                 </StackPanel>
             </Grid>
         </DataTemplate>
@@ -164,7 +164,7 @@
                         <TextBlock Text="{x:Bind ViewModel.Title, Mode=OneWay}" Style="{StaticResource InsightTitleTextBlockStyle}" TextWrapping="Wrap" />
                         <TextBlock x:Uid="Recap_PreviewNote" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                    Visibility="{x:Bind ViewModel.IsPreview, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <TextBlock Text="{x:Bind ViewModel.PlaylistStatus, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" TextWrapping="Wrap" Foreground="{ThemeResource BrandAccentBrush}"
+                        <TextBlock Text="{x:Bind ViewModel.PlaylistStatus, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" TextWrapping="Wrap" Foreground="{ThemeResource BrandAccentTextBrush}"
                                    Visibility="{x:Bind ViewModel.HasPlaylistStatus, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     </StackPanel>
                     <Button Grid.Column="1" VerticalAlignment="Bottom" Style="{StaticResource AccentButtonStyle}"
@@ -185,11 +185,11 @@
                                 <Border Style="{StaticResource RecapCardStyle}">
                                     <StackPanel Spacing="{StaticResource SpacingXSmall}">
                                         <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
-                                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource BrandAccentBrush}" VerticalAlignment="Center" />
+                                            <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource BrandAccentTextBrush}" VerticalAlignment="Center" />
                                             <TextBlock Text="{x:Bind Label}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                         </StackPanel>
                                         <TextBlock Text="{x:Bind Value}" Style="{ThemeResource TitleTextBlockStyle}" />
-                                        <TextBlock Text="{x:Bind Diff}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}"
+                                        <TextBlock Text="{x:Bind Diff}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource BrandAccentTextBrush}"
                                                    Visibility="{x:Bind Diff, Converter={StaticResource StringToVisibilityConverter}}" />
                                     </StackPanel>
                                 </Border>
@@ -226,10 +226,10 @@
                                                                    Cover="{x:Bind ViewModel.FeaturedAlbum.CoverPath, Mode=OneWay, Converter={StaticResource FilePathToImageSourceConverter}}" />
                                         </Border>
                                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingCompact}" MaxWidth="220">
-                                            <TextBlock x:Uid="Recap_FeaturedAlbumRank" FontSize="{StaticResource FontSizeXSmall}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" />
+                                            <TextBlock x:Uid="Recap_FeaturedAlbumRank" FontSize="{StaticResource FontSizeXSmall}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentTextBrush}" />
                                             <TextBlock Text="{x:Bind ViewModel.FeaturedAlbum.Name, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{x:Bind ViewModel.FeaturedAlbum.Subtitle, Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
-                                            <TextBlock Text="{x:Bind ViewModel.FeaturedAlbum.ListensText, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}" />
+                                            <TextBlock Text="{x:Bind ViewModel.FeaturedAlbum.ListensText, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource BrandAccentTextBrush}" />
                                         </StackPanel>
                                     </Grid>
                                     </Button>
@@ -531,7 +531,7 @@
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0" Text="{x:Bind Label}" Style="{ThemeResource BodyStrongTextBlockStyle}" />
-                                                <TextBlock Grid.Column="1" Text="{x:Bind PercentText}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}" />
+                                                <TextBlock Grid.Column="1" Text="{x:Bind PercentText}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource BrandAccentTextBrush}" />
                                             </Grid>
                                             <ProgressBar Value="{x:Bind Percent}" Maximum="100" Height="6" />
                                         </StackPanel>

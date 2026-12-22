@@ -12,6 +12,8 @@
             <SolidColorBrush x:Key="BrandLinkHoverBrush" Color="{StaticResource Blue300}" />
             <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="{StaticResource Blue800}" />
             <SolidColorBrush x:Key="BrandAccentBrush" Color="{StaticResource Blue400}" />
+            <SolidColorBrush x:Key="BrandAccentTextBrush" Color="{StaticResource Blue300}" />
+            <SolidColorBrush x:Key="OnBrandPrimaryBrush" Color="White" />
 
             <!-- Checked toggles follow the brand instead of the Windows accent color. -->
             <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="BrandPrimaryBrush" />
@@ -20,22 +22,22 @@
             <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="BrandPrimaryBrush" />
             <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
             <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="BrandPrimaryPressedBrush" />
-            <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="OnSurfacePrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="OnBrandPrimaryBrush" />
 
             <!-- Primary buttons follow the brand instead of the Windows accent color. -->
             <StaticResource x:Key="AccentButtonBackground" ResourceKey="BrandPrimaryBrush" />
             <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
             <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="BrandPrimaryPressedBrush" />
-            <StaticResource x:Key="AccentButtonForeground" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForeground" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnBrandPrimaryBrush" />
 
             <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="{StaticResource Black85}" />
             <SolidColorBrush x:Key="OnSurfacePrimaryBrush" Color="White" />
-            <SolidColorBrush x:Key="OnSurfaceAccentBrush" Color="{StaticResource Blue400}" />
 
+            <SolidColorBrush x:Key="CoverOverlayBackgroundBrush" Color="{StaticResource Black67}" />
             <SolidColorBrush x:Key="PlayerSurfaceBrush" Color="{StaticResource Gray950}" />
 
             <StaticResource x:Key="OnNeutralSurfacePrimaryBrush" ResourceKey="SystemControlForegroundBaseHighBrush" />
@@ -64,10 +66,12 @@
 
         <ResourceDictionary x:Key="Light">
             <SolidColorBrush x:Key="BrandPrimaryBrush" Color="{StaticResource Blue700}" />
-            <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="{StaticResource Blue400}" />
-            <SolidColorBrush x:Key="BrandLinkHoverBrush" Color="{StaticResource Blue400}" />
+            <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="{StaticResource Blue600}" />
+            <SolidColorBrush x:Key="BrandLinkHoverBrush" Color="{StaticResource Blue600}" />
             <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="{StaticResource Blue800}" />
             <SolidColorBrush x:Key="BrandAccentBrush" Color="{StaticResource Blue400}" />
+            <SolidColorBrush x:Key="BrandAccentTextBrush" Color="{StaticResource Blue600}" />
+            <SolidColorBrush x:Key="OnBrandPrimaryBrush" Color="White" />
 
             <!-- Checked toggles follow the brand instead of the Windows accent color. -->
             <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="BrandPrimaryBrush" />
@@ -76,22 +80,22 @@
             <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="BrandPrimaryBrush" />
             <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
             <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="BrandPrimaryPressedBrush" />
-            <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="OnSurfacePrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="OnBrandPrimaryBrush" />
 
             <!-- Primary buttons follow the brand instead of the Windows accent color. -->
             <StaticResource x:Key="AccentButtonBackground" ResourceKey="BrandPrimaryBrush" />
             <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
             <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="BrandPrimaryPressedBrush" />
-            <StaticResource x:Key="AccentButtonForeground" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-            <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForeground" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnBrandPrimaryBrush" />
             
             <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="{StaticResource Black70}" />
             <SolidColorBrush x:Key="OnSurfacePrimaryBrush" Color="White" />
-            <SolidColorBrush x:Key="OnSurfaceAccentBrush" Color="{StaticResource Blue400}" />
 
+            <SolidColorBrush x:Key="CoverOverlayBackgroundBrush" Color="{StaticResource Black67}" />
             <SolidColorBrush x:Key="PlayerSurfaceBrush" Color="{StaticResource Gray950}" />
 
             <StaticResource x:Key="OnNeutralSurfacePrimaryBrush" ResourceKey="SystemControlForegroundBaseHighBrush" />
@@ -117,9 +121,65 @@
             <SolidColorBrush x:Key="FavoriteActiveBrush" Color="{StaticResource FavoriteRed}" />
             <StaticResource x:Key="FavoriteInactiveBrush" ResourceKey="TextFillColorSecondaryBrush" />
         </ResourceDictionary>
-    </ResourceDictionary.ThemeDictionaries>
 
-    <SolidColorBrush x:Key="CoverOverlayBackgroundBrush" Color="{StaticResource Black67}"/>
+        <ResourceDictionary x:Key="HighContrast">
+            <SolidColorBrush x:Key="BrandPrimaryBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="BrandPrimaryHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="BrandLinkHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="BrandPrimaryPressedBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="BrandAccentBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="BrandAccentTextBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="OnBrandPrimaryBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+
+            <!-- Checked toggles use the highlight pair of the contrast theme. -->
+            <StaticResource x:Key="ToggleSwitchFillOn" ResourceKey="BrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchFillOnPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
+            <StaticResource x:Key="ToggleSwitchFillOnPressed" ResourceKey="BrandPrimaryPressedBrush" />
+            <StaticResource x:Key="ToggleSwitchStrokeOn" ResourceKey="BrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchStrokeOnPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
+            <StaticResource x:Key="ToggleSwitchStrokeOnPressed" ResourceKey="BrandPrimaryPressedBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOn" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOnPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="ToggleSwitchKnobFillOnPressed" ResourceKey="OnBrandPrimaryBrush" />
+
+            <!-- Primary buttons use the highlight pair of the contrast theme. -->
+            <StaticResource x:Key="AccentButtonBackground" ResourceKey="BrandPrimaryBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
+            <StaticResource x:Key="AccentButtonBackgroundPressed" ResourceKey="BrandPrimaryPressedBrush" />
+            <StaticResource x:Key="AccentButtonForeground" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+            <StaticResource x:Key="AccentButtonForegroundPressed" ResourceKey="OnBrandPrimaryBrush" />
+
+            <SolidColorBrush x:Key="SurfaceOverlayBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="OnSurfacePrimaryBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+
+            <SolidColorBrush x:Key="CoverOverlayBackgroundBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="PlayerSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <StaticResource x:Key="OnNeutralSurfacePrimaryBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+
+            <SvgImageSource x:Key="AlbumFallbackImage"
+                            UriSource="ms-appx:///Assets/albumFallbackDark.svg"
+                            RasterizePixelWidth="600"
+                            RasterizePixelHeight="600" />
+            <SvgImageSource x:Key="ArtistFallbackImage"
+                            UriSource="ms-appx:///Assets/artistFallbackDark.svg"
+                            RasterizePixelWidth="600"
+                            RasterizePixelHeight="600" />
+
+            <SolidColorBrush x:Key="GridCoverBottomSecondLineBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+            <SolidColorBrush x:Key="ListCoverBottomSecondLineBrush" Color="{ThemeResource SystemColorWindowTextColor}"/>
+
+            <SolidColorBrush x:Key="HyperlinkForegroundBrush" Color="{ThemeResource SystemColorHotlightColor}" />
+
+            <StaticResource x:Key="StarSelectedColor" ResourceKey="SystemColorHighlightColor" />
+            <StaticResource x:Key="StarPointerOverColor" ResourceKey="SystemColorHighlightColor" />
+            <StaticResource x:Key="StarCheckedPointerOverColor" ResourceKey="SystemColorHighlightColor" />
+
+            <SolidColorBrush x:Key="FavoriteActiveBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <StaticResource x:Key="FavoriteInactiveBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
 
     <!-- Badge brushes (not theme-dependent) -->
     <SolidColorBrush x:Key="BadgeLiveBrush" Color="{StaticResource BadgeLive}" />
