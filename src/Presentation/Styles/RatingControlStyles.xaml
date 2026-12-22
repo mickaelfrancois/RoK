@@ -9,6 +9,9 @@
         <ResourceDictionary x:Key="Dark">
             <Color x:Key="StarStrokeColor">#66FFFFFF</Color>
         </ResourceDictionary>
+        <ResourceDictionary x:Key="HighContrast">
+            <StaticResource x:Key="StarStrokeColor" ResourceKey="SystemColorWindowTextColor" />
+        </ResourceDictionary>
         <ResourceDictionary x:Key="Default">
             <Color x:Key="StarStrokeColor">#66000000</Color>
         </ResourceDictionary>

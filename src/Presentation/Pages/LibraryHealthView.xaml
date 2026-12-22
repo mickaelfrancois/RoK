@@ -42,7 +42,7 @@
                                FontSize="13"
                                FontWeight="SemiBold"
                                VerticalAlignment="Center"
-                               Foreground="{ThemeResource OnSurfacePrimaryBrush}"
+                               Foreground="{ThemeResource OnBrandPrimaryBrush}"
                                Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                 </Grid>
             </Button>
@@ -673,14 +673,14 @@
                         Command="{x:Bind MergeCommand}"
                         Background="{ThemeResource BrandPrimaryBrush}"
                         BorderBrush="{ThemeResource BrandAccentBrush}"
-                        Foreground="{ThemeResource OnSurfacePrimaryBrush}">
+                        Foreground="{ThemeResource OnBrandPrimaryBrush}">
                         <Button.Resources>
                             <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
                             <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BrandPrimaryPressedBrush" />
                             <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="BrandAccentBrush" />
                             <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="BrandAccentBrush" />
-                            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-                            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
+                            <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+                            <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnBrandPrimaryBrush" />
                         </Button.Resources>
                     </Button>
                 </Grid>
@@ -723,20 +723,20 @@
                     Command="{x:Bind ViewModel.AnalyzeCommand}"
                     Background="{ThemeResource BrandPrimaryBrush}"
                     BorderBrush="{ThemeResource BrandAccentBrush}"
-                    Foreground="{ThemeResource OnSurfacePrimaryBrush}">
+                    Foreground="{ThemeResource OnBrandPrimaryBrush}">
                 <Button.Resources>
                     <StaticResource x:Key="ButtonBackgroundPointerOver" ResourceKey="BrandPrimaryHoverBrush" />
                     <StaticResource x:Key="ButtonBackgroundPressed" ResourceKey="BrandPrimaryPressedBrush" />
                     <StaticResource x:Key="ButtonBorderBrushPointerOver" ResourceKey="BrandAccentBrush" />
                     <StaticResource x:Key="ButtonBorderBrushPressed" ResourceKey="BrandAccentBrush" />
-                    <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
-                    <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
+                    <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="OnBrandPrimaryBrush" />
+                    <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnBrandPrimaryBrush" />
                 </Button.Resources>
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                     <ProgressRing Width="16"
                                   Height="16"
                                   IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
-                                  Foreground="{ThemeResource OnSurfacePrimaryBrush}"
+                                  Foreground="{ThemeResource OnBrandPrimaryBrush}"
                                   Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <TextBlock x:Uid="LibraryHealthRerun" VerticalAlignment="Center" />
                 </StackPanel>

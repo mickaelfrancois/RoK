@@ -186,13 +186,13 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal">
                                 <TextBlock x:Name="RowIndexText" Style="{StaticResource GridTracksRowIndexTextBlockStyle}" />
-                                <HyperlinkButton Style="{StaticResource GridTracksTitleHyperlinkButtonStyle}" Click="OnTrackTitleClick" Tag="{x:Bind}" />
+                                <HyperlinkButton Style="{StaticResource GridTracksTitleHyperlinkButtonStyle}" AutomationProperties.Name="{x:Bind DisplayTitle, Mode=OneWay}" Click="OnTrackTitleClick" Tag="{x:Bind}" />
                                 <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Synchronized, Mode=OneWay}" Style="{StaticResource GridTracksSyncLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
                                 <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Plain, Mode=OneWay}" Style="{StaticResource GridTracksPlainLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
                             </StackPanel>
 
-                            <HyperlinkButton Grid.Column="1" Style="{StaticResource GridTracksArtistHyperlinkButtonStyle}" Command="{x:Bind ArtistOpenCommand}" />
-                            <HyperlinkButton Grid.Column="2" Style="{StaticResource GridTracksAlbumHyperlinkButtonStyle}" Command="{x:Bind AlbumOpenCommand}" />
+                            <HyperlinkButton Grid.Column="1" Style="{StaticResource GridTracksArtistHyperlinkButtonStyle}" AutomationProperties.Name="{x:Bind Track.ArtistName, Mode=OneWay}" Command="{x:Bind ArtistOpenCommand}" />
+                            <HyperlinkButton Grid.Column="2" Style="{StaticResource GridTracksAlbumHyperlinkButtonStyle}" AutomationProperties.Name="{x:Bind DisplayAlbumName, Mode=OneWay}" Command="{x:Bind AlbumOpenCommand}" />
 
                             <TextBlock Grid.Column="3" Text="{x:Bind DurationStr}" Typography.NumeralAlignment="Tabular" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <common:RatingControlLightControl Grid.Column="4" Style="{StaticResource GridTracksScoreStyle}" RatingValue="{x:Bind Score, Mode=TwoWay}" />

@@ -118,7 +118,7 @@
     <!-- Buttons -->
 
     <Style x:Key="ListenAppBarButtonCompactStyle" TargetType="AppBarButton">
-        <Setter Property="Foreground" Value="{ThemeResource OnSurfacePrimaryBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource OnBrandPrimaryBrush}" />
         <Setter Property="Icon" Value="Play" />
         <Setter Property="Background" Value="{ThemeResource BrandPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -175,7 +175,7 @@
                                 <VisualState x:Name="Focused">
                                     <Storyboard>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Bg" Storyboard.TargetProperty="BorderBrush">
-                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnSurfacePrimaryBrush}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnBrandPrimaryBrush}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Bg" Storyboard.TargetProperty="BorderThickness">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="1" />
@@ -257,10 +257,10 @@
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource BrandPrimaryHoverBrush}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="LabelText" Storyboard.TargetProperty="Foreground">
-                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnSurfacePrimaryBrush}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnBrandPrimaryBrush}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="IconGlyph" Storyboard.TargetProperty="Foreground">
-                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnSurfacePrimaryBrush}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnBrandPrimaryBrush}" />
                                         </ObjectAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </VisualState>
@@ -268,7 +268,7 @@
                                     <Storyboard>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Bg"
                                        Storyboard.TargetProperty="Background">
-                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnSurfacePrimaryBrush}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnBrandPrimaryBrush}" />
                                         </ObjectAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </VisualState>
@@ -412,7 +412,7 @@
     </Style>
 
     <Style x:Key="HeaderHyperlinkStyle" TargetType="HyperlinkButton">
-        <Setter Property="Foreground" Value="{ThemeResource OnSurfaceAccentBrush}"/>
+        <Setter Property="Foreground" Value="{ThemeResource BrandAccentTextBrush}"/>
         <Setter Property="Padding" Value="2"/>
         <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusSmallValue}"/>
         <Setter Property="FontSize" Value="{StaticResource FontSizeXMedium}"/>
@@ -421,7 +421,7 @@
     </Style>
 
     <Style x:Key="ListenAppBarButtonStyle" TargetType="AppBarButton">
-        <Setter Property="Foreground" Value="{ThemeResource OnSurfacePrimaryBrush}" />
+        <Setter Property="Foreground" Value="{ThemeResource OnBrandPrimaryBrush}" />
         <Setter Property="Icon" Value="Play" />
         <Setter Property="Background" Value="{ThemeResource BrandPrimaryBrush}" />
         <Setter Property="BorderBrush" Value="Transparent" />
@@ -473,7 +473,7 @@
                                 <VisualState x:Name="Focused">
                                     <Storyboard>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Bg" Storyboard.TargetProperty="BorderBrush">
-                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnSurfacePrimaryBrush}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0" Value="{ThemeResource OnBrandPrimaryBrush}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Bg" Storyboard.TargetProperty="BorderThickness">
                                             <DiscreteObjectKeyFrame KeyTime="0" Value="1" />
@@ -658,7 +658,7 @@
 
     <Style x:Key="GridCoverBottomStyle" TargetType="Grid">
         <Setter Property="VerticalAlignment" Value="Bottom" />
-        <Setter Property="Background"  Value="{StaticResource CoverOverlayBackgroundBrush}" />
+        <Setter Property="Background"  Value="{ThemeResource CoverOverlayBackgroundBrush}" />
         <Setter Property="Height" Value="{StaticResource GridCoverBottomLineHeight}" />
         <Setter Property="Margin" Value="0,0,0,0" />
     </Style>
@@ -763,7 +763,7 @@
 
     <Style x:Key="TracksGridStyle" TargetType="Grid">
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
-        <Setter Property="BorderBrush" Value="{StaticResource BrandAccentBrush}"/>
+        <Setter Property="BorderBrush" Value="{ThemeResource BrandAccentBrush}"/>
     </Style>
 
     <Style x:Key="GridHeaderTracksTextBlockStyle" TargetType="TextBlock">
@@ -824,7 +824,7 @@
         <Setter Property="VerticalAlignment" Value="Center"/>
         <Setter Property="Width" Value="15"/>
         <Setter Property="Margin" Value="0,0,6,0"/>
-        <Setter Property="Foreground" Value="{ThemeResource SystemColorDisabledTextColor}"/>
+        <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}"/>
     </Style>
 
     <Style x:Key="GridTracksTitleHyperlinkButtonStyle" TargetType="HyperlinkButton" BasedOn="{StaticResource GridTracksBaseHyperlinkButtonStyle}">

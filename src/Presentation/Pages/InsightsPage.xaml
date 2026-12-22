@@ -389,7 +389,7 @@
                                                 </Grid.ColumnDefinitions>
                                                 <TextBlock Grid.Column="0" Text="{x:Bind RankText}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center"/>
                                                 <TextBlock Grid.Column="1" Text="{x:Bind GenreName}" Style="{ThemeResource BodyStrongTextBlockStyle}" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                                <TextBlock Grid.Column="2" Text="{x:Bind PlayPercentageText}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}" VerticalAlignment="Center"/>
+                                                <TextBlock Grid.Column="2" Text="{x:Bind PlayPercentageText}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource BrandAccentTextBrush}" VerticalAlignment="Center"/>
                                             </Grid>
                                             <ProgressBar Value="{x:Bind PlayPercentage}" Maximum="100" Height="6"/>
                                         </StackPanel>
