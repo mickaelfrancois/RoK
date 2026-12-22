@@ -874,6 +874,9 @@
   <data name="trackFlyoutTrack.Text" xml:space="preserve">
     <value>Show track</value>
   </data>
+  <data name="trackFlyoutEdit.Text" xml:space="preserve">
+    <value>Edit</value>
+  </data>
   <data name="genByLabel.Text" xml:space="preserve">
     <value>By</value>
   </data>

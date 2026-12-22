@@ -217,6 +217,7 @@
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}" />
+                                    <MenuFlyoutItem x:Uid="trackFlyoutEdit" Icon="Edit" Command="{x:Bind EditCommand}" Visibility="{x:Bind CanEditTags, Converter={StaticResource BoolToVisibilityConverter}}" />
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <MenuFlyoutItem.Icon>

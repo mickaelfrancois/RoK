@@ -815,6 +815,9 @@
   <data name="trackFlyoutTrack.Text" xml:space="preserve">
     <value>Показати доріжку</value>
   </data>
+  <data name="trackFlyoutEdit.Text" xml:space="preserve">
+    <value>Редагувати</value>
+  </data>
   <data name="genByLabel.Text" xml:space="preserve">
     <value>Підписав:</value>
   </data>
