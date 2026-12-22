@@ -52,6 +52,7 @@ ILogger<ImportService> logger) : IImport
 
     private CancellationTokenSource? _cts;
     private Task _runningTask = Task.CompletedTask;
+    private bool _hasInaccessibleFolder;
 
     public void Start(int delayInSeconds)
     {
@@ -159,6 +160,9 @@ ILogger<ImportService> logger) : IImport
 
         await UpdateStatisticsAsync();
 
+        if (_hasInaccessibleFolder)
+            _ = telemetryClient.CaptureEventAsync("import", "inaccessible_folder");
+
         if (cancellationToken.IsCancellationRequested)
             return;
 
@@ -176,6 +180,7 @@ ILogger<ImportService> logger) : IImport
         Statistics = new();
         _trackingService.Clear();
         _messageThrottler.Reset();
+        _hasInaccessibleFolder = false;
     }
 
     /// <summary>
@@ -275,6 +280,12 @@ ILogger<ImportService> logger) : IImport
                     _progressService.ReportProgress(progression);
                     lastProgression = progression;
                 }
+            }
+            catch (UnauthorizedAccessException)
+            {
+                _hasInaccessibleFolder = true;
+                int keptTracks = _folderProcessor.KeepTracksOfInaccessibleFolder(subFolder);
+                _logger.LogWarning("The folder '{Path}' is not accessible, it is skipped and its {Count} known tracks are kept.", subFolder, keptTracks);
             }
             catch (Exception ex)
             {

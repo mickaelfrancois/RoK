@@ -162,6 +162,25 @@ public class FolderImportProcessor(
         }
     }
 
+    /// <summary>
+    /// Marks every known track of a folder and of its sub folders as read, so the clean step keeps them.
+    /// The sub folders are included because the enumeration cannot list what is below an inaccessible folder.
+    /// </summary>
+    /// <param name="folder">The folder that could not be read.</param>
+    /// <returns>The number of tracks kept.</returns>
+    public int KeepTracksOfInaccessibleFolder(string folder)
+    {
+        int count = 0;
+
+        foreach (TrackEntity track in _importTrack.GetCachedTracksUnderFolder(folder))
+        {
+            _trackingService.TrackRead(track.Id);
+            count++;
+        }
+
+        return count;
+    }
+
     private void MarkUnreadFilesRead(List<string> unreadFiles)
     {
         foreach (string unreadFile in unreadFiles)
