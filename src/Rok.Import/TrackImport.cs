@@ -63,6 +63,18 @@ public class TrackImport(ITrackRepository _trackRepository)
     }
 
 
+    /// <summary>
+    /// Gets the cached tracks whose file is in a folder or in any of its sub folders.
+    /// </summary>
+    /// <param name="folder">The folder.</param>
+    public IEnumerable<TrackEntity> GetCachedTracksUnderFolder(string folder)
+    {
+        string prefix = Path.TrimEndingDirectorySeparator(folder) + Path.DirectorySeparatorChar;
+
+        return _cache.Values.Where(track => track.MusicFile.StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+    }
+
+
     public async Task<TrackEntity?> CreateAsync(TrackEntity track, CancellationToken cancellationToken = default)
     {
         await _trackRepository.AddAsync(track, RepositoryConnectionKind.Background);

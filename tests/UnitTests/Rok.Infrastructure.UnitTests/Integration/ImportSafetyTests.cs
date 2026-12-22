@@ -1,3 +1,4 @@
+using Moq;
 using Rok.Application.Dto;
 
 namespace Rok.Infrastructure.UnitTests.Integration;
@@ -25,14 +26,57 @@ public sealed class ImportSafetyTests
         Assert.Equal(1, harness.Scalar<int>("SELECT COUNT(*) FROM Tracks WHERE id = @removedTrackId", new { removedTrackId }));
     }
 
-    [Fact(DisplayName = "import_does_not_clean_the_library_when_a_folder_is_denied_to_the_user")]
-    public async Task Import_FolderAccessDenied_ShouldKeepItsTracks()
+    [Fact(DisplayName = "import_keeps_the_tracks_of_a_denied_folder_and_still_cleans_the_rest_of_the_library")]
+    public async Task Import_SubFolderAccessDenied_ShouldKeepItsTracksAndCleanTheOthers()
+    {
+        // Arrange
+        using AlbumTagWriteHarness harness = new(AlbumTagWriteHarness.CreateFlac);
+        harness.AddFile("denied", "d1-track", "Denied Album", "Denied Artist", AlbumTagWriteHarness.OldGenre, 2020);
+        harness.AddFile(Path.Combine("denied", "CD1"), "d2-track", "Denied Album", "Denied Artist", AlbumTagWriteHarness.OldGenre, 2020);
+        harness.AddFile("denied too", "s1-track", "Sibling Album", "Sibling Artist", AlbumTagWriteHarness.OldGenre, 2020);
+        await harness.ImportTwiceAsync();
+        long deniedId = harness.TrackId("d1-track");
+        long nestedId = harness.TrackId("d2-track");
+        long removedId = harness.TrackId("s1-track");
+        harness.DeleteFile("s1-track");
+        harness.DenyListing("denied");
+
+        // Act
+        ImportStatisticsDto statistics = await harness.ImportAsync();
+
+        // Assert
+        Assert.Equal(1, statistics.TracksDeleted);
+        Assert.Equal(0, harness.Scalar<int>("SELECT COUNT(*) FROM Tracks WHERE id = @removedId", new { removedId }));
+        Assert.Equal(2, harness.Scalar<int>("SELECT COUNT(*) FROM Tracks WHERE id IN (@deniedId, @nestedId)", new { deniedId, nestedId }));
+    }
+
+    [Fact(DisplayName = "import_reports_denied_folders_once_and_without_exception")]
+    public async Task Import_SeveralSubFoldersDenied_ShouldSendOneEventAndNoException()
+    {
+        // Arrange
+        using AlbumTagWriteHarness harness = new(AlbumTagWriteHarness.CreateFlac);
+        harness.AddFile("denied 1", "d1-track", "Denied Album 1", "Denied Artist", AlbumTagWriteHarness.OldGenre, 2020);
+        harness.AddFile("denied 2", "d2-track", "Denied Album 2", "Denied Artist", AlbumTagWriteHarness.OldGenre, 2020);
+        harness.DenyListing("denied 1");
+        harness.DenyListing("denied 2");
+
+        // Act
+        await harness.ImportAsync();
+
+        // Assert
+        harness.Telemetry.Verify(t => t.CaptureEventAsync("import", "inaccessible_folder", null), Times.Once);
+        harness.Telemetry.Verify(t => t.CaptureExceptionAsync(It.IsAny<Exception>()), Times.Never);
+    }
+
+    [Fact(DisplayName = "import_does_not_clean_the_library_when_a_root_folder_is_denied")]
+    public async Task Import_RootAccessDenied_ShouldSkipTheCleanStep()
     {
         // Arrange
         using AlbumTagWriteHarness harness = new(AlbumTagWriteHarness.CreateFlac);
         await harness.ImportTwiceAsync();
         int before = harness.Scalar<int>("SELECT COUNT(*) FROM Tracks");
-        harness.DenyListing("album");
+        harness.DeleteFile(AlbumTagWriteHarness.FirstFile);
+        harness.DenyListing(string.Empty);
 
         // Act
         ImportStatisticsDto statistics = await harness.ImportAsync();
@@ -41,6 +85,7 @@ public sealed class ImportSafetyTests
         Assert.True(before > 0);
         Assert.Equal(0, statistics.TracksDeleted);
         Assert.Equal(before, harness.Scalar<int>("SELECT COUNT(*) FROM Tracks"));
+        harness.Telemetry.Verify(t => t.CaptureExceptionAsync(It.IsAny<UnauthorizedAccessException>()), Times.AtLeastOnce);
     }
 
     [Fact(DisplayName = "import_keeps_the_track_of_a_file_whose_properties_cannot_be_read")]
