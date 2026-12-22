@@ -84,7 +84,7 @@ public sealed partial class FavoriteHeart : UserControl
             return;
         }
 
-        heart.outline.Fill = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["FavoriteInactiveBrush"];
+        heart.outline.ClearValue(Microsoft.UI.Xaml.Shapes.Shape.FillProperty);
     }
 
     private static void OnTriggerButtonChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

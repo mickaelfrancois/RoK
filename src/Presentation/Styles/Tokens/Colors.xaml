@@ -6,6 +6,7 @@
     <Color x:Key="Blue900">#0D2A54</Color>
     <Color x:Key="Blue800">#123D7A</Color>
     <Color x:Key="Blue700">#154587</Color>
+    <Color x:Key="Blue600">#1D62C0</Color>
     <Color x:Key="Blue400">#257EF9</Color>
     <Color x:Key="Blue300">#5B9EFA</Color>
     <Color x:Key="Blue200">#92BEFC</Color>
@@ -24,7 +25,7 @@
 
     <Color x:Key="BadgeLive">DarkCyan</Color>
     <Color x:Key="BadgeCompilation">DarkViolet</Color>
-    <Color x:Key="BadgeNew">DarkOrange</Color>
+    <Color x:Key="BadgeNew">#B85C00</Color>
     <Color x:Key="BadgeBestOf">DarkBlue</Color>
     <Color x:Key="BadgeAnniversary">DarkGoldenrod</Color>
 

@@ -23,6 +23,7 @@
                        Margin="0,0,4,0"/>
 
             <AppBarButton x:Name="EditButton"
+                          x:Uid="inlineEditButton"
                           Grid.Column="1"
                           Style="{StaticResource AppBarButtonCompactStyle}"                
                           Visibility="{x:Bind IsEditing, Converter={StaticResource BoolToInvertVisibilityConverter}, Mode=OneWay}"

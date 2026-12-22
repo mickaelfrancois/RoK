@@ -4863,4 +4863,28 @@
   <data name="genreEditError_NotFound" xml:space="preserve">
     <value>Le genre n'existe plus.</value>
   </data>
+  <data name="ratingStar1.AutomationProperties.Name" xml:space="preserve">
+    <value>Noter 1 étoile</value>
+  </data>
+  <data name="ratingStar2.AutomationProperties.Name" xml:space="preserve">
+    <value>Noter 2 étoiles</value>
+  </data>
+  <data name="ratingStar3.AutomationProperties.Name" xml:space="preserve">
+    <value>Noter 3 étoiles</value>
+  </data>
+  <data name="ratingStar4.AutomationProperties.Name" xml:space="preserve">
+    <value>Noter 4 étoiles</value>
+  </data>
+  <data name="ratingStar5.AutomationProperties.Name" xml:space="preserve">
+    <value>Noter 5 étoiles</value>
+  </data>
+  <data name="inlineEditButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="pictureControlPlay.AutomationProperties.Name" xml:space="preserve">
+    <value>Écouter</value>
+  </data>
+  <data name="pictureControlAdd.AutomationProperties.Name" xml:space="preserve">
+    <value>Ajouter à une playlist</value>
+  </data>
 </root>

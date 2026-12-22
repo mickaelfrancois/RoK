@@ -72,9 +72,15 @@
 
         <Path x:Name="outline"
               Data="{StaticResource HeartOutlinePath}"
-              Fill="{ThemeResource FavoriteInactiveBrush}"
               Stretch="Uniform"
-              AutomationProperties.AccessibilityView="Raw" />
+              AutomationProperties.AccessibilityView="Raw">
+            <!-- The fill lives in a style so clearing InactiveBrush falls back to the themed brush. -->
+            <Path.Style>
+                <Style TargetType="Path">
+                    <Setter Property="Fill" Value="{ThemeResource FavoriteInactiveBrush}" />
+                </Style>
+            </Path.Style>
+        </Path>
 
         <Path x:Name="fill"
               Data="{StaticResource HeartPath}"

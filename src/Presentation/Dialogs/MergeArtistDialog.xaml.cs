@@ -314,7 +314,7 @@ public sealed partial class MergeArtistDialog : ContentDialog
         {
             Text = ArtistMergeTexts.UpdatedAlbumTracks(album, Localize),
             VerticalAlignment = VerticalAlignment.Center,
-            Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["TextFillColorSecondaryBrush"]
+            Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["SecondaryTextBlockStyle"]
         };
 
         Grid.SetColumn(name, 1);
@@ -330,12 +330,11 @@ public sealed partial class MergeArtistDialog : ContentDialog
                 Padding = new Thickness(6, 1, 6, 1),
                 CornerRadius = new CornerRadius(4),
                 VerticalAlignment = VerticalAlignment.Center,
-                Background = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["AccentFillColorDefaultBrush"],
+                Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["AccentBadgeBorderStyle"],
                 Child = new TextBlock
                 {
                     Text = Localize(ArtistMergeTextKeys.JoinsAlbum),
-                    Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["CaptionTextBlockStyle"],
-                    Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["TextOnAccentFillColorPrimaryBrush"]
+                    Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["AccentBadgeTextBlockStyle"]
                 }
             };
 

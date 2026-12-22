@@ -97,7 +97,8 @@
         <StackPanel Orientation="Horizontal"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center">
-            <AppBarButton Style="{StaticResource CoverPlayButtonCircleStyle}"
+            <AppBarButton x:Uid="pictureControlPlay"
+                          Style="{StaticResource CoverPlayButtonCircleStyle}"
                           Icon="Play"
                           IsCompact="True"
                           Visibility="Collapsed"
@@ -109,7 +110,8 @@
                           Background="Gray"
                           Width="96"
                           Height="96"></AppBarButton>
-            <AppBarButton Style="{StaticResource CoverPlayButtonCircleStyle}"
+            <AppBarButton x:Uid="pictureControlAdd"
+                          Style="{StaticResource CoverPlayButtonCircleStyle}"
                           Icon="Add"
                           IsCompact="True"
                           Visibility="Collapsed"

@@ -203,8 +203,7 @@ public sealed partial class EditArtistDialog : ContentDialog
         NameInput.Description = new TextBlock
         {
             Text = message,
-            TextWrapping = TextWrapping.Wrap,
-            Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["SystemFillColorCriticalBrush"]
+            Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["FieldErrorTextBlockStyle"]
         };
     }
 
@@ -232,8 +231,7 @@ public sealed partial class EditArtistDialog : ContentDialog
             : new TextBlock
             {
                 Text = hint,
-                TextWrapping = TextWrapping.Wrap,
-                Foreground = (Brush)Microsoft.UI.Xaml.Application.Current.Resources["SystemFillColorCautionBrush"]
+                Style = (Style)Microsoft.UI.Xaml.Application.Current.Resources["FieldWarningTextBlockStyle"]
             };
     }
 

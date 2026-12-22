@@ -4864,4 +4864,28 @@
   <data name="genreEditError_NotFound" xml:space="preserve">
     <value>The genre no longer exists.</value>
   </data>
+  <data name="ratingStar1.AutomationProperties.Name" xml:space="preserve">
+    <value>Rate 1 star</value>
+  </data>
+  <data name="ratingStar2.AutomationProperties.Name" xml:space="preserve">
+    <value>Rate 2 stars</value>
+  </data>
+  <data name="ratingStar3.AutomationProperties.Name" xml:space="preserve">
+    <value>Rate 3 stars</value>
+  </data>
+  <data name="ratingStar4.AutomationProperties.Name" xml:space="preserve">
+    <value>Rate 4 stars</value>
+  </data>
+  <data name="ratingStar5.AutomationProperties.Name" xml:space="preserve">
+    <value>Rate 5 stars</value>
+  </data>
+  <data name="inlineEditButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Rename</value>
+  </data>
+  <data name="pictureControlPlay.AutomationProperties.Name" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="pictureControlAdd.AutomationProperties.Name" xml:space="preserve">
+    <value>Add to a playlist</value>
+  </data>
 </root>

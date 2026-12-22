@@ -4787,4 +4787,28 @@
   <data name="genreEditError_NotFound" xml:space="preserve">
     <value>Жанру більше не існує.</value>
   </data>
+  <data name="ratingStar1.AutomationProperties.Name" xml:space="preserve">
+    <value>Оцінити на 1 зірку</value>
+  </data>
+  <data name="ratingStar2.AutomationProperties.Name" xml:space="preserve">
+    <value>Оцінити на 2 зірки</value>
+  </data>
+  <data name="ratingStar3.AutomationProperties.Name" xml:space="preserve">
+    <value>Оцінити на 3 зірки</value>
+  </data>
+  <data name="ratingStar4.AutomationProperties.Name" xml:space="preserve">
+    <value>Оцінити на 4 зірки</value>
+  </data>
+  <data name="ratingStar5.AutomationProperties.Name" xml:space="preserve">
+    <value>Оцінити на 5 зірок</value>
+  </data>
+  <data name="inlineEditButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Перейменувати</value>
+  </data>
+  <data name="pictureControlPlay.AutomationProperties.Name" xml:space="preserve">
+    <value>Відтворити</value>
+  </data>
+  <data name="pictureControlAdd.AutomationProperties.Name" xml:space="preserve">
+    <value>Додати до плейлиста</value>
+  </data>
 </root>

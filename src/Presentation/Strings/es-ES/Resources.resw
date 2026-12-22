@@ -4729,4 +4729,28 @@
   <data name="genreEditError_NotFound" xml:space="preserve">
     <value>El género ya no existe.</value>
   </data>
+  <data name="ratingStar1.AutomationProperties.Name" xml:space="preserve">
+    <value>Puntuar con 1 estrella</value>
+  </data>
+  <data name="ratingStar2.AutomationProperties.Name" xml:space="preserve">
+    <value>Puntuar con 2 estrellas</value>
+  </data>
+  <data name="ratingStar3.AutomationProperties.Name" xml:space="preserve">
+    <value>Puntuar con 3 estrellas</value>
+  </data>
+  <data name="ratingStar4.AutomationProperties.Name" xml:space="preserve">
+    <value>Puntuar con 4 estrellas</value>
+  </data>
+  <data name="ratingStar5.AutomationProperties.Name" xml:space="preserve">
+    <value>Puntuar con 5 estrellas</value>
+  </data>
+  <data name="inlineEditButton.AutomationProperties.Name" xml:space="preserve">
+    <value>Cambiar nombre</value>
+  </data>
+  <data name="pictureControlPlay.AutomationProperties.Name" xml:space="preserve">
+    <value>Reproducir</value>
+  </data>
+  <data name="pictureControlAdd.AutomationProperties.Name" xml:space="preserve">
+    <value>Añadir a una lista de reproducción</value>
+  </data>
 </root>
