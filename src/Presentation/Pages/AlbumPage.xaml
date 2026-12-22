@@ -73,7 +73,7 @@
             </Grid>
 
             <!-- Infos -->
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingXSmall}">
                 <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Name="kickerText" x:Uid="albumKicker" VerticalAlignment="Center" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
@@ -99,7 +99,7 @@
                     <StackPanel x:Name="artistExtras" Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                         <TextBlock Text="·" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.ShowGenreSeparator, Mode=OneWay,Converter={StaticResource BoolToVisibilityConverter}}" />
                         <Button Command="{x:Bind ViewModel.GenreOpenCommand}" Padding="10,2" CornerRadius="{StaticResource CornerRadiusMediumValue}" Visibility="{x:Bind ViewModel.HasGenre, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                                 <TextBlock Text="{x:Bind ViewModel.GenreName, Mode=OneWay}" FontSize="{StaticResource FontSizeSmall}" />
                                 <FontIcon Glyph="&#xE76C;" FontSize="10" VerticalAlignment="Center" />
                             </StackPanel>
@@ -111,7 +111,7 @@
                     </StackPanel>
                 </StackPanel>
 
-                <StackPanel x:Name="summaryRow" Orientation="Horizontal" Spacing="6">
+                <StackPanel x:Name="summaryRow" Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                     <TextBlock Text="{x:Bind ViewModel.HeaderSummary, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="·" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.HasDetails, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <TextBlock Text="{x:Bind ViewModel.HeaderDetails, Mode=OneWay}" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.HasDetails, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
@@ -135,7 +135,7 @@
                     <AppBarButton x:Uid="albumViewListen" Style="{StaticResource ListenAppBarButtonStyle}" Width="Auto" MinWidth="0" Command="{x:Bind ViewModel.ListenCommand}" />
 
                     <Button x:Name="shuffleButton" Command="{x:Bind ViewModel.ShuffleCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <SymbolIcon Symbol="Shuffle" />
                             <TextBlock x:Uid="albumShuffleText" VerticalAlignment="Center" />
                         </StackPanel>
@@ -145,14 +145,14 @@
                             Command="{x:Bind ViewModel.AlbumFavoriteCommand}"
                             ToolTipService.ToolTip="{x:Bind ViewModel.AlbumFavoriteLabel, Mode=OneWay}"
                             AutomationProperties.Name="{x:Bind ViewModel.AlbumFavoriteLabel, Mode=OneWay}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <common:FavoriteHeart IsFavorite="{x:Bind ViewModel.IsFavorite, Mode=OneWay}" TriggerButton="{x:Bind favoriteToggleButton}" Width="16" Height="16" VerticalAlignment="Center" />
                             <TextBlock x:Uid="albumFavoriteText" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
                     <Button>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <SymbolIcon Symbol="Add" />
                             <TextBlock x:Uid="albumAddToPlaylistText" VerticalAlignment="Center" />
                         </StackPanel>
@@ -162,7 +162,7 @@
                     </Button>
 
                     <Button x:Uid="albumMoreButton">
-                        <FontIcon Glyph="&#xE712;" />
+                        <FontIcon Glyph="{StaticResource GlyphMore}" />
                         <Button.Flyout>
                             <MenuFlyout Placement="Bottom">
                                 <MenuFlyoutItem x:Uid="albumMenuEdit" Icon="Edit" Command="{x:Bind ViewModel.EditAlbumCommand}" />
@@ -227,7 +227,7 @@
                                     <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
                                     <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}" Visibility="Collapsed" >
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xe93c;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}"/>
@@ -235,7 +235,7 @@
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xE90B;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicInfo}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                 </MenuFlyout>
@@ -256,7 +256,7 @@
                 </ListView.ItemTemplate>
             </ListView>
 
-            <common:EmptyStateControl x:Uid="albumPageNoTracks" Glyph="&#xE8D6;" Grid.Row="1"
+            <common:EmptyStateControl x:Uid="albumPageNoTracks" Glyph="{StaticResource GlyphAudio}" Grid.Row="1"
                                       Visibility="{x:Bind ViewModel.HasNoTracks, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
             <common:EmptyStateControl x:Uid="albumPageNotFound" Glyph="&#xE783;" Grid.Row="1"

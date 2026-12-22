@@ -65,11 +65,11 @@
             <common:PictureControl x:Name="coverPicture" Width="120" Height="120" VerticalAlignment="Top" CornerRadius="{StaticResource CornerRadiusMediumValue}" Cover="{x:Bind ViewModel.Album.Picture, Mode=OneWay}" Style="{StaticResource HeaderPictureStyle}" />
 
             <!-- Infos -->
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingXSmall}">
                 <TextBlock x:Uid="listeningNowPlayingLabel" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.HeaderTitle, Mode=OneWay}" FontSize="{StaticResource FontSizeHeading}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
 
-                <StackPanel Orientation="Horizontal" Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXSmall}">
                     <StackPanel Orientation="Horizontal" Visibility="{x:Bind ViewModel.HeaderState.HasArtist, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                         <HyperlinkButton Command="{x:Bind ViewModel.ArtistOpenCommand}" Padding="0" Margin="0" Style="{StaticResource HeaderHyperlinkStyle}">
                             <TextBlock Text="{x:Bind ViewModel.HeaderTrack.ArtistName, Mode=OneWay}" MaxWidth="320" FontSize="{StaticResource FontSizeMedium}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
@@ -101,7 +101,7 @@
                     <Image Height="12" VerticalAlignment="Center" Source="{x:Bind ViewModel.HeaderTrack.CountryCode, Mode=OneWay, Converter={StaticResource CountryCodeToImageSourceConverter}}" ToolTipService.ToolTip="{x:Bind ViewModel.HeaderTrack.CountryName, Mode=OneWay}" Visibility="{x:Bind ViewModel.HeaderState.HasCountry, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <TextBlock Text="{x:Bind ViewModel.AlbumYear, Mode=OneWay}" VerticalAlignment="Center" FontSize="{StaticResource FontSizeSmall}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.HeaderState.HasYear, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <Button Command="{x:Bind ViewModel.GenreOpenCommand}" Padding="10,2" CornerRadius="{StaticResource CornerRadiusMediumValue}" Visibility="{x:Bind ViewModel.HeaderState.HasGenre, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <TextBlock Text="{x:Bind ViewModel.HeaderTrack.GenreName, Mode=OneWay}" FontSize="{StaticResource FontSizeSmall}" />
                             <FontIcon Glyph="&#xE76C;" FontSize="10" VerticalAlignment="Center" />
                         </StackPanel>
@@ -111,7 +111,7 @@
 
             <!-- Summary and actions -->
             <StackPanel x:Name="headerActions" Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right" Spacing="{StaticResource SpacingSmall}">
-                <StackPanel x:Name="queueSummary" HorizontalAlignment="Right" Spacing="2" Margin="0,0,0,4">
+                <StackPanel x:Name="queueSummary" HorizontalAlignment="Right" Spacing="{StaticResource SpacingXXSmall}" Margin="0,0,0,4">
                     <TextBlock x:Uid="listeningQueueLabel" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <TextBlock Text="{x:Bind ViewModel.QueueOverviewText, Mode=OneWay}" HorizontalAlignment="Right" FontSize="{StaticResource FontSizeXMedium}" />
                     <TextBlock Text="{x:Bind ViewModel.QueueEndText, Mode=OneWay}" HorizontalAlignment="Right" Style="{StaticResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Visibility="{x:Bind ViewModel.QueueEndText, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
@@ -122,7 +122,7 @@
                     <AppBarButton x:Uid="listeningClearUpcomingButton" Style="{StaticResource ListenAppBarButtonStyle}" Width="Auto" MinWidth="0" Icon="Clear" Command="{x:Bind ViewModel.ClearUpcomingCommand}" />
 
                     <Button>
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <SymbolIcon Symbol="Clock" />
                             <TextBlock Text="{x:Bind ViewModel.SleepButtonLabel, Mode=OneWay}" VerticalAlignment="Center" />
                         </StackPanel>
@@ -146,7 +146,7 @@
                     </Button>
 
                     <Button x:Uid="listeningArtistLinksButton" Visibility="{x:Bind ViewModel.HeaderState.HasArtistLinks, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                        <FontIcon Glyph="&#xE712;" />
+                        <FontIcon Glyph="{StaticResource GlyphMore}" />
                         <Button.Flyout>
                             <MenuFlyout Placement="Bottom">
                                 <MenuFlyoutItem x:Uid="listeningLinkWebSite" Command="{x:Bind ViewModel.Artist.OpenUrlCommand, Mode=OneWay}" CommandParameter="{x:Bind ViewModel.Artist.Artist.OfficialSiteUrl, Mode=OneWay}" Visibility="{x:Bind ViewModel.Artist.Artist.OfficialSiteUrl, Mode=OneWay, Converter={StaticResource StringToVisibilityConverter}}" />
@@ -166,7 +166,7 @@
         </Grid>
 
         <!-- Empty state -->
-        <common:EmptyStateControl x:Uid="listeningEmptyState" Glyph="&#xE8D6;" Grid.RowSpan="2" Visibility="{x:Bind ViewModel.HeaderState.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+        <common:EmptyStateControl x:Uid="listeningEmptyState" Glyph="{StaticResource GlyphAudio}" Grid.RowSpan="2" Visibility="{x:Bind ViewModel.HeaderState.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 
         <!-- Tracks -->
         <Grid x:Name="tracks" CornerRadius="12,12,0,0" Padding="24" Background="{ThemeResource CardBackgroundFillColorDefault}" Margin="4,0,4,4" Grid.Row="1" Visibility="{x:Bind ViewModel.HeaderState.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}">
@@ -213,7 +213,7 @@
                                     <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
                                     <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xE93C;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}" />
@@ -221,28 +221,28 @@
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xE90B;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicInfo}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem x:Uid="listeningFlyoutRemoveTrack" Command="{Binding ElementName=PageRoot, Path=ViewModel.RemoveTrackFromQueueCommand}" CommandParameter="{x:Bind}" IsEnabled="{x:Bind IsUpcoming, Mode=OneWay}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xECC9;" />
+                                            <FontIcon Glyph="{StaticResource GlyphRemoveFrom}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="listeningFlyoutRemoveAlbum" Command="{Binding ElementName=PageRoot, Path=ViewModel.RemoveAlbumFromQueueCommand}" CommandParameter="{x:Bind}" IsEnabled="{x:Bind Track.AlbumId.HasValue}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xECC9;" />
+                                            <FontIcon Glyph="{StaticResource GlyphRemoveFrom}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="listeningFlyoutRemoveArtist" Command="{Binding ElementName=PageRoot, Path=ViewModel.RemoveArtistFromQueueCommand}" CommandParameter="{x:Bind}" IsEnabled="{x:Bind Track.ArtistId.HasValue}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xECC9;" />
+                                            <FontIcon Glyph="{StaticResource GlyphRemoveFrom}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="listeningFlyoutRemoveGenre" Command="{Binding ElementName=PageRoot, Path=ViewModel.RemoveGenreFromQueueCommand}" CommandParameter="{x:Bind}" IsEnabled="{x:Bind Track.GenreId.HasValue}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xECC9;" />
+                                            <FontIcon Glyph="{StaticResource GlyphRemoveFrom}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                 </MenuFlyout>

@@ -14,7 +14,7 @@
         <x:Double x:Key="ContentDialogMaxHeight">1000</x:Double>
 
         <DataTemplate x:Key="RowTemplate" x:DataType="health:ReplaceRowPair">
-            <Grid ColumnSpacing="8" Padding="0,4">
+            <Grid ColumnSpacing="{StaticResource SpacingSmall}" Padding="0,4">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="28" />
                     <ColumnDefinition Width="*" />
@@ -44,7 +44,7 @@
                 <TextBlock Grid.Column="4"
                            Text="{x:Bind After.Number}"
                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
-                <StackPanel Grid.Column="5" Spacing="2">
+                <StackPanel Grid.Column="5" Spacing="{StaticResource SpacingXXSmall}">
                     <TextBlock Text="{x:Bind After.Title}"
                                TextTrimming="CharacterEllipsis"
                                ToolTipService.ToolTip="{x:Bind After.FileName}" />
@@ -79,14 +79,14 @@
                            VerticalAlignment="Top" />
                 <StackPanel Grid.Column="7"
                             Orientation="Horizontal"
-                            Spacing="4"
+                            Spacing="{StaticResource SpacingXSmall}"
                             VerticalAlignment="Top">
                     <FontIcon Glyph="&#xE73E;"
                               FontSize="12"
                               Foreground="{ThemeResource SystemFillColorSuccessBrush}"
                               AutomationProperties.AccessibilityView="Raw"
                               Visibility="{x:Bind After.IsOk, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    <FontIcon Glyph="&#xE7BA;"
+                    <FontIcon Glyph="{StaticResource GlyphWarning}"
                               FontSize="12"
                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
                               ToolTipService.ToolTip="{x:Bind After.TitleDiffersText}"
@@ -100,8 +100,8 @@
         </DataTemplate>
     </ContentDialog.Resources>
 
-    <StackPanel Spacing="12">
-        <Grid ColumnSpacing="8" RowSpacing="2">
+    <StackPanel Spacing="{StaticResource SpacingXMedium}">
+        <Grid ColumnSpacing="{StaticResource SpacingSmall}" RowSpacing="{StaticResource SpacingXXSmall}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
@@ -132,7 +132,7 @@
                     ToolTipService.ToolTip="{x:Bind ViewModel.OpenFolderText}"
                     AutomationProperties.Name="{x:Bind ViewModel.OpenFolderText}"
                     Command="{x:Bind ViewModel.OpenRipFolderCommand}">
-                <FontIcon Glyph="&#xE838;"
+                <FontIcon Glyph="{StaticResource GlyphFolderOpen}"
                           FontFamily="{ThemeResource SymbolThemeFontFamily}"
                           FontSize="14" />
             </Button>
@@ -160,7 +160,7 @@
                     AutomationProperties.Name="{x:Bind ViewModel.OpenFolderText}"
                     Command="{x:Bind ViewModel.OpenAlbumFolderCommand}"
                     Visibility="{x:Bind ViewModel.HasAlbumFolder, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <FontIcon Glyph="&#xE838;"
+                <FontIcon Glyph="{StaticResource GlyphFolderOpen}"
                           FontFamily="{ThemeResource SymbolThemeFontFamily}"
                           FontSize="14" />
             </Button>
@@ -186,10 +186,8 @@
 
         <Border Padding="12"
                 CornerRadius="{StaticResource ControlCornerRadius}"
-                Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                BorderThickness="1">
-            <StackPanel Spacing="6">
+                Style="{StaticResource CardBorderStyle}">
+            <StackPanel Spacing="{StaticResource SpacingCompact}">
                 <TextBlock Text="{x:Bind ViewModel.CurrentNameText, Mode=OneWay}"
                            TextWrapping="Wrap"
                            Visibility="{x:Bind ViewModel.HasNameChoice, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" />
@@ -201,14 +199,14 @@
                                  Content="{x:Bind ViewModel.CurrentNameText, Mode=OneWay}"
                                  IsChecked="{x:Bind ViewModel.KeepCurrentName, Mode=TwoWay}" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="24">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingLarge}">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                         <FontIcon Glyph="&#xE72E;"
                                   FontFamily="{ThemeResource SymbolThemeFontFamily}"
                                   FontSize="12" />
                         <TextBlock Text="{x:Bind ViewModel.ArtistText, Mode=OneWay}" />
                     </StackPanel>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                         <FontIcon Glyph="&#xE72E;"
                                   FontFamily="{ThemeResource SymbolThemeFontFamily}"
                                   FontSize="12" />
@@ -218,7 +216,7 @@
                 <TextBlock Text="{x:Bind ViewModel.QualityText, Mode=OneWay}"
                            TextWrapping="Wrap" />
                 <StackPanel Orientation="Horizontal"
-                            Spacing="12"
+                            Spacing="{StaticResource SpacingXMedium}"
                             Visibility="{x:Bind ViewModel.HasCoverChoice, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                     <CheckBox MinWidth="0"
                               VerticalAlignment="Center"
@@ -239,13 +237,13 @@
         <ItemsControl ItemsSource="{x:Bind ViewModel.Checks, Mode=OneWay}">
             <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="health:ReplaceCheck">
-                    <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,0,4">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" Margin="0,0,0,4">
                         <FontIcon Glyph="&#xE73E;"
                                   FontSize="14"
                                   Foreground="{ThemeResource SystemFillColorSuccessBrush}"
                                   AutomationProperties.AccessibilityView="Raw"
                                   Visibility="{x:Bind IsOk, Converter={StaticResource BoolToVisibilityConverter}}" />
-                        <FontIcon Glyph="&#xE7BA;"
+                        <FontIcon Glyph="{StaticResource GlyphWarning}"
                                   FontSize="14"
                                   Foreground="{ThemeResource SystemFillColorCautionBrush}"
                                   AutomationProperties.AccessibilityView="Raw"
@@ -256,7 +254,7 @@
             </ItemsControl.ItemTemplate>
         </ItemsControl>
 
-        <Grid ColumnSpacing="8" RowSpacing="2">
+        <Grid ColumnSpacing="{StaticResource SpacingSmall}" RowSpacing="{StaticResource SpacingXXSmall}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
@@ -304,7 +302,7 @@
                  IsClosable="False"
                  Message="{x:Bind ViewModel.NoticeText, Mode=OneWay}" />
 
-        <StackPanel Spacing="4"
+        <StackPanel Spacing="{StaticResource SpacingXSmall}"
                     Visibility="{x:Bind ViewModel.IsBusy, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
             <ProgressBar IsIndeterminate="True" />
             <TextBlock Text="{x:Bind ViewModel.BusyText}"

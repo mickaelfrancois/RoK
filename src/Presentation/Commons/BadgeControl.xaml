@@ -7,7 +7,7 @@
              mc:Ignorable="d">
 
     <Border Background="{x:Bind BadgeBackground, Mode=OneWay}"
-            CornerRadius="4"
+            CornerRadius="{StaticResource CornerRadiusSmallValue}"
             Padding="6,2">
         <TextBlock Text="{x:Bind Text, Mode=OneWay}"
                    FontSize="10"

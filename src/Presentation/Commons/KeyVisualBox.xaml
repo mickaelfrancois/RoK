@@ -9,7 +9,7 @@
     <ItemsControl x:Name="KeysHost">
         <ItemsControl.ItemsPanel>
             <ItemsPanelTemplate>
-                <StackPanel Orientation="Horizontal" Spacing="4" />
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXSmall}" />
             </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
@@ -17,12 +17,12 @@
                 <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                         BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                         BorderThickness="1"
-                        CornerRadius="4"
+                        CornerRadius="{StaticResource CornerRadiusSmallValue}"
                         Padding="6,2"
                         MinWidth="28"
                         HorizontalAlignment="Center">
                     <TextBlock Text="{Binding}"
-                               FontSize="12"
+                               FontSize="{StaticResource FontSizeXSmall}"
                                FontWeight="SemiBold"
                                HorizontalAlignment="Center"
                                TextAlignment="Center" />

@@ -101,7 +101,7 @@
                 <GridViewHeaderItem x:Name="searchAlbumHeader" x:Load="{x:Bind AlbumCount, Converter={StaticResource IntToBoolConverter}}" FontSize="{StaticResource FontSizeLarge}" FontWeight="Bold" HorizontalAlignment="Left">
                     <GridViewHeaderItem.Content>
                         <StackPanel Orientation="Horizontal">
-                            <FontIcon Glyph="&#xe93c;" Margin="4,0,4,0" />
+                            <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" Margin="4,0,4,0" />
                             <TextBlock x:Uid="searchAlbumHeader"></TextBlock>
                         </StackPanel>
                     </GridViewHeaderItem.Content>
@@ -219,7 +219,7 @@
                                             <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
                                             <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}">
                                                 <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xE93C;" />
+                                                    <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" />
                                                 </MenuFlyoutItem.Icon>
                                             </MenuFlyoutItem>
                                             <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}" />
@@ -227,7 +227,7 @@
                                             <MenuFlyoutSeparator />
                                             <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
                                                 <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xE90B;" />
+                                                    <FontIcon Glyph="{StaticResource GlyphMusicInfo}" />
                                                 </MenuFlyoutItem.Icon>
                                             </MenuFlyoutItem>
                                         </MenuFlyout>

@@ -8,7 +8,7 @@
                CloseButtonText=""
                DefaultButton="Close">
 
-    <StackPanel Spacing="12">
+    <StackPanel Spacing="{StaticResource SpacingXMedium}">
         <TextBlock x:Name="IntroText"
                    TextWrapping="Wrap"
                    Visibility="Collapsed" />
@@ -21,7 +21,7 @@
                         SuggestionChosen="OtherBox_SuggestionChosen" />
 
         <StackPanel x:Name="KeepPanel"
-                    Spacing="4"
+                    Spacing="{StaticResource SpacingXSmall}"
                     Visibility="Collapsed">
             <TextBlock x:Name="KeepHeader"
                        Style="{StaticResource BodyStrongTextBlockStyle}"
@@ -47,7 +47,7 @@
                       VerticalScrollBarVisibility="Auto"
                       Visibility="Collapsed">
             <StackPanel x:Name="DetailPanel"
-                        Spacing="2" />
+                        Spacing="{StaticResource SpacingXXSmall}" />
         </ScrollViewer>
 
         <CheckBox x:Name="ShiftBox"
@@ -56,7 +56,7 @@
                   Unchecked="ShiftBox_Changed" />
 
         <StackPanel x:Name="ProgressPanel"
-                    Spacing="4"
+                    Spacing="{StaticResource SpacingXSmall}"
                     Visibility="Collapsed">
             <ProgressBar x:Name="MergeProgress"
                          Minimum="0"

@@ -2,8 +2,8 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
-    <StackPanel Spacing="4">
-        <Grid ColumnSpacing="12">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
+        <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -13,7 +13,7 @@
                   Width="72"
                   Height="72"
                   VerticalAlignment="Top"
-                  CornerRadius="8"
+                  CornerRadius="{StaticResource CornerRadiusCardValue}"
                   Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}">
                 <FontIcon x:Name="PicturePlaceholder"
                           Glyph="&#xE77B;"
@@ -25,7 +25,7 @@
             </Grid>
 
             <StackPanel Grid.Column="1"
-                        Spacing="2">
+                        Spacing="{StaticResource SpacingXXSmall}">
                 <TextBlock x:Name="NameText"
                            Style="{StaticResource BodyStrongTextBlockStyle}"
                            TextWrapping="Wrap"
@@ -33,14 +33,14 @@
 
                 <StackPanel x:Name="OfficialNamePanel"
                             Orientation="Horizontal"
-                            Spacing="6"
+                            Spacing="{StaticResource SpacingCompact}"
                             Visibility="Collapsed">
                     <TextBlock x:Name="OfficialNameText"
                                Style="{StaticResource CaptionTextBlockStyle}"
                                TextWrapping="Wrap"
                                IsTextSelectionEnabled="True" />
                     <FontIcon x:Name="OfficialNameWarning"
-                              Glyph="&#xE7BA;"
+                              Glyph="{StaticResource GlyphWarning}"
                               FontSize="14"
                               Foreground="{ThemeResource SystemFillColorCautionBrush}"
                               Visibility="Collapsed" />
@@ -49,11 +49,11 @@
                 <Border x:Name="BiographyNameBadge"
                         HorizontalAlignment="Left"
                         Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                        CornerRadius="4"
+                        CornerRadius="{StaticResource CornerRadiusSmallValue}"
                         Padding="6,1"
                         Visibility="Collapsed">
                     <StackPanel Orientation="Horizontal"
-                                Spacing="4">
+                                Spacing="{StaticResource SpacingXSmall}">
                         <FontIcon Glyph="&#xE736;"
                                   FontSize="11"
                                   Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
@@ -95,7 +95,7 @@
 
         <HyperlinkButton x:Name="MusicBrainzLink"
                          Padding="0"
-                         FontSize="12"
+                         FontSize="{StaticResource FontSizeXSmall}"
                          Visibility="Collapsed" />
 
         <TextBlock x:Name="NotEnrichedText"

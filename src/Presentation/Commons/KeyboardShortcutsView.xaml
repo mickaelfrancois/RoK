@@ -10,17 +10,17 @@
     <ItemsControl x:Name="GroupsHost" Margin="0,4,0,0">
         <ItemsControl.ItemTemplate>
             <DataTemplate>
-                <StackPanel Margin="0,0,0,16" Spacing="8">
+                <StackPanel Margin="0,0,0,16" Spacing="{StaticResource SpacingSmall}">
                     <TextBlock Text="{Binding Title}"
                                FontWeight="SemiBold"
-                               FontSize="16"
+                               FontSize="{StaticResource FontSizeXMedium}"
                                Margin="0,0,0,4" />
                     <ItemsControl ItemsSource="{Binding Shortcuts}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal"
                                             Margin="0,4"
-                                            Spacing="16">
+                                            Spacing="{StaticResource SpacingMedium}">
                                     <TextBlock Text="{Binding Label}"
                                                VerticalAlignment="Center" />
                                     <c:KeyVisualBox Shortcut="{Binding Shortcut}" />

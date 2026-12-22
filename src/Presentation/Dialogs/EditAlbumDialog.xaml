@@ -12,7 +12,7 @@
 
     <StackPanel>
         <StackPanel x:Name="TaggedPanel"
-                    Spacing="8"
+                    Spacing="{StaticResource SpacingSmall}"
                     Margin="0,0,0,8">
             <TextBox x:Uid="albumNameInput"
                      x:Name="NameInput"
@@ -25,7 +25,7 @@
                             TextChanged="ArtistInput_TextChanged" />
 
             <StackPanel Orientation="Horizontal"
-                        Spacing="16">
+                        Spacing="{StaticResource SpacingMedium}">
                 <TextBox x:Uid="albumYearInput"
                          x:Name="YearInput"
                          Header=""
@@ -52,7 +52,7 @@
             <MenuFlyoutSeparator></MenuFlyoutSeparator>
         </StackPanel>
 
-        <Grid ColumnSpacing="16">
+        <Grid ColumnSpacing="{StaticResource SpacingMedium}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -86,7 +86,7 @@
         <MenuFlyoutSeparator></MenuFlyoutSeparator>
 
         <StackPanel Orientation="Horizontal"
-                    Spacing="16"
+                    Spacing="{StaticResource SpacingMedium}"
                     Margin="0,8,0,0">
             <TextBox x:Uid="albumLabelInput"
                      Header=""

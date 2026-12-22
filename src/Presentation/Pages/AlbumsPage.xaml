@@ -150,7 +150,7 @@
                     <SplitButton x:Name="groupBySplitButton" VerticalAlignment="Center">
                         <SplitButton.Content>
                             <StackPanel Style="{StaticResource CommandBarSplitButtonPanelStyle}" AutomationProperties.Name="{x:Bind ViewModel.GroupByText, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.GroupByText, Mode=OneWay}">
-                                <FontIcon Glyph="&#xE8CB;" Style="{StaticResource CommandBarSplitButtonIconStyle}" />
+                                <FontIcon Glyph="{StaticResource GlyphSort}" Style="{StaticResource CommandBarSplitButtonIconStyle}" />
                                 <TextBlock x:Uid="artistsViewGroupBy" Style="{StaticResource CommandBarSplitButtonLabelTextStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.GroupByText, Mode=OneWay}" Style="{StaticResource CommandBarSplitButtonValueTextStyle}" />
                             </StackPanel>
@@ -180,7 +180,7 @@
 
                     <!-- Info about albums count and duration -->
                     <StackPanel Style="{StaticResource CommandBarStatInfoPanelStyle}">
-                        <FontIcon Glyph="&#xE93C;" Style="{StaticResource CommandBarStatInfoIconStyle}" />
+                        <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" Style="{StaticResource CommandBarStatInfoIconStyle}" />
                         <TextBlock Style="{StaticResource CommandBarStatInfoTextStyle}">
                             <Run x:Name="albumCountRun" FontWeight="SemiBold" />
                             <Run x:Uid="albumsViewAlbums" />
@@ -218,11 +218,11 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vmcommon:FilterChip">
-                        <Border CornerRadius="12" Padding="10,0,2,0" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Border CornerRadius="{StaticResource CornerRadiusLargeValue}" Padding="10,0,2,0" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}">
                                 <TextBlock Text="{x:Bind Label}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <Button x:Uid="filterChipRemove" Click="RemoveFilterChip_Click" Width="24" Height="24" MinWidth="0" MinHeight="0" Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE711;" FontSize="10" />
+                                    <FontIcon Glyph="{StaticResource GlyphCancel}" FontSize="10" />
                                 </Button>
                             </StackPanel>
                         </Border>
@@ -282,7 +282,7 @@
                 </SemanticZoom.ZoomedOutView>
             </SemanticZoom>
 
-            <common:EmptyStateControl x:Uid="albumsViewNoData" Glyph="&#xE93C;" Visibility="{x:Bind ViewModel.HasNoData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <common:EmptyStateControl x:Uid="albumsViewNoData" Glyph="{StaticResource GlyphMusicAlbum}" Visibility="{x:Bind ViewModel.HasNoData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </Grid>
     </Grid>
 </Page>

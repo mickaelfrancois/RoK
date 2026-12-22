@@ -9,22 +9,18 @@
     mc:Ignorable="d">
 
     <Page.Resources>
-        <Style x:Key="MetricCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
+        <Style x:Key="MetricCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
             <Setter Property="Padding" Value="20" />
         </Style>
     </Page.Resources>
 
     <Grid RowDefinitions="Auto,*">
 
-    <StackPanel Grid.Row="0" Margin="24,24,24,0" Spacing="12">
+    <StackPanel Grid.Row="0" Margin="24,24,24,0" Spacing="{StaticResource SpacingXMedium}">
 
     <!-- Yearly recap panel: December (preview) and January (final) -->
     <Border Style="{StaticResource MetricCardStyle}" Visibility="{x:Bind ViewModel.HasRecapPanel, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-        <Grid ColumnSpacing="24">
+        <Grid ColumnSpacing="{StaticResource SpacingLarge}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -38,24 +34,24 @@
                 </ItemsRepeater.Layout>
                 <ItemsRepeater.ItemTemplate>
                     <DataTemplate x:DataType="recap:RecapCoverViewModel">
-                        <Border Width="63" Height="63" CornerRadius="6">
+                        <Border Width="63" Height="63" CornerRadius="{StaticResource CornerRadiusXMediumValue}">
                             <common:PictureControl Width="63" Height="63" IsHoverEnabled="False"
                                                    Cover="{x:Bind CoverPath, Converter={StaticResource FilePathToImageSourceConverter}}" />
                         </Border>
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
             </ItemsRepeater>
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6">
-                <TextBlock Text="{x:Bind ViewModel.RecapPanelKicker, Mode=OneWay}" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingCompact}">
+                <TextBlock Text="{x:Bind ViewModel.RecapPanelKicker, Mode=OneWay}" FontSize="{StaticResource FontSizeXSmall}" FontWeight="SemiBold" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                 <TextBlock Text="{x:Bind ViewModel.RecapPanelTitle, Mode=OneWay}" Style="{StaticResource InsightTitleTextBlockStyle}" TextWrapping="Wrap" />
                 <TextBlock Text="{x:Bind ViewModel.RecapPanelBody, Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
             </StackPanel>
-            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="{StaticResource SpacingXMedium}" VerticalAlignment="Center">
                 <Button x:Uid="Insights_RecapPanelOpen" Style="{StaticResource AccentButtonStyle}" Command="{x:Bind ViewModel.OpenRecapPanelCommand}" />
                 <Button x:Uid="Insights_RecapPanelPrevious" Visibility="{x:Bind ViewModel.HasRecap, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                     <Button.Flyout>
                         <Flyout>
-                            <StackPanel Spacing="8">
+                            <StackPanel Spacing="{StaticResource SpacingSmall}">
                                 <ComboBox x:Uid="Insights_RecapPickerYears" ItemsSource="{x:Bind ViewModel.RecapYears, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRecapYear, Mode=TwoWay}" MinWidth="140" />
                                 <Button x:Uid="Insights_RecapPickerOpen" Command="{x:Bind ViewModel.OpenRecapCommand}" HorizontalAlignment="Stretch" />
                             </StackPanel>
@@ -67,7 +63,7 @@
     </Border>
 
     <!-- Discreet picker of the previous recaps, outside December and January -->
-    <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" Visibility="{x:Bind ViewModel.ShowRecapPicker, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}" HorizontalAlignment="Right" Visibility="{x:Bind ViewModel.ShowRecapPicker, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
         <TextBlock x:Uid="Insights_RecapPickerLabel" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
         <ComboBox x:Uid="Insights_RecapPickerYears" ItemsSource="{x:Bind ViewModel.RecapYears, Mode=OneWay}" SelectedItem="{x:Bind ViewModel.SelectedRecapYear, Mode=TwoWay}" MinWidth="100" VerticalAlignment="Center" />
         <Button x:Uid="Insights_RecapOpen" Command="{x:Bind ViewModel.OpenRecapCommand}" VerticalAlignment="Center">
@@ -88,8 +84,8 @@
         <!-- Empty state -->
         <StackPanel Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
                     HorizontalAlignment="Center" VerticalAlignment="Center"
-                    Spacing="12">
-            <TextBlock Text="🎵" FontSize="48" HorizontalAlignment="Center" />
+                    Spacing="{StaticResource SpacingXMedium}">
+            <TextBlock Text="🎵" FontSize="{StaticResource FontSizeXLarge}" HorizontalAlignment="Center" />
             <TextBlock x:Uid="Insights_EmptyStateTitle" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
             <TextBlock x:Uid="Insights_EmptyStateDescription" Style="{ThemeResource BodyTextBlockStyle}" HorizontalAlignment="Center" Opacity="0.7" />
         </StackPanel>
@@ -97,7 +93,7 @@
         <!-- Content -->
         <ScrollViewer Visibility="{x:Bind ViewModel.HasData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
 
-        <StackPanel Padding="24" Spacing="24">
+        <StackPanel Padding="24" Spacing="{StaticResource SpacingLarge}">
 
             <!-- Hero section -->
             <TextBlock x:Uid="Insights_HeroTitle" Style="{StaticResource InsightTitleTextBlockStyle}" />
@@ -105,7 +101,7 @@
                 <controls:WrapPanel Orientation="Horizontal" HorizontalSpacing="12" VerticalSpacing="12">
 
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_TotalPlayDuration" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}">
                             <Run Text="{x:Bind ViewModel.Insights.PlayDuration, Converter={StaticResource SecondsToReadableConverter}}" />
@@ -115,7 +111,7 @@
                     </Border>
 
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_TotalSessions" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}">
                             <Run Text="{x:Bind ViewModel.Insights.SessionCount}" />
@@ -125,7 +121,7 @@
                     </Border>
 
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_TotalTracks" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}">
                             <Run Text="{x:Bind ViewModel.Insights.TracksPlayed}" />
@@ -135,7 +131,7 @@
                     </Border>
 
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_TotalArtists" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}">
                             <Run Text="{x:Bind ViewModel.Insights.ArtistsPlayed}" />
@@ -145,7 +141,7 @@
                     </Border>
 
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_TotalAlbums" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}">
                             <Run Text="{x:Bind ViewModel.Insights.AlbumsPlayed}" />
@@ -155,7 +151,7 @@
                     </Border>
 
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_TotalGenres" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}">
                             <Run Text="{x:Bind ViewModel.Insights.GenresPlayed}" />
@@ -168,7 +164,7 @@
 
             <TextBlock x:Uid="Insights_HotListeningTimes" Style="{StaticResource InsightTitleTextBlockStyle}" />
             <Border Style="{StaticResource MetricCardStyle}">
-                <StackPanel Spacing="8">
+                <StackPanel Spacing="{StaticResource SpacingSmall}">
 
                     <!-- Hour axis labels: one label every 4 hours (0h, 4h, 8h, ...) -->
                     <Grid>
@@ -178,7 +174,7 @@
                         </Grid.ColumnDefinitions>
                         <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind ViewModel.HourAxisLabels, Mode=OneWay}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Horizontal" Spacing="2"/>
+                                <StackLayout Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}"/>
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="viewmodels:HourLabelViewModel">
@@ -191,7 +187,7 @@
                     <!-- One row per day of week -->
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.HeatmapRows, Mode=OneWay}">
                         <ItemsRepeater.Layout>
-                            <StackLayout Orientation="Vertical" Spacing="2"/>
+                            <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingXXSmall}"/>
                         </ItemsRepeater.Layout>
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="viewmodels:HeatmapRowViewModel">
@@ -203,7 +199,7 @@
                                     <TextBlock Grid.Column="0" Text="{x:Bind DayLabel}" VerticalAlignment="Center" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                     <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind Cells}">
                                         <ItemsRepeater.Layout>
-                                            <StackLayout Orientation="Horizontal" Spacing="2"/>
+                                            <StackLayout Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}"/>
                                         </ItemsRepeater.Layout>
                                         <ItemsRepeater.ItemTemplate>
                                             <DataTemplate x:DataType="viewmodels:HeatmapCellViewModel">
@@ -226,37 +222,37 @@
             <Border Style="{StaticResource MetricCardStyle}">
                 <controls:WrapPanel Orientation="Horizontal" HorizontalSpacing="32" VerticalSpacing="16">
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_Sessions_MaxDuration" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.SessionStats.MaxDurationText, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_Sessions_AvgTracks" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.SessionStats.AvgTracksText, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_Sessions_Nocturnal" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.SessionStats.NocturnalText, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_Sessions_CommonStart" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.SessionStats.MostCommonStartHourText, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_Sessions_MostIntense" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.SessionStats.MostIntenseSessionText, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource MetricCardStyle}">
-                        <StackPanel Spacing="4">
+                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                             <TextBlock x:Uid="Insights_Sessions_MostActiveDay" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             <TextBlock Text="{x:Bind ViewModel.SessionStats.MostActiveDayText, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" />
                         </StackPanel>
@@ -271,13 +267,13 @@
                     <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" ZoomMode="Disabled">
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.Insights.TopTracks}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Horizontal" Spacing="12"/>
+                                <StackLayout Orientation="Horizontal" Spacing="{StaticResource SpacingXMedium}"/>
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="models:TrackInsightDto">
-                                    <Border Width="200" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="10" Padding="14">
+                                    <Border Width="200" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="{StaticResource CornerRadiusMediumValue}" Padding="14">
                                         <StackPanel Spacing="10">
-                                            <StackPanel Spacing="2">
+                                            <StackPanel Spacing="{StaticResource SpacingXXSmall}">
                                                 <TextBlock Text="{x:Bind Title}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap"/>
                                                 <TextBlock Text="{x:Bind ArtistName}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                             </StackPanel>
@@ -308,13 +304,13 @@
                     <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" ZoomMode="Disabled">
                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.Insights.TopAlbums}">
                             <ItemsRepeater.Layout>
-                                <StackLayout Orientation="Horizontal" Spacing="12"/>
+                                <StackLayout Orientation="Horizontal" Spacing="{StaticResource SpacingXMedium}"/>
                             </ItemsRepeater.Layout>
                             <ItemsRepeater.ItemTemplate>
                                 <DataTemplate x:DataType="models:AlbumInsightDto">
-                                    <Border Width="200" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="10" Padding="14">
+                                    <Border Width="200" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="{StaticResource CornerRadiusMediumValue}" Padding="14">
                                         <StackPanel Spacing="10">
-                                            <StackPanel Spacing="2">
+                                            <StackPanel Spacing="{StaticResource SpacingXXSmall}">
                                                 <TextBlock Text="{x:Bind Title}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextWrapping="Wrap"/>
                                                 <TextBlock Text="{x:Bind ArtistName}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"/>
                                             </StackPanel>
@@ -351,15 +347,15 @@
 
             <TextBlock x:Uid="InsightsPage_ListeningProfileHeader" Style="{StaticResource InsightTitleTextBlockStyle}" />
             <Border Style="{StaticResource MetricCardStyle}">
-                <StackPanel Orientation="Horizontal" Spacing="24">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingLarge}">
                     <Border Style="{StaticResource MetricCardStyle}" Width="400" MaxWidth="400" HorizontalAlignment="Left">
-                        <StackPanel Spacing="16">
-                            <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                        <StackPanel Spacing="{StaticResource SpacingMedium}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXMedium}" VerticalAlignment="Center">
                                 <TextBlock Text="{x:Bind ViewModel.ListeningProfileCard.Icon, Mode=OneWay}" FontSize="28" VerticalAlignment="Center"/>
                                 <TextBlock Text="{x:Bind ViewModel.ListeningProfileCard.Label, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
                             </StackPanel>
                             <TextBlock Text="{x:Bind ViewModel.ListeningProfileCard.Description, Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" TextWrapping="Wrap" Opacity="0.8"/>
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="{StaticResource SpacingXSmall}">
                                 <TextBlock Style="{ThemeResource CaptionTextBlockStyle}">
                             <Run x:Uid="Insights_ProfileSkipRate"/>
                             <Run Text="{x:Bind ViewModel.ListeningProfileCard.SkipRateText, Mode=OneWay}" FontWeight="SemiBold"/>
@@ -376,15 +372,15 @@
                         </StackPanel>
                     </Border>
                     <Border Style="{StaticResource MetricCardStyle}" Width="400" MaxWidth="400" HorizontalAlignment="Left">
-                        <StackPanel Spacing="16">
+                        <StackPanel Spacing="{StaticResource SpacingMedium}">
                             <TextBlock x:Uid="Insights_TopGenres" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center"/>
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Insights.TopGenres, Mode=OneWay}">
                                 <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="16"/>
+                                    <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingMedium}"/>
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="models:GenreInsightDto">
-                                        <StackPanel Spacing="6">
+                                        <StackPanel Spacing="{StaticResource SpacingCompact}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
@@ -413,10 +409,8 @@
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="viewmodels:BadgeViewModel">
-                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
-                                BorderThickness="1"
-                                CornerRadius="12"
+                            <Border Style="{StaticResource CardBorderStyle}"
+                                CornerRadius="{StaticResource CornerRadiusLargeValue}"
                                 Padding="16">
                                 <Grid ColumnSpacing="14">
                                     <Grid.ColumnDefinitions>
@@ -429,11 +423,11 @@
                                         Background="{ThemeResource SubtleFillColorSecondaryBrush}"
                                         VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind Icon}"
-                                               FontSize="24"
+                                               FontSize="{StaticResource FontSizeLarge}"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"/>
                                     </Border>
-                                    <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                    <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingXXSmall}" VerticalAlignment="Center">
                                         <TextBlock Text="{x:Bind Name}"
                                                Style="{ThemeResource BodyStrongTextBlockStyle}"/>
                                         <TextBlock Text="{x:Bind Description}"

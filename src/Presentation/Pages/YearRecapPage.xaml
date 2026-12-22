@@ -11,11 +11,7 @@
     mc:Ignorable="d">
 
     <Page.Resources>
-        <Style x:Key="RecapCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
+        <Style x:Key="RecapCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}">
             <Setter Property="Padding" Value="20" />
         </Style>
 
@@ -23,7 +19,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="BorderThickness" Value="0" />
             <Setter Property="Padding" Value="0" />
-            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusMediumValue}" />
             <Setter Property="HorizontalAlignment" Value="Stretch" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="VerticalContentAlignment" Value="Stretch" />
@@ -38,10 +34,10 @@
         <DataTemplate x:Key="RecapAlbumTileTemplate" x:DataType="recap:RecapRankItemViewModel">
             <Button Style="{StaticResource RecapTileButtonStyle}" Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                     Command="{x:Bind OpenCommand}" AutomationProperties.Name="{x:Bind AccessibleName}">
-            <Border CornerRadius="10" Padding="10">
-                <StackPanel Spacing="6">
+            <Border CornerRadius="{StaticResource CornerRadiusMediumValue}" Padding="10">
+                <StackPanel Spacing="{StaticResource SpacingCompact}">
                     <Grid Width="130" Height="130" HorizontalAlignment="Left">
-                        <Border CornerRadius="8">
+                        <Border CornerRadius="{StaticResource CornerRadiusCardValue}">
                             <common:PictureControl Width="130" Height="130" IsHoverEnabled="False"
                                                    Cover="{x:Bind CoverPath, Converter={StaticResource FilePathToImageSourceConverter}}" />
                         </Border>
@@ -61,7 +57,7 @@
 
         <DataTemplate x:Key="RecapArtistTileTemplate" x:DataType="recap:RecapRankItemViewModel">
             <Button Style="{StaticResource RecapTileButtonStyle}" Command="{x:Bind OpenCommand}" AutomationProperties.Name="{x:Bind AccessibleName}">
-            <StackPanel Width="110" Spacing="6" Padding="0,6" HorizontalAlignment="Center">
+            <StackPanel Width="110" Spacing="{StaticResource SpacingCompact}" Padding="0,6" HorizontalAlignment="Center">
                 <Border Width="96" Height="96" CornerRadius="48" HorizontalAlignment="Center">
                     <common:PictureControl Width="96" Height="96" IsHoverEnabled="False" UseArtistFallback="True"
                                            Cover="{x:Bind CoverPath, Converter={StaticResource FilePathToImageSourceConverter}}" />
@@ -75,8 +71,8 @@
         </DataTemplate>
 
         <DataTemplate x:Key="RecapGenreBarTemplate" x:DataType="recap:RecapGenreViewModel">
-            <StackPanel Spacing="4">
-                <Grid ColumnSpacing="8">
+            <StackPanel Spacing="{StaticResource SpacingXSmall}">
+                <Grid ColumnSpacing="{StaticResource SpacingSmall}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -91,16 +87,16 @@
         </DataTemplate>
 
         <DataTemplate x:Key="RecapTrackTileTemplate" x:DataType="recap:RecapRankItemViewModel">
-            <Grid Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="10" Padding="10" ColumnSpacing="10">
+            <Grid Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}" CornerRadius="{StaticResource CornerRadiusMediumValue}" Padding="10" ColumnSpacing="10">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
                 </Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Width="56" Height="56" CornerRadius="6">
+                <Border Grid.Column="0" Width="56" Height="56" CornerRadius="{StaticResource CornerRadiusXMediumValue}">
                     <common:PictureControl Width="56" Height="56" IsHoverEnabled="False"
                                            Cover="{x:Bind CoverPath, Converter={StaticResource FilePathToImageSourceConverter}}" />
                 </Border>
-                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingXXSmall}">
                     <TextBlock Text="{x:Bind RankedName}" Style="{ThemeResource BodyStrongTextBlockStyle}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{x:Bind Subtitle}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                     <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" />
@@ -109,7 +105,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="RecapFactTemplate" x:DataType="recap:RecapFactViewModel">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -120,7 +116,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="RecapLinkFactTemplate" x:DataType="recap:RecapFactViewModel">
-            <Grid ColumnSpacing="12">
+            <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
@@ -141,8 +137,8 @@
                       Width="48" Height="48" />
 
         <StackPanel Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
-                    HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="12">
-            <TextBlock Text="🎵" FontSize="48" HorizontalAlignment="Center" />
+                    HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource SpacingXMedium}">
+            <TextBlock Text="🎵" FontSize="{StaticResource FontSizeXLarge}" HorizontalAlignment="Center" />
             <TextBlock x:Uid="Recap_EmptyTitle" Style="{StaticResource SubtitleTextBlockStyle}" HorizontalAlignment="Center" />
             <TextBlock x:Uid="Recap_EmptyDescription" Style="{ThemeResource BodyTextBlockStyle}" HorizontalAlignment="Center" Opacity="0.7" />
             <TextBlock x:Uid="Recap_ErrorDescription" Style="{ThemeResource BodyTextBlockStyle}" HorizontalAlignment="Center" Opacity="0.7"
@@ -150,17 +146,17 @@
         </StackPanel>
 
         <ScrollViewer Visibility="{x:Bind ViewModel.HasData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-            <StackPanel Padding="24" Spacing="24">
+            <StackPanel Padding="24" Spacing="{StaticResource SpacingLarge}">
 
                 <!-- Header -->
-                <Grid ColumnSpacing="16">
+                <Grid ColumnSpacing="{StaticResource SpacingMedium}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0" Spacing="4">
+                    <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingXSmall}">
                         <HyperlinkButton Command="{x:Bind ViewModel.OpenInsightsCommand}" Padding="0" MinHeight="24">
-                            <StackPanel Orientation="Horizontal" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                                 <FontIcon Glyph="&#xE72B;" FontSize="12" />
                                 <TextBlock x:Uid="Recap_BackToInsights" Style="{ThemeResource CaptionTextBlockStyle}" />
                             </StackPanel>
@@ -176,7 +172,7 @@
                 </Grid>
 
                 <!-- Totals -->
-                <StackPanel Spacing="8">
+                <StackPanel Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Uid="Recap_SectionTotals" Style="{StaticResource InsightTitleTextBlockStyle}" />
                     <TextBlock Text="{x:Bind ViewModel.ComparisonCaption, Mode=OneWay}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                Visibility="{x:Bind ViewModel.ShowComparison, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
@@ -187,8 +183,8 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="recap:RecapStatViewModel">
                                 <Border Style="{StaticResource RecapCardStyle}">
-                                    <StackPanel Spacing="4">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <StackPanel Spacing="{StaticResource SpacingXSmall}">
+                                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                                             <FontIcon Glyph="{x:Bind Glyph}" FontSize="16" Foreground="{ThemeResource BrandAccentBrush}" VerticalAlignment="Center" />
                                             <TextBlock Text="{x:Bind Label}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" VerticalAlignment="Center" />
                                         </StackPanel>
@@ -203,12 +199,12 @@
                 </StackPanel>
 
                 <!-- Tops -->
-                <StackPanel Spacing="8">
+                <StackPanel Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Uid="Recap_SectionTops" Style="{StaticResource InsightTitleTextBlockStyle}" />
-                    <StackPanel Spacing="12">
+                    <StackPanel Spacing="{StaticResource SpacingXMedium}">
 
                         <Border Style="{StaticResource RecapCardStyle}">
-                            <StackPanel Spacing="16">
+                            <StackPanel Spacing="{StaticResource SpacingMedium}">
                                 <TextBlock x:Uid="Recap_TopAlbums" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <Grid ColumnSpacing="20">
                                     <Grid.ColumnDefinitions>
@@ -220,17 +216,17 @@
                                             Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
                                             AutomationProperties.Name="{x:Bind ViewModel.FeaturedAlbum.AccessibleName, Mode=OneWay}"
                                             Visibility="{x:Bind ViewModel.HasFeaturedAlbum, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <Grid CornerRadius="10" Padding="14" ColumnSpacing="16">
+                                    <Grid CornerRadius="{StaticResource CornerRadiusMediumValue}" Padding="14" ColumnSpacing="{StaticResource SpacingMedium}">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="Auto" />
                                             <ColumnDefinition Width="Auto" />
                                         </Grid.ColumnDefinitions>
-                                        <Border Grid.Column="0" Width="160" Height="160" CornerRadius="10">
+                                        <Border Grid.Column="0" Width="160" Height="160" CornerRadius="{StaticResource CornerRadiusMediumValue}">
                                             <common:PictureControl Width="160" Height="160" IsHoverEnabled="False"
                                                                    Cover="{x:Bind ViewModel.FeaturedAlbum.CoverPath, Mode=OneWay, Converter={StaticResource FilePathToImageSourceConverter}}" />
                                         </Border>
-                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="6" MaxWidth="220">
-                                            <TextBlock x:Uid="Recap_FeaturedAlbumRank" FontSize="12" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingCompact}" MaxWidth="220">
+                                            <TextBlock x:Uid="Recap_FeaturedAlbumRank" FontSize="{StaticResource FontSizeXSmall}" FontWeight="SemiBold" Foreground="{ThemeResource BrandAccentBrush}" />
                                             <TextBlock Text="{x:Bind ViewModel.FeaturedAlbum.Name, Mode=OneWay}" Style="{ThemeResource SubtitleTextBlockStyle}" TextWrapping="Wrap" MaxLines="3" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{x:Bind ViewModel.FeaturedAlbum.Subtitle, Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock Text="{x:Bind ViewModel.FeaturedAlbum.ListensText, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource BrandAccentBrush}" />
@@ -246,13 +242,13 @@
                             </StackPanel>
                         </Border>
 
-                        <Grid ColumnSpacing="12">
+                        <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="3*" />
                                 <ColumnDefinition Width="2*" />
                             </Grid.ColumnDefinitions>
                             <Border Grid.Column="0" Style="{StaticResource RecapCardStyle}">
-                                <StackPanel Spacing="16">
+                                <StackPanel Spacing="{StaticResource SpacingMedium}">
                                     <TextBlock x:Uid="Recap_TopArtists" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.TopArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapArtistTileTemplate}">
                                         <ItemsRepeater.Layout>
@@ -274,7 +270,7 @@
                         </Grid>
 
                         <Border Style="{StaticResource RecapCardStyle}">
-                            <StackPanel Spacing="16">
+                            <StackPanel Spacing="{StaticResource SpacingMedium}">
                                 <TextBlock x:Uid="Recap_TopTracks" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.TopTracks, Mode=OneWay}" ItemTemplate="{StaticResource RecapTrackTileTemplate}">
                                     <ItemsRepeater.Layout>
@@ -288,7 +284,7 @@
                 </StackPanel>
 
                 <!-- Months -->
-                <StackPanel Spacing="8">
+                <StackPanel Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Uid="Recap_SectionMonths" Style="{StaticResource InsightTitleTextBlockStyle}" />
                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.Months, Mode=OneWay}">
                         <ItemsRepeater.Layout>
@@ -297,7 +293,7 @@
                         <ItemsRepeater.ItemTemplate>
                             <DataTemplate x:DataType="recap:RecapMonthViewModel">
                                 <Border Style="{StaticResource RecapCardStyle}" Padding="14">
-                                    <StackPanel Spacing="6">
+                                    <StackPanel Spacing="{StaticResource SpacingCompact}">
                                         <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                                         <ProgressBar Value="{x:Bind Intensity}" Maximum="1" Height="6" />
                                         <TextBlock Text="{x:Bind ListensText}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
@@ -315,12 +311,12 @@
                 </StackPanel>
 
                 <!-- Artist race -->
-                <StackPanel Spacing="8">
+                <StackPanel Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Uid="Recap_SectionRace" Style="{StaticResource InsightTitleTextBlockStyle}" />
                     <TextBlock x:Uid="Recap_RaceCaption" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                     <Border Style="{StaticResource RecapCardStyle}">
                         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" ZoomMode="Disabled">
-                            <StackPanel Spacing="8">
+                            <StackPanel Spacing="{StaticResource SpacingSmall}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="150" />
@@ -330,7 +326,7 @@
                                     <TextBlock Grid.Column="2" x:Uid="Recap_RaceTotalHeader" Width="110" Margin="8,0,0,0" TextAlignment="Right" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind ViewModel.RaceMonthLabels, Mode=OneWay}">
                                         <ItemsRepeater.Layout>
-                                            <StackLayout Orientation="Horizontal" Spacing="2" />
+                                            <StackLayout Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}" />
                                         </ItemsRepeater.Layout>
                                         <ItemsRepeater.ItemTemplate>
                                             <DataTemplate x:DataType="x:String">
@@ -341,7 +337,7 @@
                                 </Grid>
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.ArtistRace, Mode=OneWay}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="4" />
+                                        <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingXSmall}" />
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="recap:RecapRaceRowViewModel">
@@ -356,13 +352,13 @@
                                                 </HyperlinkButton>
                                                 <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind Cells}">
                                                     <ItemsRepeater.Layout>
-                                                        <StackLayout Orientation="Horizontal" Spacing="2" />
+                                                        <StackLayout Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}" />
                                                     </ItemsRepeater.Layout>
                                                     <ItemsRepeater.ItemTemplate>
                                                         <DataTemplate x:DataType="recap:RecapRaceCellViewModel">
                                                             <Grid Width="44" Height="32" ToolTipService.ToolTip="{x:Bind Tooltip}">
-                                                                <Border CornerRadius="4" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
-                                                                <Border CornerRadius="4" Background="{ThemeResource BrandAccentBrush}" Opacity="{x:Bind Intensity}" />
+                                                                <Border CornerRadius="{StaticResource CornerRadiusSmallValue}" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
+                                                                <Border CornerRadius="{StaticResource CornerRadiusSmallValue}" Background="{ThemeResource BrandAccentBrush}" Opacity="{x:Bind Intensity}" />
                                                                 <TextBlock Text="{x:Bind Text}" HorizontalAlignment="Center" VerticalAlignment="Center" Style="{ThemeResource CaptionTextBlockStyle}" />
                                                             </Grid>
                                                         </DataTemplate>
@@ -379,11 +375,11 @@
                 </StackPanel>
 
                 <!-- Calendar -->
-                <StackPanel Spacing="8">
+                <StackPanel Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Uid="Recap_SectionCalendar" Style="{StaticResource InsightTitleTextBlockStyle}" />
                     <Border Style="{StaticResource RecapCardStyle}">
                         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" HorizontalScrollMode="Enabled" VerticalScrollMode="Disabled" ZoomMode="Disabled">
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="{StaticResource SpacingXSmall}">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="40" />
@@ -402,7 +398,7 @@
                                 </Grid>
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.CalendarRows, Mode=OneWay}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="2" />
+                                        <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingXXSmall}" />
                                     </ItemsRepeater.Layout>
                                     <ItemsRepeater.ItemTemplate>
                                         <DataTemplate x:DataType="recap:RecapCalendarRowViewModel">
@@ -414,7 +410,7 @@
                                                 <TextBlock Grid.Column="0" Text="{x:Bind DayLabel}" VerticalAlignment="Center" FontSize="11" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                                 <ItemsRepeater Grid.Column="1" ItemsSource="{x:Bind Cells}">
                                                     <ItemsRepeater.Layout>
-                                                        <StackLayout Orientation="Horizontal" Spacing="2" />
+                                                        <StackLayout Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}" />
                                                     </ItemsRepeater.Layout>
                                                     <ItemsRepeater.ItemTemplate>
                                                         <DataTemplate x:DataType="recap:RecapCalendarCellViewModel">
@@ -430,7 +426,7 @@
                                         </DataTemplate>
                                     </ItemsRepeater.ItemTemplate>
                                 </ItemsRepeater>
-                                <StackPanel Orientation="Horizontal" Spacing="2" HorizontalAlignment="Right">
+                                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}" HorizontalAlignment="Right">
                                     <TextBlock x:Uid="Recap_CalendarLess" FontSize="11" Margin="0,0,4,0" VerticalAlignment="Center" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <Border Width="14" Height="14" CornerRadius="2" Background="{ThemeResource SubtleFillColorSecondaryBrush}" />
                                     <Grid Width="14" Height="14">
@@ -450,7 +446,7 @@
                 </StackPanel>
 
                 <!-- Rhythms, discoveries, decades and loyalty -->
-                <Grid ColumnSpacing="12" RowSpacing="24">
+                <Grid ColumnSpacing="{StaticResource SpacingXMedium}" RowSpacing="{StaticResource SpacingLarge}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
@@ -459,55 +455,55 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <Grid Grid.Row="0" Grid.Column="0" RowSpacing="8">
+                    <Grid Grid.Row="0" Grid.Column="0" RowSpacing="{StaticResource SpacingSmall}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" x:Uid="Recap_SectionRhythms" Style="{StaticResource InsightTitleTextBlockStyle}" />
                         <Border Grid.Row="1" Style="{StaticResource RecapCardStyle}">
-                            <StackPanel Spacing="16">
+                            <StackPanel Spacing="{StaticResource SpacingMedium}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Rhythms, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="8" />
+                                        <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingSmall}" />
                                     </ItemsRepeater.Layout>
                                 </ItemsRepeater>
                                 <TextBlock x:Uid="Recap_Seasons" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.Seasons, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="8" />
+                                        <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingSmall}" />
                                     </ItemsRepeater.Layout>
                                 </ItemsRepeater>
                             </StackPanel>
                         </Border>
                     </Grid>
-                    <Grid Grid.Row="0" Grid.Column="1" RowSpacing="8">
+                    <Grid Grid.Row="0" Grid.Column="1" RowSpacing="{StaticResource SpacingSmall}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" x:Uid="Recap_SectionDiscoveries" Style="{StaticResource InsightTitleTextBlockStyle}" />
                         <Border Grid.Row="1" Style="{StaticResource RecapCardStyle}">
-                            <StackPanel Spacing="16">
+                            <StackPanel Spacing="{StaticResource SpacingMedium}">
                                 <ItemsRepeater ItemsSource="{x:Bind ViewModel.LibraryAdditions, Mode=OneWay}" ItemTemplate="{StaticResource RecapFactTemplate}">
                                     <ItemsRepeater.Layout>
-                                        <StackLayout Orientation="Vertical" Spacing="8" />
+                                        <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingSmall}" />
                                     </ItemsRepeater.Layout>
                                 </ItemsRepeater>
-                                <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.ShowDiscoveries, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                                    <StackPanel Spacing="8">
+                                <StackPanel Spacing="{StaticResource SpacingMedium}" Visibility="{x:Bind ViewModel.ShowDiscoveries, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                    <StackPanel Spacing="{StaticResource SpacingSmall}">
                                         <TextBlock Text="{x:Bind ViewModel.NewArtistsHeader, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.NewArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapLinkFactTemplate}">
                                             <ItemsRepeater.Layout>
-                                                <StackLayout Orientation="Vertical" Spacing="6" />
+                                                <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingCompact}" />
                                             </ItemsRepeater.Layout>
                                         </ItemsRepeater>
                                     </StackPanel>
-                                    <StackPanel Spacing="8">
+                                    <StackPanel Spacing="{StaticResource SpacingSmall}">
                                         <TextBlock Text="{x:Bind ViewModel.NewAlbumsHeader, Mode=OneWay}" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                         <ItemsRepeater ItemsSource="{x:Bind ViewModel.NewAlbums, Mode=OneWay}" ItemTemplate="{StaticResource RecapLinkFactTemplate}">
                                             <ItemsRepeater.Layout>
-                                                <StackLayout Orientation="Vertical" Spacing="6" />
+                                                <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingCompact}" />
                                             </ItemsRepeater.Layout>
                                         </ItemsRepeater>
                                     </StackPanel>
@@ -515,7 +511,7 @@
                             </StackPanel>
                         </Border>
                     </Grid>
-                    <Grid Grid.Row="1" Grid.Column="0" RowSpacing="8">
+                    <Grid Grid.Row="1" Grid.Column="0" RowSpacing="{StaticResource SpacingSmall}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -524,11 +520,11 @@
                         <Border Grid.Row="1" Style="{StaticResource RecapCardStyle}">
                             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Decades, Mode=OneWay}">
                                 <ItemsRepeater.Layout>
-                                    <StackLayout Orientation="Vertical" Spacing="12" />
+                                    <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingXMedium}" />
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="recap:RecapDecadeViewModel">
-                                        <StackPanel Spacing="4">
+                                        <StackPanel Spacing="{StaticResource SpacingXSmall}">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
@@ -544,7 +540,7 @@
                             </ItemsRepeater>
                         </Border>
                     </Grid>
-                    <Grid Grid.Row="1" Grid.Column="1" RowSpacing="8">
+                    <Grid Grid.Row="1" Grid.Column="1" RowSpacing="{StaticResource SpacingSmall}">
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="*" />
@@ -554,17 +550,17 @@
                             <Grid>
                                 <TextBlock x:Uid="Recap_LoyaltyUnavailable" Style="{ThemeResource BodyTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap"
                                            Visibility="{x:Bind ViewModel.ShowLoyalty, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" />
-                                <StackPanel Spacing="16" Visibility="{x:Bind ViewModel.ShowLoyalty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <StackPanel Spacing="{StaticResource SpacingMedium}" Visibility="{x:Bind ViewModel.ShowLoyalty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                                     <TextBlock x:Uid="Recap_Faithful" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.FaithfulArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapLinkFactTemplate}">
                                         <ItemsRepeater.Layout>
-                                            <StackLayout Orientation="Vertical" Spacing="6" />
+                                            <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingCompact}" />
                                         </ItemsRepeater.Layout>
                                     </ItemsRepeater>
                                     <TextBlock x:Uid="Recap_Returning" Style="{ThemeResource BodyStrongTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                                     <ItemsRepeater ItemsSource="{x:Bind ViewModel.ReturningArtists, Mode=OneWay}" ItemTemplate="{StaticResource RecapLinkFactTemplate}">
                                         <ItemsRepeater.Layout>
-                                            <StackLayout Orientation="Vertical" Spacing="6" />
+                                            <StackLayout Orientation="Vertical" Spacing="{StaticResource SpacingCompact}" />
                                         </ItemsRepeater.Layout>
                                     </ItemsRepeater>
                                     <TextBlock x:Uid="Recap_NoReturning" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -576,16 +572,16 @@
                 </Grid>
 
                 <!-- Profile -->
-                <StackPanel Spacing="8">
+                <StackPanel Spacing="{StaticResource SpacingSmall}">
                     <TextBlock x:Uid="Recap_SectionProfile" Style="{StaticResource InsightTitleTextBlockStyle}" />
                     <Border Style="{StaticResource RecapCardStyle}">
-                        <StackPanel Spacing="16">
-                            <StackPanel Orientation="Horizontal" Spacing="12">
+                        <StackPanel Spacing="{StaticResource SpacingMedium}">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXMedium}">
                                 <TextBlock Text="{x:Bind ViewModel.ProfileCard.Icon, Mode=OneWay}" FontSize="28" VerticalAlignment="Center" />
                                 <TextBlock Text="{x:Bind ViewModel.ProfileCard.Label, Mode=OneWay}" Style="{StaticResource SubtitleTextBlockStyle}" VerticalAlignment="Center" />
                             </StackPanel>
                             <TextBlock Text="{x:Bind ViewModel.ProfileCard.Description, Mode=OneWay}" Style="{ThemeResource BodyTextBlockStyle}" TextWrapping="Wrap" Opacity="0.8" />
-                            <StackPanel Spacing="4">
+                            <StackPanel Spacing="{StaticResource SpacingXSmall}">
                                 <TextBlock Style="{ThemeResource CaptionTextBlockStyle}">
                                     <Run x:Uid="Insights_ProfileSkipRate" />
                                     <Run Text="{x:Bind ViewModel.ProfileCard.SkipRateText, Mode=OneWay}" FontWeight="SemiBold" />
@@ -605,14 +601,14 @@
                                 </ItemsRepeater.Layout>
                                 <ItemsRepeater.ItemTemplate>
                                     <DataTemplate x:DataType="insights:BadgeViewModel">
-                                        <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="12" Padding="16">
+                                        <Border Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="{StaticResource CornerRadiusLargeValue}" Padding="16">
                                             <Grid ColumnSpacing="14">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <TextBlock Grid.Column="0" Text="{x:Bind Icon}" FontSize="24" VerticalAlignment="Center" />
-                                                <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                                                <TextBlock Grid.Column="0" Text="{x:Bind Icon}" FontSize="{StaticResource FontSizeLarge}" VerticalAlignment="Center" />
+                                                <StackPanel Grid.Column="1" Spacing="{StaticResource SpacingXXSmall}" VerticalAlignment="Center">
                                                     <TextBlock Text="{x:Bind Name}" Style="{ThemeResource BodyStrongTextBlockStyle}" />
                                                     <TextBlock Text="{x:Bind Description}" Style="{ThemeResource CaptionTextBlockStyle}" Foreground="{ThemeResource TextFillColorSecondaryBrush}" TextWrapping="Wrap" />
                                                 </StackPanel>

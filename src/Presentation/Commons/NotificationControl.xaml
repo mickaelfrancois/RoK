@@ -5,7 +5,7 @@
 
     <StackPanel x:Name="notificationsPanel"
                 Orientation="Vertical"
-                Spacing="8"
+                Spacing="{StaticResource SpacingSmall}"
                 VerticalAlignment="Top"
                 HorizontalAlignment="Center"
                 Margin="12" />

@@ -16,12 +16,7 @@
             <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusXMediumValue}" />
         </Style>
 
-        <Style x:Key="HealthCardStyle" TargetType="Border">
-            <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
-            <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
-            <Setter Property="BorderThickness" Value="1" />
-            <Setter Property="CornerRadius" Value="8" />
-        </Style>
+        <Style x:Key="HealthCardStyle" TargetType="Border" BasedOn="{StaticResource CardBorderStyle}" />
 
         <DataTemplate x:Key="HealthPillTemplate" x:DataType="health:HealthChoiceItem">
             <Button Command="{x:Bind SelectCommand}"
@@ -61,21 +56,21 @@
                     VerticalContentAlignment="Stretch"
                     Padding="0"
                     MinHeight="44"
-                    CornerRadius="8"
+                    CornerRadius="{StaticResource CornerRadiusCardValue}"
                     Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                     BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}">
                 <Grid>
                     <Border Background="{ThemeResource BrandPrimaryBrush}"
-                            CornerRadius="8"
+                            CornerRadius="{StaticResource CornerRadiusCardValue}"
                             Margin="-1"
                             Opacity="0.25"
                             Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
                     <Border BorderBrush="{ThemeResource BrandAccentBrush}"
                             BorderThickness="1"
-                            CornerRadius="8"
+                            CornerRadius="{StaticResource CornerRadiusCardValue}"
                             Margin="-1"
                             Visibility="{x:Bind IsSelected, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-                    <StackPanel Padding="16" Spacing="4">
+                    <StackPanel Padding="16" Spacing="{StaticResource SpacingXSmall}">
                         <TextBlock Text="{x:Bind Label, Mode=OneWay}"
                                    FontSize="13"
                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
@@ -96,7 +91,7 @@
             <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     Padding="16,10">
-                <Grid ColumnSpacing="12">
+                <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*" />
                         <ColumnDefinition Width="*" />
@@ -106,10 +101,10 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" Spacing="2" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="0" Spacing="{StaticResource SpacingXXSmall}" VerticalAlignment="Center">
                         <TextBlock Text="{x:Bind Path}"
                                    FontFamily="{StaticResource FontFamilyBrand}"
-                                   FontSize="12"
+                                   FontSize="{StaticResource FontSizeXSmall}"
                                    TextTrimming="CharacterEllipsis"
                                    ToolTipService.ToolTip="{x:Bind Path}" />
                         <TextBlock x:Uid="LibraryHealthBestQuality"
@@ -127,7 +122,7 @@
 
                     <Grid Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Left">
                         <Border Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                                CornerRadius="4"
+                                CornerRadius="{StaticResource CornerRadiusSmallValue}"
                                 Padding="8,3"
                                 Visibility="{x:Bind IsLossless, Converter={StaticResource BoolToVisibilityConverter}}">
                             <TextBlock Text="{x:Bind Format}"
@@ -136,7 +131,7 @@
                                        Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                         </Border>
                         <Border Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                                CornerRadius="4"
+                                CornerRadius="{StaticResource CornerRadiusSmallValue}"
                                 Padding="8,3"
                                 Visibility="{x:Bind IsLossless, Converter={StaticResource BoolToInvertVisibilityConverter}}">
                             <TextBlock Text="{x:Bind Format}"
@@ -158,7 +153,7 @@
                                VerticalAlignment="Center"
                                Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
 
-                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="5" Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}" HorizontalAlignment="Right" VerticalAlignment="Center">
                         <Button x:Uid="LibraryHealthPlayButton"
                                 Style="{StaticResource HealthRowButtonStyle}"
                                 AutomationProperties.Name="{x:Bind PlayText}"
@@ -171,7 +166,7 @@
                                 ToolTipService.ToolTip="{x:Bind OpenAlbumText}"
                                 AutomationProperties.Name="{x:Bind OpenAlbumText}"
                                 Command="{x:Bind OpenAlbumCommand}">
-                            <FontIcon Glyph="&#xE93C;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                         </Button>
                         <Button Style="{StaticResource HealthRowButtonStyle}"
                                 Padding="0"
@@ -179,7 +174,7 @@
                                 ToolTipService.ToolTip="{x:Bind OpenFolderText}"
                                 AutomationProperties.Name="{x:Bind OpenFolderText}"
                                 Command="{x:Bind OpenFolderCommand}">
-                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            <FontIcon Glyph="{StaticResource GlyphFolderOpen}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -189,12 +184,12 @@
         <DataTemplate x:Key="HealthDuplicateGroupTemplate" x:DataType="health:DuplicateGroupItem">
             <Border Style="{StaticResource HealthCardStyle}">
                 <StackPanel>
-                    <Grid Padding="16,14" ColumnSpacing="12">
+                    <Grid Padding="16,14" ColumnSpacing="{StaticResource SpacingXMedium}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
+                        <StackPanel Spacing="{StaticResource SpacingXXSmall}" VerticalAlignment="Center">
                             <TextBlock Text="{x:Bind Title}"
                                        FontSize="15"
                                        FontWeight="SemiBold"
@@ -218,19 +213,19 @@
         <DataTemplate x:Key="HealthQualityAlbumTemplate" x:DataType="health:LowQualityAlbumItem">
             <Border Style="{StaticResource HealthCardStyle}">
                 <StackPanel>
-                    <Grid Padding="16,14" ColumnSpacing="12">
+                    <Grid Padding="16,14" ColumnSpacing="{StaticResource SpacingXMedium}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Spacing="2" VerticalAlignment="Center">
-                            <Grid ColumnSpacing="8">
+                        <StackPanel Spacing="{StaticResource SpacingXXSmall}" VerticalAlignment="Center">
+                            <Grid ColumnSpacing="{StaticResource SpacingSmall}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto" />
                                     <ColumnDefinition Width="*" />
                                 </Grid.ColumnDefinitions>
                                 <Border Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                                        CornerRadius="4"
+                                        CornerRadius="{StaticResource CornerRadiusSmallValue}"
                                         Padding="8,3"
                                         VerticalAlignment="Center">
                                     <TextBlock Text="{x:Bind KindText}"
@@ -250,14 +245,14 @@
                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                        TextTrimming="CharacterEllipsis" />
                         </StackPanel>
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}" VerticalAlignment="Center">
                             <Button Style="{StaticResource HealthRowButtonStyle}"
                                     Padding="0"
                                     Width="36"
                                     ToolTipService.ToolTip="{x:Bind OpenAlbumText}"
                                     AutomationProperties.Name="{x:Bind OpenAlbumText}"
                                     Command="{x:Bind OpenAlbumCommand}">
-                                <FontIcon Glyph="&#xE93C;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                                <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                             </Button>
                             <Button Style="{StaticResource HealthRowButtonStyle}"
                                     Padding="0"
@@ -265,7 +260,7 @@
                                     ToolTipService.ToolTip="{x:Bind OpenFolderText}"
                                     AutomationProperties.Name="{x:Bind OpenFolderText}"
                                     Command="{x:Bind OpenFolderCommand}">
-                                <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                                <FontIcon Glyph="{StaticResource GlyphFolderOpen}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                             </Button>
                             <Button Style="{StaticResource HealthRowButtonStyle}"
                                     Padding="0"
@@ -302,7 +297,7 @@
                             BorderThickness="0"
                             Background="Transparent"
                             HorizontalAlignment="Center"
-                            CornerRadius="6"
+                            CornerRadius="{StaticResource CornerRadiusXMediumValue}"
                             ToolTipService.ToolTip="{x:Bind AddPictureText}"
                             AutomationProperties.Name="{x:Bind AddPictureText}"
                             Command="{x:Bind AddPictureCommand}">
@@ -333,19 +328,19 @@
                                        TextAlignment="Center"
                                        TextWrapping="Wrap"
                                        Margin="12,0,12,12" />
-                            <Border CornerRadius="6"
+                            <Border CornerRadius="{StaticResource CornerRadiusXMediumValue}"
                                     Visibility="{x:Bind HasPicture, Mode=OneWay}">
                                 <Image Source="{x:Bind pages:LibraryHealthView.LoadPicture(PicturePath, PictureVersion), Mode=OneWay}"
                                        Stretch="UniformToFill" />
                             </Border>
-                            <Border CornerRadius="6"
+                            <Border CornerRadius="{StaticResource CornerRadiusXMediumValue}"
                                     Background="{ThemeResource SmokeFillColorDefaultBrush}"
                                     Visibility="{x:Bind IsBusy, Mode=OneWay}">
                                 <ProgressRing Width="36" Height="36" IsActive="{x:Bind IsBusy, Mode=OneWay}" />
                             </Border>
                         </Grid>
                     </Button>
-                    <StackPanel Spacing="2">
+                    <StackPanel Spacing="{StaticResource SpacingXXSmall}">
                         <TextBlock Text="{x:Bind Name}"
                                    FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis"
@@ -359,7 +354,7 @@
                             Style="{StaticResource HealthRowButtonStyle}"
                             HorizontalAlignment="Stretch"
                             Command="{x:Bind SearchPictureCommand}" />
-                    <Grid ColumnSpacing="6">
+                    <Grid ColumnSpacing="{StaticResource SpacingCompact}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="*" />
@@ -370,7 +365,7 @@
                                 ToolTipService.ToolTip="{x:Bind OpenAlbumText}"
                                 AutomationProperties.Name="{x:Bind OpenAlbumText}"
                                 Command="{x:Bind OpenAlbumCommand}">
-                            <FontIcon Glyph="&#xE93C;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                         </Button>
                         <Button Grid.Column="1"
                                 HorizontalAlignment="Stretch"
@@ -379,7 +374,7 @@
                                 ToolTipService.ToolTip="{x:Bind OpenFolderText}"
                                 AutomationProperties.Name="{x:Bind OpenFolderText}"
                                 Command="{x:Bind OpenFolderCommand}">
-                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            <FontIcon Glyph="{StaticResource GlyphFolderOpen}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                         </Button>
                     </Grid>
                 </StackPanel>
@@ -390,7 +385,7 @@
             <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     Padding="16,12">
-                <Grid ColumnSpacing="12">
+                <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="2*" />
                         <ColumnDefinition Width="1.5*" />
@@ -415,7 +410,7 @@
                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                TextTrimming="CharacterEllipsis"
                                ToolTipService.ToolTip="{x:Bind Artist}" />
-                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}" VerticalAlignment="Center">
                         <Button Content="{x:Bind OpenText}"
                                 Style="{StaticResource HealthRowButtonStyle}"
                                 Padding="12,0"
@@ -426,7 +421,7 @@
                                 ToolTipService.ToolTip="{x:Bind OpenFolderText}"
                                 AutomationProperties.Name="{x:Bind OpenFolderText}"
                                 Command="{x:Bind OpenFolderCommand}">
-                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            <FontIcon Glyph="{StaticResource GlyphFolderOpen}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -496,7 +491,7 @@
                                    TextTrimming="CharacterEllipsis"
                                    ToolTipService.ToolTip="{x:Bind StatusText, Mode=OneWay}" />
                     </Grid>
-                    <Grid ColumnSpacing="6">
+                    <Grid ColumnSpacing="{StaticResource SpacingCompact}">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
@@ -523,7 +518,7 @@
             <Border BorderBrush="{ThemeResource DividerStrokeColorDefaultBrush}"
                     BorderThickness="0,1,0,0"
                     Padding="16,12">
-                <Grid ColumnSpacing="16" RowSpacing="6">
+                <Grid ColumnSpacing="{StaticResource SpacingMedium}" RowSpacing="{StaticResource SpacingCompact}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -534,7 +529,7 @@
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
-                    <StackPanel Orientation="Horizontal" Spacing="8">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                         <TextBlock Text="{x:Bind Title}"
                                    FontWeight="SemiBold"
                                    TextTrimming="CharacterEllipsis" />
@@ -544,7 +539,7 @@
                     </StackPanel>
                     <StackPanel Grid.Row="1"
                                 Orientation="Horizontal"
-                                Spacing="8"
+                                Spacing="{StaticResource SpacingSmall}"
                                 Visibility="{x:Bind HasFrom}">
                         <TextBlock Text="{x:Bind FromLabel}"
                                    Style="{StaticResource CaptionTextBlockStyle}"
@@ -559,7 +554,7 @@
                     </StackPanel>
                     <StackPanel Grid.Row="2"
                                 Orientation="Horizontal"
-                                Spacing="8"
+                                Spacing="{StaticResource SpacingSmall}"
                                 Visibility="{x:Bind HasTo}">
                         <TextBlock Text="{x:Bind ToLabel}"
                                    Style="{StaticResource CaptionTextBlockStyle}"
@@ -579,7 +574,7 @@
                     <StackPanel Grid.Column="1"
                                 Grid.RowSpan="4"
                                 Orientation="Horizontal"
-                                Spacing="6"
+                                Spacing="{StaticResource SpacingCompact}"
                                 VerticalAlignment="Center">
                         <Button x:Uid="LibraryHealthFixFolderButton"
                                 Style="{StaticResource HealthRowButtonStyle}"
@@ -596,7 +591,7 @@
                                 AutomationProperties.Name="{x:Bind OpenFolderText}"
                                 Visibility="{x:Bind HasFolder}"
                                 Command="{x:Bind OpenFolderCommand}">
-                            <FontIcon Glyph="&#xE838;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
+                            <FontIcon Glyph="{StaticResource GlyphFolderOpen}" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="14" />
                         </Button>
                     </StackPanel>
                 </Grid>
@@ -604,7 +599,7 @@
         </DataTemplate>
 
         <DataTemplate x:Key="HealthArtistNameTemplate" x:DataType="health:ArtistNameItem">
-            <StackPanel Orientation="Horizontal" Spacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                 <HyperlinkButton Content="{x:Bind Name}"
                                  Command="{x:Bind OpenCommand}"
                                  Padding="0"
@@ -614,14 +609,14 @@
                            Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <TextBlock Text="{x:Bind Info}"
                            VerticalAlignment="Center"
-                           FontSize="12"
+                           FontSize="{StaticResource FontSizeXSmall}"
                            Foreground="{ThemeResource TextFillColorTertiaryBrush}" />
                 <Border Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                        CornerRadius="4"
+                        CornerRadius="{StaticResource CornerRadiusSmallValue}"
                         Padding="6,1"
                         VerticalAlignment="Center"
                         Visibility="{x:Bind IsNamedInBiography, Converter={StaticResource BoolToVisibilityConverter}}">
-                    <StackPanel Orientation="Horizontal" Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXSmall}">
                         <FontIcon Glyph="&#xE736;"
                                   FontSize="11"
                                   Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
@@ -635,7 +630,7 @@
 
         <DataTemplate x:Key="HealthArtistNameGroupTemplate" x:DataType="health:ArtistNameGroupItem">
             <Border Style="{StaticResource HealthCardStyle}" Padding="16,14">
-                <Grid ColumnSpacing="12">
+                <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -643,7 +638,7 @@
                     </Grid.ColumnDefinitions>
                     <Grid VerticalAlignment="Center" MinWidth="72">
                         <Border Background="{ThemeResource SystemFillColorSuccessBackgroundBrush}"
-                                CornerRadius="4"
+                                CornerRadius="{StaticResource CornerRadiusSmallValue}"
                                 Padding="8,3"
                                 Visibility="{x:Bind IsProbable, Converter={StaticResource BoolToVisibilityConverter}}">
                             <TextBlock Text="{x:Bind Badge}"
@@ -653,7 +648,7 @@
                                        Foreground="{ThemeResource SystemFillColorSuccessBrush}" />
                         </Border>
                         <Border Background="{ThemeResource SystemFillColorCautionBackgroundBrush}"
-                                CornerRadius="4"
+                                CornerRadius="{StaticResource CornerRadiusSmallValue}"
                                 Padding="8,3"
                                 Visibility="{x:Bind IsProbable, Converter={StaticResource BoolToInvertVisibilityConverter}}">
                             <TextBlock Text="{x:Bind Badge}"
@@ -672,7 +667,7 @@
                         ToolTipService.ToolTip="{x:Bind MergeTooltip}"
                         Padding="16,0"
                         Height="36"
-                        FontSize="12"
+                        FontSize="{StaticResource FontSizeXSmall}"
                         FontWeight="SemiBold"
                         CornerRadius="{StaticResource CornerRadiusXMediumValue}"
                         Command="{x:Bind MergeCommand}"
@@ -701,13 +696,13 @@
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <Grid ColumnSpacing="16">
+        <Grid ColumnSpacing="{StaticResource SpacingMedium}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
 
-            <StackPanel Spacing="6" VerticalAlignment="Bottom">
+            <StackPanel Spacing="{StaticResource SpacingCompact}" VerticalAlignment="Bottom">
                 <TextBlock x:Uid="LibraryHealthTitle"
                            FontSize="{StaticResource FontSizeHeading}"
                            FontWeight="Bold" />
@@ -737,7 +732,7 @@
                     <StaticResource x:Key="ButtonForegroundPointerOver" ResourceKey="OnSurfacePrimaryBrush" />
                     <StaticResource x:Key="ButtonForegroundPressed" ResourceKey="OnSurfacePrimaryBrush" />
                 </Button.Resources>
-                <StackPanel Orientation="Horizontal" Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingSmall}">
                     <ProgressRing Width="16"
                                   Height="16"
                                   IsActive="{x:Bind ViewModel.IsBusy, Mode=OneWay}"
@@ -754,7 +749,7 @@
             </ItemsRepeater.Layout>
         </ItemsRepeater>
 
-        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="12">
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Spacing="{StaticResource SpacingXMedium}">
             <AutoSuggestBox x:Uid="libraryHealthSearch"
                             Width="340"
                             QueryIcon="Find"
@@ -769,7 +764,7 @@
 
         <!-- Sections: each one is a Grid with its own rows, so its list sits alone in a star row (no ScrollViewer around it). -->
         <Grid Grid.Row="3">
-            <Grid RowSpacing="16"
+            <Grid RowSpacing="{StaticResource SpacingMedium}"
                   Visibility="{x:Bind ViewModel.ShowDuplicates, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
@@ -826,7 +821,7 @@
                            TextWrapping="Wrap" />
             </Grid>
 
-            <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowQuality, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid RowSpacing="{StaticResource SpacingMedium}" Visibility="{x:Bind ViewModel.ShowQuality, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -880,7 +875,7 @@
                 </Grid>
             </Grid>
 
-            <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowCovers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid RowSpacing="{StaticResource SpacingMedium}" Visibility="{x:Bind ViewModel.ShowCovers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
@@ -922,14 +917,14 @@
                 </Grid>
             </Grid>
 
-            <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowConsistency, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid RowSpacing="{StaticResource SpacingMedium}" Visibility="{x:Bind ViewModel.ShowConsistency, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="*" />
                 </Grid.RowDefinitions>
 
-                <Grid ColumnSpacing="12">
+                <Grid ColumnSpacing="{StaticResource SpacingXMedium}">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
@@ -988,7 +983,7 @@
                 </Grid>
             </Grid>
 
-            <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowTags, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid RowSpacing="{StaticResource SpacingMedium}" Visibility="{x:Bind ViewModel.ShowTags, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -1043,7 +1038,7 @@
                 </Grid>
             </Grid>
 
-            <Grid RowSpacing="16" Visibility="{x:Bind ViewModel.ShowArtists, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+            <Grid RowSpacing="{StaticResource SpacingMedium}" Visibility="{x:Bind ViewModel.ShowArtists, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
@@ -1060,7 +1055,7 @@
                     </ItemsControl.ItemsPanel>
                 </ItemsControl>
 
-                <StackPanel Grid.Row="1" Spacing="12">
+                <StackPanel Grid.Row="1" Spacing="{StaticResource SpacingXMedium}">
                     <InfoBar IsOpen="{x:Bind ViewModel.ShowMergeDisabled, Mode=OneWay}"
                              IsClosable="False"
                              Severity="Warning"

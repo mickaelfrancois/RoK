@@ -52,7 +52,7 @@
                 <common:PictureControl x:Name="playlistPicture" Width="160" Height="160" Style="{StaticResource HeaderPictureStyle}" Cover="{x:Bind ViewModel.Picture, Mode=OneWay}" />
             </Grid>
 
-            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="4">
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="{StaticResource SpacingXSmall}">
                 <TextBlock x:Name="kickerText" x:Uid="smartPlaylistKicker" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" CharacterSpacing="80" Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
 
                 <common:InlineEditableText x:Name="playlistName" Text="{x:Bind ViewModel.Name, Mode=TwoWay}" TextStyle="{StaticResource HeaderTitleTextStyle}" />
@@ -64,21 +64,21 @@
                     <AppBarButton x:Uid="playlistListen" Style="{StaticResource ListenAppBarButtonStyle}" Width="Auto" MinWidth="0" Command="{x:Bind ViewModel.ListenCommand}" />
 
                     <Button Command="{x:Bind ViewModel.GenerateCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <SymbolIcon Symbol="Refresh" />
                             <TextBlock x:Uid="playlistRefreshText" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
                     <Button x:Uid="smartPlaylistEditRules" Command="{x:Bind ViewModel.EditRulesCommand}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                             <SymbolIcon Symbol="Edit" />
                             <TextBlock x:Uid="smartPlaylistEditRulesText" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
 
                     <Button x:Uid="albumMoreButton">
-                        <FontIcon Glyph="&#xE712;" />
+                        <FontIcon Glyph="{StaticResource GlyphMore}" />
                         <Button.Flyout>
                             <MenuFlyout Placement="Bottom">
                                 <MenuFlyoutItem x:Uid="playlistMenuExport" Icon="Save" Command="{x:Bind ViewModel.ExportPlaylistCommand}" />
@@ -162,7 +162,7 @@
                                 <MenuFlyout ShowMode="TransientWithDismissOnPointerMoveAway">
                                     <MenuFlyoutItem x:Uid="trackFlyoutRemoveFromPlaylist" Click="OnRemoveFromPlaylistClick" Tag="{x:Bind}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xECC9;" />
+                                            <FontIcon Glyph="{StaticResource GlyphRemoveFrom}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutSeparator />
@@ -170,7 +170,7 @@
                                     <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
                                     <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}" Visibility="Collapsed" >
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xe93c;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                     <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}"/>
@@ -178,7 +178,7 @@
                                     <MenuFlyoutSeparator />
                                     <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
                                         <MenuFlyoutItem.Icon>
-                                            <FontIcon Glyph="&#xE90B;" />
+                                            <FontIcon Glyph="{StaticResource GlyphMusicInfo}" />
                                         </MenuFlyoutItem.Icon>
                                     </MenuFlyoutItem>
                                 </MenuFlyout>
@@ -204,9 +204,9 @@
             <!-- Empty state -->
             <StackPanel Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="{StaticResource SpacingMedium}"
                         Visibility="{x:Bind ViewModel.IsTracksEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <common:EmptyStateControl x:Uid="smartPlaylistNoTracks" Glyph="&#xE8D6;" />
+                <common:EmptyStateControl x:Uid="smartPlaylistNoTracks" Glyph="{StaticResource GlyphAudio}" />
                 <Button x:Uid="smartPlaylistEditRules" HorizontalAlignment="Center" Command="{x:Bind ViewModel.EditRulesCommand}">
-                    <StackPanel Orientation="Horizontal" Spacing="6">
+                    <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}">
                         <SymbolIcon Symbol="Edit" />
                         <TextBlock x:Uid="smartPlaylistEditRulesText" VerticalAlignment="Center" />
                     </StackPanel>

@@ -4,7 +4,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:controls="using:CommunityToolkit.WinUI.Controls">
 
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
         <TextBlock x:Uid="OptionsPagePlaybackTitle"
                    Style="{ThemeResource SubtitleTextBlockStyle}" />
         <TextBlock x:Uid="OptionsPagePlaybackIntro"
@@ -27,7 +27,7 @@
                 <controls:SettingsCard x:Uid="OptionsPagePlaybackCrossfadeDuration"
                                        IsEnabled="{x:Bind ViewModel.IsCrossfadeDurationEnabled, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal"
-                                Spacing="12">
+                                Spacing="{StaticResource SpacingXMedium}">
                         <Slider Width="180"
                                 VerticalAlignment="Center"
                                 Minimum="{x:Bind ViewModel.CrossfadeDurationMin}"
@@ -74,7 +74,7 @@
                 <controls:SettingsCard x:Uid="OptionsPagePlaybackGain"
                                        IsEnabled="{x:Bind ViewModel.IsPreampEnabled, Mode=OneWay}">
                     <StackPanel Orientation="Horizontal"
-                                Spacing="12">
+                                Spacing="{StaticResource SpacingXMedium}">
                         <Slider Width="180"
                                 VerticalAlignment="Center"
                                 Minimum="{x:Bind ViewModel.ReplayGainPreampMin}"

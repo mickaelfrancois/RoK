@@ -100,6 +100,13 @@
         <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
     </Style>
 
+    <Style x:Key="CardBorderStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CardBackgroundFillColorDefaultBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CardStrokeColorDefaultBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusCardValue}" />
+    </Style>
+
     <Style x:Key="AccentBadgeBorderStyle" TargetType="Border">
         <Setter Property="Background" Value="{ThemeResource AccentFillColorDefaultBrush}" />
     </Style>
@@ -420,8 +427,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="8,4" />
-        <Setter Property="CornerRadius" Value="4" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusSmallValue}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Height" Value="36" />
         <Setter Property="MinHeight" Value="36" />
@@ -432,7 +439,7 @@
                 <ControlTemplate TargetType="AppBarButton">
                     <Grid x:Name="Root" Height="{TemplateBinding Height}" VerticalAlignment="Center" Background="Transparent">
                         <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" VerticalAlignment="Center" Height="{TemplateBinding Height}">
-                            <StackPanel x:Name="ContentPanel" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <StackPanel x:Name="ContentPanel" Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <ContentPresenter x:Name="IconPresenter" Content="{TemplateBinding Icon}" VerticalAlignment="Center" />
                                 <TextBlock x:Name="LabelText" Text="{TemplateBinding Label}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" />
                             </StackPanel>
@@ -500,8 +507,8 @@
         <Setter Property="BorderBrush" Value="Transparent" />
         <Setter Property="BorderThickness" Value="0" />
         <Setter Property="Padding" Value="8,4" />
-        <Setter Property="CornerRadius" Value="4" />
-        <Setter Property="FontSize" Value="14" />
+        <Setter Property="CornerRadius" Value="{StaticResource CornerRadiusSmallValue}" />
+        <Setter Property="FontSize" Value="{StaticResource FontSizeSmall}" />
         <Setter Property="FontWeight" Value="SemiBold" />
         <Setter Property="Height" Value="36" />
         <Setter Property="MinHeight" Value="36" />
@@ -512,7 +519,7 @@
                 <ControlTemplate TargetType="AppBarButton">
                     <Grid x:Name="Root" Height="{TemplateBinding Height}" VerticalAlignment="Center" Background="Transparent">
                         <Border x:Name="Bg" Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}" VerticalAlignment="Center" Height="{TemplateBinding Height}">
-                            <StackPanel x:Name="ContentPanel" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <StackPanel x:Name="ContentPanel" Orientation="Horizontal" Spacing="{StaticResource SpacingCompact}" VerticalAlignment="Center" HorizontalAlignment="Center">
                                 <ContentPresenter x:Name="IconPresenter" Content="{TemplateBinding Icon}" VerticalAlignment="Center" />
                                 <TextBlock x:Name="LabelText" Text="{TemplateBinding Label}" Foreground="{TemplateBinding Foreground}" VerticalAlignment="Center" FontSize="{TemplateBinding FontSize}" FontWeight="{TemplateBinding FontWeight}" />
                             </StackPanel>
@@ -847,7 +854,7 @@
                     <Border Background="#263A86FF"
                             BorderBrush="#593A86FF"
                             BorderThickness="1"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource CornerRadiusSmallValue}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter
                             Content="{TemplateBinding Content}"
@@ -877,7 +884,7 @@
                     <Border Background="#0FFFFFFF"
                             BorderBrush="#1FFFFFFF"
                             BorderThickness="1"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource CornerRadiusSmallValue}"
                             Padding="{TemplateBinding Padding}">
                         <ContentPresenter
                             Content="{TemplateBinding Content}"

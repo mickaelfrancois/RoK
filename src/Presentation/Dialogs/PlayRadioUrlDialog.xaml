@@ -4,7 +4,7 @@
                x:Uid="playRadioUrlDialog"
                DefaultButton="Primary"
                PrimaryButtonClick="OnPlayClick">
-    <StackPanel Spacing="12" MinWidth="380">
+    <StackPanel Spacing="{StaticResource SpacingXMedium}" MinWidth="380">
         <TextBox x:Name="UrlBox" x:Uid="playRadioUrl" />
         <TextBlock x:Uid="playRadioUrlHint" Foreground="Gray" TextWrapping="Wrap" />
         <TextBlock x:Name="ErrorText" Foreground="Red" TextWrapping="Wrap" Visibility="Collapsed"/>

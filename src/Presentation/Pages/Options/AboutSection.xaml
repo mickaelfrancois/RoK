@@ -5,7 +5,7 @@
              xmlns:controls="using:CommunityToolkit.WinUI.Controls"
              xmlns:local="using:Rok.Pages.OptionsSections">
 
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
         <TextBlock x:Uid="OptionsPageAboutTitle"
                    Style="{ThemeResource SubtitleTextBlockStyle}" />
         <TextBlock x:Uid="OptionsPageAboutIntro"
@@ -17,7 +17,7 @@
                                Padding="16">
             <controls:SettingsCard.Header>
                 <StackPanel Orientation="Horizontal"
-                            Spacing="16">
+                            Spacing="{StaticResource SpacingMedium}">
                     <Image Width="56"
                            Height="56"
                            Source="ms-appx:///Assets/Square150x150Logo.scale-200.png" />
@@ -41,10 +41,10 @@
                                IsClickEnabled="True"
                                Click="LinkCard_Click">
             <controls:SettingsCard.HeaderIcon>
-                <FontIcon Glyph="&#xE774;" />
+                <FontIcon Glyph="{StaticResource GlyphGlobe}" />
             </controls:SettingsCard.HeaderIcon>
             <controls:SettingsCard.ActionIcon>
-                <FontIcon Glyph="&#xE8A7;" />
+                <FontIcon Glyph="{StaticResource GlyphOpenInNewWindow}" />
             </controls:SettingsCard.ActionIcon>
         </controls:SettingsCard>
         <controls:SettingsCard x:Uid="OptionsPageAboutGitHub"
@@ -55,7 +55,7 @@
                 <FontIcon Glyph="&#xE943;" />
             </controls:SettingsCard.HeaderIcon>
             <controls:SettingsCard.ActionIcon>
-                <FontIcon Glyph="&#xE8A7;" />
+                <FontIcon Glyph="{StaticResource GlyphOpenInNewWindow}" />
             </controls:SettingsCard.ActionIcon>
         </controls:SettingsCard>
         <controls:SettingsCard x:Uid="OptionsPageAboutReview"
@@ -66,7 +66,7 @@
                 <FontIcon Glyph="&#xE734;" />
             </controls:SettingsCard.HeaderIcon>
             <controls:SettingsCard.ActionIcon>
-                <FontIcon Glyph="&#xE8A7;" />
+                <FontIcon Glyph="{StaticResource GlyphOpenInNewWindow}" />
             </controls:SettingsCard.ActionIcon>
         </controls:SettingsCard>
         <controls:SettingsCard x:Uid="OptionsPageAboutSupport"
@@ -77,7 +77,7 @@
                 <FontIcon Glyph="&#xEB51;" />
             </controls:SettingsCard.HeaderIcon>
             <controls:SettingsCard.ActionIcon>
-                <FontIcon Glyph="&#xE8A7;" />
+                <FontIcon Glyph="{StaticResource GlyphOpenInNewWindow}" />
             </controls:SettingsCard.ActionIcon>
         </controls:SettingsCard>
 

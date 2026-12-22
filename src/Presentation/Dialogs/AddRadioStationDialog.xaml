@@ -4,7 +4,7 @@
                x:Uid="addRadioDialog"
                DefaultButton="Primary"
                PrimaryButtonClick="OnSaveClick">
-    <StackPanel Spacing="12" MinWidth="380">
+    <StackPanel Spacing="{StaticResource SpacingXMedium}" MinWidth="380">
         <TextBox x:Name="NameBox" x:Uid="addRadioName" />
         <TextBox x:Name="UrlBox" x:Uid="addRadioUrl" />
         <TextBox x:Name="HomepageBox" x:Uid="addRadioHomepage" />

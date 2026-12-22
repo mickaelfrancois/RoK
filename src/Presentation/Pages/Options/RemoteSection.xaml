@@ -6,7 +6,7 @@
              xmlns:local="using:Rok.Pages.OptionsSections"
              xmlns:vm="using:Rok.ViewModels.Options">
 
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
         <TextBlock x:Uid="OptionsPageRemoteTitle"
                    Style="{ThemeResource SubtitleTextBlockStyle}" />
         <TextBlock x:Uid="OptionsPageRemoteIntro"

@@ -5,7 +5,7 @@
              xmlns:controls="using:CommunityToolkit.WinUI.Controls"
              xmlns:options="using:Rok.ViewModels.Options">
 
-    <StackPanel Spacing="4">
+    <StackPanel Spacing="{StaticResource SpacingXSmall}">
         <TextBlock x:Uid="OptionsPageAppearanceTitle"
                    Style="{ThemeResource SubtitleTextBlockStyle}" />
         <TextBlock x:Uid="OptionsPageAppearanceIntro"
@@ -14,7 +14,7 @@
                    TextWrapping="WrapWholeWords" />
 
         <StackPanel Margin="0,16,0,0"
-                    Spacing="4">
+                    Spacing="{StaticResource SpacingXSmall}">
             <controls:SettingsCard x:Uid="OptionsPageAppearanceTheme">
                 <controls:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE790;" />
@@ -33,7 +33,7 @@
 
             <controls:SettingsCard x:Uid="OptionsPageAppearanceLanguage">
                 <controls:SettingsCard.HeaderIcon>
-                    <FontIcon Glyph="&#xE774;" />
+                    <FontIcon Glyph="{StaticResource GlyphGlobe}" />
                 </controls:SettingsCard.HeaderIcon>
                 <ComboBox Width="220"
                           ItemsSource="{x:Bind LanguageChoices}"
@@ -55,19 +55,19 @@
                 <controls:SettingsExpander.Items>
                     <controls:SettingsCard ContentAlignment="Left">
                         <RadioButtons SelectedIndex="{x:Bind ViewModel.TitleCasingIndex, Mode=TwoWay}">
-                            <StackPanel Spacing="2">
+                            <StackPanel Spacing="{StaticResource SpacingXXSmall}">
                                 <TextBlock x:Uid="OptionsPageAppearanceCasingAsTagged" />
                                 <TextBlock Text="Too Dumb To Die → Too Dumb To Die"
                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
-                            <StackPanel Spacing="2">
+                            <StackPanel Spacing="{StaticResource SpacingXXSmall}">
                                 <TextBlock x:Uid="OptionsPageAppearanceCasingSentence" />
                                 <TextBlock Text="Too Dumb To Die → Too dumb to die"
                                            Style="{ThemeResource CaptionTextBlockStyle}"
                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
                             </StackPanel>
-                            <StackPanel Spacing="2">
+                            <StackPanel Spacing="{StaticResource SpacingXXSmall}">
                                 <TextBlock x:Uid="OptionsPageAppearanceCasingTitle" />
                                 <TextBlock Text="set the world on fire → Set the World on Fire"
                                            Style="{ThemeResource CaptionTextBlockStyle}"
@@ -87,7 +87,7 @@
                 <controls:SettingsExpander.Items>
                     <controls:SettingsCard x:Uid="OptionsPageAppearanceNewBadgeAlbums">
                         <StackPanel Orientation="Horizontal"
-                                    Spacing="8">
+                                    Spacing="{StaticResource SpacingSmall}">
                             <NumberBox Width="100"
                                        Minimum="1"
                                        SmallChange="1"
@@ -99,7 +99,7 @@
                     </controls:SettingsCard>
                     <controls:SettingsCard x:Uid="OptionsPageAppearanceNewBadgeArtists">
                         <StackPanel Orientation="Horizontal"
-                                    Spacing="8">
+                                    Spacing="{StaticResource SpacingSmall}">
                             <NumberBox Width="100"
                                        Minimum="1"
                                        SmallChange="1"

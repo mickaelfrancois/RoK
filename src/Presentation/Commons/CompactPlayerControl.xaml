@@ -22,7 +22,7 @@
              cached station picture (if any) overlays the glyph. -->
         <Grid Background="{ThemeResource BrandPrimaryBrush}"
               Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-            <FontIcon Glyph="&#xE8D6;" FontFamily="Segoe Fluent Icons"
+            <FontIcon Glyph="{StaticResource GlyphAudio}" FontFamily="Segoe Fluent Icons"
                       FontSize="96" Foreground="White" Opacity="0.25"
                       HorizontalAlignment="Center" VerticalAlignment="Center" />
             <Image Source="{x:Bind PlayerViewModel.CurrentStationImage, Mode=OneWay}"
@@ -64,7 +64,7 @@
                         <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.DisplayTitle, Mode=OneWay}"
                                    Foreground="#AA000000"
                                    FontWeight="Bold"
-                                   FontSize="24"
+                                   FontSize="{StaticResource FontSizeLarge}"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"
                                    MaxWidth="260"
@@ -73,7 +73,7 @@
                         <TextBlock Text="{x:Bind PlayerViewModel.CurrentTrack.DisplayTitle, Mode=OneWay}"
                                    Foreground="#FFFFFFFF"
                                    FontWeight="Bold"
-                                   FontSize="24"
+                                   FontSize="{StaticResource FontSizeLarge}"
                                    TextWrapping="NoWrap"
                                    TextTrimming="CharacterEllipsis"
                                    MaxWidth="260"
@@ -108,11 +108,11 @@
                             HorizontalAlignment="Center"
                             VerticalAlignment="Top"
                             Margin="10,6,10,4"
-                            Spacing="4"
+                            Spacing="{StaticResource SpacingXSmall}"
                             Visibility="{x:Bind PlayerViewModel.IsRadioMode, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
 
                     <Border Background="{ThemeResource BadgeLiveBrush}"
-                            CornerRadius="4"
+                            CornerRadius="{StaticResource CornerRadiusSmallValue}"
                             HorizontalAlignment="Center"
                             Padding="8,2">
                         <TextBlock Text="LIVE" Foreground="White" FontSize="11" FontWeight="Bold" />
@@ -130,7 +130,7 @@
                     <TextBlock Text="{x:Bind PlayerViewModel.CurrentStreamTitle, Mode=OneWay}"
                                Foreground="White"
                                Opacity="0.85"
-                               FontSize="14"
+                               FontSize="{StaticResource FontSizeSmall}"
                                TextWrapping="NoWrap"
                                TextTrimming="CharacterEllipsis"
                                MaxWidth="260"

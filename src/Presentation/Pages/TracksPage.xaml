@@ -34,7 +34,7 @@
                     <SplitButton x:Name="groupBySplitButton" VerticalAlignment="Center">
                         <SplitButton.Content>
                             <StackPanel Style="{StaticResource CommandBarSplitButtonPanelStyle}" AutomationProperties.Name="{x:Bind ViewModel.GroupByText, Mode=OneWay}" ToolTipService.ToolTip="{x:Bind ViewModel.GroupByText, Mode=OneWay}">
-                                <FontIcon Glyph="&#xE8CB;" Style="{StaticResource CommandBarSplitButtonIconStyle}" />
+                                <FontIcon Glyph="{StaticResource GlyphSort}" Style="{StaticResource CommandBarSplitButtonIconStyle}" />
                                 <TextBlock x:Uid="artistsViewGroupBy" Style="{StaticResource CommandBarSplitButtonLabelTextStyle}" />
                                 <TextBlock Text="{x:Bind ViewModel.GroupByText, Mode=OneWay}" Style="{StaticResource CommandBarSplitButtonValueTextStyle}" />
                             </StackPanel>
@@ -62,7 +62,7 @@
 
                     <!-- Info about tracks count and duration -->
                     <StackPanel Style="{StaticResource CommandBarStatInfoPanelStyle}">
-                        <FontIcon Glyph="&#xE8D6;" Style="{StaticResource CommandBarStatInfoIconStyle}" />
+                        <FontIcon Glyph="{StaticResource GlyphAudio}" Style="{StaticResource CommandBarStatInfoIconStyle}" />
                         <TextBlock Style="{StaticResource CommandBarStatInfoTextStyle}">
                             <Run x:Name="trackCountRun" FontWeight="SemiBold" />
                             <Run x:Uid="tracksPageTracks" />
@@ -93,11 +93,11 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vmcommon:FilterChip">
-                        <Border CornerRadius="12" Padding="10,0,2,0" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
-                            <StackPanel Orientation="Horizontal" Spacing="2">
+                        <Border CornerRadius="{StaticResource CornerRadiusLargeValue}" Padding="10,0,2,0" Background="{ThemeResource ControlFillColorDefaultBrush}" BorderBrush="{ThemeResource ControlStrokeColorDefaultBrush}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" Spacing="{StaticResource SpacingXXSmall}">
                                 <TextBlock Text="{x:Bind Label}" Style="{StaticResource CaptionTextBlockStyle}" FontWeight="SemiBold" VerticalAlignment="Center" />
                                 <Button x:Uid="filterChipRemove" Click="RemoveFilterChip_Click" Width="24" Height="24" MinWidth="0" MinHeight="0" Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Center">
-                                    <FontIcon Glyph="&#xE711;" FontSize="10" />
+                                    <FontIcon Glyph="{StaticResource GlyphCancel}" FontSize="10" />
                                 </Button>
                             </StackPanel>
                         </Border>
@@ -162,7 +162,7 @@
                                             <MenuFlyoutItem x:Uid="trackFlyoutArtist" Icon="People" Command="{x:Bind ArtistOpenCommand}" />
                                             <MenuFlyoutItem x:Uid="trackFlyoutAlbum" Command="{x:Bind AlbumOpenCommand}" >
                                                 <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xe93c;" />
+                                                    <FontIcon Glyph="{StaticResource GlyphMusicAlbum}" />
                                                 </MenuFlyoutItem.Icon>
                                             </MenuFlyoutItem>
                                             <MenuFlyoutItem x:Uid="trackFlyoutTrack" Icon="Audio" Command="{x:Bind TrackOpenCommand}"/>
@@ -170,7 +170,7 @@
                                             <MenuFlyoutSeparator />
                                             <MenuFlyoutItem x:Uid="trackFlyoutLyrics" Command="{x:Bind LyricsOpenCommand}" Visibility="{x:Bind LyricsExists, Converter={StaticResource BoolToVisibilityConverter}}">
                                                 <MenuFlyoutItem.Icon>
-                                                    <FontIcon Glyph="&#xE90B;" />
+                                                    <FontIcon Glyph="{StaticResource GlyphMusicInfo}" />
                                                 </MenuFlyoutItem.Icon>
                                             </MenuFlyoutItem>
                                         </MenuFlyout>
@@ -226,7 +226,7 @@
                 </SemanticZoom.ZoomedOutView>
             </SemanticZoom>
 
-            <common:EmptyStateControl x:Uid="tracksViewNoData" Glyph="&#xE8D6;" Visibility="{x:Bind ViewModel.HasNoData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+            <common:EmptyStateControl x:Uid="tracksViewNoData" Glyph="{StaticResource GlyphAudio}" Visibility="{x:Bind ViewModel.HasNoData, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
         </Grid>
     </Grid>
 </Page>
