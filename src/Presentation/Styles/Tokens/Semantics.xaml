@@ -121,23 +121,11 @@
 
     <SolidColorBrush x:Key="CoverOverlayBackgroundBrush" Color="{StaticResource Black67}"/>
 
-
     <!-- Badge brushes (not theme-dependent) -->
     <SolidColorBrush x:Key="BadgeLiveBrush" Color="{StaticResource BadgeLive}" />
     <SolidColorBrush x:Key="BadgeCompilationBrush" Color="{StaticResource BadgeCompilation}" />
     <SolidColorBrush x:Key="BadgeNewBrush" Color="{StaticResource BadgeNew}" />
     <SolidColorBrush x:Key="BadgeBestOfBrush" Color="{StaticResource BadgeBestOf}" />
     <SolidColorBrush x:Key="BadgeAnniversaryBrush" Color="{StaticResource BadgeAnniversary}" />
-
-    <!-- Social networks brush -->
-    <SolidColorBrush x:Key="LastFmBrush" Color="{StaticResource LastFm}" />
-    <SolidColorBrush x:Key="WikipediaBrush" Color="{StaticResource Wikipedia}" />
-    <SolidColorBrush x:Key="FacebookBrush" Color="{StaticResource Facebook}" />
-    <SolidColorBrush x:Key="InstagramBrush" Color="{StaticResource Instagram}" />
-    <SolidColorBrush x:Key="TwitterBrush" Color="{StaticResource Twitter}" />
-    <SolidColorBrush x:Key="ThreadsBrush" Color="{StaticResource Threads}" />
-    <SolidColorBrush x:Key="TiktokBrush" Color="{StaticResource Tiktok}" />
-    <SolidColorBrush x:Key="YoutubeBrush" Color="{StaticResource Youtube}" />
-    <SolidColorBrush x:Key="WebsiteBrush" Color="{StaticResource Website}" />
 
 </ResourceDictionary>

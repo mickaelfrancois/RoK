@@ -6,7 +6,6 @@
              xmlns:converters="using:Rok.Converters">
     <Application.Resources>
         <ResourceDictionary>
-            <BitmapImage x:Key='artistPictureFallback' UriSource='Assets/artistFallback.png' />
 
             <x:String x:Key="ArtistFallbackPictureUri">ms-appx:///Assets/artistFallback.png</x:String>
 
@@ -17,7 +16,6 @@
             <x:Int32 x:Key="SleepTimer45">45</x:Int32>
             <x:Int32 x:Key="SleepTimer60">60</x:Int32>
 
-            <converters:BoolToGridLengthAutoConverter x:Key="BoolToGridLengthAutoConverter" />
             <converters:ColorToBrushConverter x:Key="ColorToBrushConverter" />
             <converters:ColorToAccentBrushConverter x:Key="ColorToAccentBrushConverter" />
             <converters:ColorToGradientBrushConverter x:Key="ColorToGradientBrushConverter" />
@@ -27,9 +25,7 @@
             <converters:StringToImageSourceConverter x:Key="StringToImageSourceConverter" />
             <converters:FilePathToImageSourceConverter x:Key="FilePathToImageSourceConverter" />
             <converters:StringToVisibilityConverter x:Key="StringToVisibilityConverter" />
-            <converters:IntToVisibilityConverter x:Key="IntToVisibilityConverter" />
             <converters:IntToBoolConverter x:Key="IntToBoolConverter" />
-            <converters:LongToTimespanConverter x:Key="LongToTimespanConverter" />
             <converters:DoubleToTimespanConverter x:Key="DoubleToTimespanConverter" />
             <converters:TimeSpanToDoubleConverter x:Key="TimeSpanToDoubleConverter" />
             <converters:BoolToInvertVisibilityConverter x:Key="BoolToInvertVisibilityConverter" />
@@ -38,18 +34,14 @@
             <converters:VolumeToGlyphConverter x:Key="VolumeToGlyphConverter" />
             <converters:GridListIconConverter x:Key="GridListIconConverter" />
             <converters:BoolToOpacityConverter x:Key="BoolToOpacityConverter" />
-            <converters:NumberToFormattedStringConverter x:Key="NumberToFormattedStringConverter" />
             <converters:IntToColorConverter x:Key="IntToColorConverter" />
             <converters:SecondsToReadableConverter x:Key="SecondsToReadableConverter" />
-            <converters:LanguageAutoTranslationConverter x:Key="LanguageAutoTranslationConverter" />
             <converters:LyricColorConverter x:Key="LyricColorConverter" />
             <converters:LyricsTypeVisibilityConverter x:Key="LyricsTypeVisibilityConverter" />
 
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
-                <ResourceDictionary Source="ms-appx:///Styles/Tokens.xaml" />
                 <ResourceDictionary Source="ms-appx:///Styles/ButtonStyles.xaml" />
-                <ResourceDictionary Source="ms-appx:///Styles/ControlsStyles.xaml" />
                 <ResourceDictionary Source="ms-appx:///Styles/RatingControlStyles.xaml" />
 
                 <!-- Tokens -->

@@ -257,7 +257,7 @@
                                             <BitmapImage AutoPlay="True" DecodePixelWidth="24" DecodePixelHeight="24" UriSource="ms-appx:///Assets/equalizer.gif" />
                                         </Image.Source>
                                     </Image>
-                                    <TextBlock x:Name="RowIndexText" VerticalAlignment="Center" Visibility="{x:Bind Listening, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" Style="{StaticResource gridTracksRowIndexText}" />
+                                    <TextBlock x:Name="RowIndexText" VerticalAlignment="Center" Visibility="{x:Bind Listening, Mode=OneWay, Converter={StaticResource BoolToInvertVisibilityConverter}}" Style="{StaticResource GridTracksRowIndexTextBlockStyle}" />
 
                                     <HyperlinkButton Style="{StaticResource GridTracksTitleHyperlinkButtonStyle}" Command="{x:Bind TrackOpenCommand}" CommandParameter="{x:Bind}" VerticalAlignment="Center" />
                                     <HyperlinkButton Visibility="{x:Bind LyricsType, Converter={StaticResource LyricsTypeVisibilityConverter}, ConverterParameter=Synchronized, Mode=OneWay}" Style="{StaticResource GridTracksSyncLyricsBadgeStyle}" Command="{x:Bind LyricsOpenCommand}" />
