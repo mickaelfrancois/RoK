@@ -873,6 +873,9 @@
   <data name="trackFlyoutTrack.Text" xml:space="preserve">
     <value>Voir la chanson</value>
   </data>
+  <data name="trackFlyoutEdit.Text" xml:space="preserve">
+    <value>Modifier</value>
+  </data>
   <data name="genByLabel.Text" xml:space="preserve">
     <value>Par</value>
   </data>

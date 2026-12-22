@@ -406,7 +406,13 @@ public partial class TrackViewModel : ObservableObject, IDisposable, IFilterable
     [RelayCommand]
     private async Task EditAsync()
     {
-        TrackEditValues current = new(Track.Id, Track.Title, Track.TrackNumber, Track.Disc, Track.Composers, Track.Bpm);
+        // A list row can be older than the database: the dialog must start from the stored values.
+        TrackDto? stored = await _dataLoader.LoadTrackAsync(Track.Id);
+
+        if (stored is null)
+            return;
+
+        TrackEditValues current = new(stored.Id, stored.Title, stored.TrackNumber, stored.Disc, stored.Composers, stored.Bpm);
         TrackEditSaved? saved = await _editService.EditAsync(current);
 
         if (saved is null)

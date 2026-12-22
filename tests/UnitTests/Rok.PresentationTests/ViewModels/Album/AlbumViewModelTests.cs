@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using System.Windows.Input;
 using CleanArch.DevKit.Mediator.Results;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -12,6 +13,7 @@ using Rok.Application.Features.LibraryHealth.Replace;
 using Rok.Application.Features.ListeningEvents;
 using Rok.Application.Features.Playlists.PlaylistMenu;
 using Rok.Application.Features.Tracks.Requests;
+using Rok.Application.Features.Tracks.Services;
 using Rok.Application.Interfaces;
 using Rok.Application.Interfaces.Pictures;
 using Rok.Application.Messages;
@@ -24,9 +26,12 @@ using Rok.ViewModels.Album;
 using Rok.ViewModels.Album.Services;
 using Rok.ViewModels.Common;
 using Rok.ViewModels.LibraryHealth;
+using Rok.ViewModels.Track;
+using Rok.ViewModels.Track.Services;
 using Rok.ViewModels.Tracks.Interfaces;
 using static Rok.PresentationTests.ViewModels.LibraryHealth.ReplaceAlbumTestData;
 using AlbumTagWriteOutcome = Rok.Application.Features.Albums.Edit.AlbumTagWriteOutcome;
+using ResourceLoader = Windows.ApplicationModel.Resources.ResourceLoader;
 
 namespace Rok.PresentationTests.ViewModels.Album;
 
@@ -826,5 +831,91 @@ public class AlbumViewModelTests
         // Assert
         Assert.Equal("Replaced", sut.Album.Name);
         Assert.Single(_mediator.Sent<GetTracksByAlbumIdRequest>());
+    }
+
+    private static T Placeholder<T>()
+        where T : class => (T)RuntimeHelpers.GetUninitializedObject(typeof(T));
+
+    private TrackViewModel BuildTrackRow(TrackDto track)
+    {
+        TrackViewModel row = new(
+            _backdropLoader.Object,
+            _playlistMenu.Object,
+            Placeholder<ResourceLoader>(),
+            _dialogService.Object,
+            _player.Object,
+            new TrackDetailDataLoader(_mediator, NullLogger<TrackDetailDataLoader>.Instance),
+            Placeholder<TrackLyricsService>(),
+            Placeholder<TrackScoreService>(),
+            new TrackEditService(_mediator, _dialogService.Object, _resources.Object, NullLogger<TrackEditService>.Instance),
+            Placeholder<TrackNavigationService>(),
+            _appOptions.Object,
+            _titleCasing.Object,
+            Mock.Of<ITrackScoreRegistry>(),
+            NullLogger<TrackViewModel>.Instance);
+        row.SetData(track);
+
+        return row;
+    }
+
+    private void SetupTrackEdit(TrackDto stored, TrackEditSaved? saved)
+    {
+        _mediator.Setup<GetTrackByIdRequest, Result<TrackDto>>().Returns(Result<TrackDto>.Ok(stored));
+        _mediator.Setup<GetTracksByAlbumIdRequest, Result<IEnumerable<TrackDto>>>()
+                 .Returns(Result<IEnumerable<TrackDto>>.Ok(new List<TrackDto>()));
+        _dialogService.Setup(d => d.ShowEditTrackAsync(It.IsAny<TrackEditValues>(), It.IsAny<Func<TrackTagsEdit, Task<TrackEditAttempt>>>()))
+                      .ReturnsAsync(saved);
+    }
+
+    [Theory(DisplayName = "when_a_track_is_edited_then_the_rows_reload_only_if_its_number_changed")]
+    [InlineData(5, 1)]
+    [InlineData(3, 0)]
+    public async Task EditTrackCommand_ShouldReloadTracks_OnlyWhenTheNumberChanged(int savedNumber, int expectedReloads)
+    {
+        // Arrange
+        TrackDto track = new() { Id = 7, Title = "Old", TrackNumber = 3 };
+        SetupTrackEdit(track, new TrackEditSaved("New", savedNumber, 1, null, null, DateTime.UtcNow, 1234));
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42 });
+        TrackViewModel row = BuildTrackRow(track);
+
+        // Act
+        await sut.EditTrackCommand.ExecuteAsync(row);
+
+        // Assert
+        Assert.Equal("New", row.Title);
+        Assert.Equal(expectedReloads, _mediator.Sent<GetTracksByAlbumIdRequest>().Count());
+    }
+
+    [Fact(DisplayName = "when_the_track_edit_is_dismissed_then_the_rows_are_not_reloaded")]
+    public async Task EditTrackCommand_ShouldNotReloadTracks_WhenDismissed()
+    {
+        // Arrange
+        TrackDto track = new() { Id = 7, Title = "Old", TrackNumber = 3 };
+        SetupTrackEdit(track, null);
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42 });
+
+        // Act
+        await sut.EditTrackCommand.ExecuteAsync(BuildTrackRow(track));
+
+        // Assert
+        Assert.Empty(_mediator.Sent<GetTracksByAlbumIdRequest>());
+    }
+
+    [Fact(DisplayName = "when_the_row_is_older_than_the_database_then_the_dialog_starts_from_the_stored_values")]
+    public async Task EditTrackCommand_ShouldSeedTheDialog_WithTheStoredValues()
+    {
+        // Arrange
+        SetupTrackEdit(new TrackDto { Id = 7, Title = "Stored", TrackNumber = 4, Disc = 2, Composers = "Composer", Bpm = 120 }, null);
+        AlbumViewModel sut = BuildViewModel();
+        sut.SetData(new AlbumDto { Id = 42 });
+
+        // Act
+        await sut.EditTrackCommand.ExecuteAsync(BuildTrackRow(new TrackDto { Id = 7, Title = "Stale", TrackNumber = 3 }));
+
+        // Assert
+        TrackEditValues expected = new(7, "Stored", 4, 2, "Composer", 120);
+        _dialogService.Verify(d => d.ShowEditTrackAsync(expected, It.IsAny<Func<TrackTagsEdit, Task<TrackEditAttempt>>>()), Times.Once);
     }
 }

@@ -788,6 +788,22 @@ public partial class AlbumViewModel : ObservableObject, IFilterableAlbum, IGroup
         return _replaceService.ReplaceFromRipAsync(Album, () => ReloadDisplayedAlbumAsync(token));
     }
 
+    /// <summary>Edits the tags of a track, then reloads the rows when its number changed, because the number drives their order and label.</summary>
+    /// <param name="track">The row to edit.</param>
+    [RelayCommand]
+    private async Task EditTrackAsync(TrackViewModel track)
+    {
+        CancellationToken token = _navigationCts.Token;
+        int previousNumber = track.TrackNumber ?? 0;
+
+        await track.EditCommand.ExecuteAsync(null);
+
+        if (token.IsCancellationRequested || (track.TrackNumber ?? 0) == previousNumber)
+            return;
+
+        await LoadTracksAsync(Album.Id, token);
+    }
+
     private async Task ReloadDisplayedAlbumAsync(CancellationToken token)
     {
         if (token.IsCancellationRequested)

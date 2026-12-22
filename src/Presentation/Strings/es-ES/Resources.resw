@@ -757,6 +757,9 @@
   <data name="trackFlyoutTrack.Text" xml:space="preserve">
     <value>Mostrar información de la vía</value>
   </data>
+  <data name="trackFlyoutEdit.Text" xml:space="preserve">
+    <value>Editar</value>
+  </data>
   <data name="genByLabel.Text" xml:space="preserve">
     <value>Por</value>
   </data>

@@ -105,6 +105,12 @@ public sealed partial class AlbumPage : Page
             ViewModel.ListenCommand.Execute(track);
     }
 
+    private void OnTrackEditClick(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: TrackViewModel track } && ViewModel.EditTrackCommand.CanExecute(track))
+            ViewModel.EditTrackCommand.Execute(track);
+    }
+
     private void tracksList_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
         if (args.InRecycleQueue)
