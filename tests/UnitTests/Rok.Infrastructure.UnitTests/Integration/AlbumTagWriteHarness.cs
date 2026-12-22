@@ -370,6 +370,8 @@ internal sealed class AlbumTagWriteHarness : IDisposable
     /// </summary>
     public List<string>? ResolvedPaths { get; set; }
 
+    public Mock<ITelemetryClient> Telemetry { get; } = new();
+
     public string LibraryRoot => LibraryFolder;
 
     /// <summary>
@@ -722,7 +724,6 @@ internal sealed class AlbumTagWriteHarness : IDisposable
 
         Mock<CleanArch.DevKit.Mediator.IMediator> mediator = new();
         Mock<ILyricsService> lyrics = new();
-        Mock<ITelemetryClient> telemetry = new();
 
         TrackImport trackImport = new(_trackRepository);
         AlbumImport albumImport = new(_albumRepository, time);
@@ -776,7 +777,7 @@ internal sealed class AlbumTagWriteHarness : IDisposable
             albumImport,
             artistImport,
             new CleanLibraryService(_trackRepository, _artistRepository, _albumRepository, _genreRepository, NullLogger<CleanLibraryService>.Instance),
-            telemetry.Object,
+            Telemetry.Object,
             new ImportProgressService(messenger.Object),
             tracking,
             fileSystem,
