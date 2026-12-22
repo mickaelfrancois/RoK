@@ -1,11 +1,14 @@
 param(
     [string]$Root = ".",
     [string[]]$StyleFiles = @(
-        "Presentation\Styles\Tokens.xaml",
         "Presentation\Styles\ButtonStyles.xaml",
-        "Presentation\Styles\ControlsStyles.xaml",
-        "Presentation\Styles\AlbumTemplates.xaml",
-        "Presentation\Styles\RatingControlStyles.xaml"
+        "Presentation\Styles\RatingControlStyles.xaml",
+        "Presentation\Styles\Tokens\Colors.xaml",
+        "Presentation\Styles\Tokens\Icons.xaml",
+        "Presentation\Styles\Tokens\Semantics.xaml",
+        "Presentation\Styles\Tokens\Spacing.xaml",
+        "Presentation\Styles\Tokens\Typography.xaml",
+        "Presentation\Styles\Components\ControlsStyles.xaml"
     )
 )
 
