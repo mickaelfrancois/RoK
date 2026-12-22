@@ -17,6 +17,14 @@
 
 - rename and merge genres (#511)
 
+## [2.4.1] Store – 22 décembre 2026
+
+### Corrigé
+
+- Un sous-dossier inaccessible ne bloque plus le nettoyage de la bibliothèque, le calcul des couleurs ni la récupération des informations en ligne ; ses titres sont conservés (#640)
+
+--
+
 ## [2.4.0] Store – 19 décembre 2026
 
 ### Ajouté
