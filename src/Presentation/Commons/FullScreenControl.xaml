@@ -296,7 +296,7 @@
                               AutomationProperties.Name="{x:Bind PlayerViewModel.CommandTexts.ShowLyricsLabel}"
                               ToolTipService.ToolTip="{x:Bind PlayerViewModel.CommandTexts.ShowLyricsLabel}"
                               IsChecked="True"
-                              Visibility="{x:Bind PlayerViewModel.LyricsExist, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}"
+                              Visibility="{x:Bind GetLyricsToggleVisibility(PlayerViewModel.LyricsExist, PlayerViewModel.IsSynchronizedLyrics), Mode=OneWay}"
                               CornerRadius="16"
                               Height="32"
                               Padding="12,0"
@@ -440,22 +440,6 @@
                            MaxLines="2"
                            TextTrimming="CharacterEllipsis" />
             </Grid>
-
-            <ScrollViewer Width="660"
-                          HorizontalAlignment="Center"
-                          VerticalScrollBarVisibility="Auto"
-                          VerticalScrollMode="Auto"
-                          Visibility="{x:Bind GetPlainLyricsVisibility(PlayerViewModel.LyricsExist, PlayerViewModel.IsSynchronizedLyrics, lyricsToggle.IsChecked), Mode=OneWay}">
-                <TextBlock x:Name="LyricsStatic"
-                           Text="{x:Bind PlayerViewModel.PlainLyrics, Mode=OneWay}"
-                           FontSize="19"
-                           LineHeight="33"
-                           LineStackingStrategy="BlockLineHeight"
-                           Foreground="#EBFFFFFF"
-                           TextAlignment="Center"
-                           HorizontalTextAlignment="Center"
-                           TextWrapping="Wrap" />
-            </ScrollViewer>
         </Grid>
 
         <!-- Now playing -->
