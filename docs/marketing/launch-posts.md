@@ -18,7 +18,7 @@ post to answer every comment — the first hour decides the ranking everywhere.
 |---|---|---|---|
 | D1 (Tue) | r/musichoarder | 15:00–16:00 Paris (morning US East) | `reddit-musichoarder` |
 | D3 (Thu) | Show HN | 14:00–16:00 Paris (8–10 am US East) | `hn` |
-| D6 (Tue) | Product Hunt | 09:01 Paris (00:01 PT, the day resets) | `producthunt` |
+| 2027-01-12 (Tue) | Product Hunt | 09:01 Paris (00:01 PT, the day resets) | `producthunt` |
 | D8+ | r/software, r/Windows11 (self-promo thread only) | same slot as D1 | `reddit-software`, `reddit-windows11` |
 
 Before D1:
@@ -138,35 +138,53 @@ different angle (e.g. "What I learned shipping a WinUI 3 app to the Store").
 
 ## 3. Product Hunt
 
-- **Name**: Rok
-- **Tagline** (≤ 60 chars): `A native Windows 11 player for your FLAC & ALAC library`
-- **Description** (≤ 260 chars):
-  > Rok turns your local FLAC, ALAC and MP3 folders into a beautiful, fast library: covers, smart
-  > playlists, synced lyrics, listening stats, internet radio and a local API. Free, open
-  > source, no account, and it never modifies your audio files.
-- **Topics**: Music, Windows, Open Source
-- **Link**: `https://apps.microsoft.com/detail/9NX19R28Q92S?cid=producthunt`
-- **Gallery**: GIF first, then albums grid, now playing + lyrics, album stats, smart playlists
-  (1270×760).
-- **Pricing**: Free.
+Third launch: RoK was already posted on 2026-04-08 and 2026-04-22 (1 and 3 upvotes, not featured).
+More than two months have passed, so submit as usual: no relaunch request is needed. Keep the same
+website URL so the launch joins the existing page (`producthunt.com/products/rok-music-player`).
 
-**Maker comment**
+- **Link**: `https://rok.fpc-france.com/`
+- **Name** (≤ 40 chars): `RoK 2`
+- **Tagline** (≤ 60 chars): `A native Windows 11 music player for the files you own`
+- **Description** (≤ 500 chars):
+  > RoK turns your MP3, FLAC and ALAC folders into a library you want to browse. New since our last launch: DJ-style Mix transitions that follow the beat, a yearly recap of your listening, a Library Health view that finds low-quality albums, ListenBrainz scrobbling and a redesigned full screen. Plus gapless playback, bit-perfect WASAPI output, smart playlists and synced lyrics. Free, open source, no account, no ads.
+- **Launch tags** (≤ 3): Windows, Music, Open Source
+- **Pricing**: Free. **Promo code**: none. **Role**: I made this.
+- **Logo**: `producthunt/logo-240.png` (240×240).
+- **Date**: Tuesday 2027-01-12, live at 00:01 PT = 09:01 Paris (schedulable up to 30 days ahead).
 
-> Hi Product Hunt! I'm Mickaël, I build Rok on my evenings.
->
-> Streaming won, but a lot of us still have years of carefully tagged MP3 and FLAC files — and
-> on Windows 11 the built-in player treats them as an afterthought. Rok is my answer: a native
-> Fluent app that makes a big local collection feel like a modern music service, without an
-> account, ads, or rewriting your tags.
->
-> Things I'm proud of: it stays fast past 100k tracks, smart playlists update themselves, and
-> the album page shows your own listening history for that album.
->
-> What would make you switch from your current player? I read every comment.
+**Gallery** (1270×760 or 2540×1520, English UI, Release build, no debug toolbar). The files in
+`docs/screenshots` show an older UI: take new ones.
 
-Launching alone gives few votes; the value is the permanent PH page (backlink, SEO) and the
-comments. Tell the people who already use Rok (Discord, friends) the launch date in advance,
-without asking for upvotes.
+1. Albums grid (or a 10–15 s GIF: scroll albums, open one, play)
+2. Yearly recap
+3. Full screen with synced lyrics
+4. Library Health, Quality view
+5. Smart playlist editor
+
+**First comment**
+
+> Hi Product Hunt! I'm Mickaël, and I build RoK in my evenings.
+>
+> I still own my music as files, and I wanted a Windows 11 player that makes a big local collection pleasant to browse, without an account or a subscription.
+>
+> I first posted RoK here in April. A lot has changed since then:
+>
+> - **Mix mode**: DJ-style transitions that detect the tempo, line up the beats and swap the bass between two tracks.
+> - **Yearly recap**: your year in music, built from what you played in RoK.
+> - **Library Health**: finds low-quality albums and helps you replace them with a better rip.
+> - **Better audio**: gapless playback, ReplayGain and bit-perfect WASAPI exclusive output.
+> - **ListenBrainz scrobbling**, with an offline queue.
+> - **Tag editing**: rename and merge artists or albums. Writing tags into your files is off by default.
+>
+> What it does not do: no Opus, OGG or DSD yet, and it needs Windows 11 24H2 or later. Anonymous usage statistics are on by default; one switch in Options turns them off.
+>
+> Get it from the Microsoft Store: https://apps.microsoft.com/detail/9NX19R28Q92S?cid=producthunt
+> Source code (GPL-3.0): https://github.com/mickaelfrancois/RoK
+>
+> Which player do you use for your local files today, and what would you miss if you switched?
+
+Never ask for upvotes, even in private: Product Hunt can remove the launch. Tell the people who
+already use RoK the date and ask for feedback or comments.
 
 ---
 
