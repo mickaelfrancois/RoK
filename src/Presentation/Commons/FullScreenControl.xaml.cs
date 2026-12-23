@@ -124,6 +124,15 @@ public sealed partial class FullScreenControl : UserControl
             list.ScrollIntoView(e.AddedItems[0]);
     }
 
+    /// <summary>
+    /// Full screen only shows synchronized lyrics, so plain lyrics offer no toggle.
+    /// </summary>
+    public Visibility GetLyricsToggleVisibility(bool lyricsExist, bool isSynchronized)
+    {
+        return lyricsExist && isSynchronized ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+
     public Visibility GetSynchronizedLyricsVisibility(bool lyricsExist, bool isSynchronized, bool? isLyricsToggleChecked)
     {
         return lyricsExist && isSynchronized && isLyricsToggleChecked == true ? Visibility.Visible : Visibility.Collapsed;
@@ -136,12 +145,6 @@ public sealed partial class FullScreenControl : UserControl
     public string GetNextLyricText(string nextLyric, int currentLyricIndex)
     {
         return currentLyricIndex < 0 ? string.Empty : nextLyric;
-    }
-
-
-    public Visibility GetPlainLyricsVisibility(bool lyricsExist, bool isSynchronized, bool? isLyricsToggleChecked)
-    {
-        return lyricsExist && !isSynchronized && isLyricsToggleChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }
 
 
