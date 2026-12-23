@@ -94,9 +94,10 @@ public class NavigationService(ITelemetryClient telemetryClient, NavigationTrail
         content.Loaded += OnLoaded;
     }
 
-    // Pages whose rebuild on a repeated request only costs: ListeningPage rebuilds the whole queue.
-    // Other list pages keep their "click again to reload" behaviour.
-    private static readonly HashSet<string> _pagesWithoutRenavigation = [nameof(ListeningPage)];
+    // Pages whose rebuild on a repeated request only costs: ListeningPage rebuilds the whole queue,
+    // and the library lists tear down and rebind a singleton view model, which can crash the layout pass.
+    private static readonly HashSet<string> _pagesWithoutRenavigation =
+        [nameof(ListeningPage), nameof(AlbumsPage), nameof(ArtistsPage), nameof(TracksPage)];
 
     private bool ShouldSkipRedundantNavigation(string pageName, bool hasParameter)
     {
