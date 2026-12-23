@@ -109,7 +109,7 @@ public partial class AlbumsViewModel : ObservableObject, IDisposable
 
     private async Task ReloadAfterScanAsync()
     {
-        if (ViewModels.Count == 0)
+        if (!_stateLoaded)
             return;
 
         try
