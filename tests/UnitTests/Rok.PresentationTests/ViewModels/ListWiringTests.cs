@@ -4,6 +4,7 @@ using Rok.Application.Features.Albums.Requests;
 using Rok.Application.Features.Artists.Requests;
 using Rok.Application.Features.Genres.Requests;
 using Rok.Application.Features.Tags.Requests;
+using Rok.Application.Features.Tracks.Requests;
 using Rok.Application.Messages;
 using Rok.Services;
 using Rok.Shared.Enums;
@@ -162,6 +163,52 @@ public sealed class ListWiringTests : IDisposable
 
         // Assert
         Assert.True(await WaitUntilAsync(() => _fixture.Mediator.Sent<GetAllAlbumsRequest>().Count() == 2));
+    }
+
+    [Fact(DisplayName = "empty_albums_list_already_loaded_reloads_when_a_scan_ends_with_imports")]
+    public async Task EmptyAlbumsList_ReloadsAfterScan()
+    {
+        // Arrange
+        SetUpLibrary();
+        AlbumsViewModel sut = Services.GetRequiredService<AlbumsViewModel>();
+        await sut.LoadDataAsync(forceReload: false);
+
+        // Act
+        _fixture.Messenger.Send(ScanEndedWithImports());
+
+        // Assert
+        Assert.True(await WaitUntilAsync(() => _fixture.Mediator.Sent<GetAllAlbumsRequest>().Count() == 2));
+    }
+
+    [Fact(DisplayName = "empty_artists_list_already_loaded_reloads_when_a_scan_ends_with_imports")]
+    public async Task EmptyArtistsList_ReloadsAfterScan()
+    {
+        // Arrange
+        SetUpLibrary();
+        ArtistsViewModel sut = Services.GetRequiredService<ArtistsViewModel>();
+        await sut.LoadDataAsync(forceReload: false);
+
+        // Act
+        _fixture.Messenger.Send(ScanEndedWithImports());
+
+        // Assert
+        Assert.True(await WaitUntilAsync(() => _fixture.Mediator.Sent<GetAllArtistsRequest>().Count() == 2));
+    }
+
+    [Fact(DisplayName = "empty_tracks_list_already_loaded_reloads_when_a_scan_ends_with_imports")]
+    public async Task EmptyTracksList_ReloadsAfterScan()
+    {
+        // Arrange
+        SetUpLibrary();
+        _fixture.Mediator.Setup<GetAllTracksRequest, IEnumerable<TrackDto>>().Returns(new List<TrackDto>());
+        TracksViewModel sut = Services.GetRequiredService<TracksViewModel>();
+        await sut.LoadDataAsync(forceReload: false);
+
+        // Act
+        _fixture.Messenger.Send(ScanEndedWithImports());
+
+        // Assert
+        Assert.True(await WaitUntilAsync(() => _fixture.Mediator.Sent<GetAllTracksRequest>().Count() == 2));
     }
 
     [Fact(DisplayName = "disposed_search_lists_release_every_messenger_subscription")]

@@ -43,6 +43,24 @@ public class NavigationServiceTests
         _telemetry.Verify(t => t.CaptureScreenAsync(It.IsAny<string>()), Times.Never);
     }
 
+    [Theory(DisplayName = "navigate_to_is_skipped_for_a_list_page_already_displayed")]
+    [InlineData(typeof(AlbumsPage))]
+    [InlineData(typeof(ArtistsPage))]
+    [InlineData(typeof(TracksPage))]
+    public void NavigateTo_IsSkipped_ForAListPageAlreadyDisplayed(Type pageType)
+    {
+        // Arrange
+        NavigationService service = CreateService();
+        _trail.OnNavigated(pageType.Name);
+
+        // Act
+        service.NavigateTo(pageType);
+
+        // Assert
+        _telemetry.Verify(t => t.CaptureScreenAsync(It.IsAny<string>()), Times.Never);
+        Assert.Contains(_breadcrumbs.Snapshot(), entry => entry.Contains($"nav.skip {pageType.Name}"));
+    }
+
     [Fact(DisplayName = "current_and_previous_page_names_come_from_the_trail")]
     public void CurrentAndPreviousPageNames_ComeFromTheTrail()
     {
