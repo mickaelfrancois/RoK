@@ -84,7 +84,6 @@ public sealed partial class FullScreenControl : UserControl
     private Storyboard? _idleFadeStoryboard;
     private Storyboard? _idleLayoutStoryboard;
     private Storyboard? _idleGrowStoryboard;
-    private bool _isIdleGrown;
 
     private SpriteVisual? _haloVisual;
     private DropShadow? _haloShadow;
@@ -264,7 +263,7 @@ public sealed partial class FullScreenControl : UserControl
             if (newTrack.ArtistId != previousTrack?.ArtistId)
                 _coverEntrance?.Begin();
 
-            if (_isIdle)
+            if (_wasFullScreen)
                 UpdateHaloColor();
         }
         catch (Exception ex)
@@ -628,7 +627,7 @@ public sealed partial class FullScreenControl : UserControl
 
         if (isFullScreen == _wasFullScreen)
         {
-            if (_isIdle)
+            if (isFullScreen)
                 UpdateHaloColor();
 
             return;
@@ -639,11 +638,13 @@ public sealed partial class FullScreenControl : UserControl
         if (isFullScreen)
         {
             RestartIdleTimer();
+            StartHalo();
             return;
         }
 
         _idleTimer.Stop();
         ResetIdleState();
+        HideHalo();
     }
 
 
@@ -773,9 +774,6 @@ public sealed partial class FullScreenControl : UserControl
 
         _idleGrowStoryboard = grow;
         grow.Begin();
-
-        _isIdleGrown = true;
-        StartHalo();
     }
 
 
@@ -810,8 +808,6 @@ public sealed partial class FullScreenControl : UserControl
 
         _idleGrowStoryboard = wake;
         wake.Begin();
-
-        StopHalo(true);
     }
 
 
@@ -821,7 +817,6 @@ public sealed partial class FullScreenControl : UserControl
 
         StopIdleStoryboards();
         ApplyNormalLayout();
-        StopHalo(false);
     }
 
 
@@ -846,8 +841,6 @@ public sealed partial class FullScreenControl : UserControl
 
     private void StopIdleStoryboards()
     {
-        _isIdleGrown = false;
-
         if (_idleFadeStoryboard != null)
         {
             _idleFadeStoryboard.Completed -= IdleFadeStoryboard_Completed;
@@ -957,45 +950,6 @@ public sealed partial class FullScreenControl : UserControl
     }
 
 
-    private void StopHalo(bool isAnimated)
-    {
-        if (_haloVisual == null || _haloShadow == null)
-            return;
-
-        if (!isAnimated || !_haloVisual.IsVisible)
-        {
-            HideHalo();
-            return;
-        }
-
-        Compositor compositor = _haloVisual.Compositor;
-
-        ScalarKeyFrameAnimation fadeOut = compositor.CreateScalarKeyFrameAnimation();
-        fadeOut.InsertKeyFrame(1f, 0f);
-        fadeOut.Duration = WakeDuration;
-
-        CompositionScopedBatch batch = compositor.CreateScopedBatch(CompositionBatchTypes.Animation);
-        _haloVisual.StartAnimation("Opacity", fadeOut);
-        batch.End();
-        batch.Completed += HaloFadeOut_Completed;
-    }
-
-
-    private void HaloFadeOut_Completed(object sender, CompositionBatchCompletedEventArgs args)
-    {
-        if (sender is CompositionScopedBatch batch)
-        {
-            batch.Completed -= HaloFadeOut_Completed;
-            batch.Dispose();
-        }
-
-        if (_isIdle)
-            return;
-
-        HideHalo();
-    }
-
-
     private void HideHalo()
     {
         if (_isHaloPulseHooked)
@@ -1061,7 +1015,7 @@ public sealed partial class FullScreenControl : UserControl
     {
         bool isHaloHidden = _haloVisual == null || !_haloVisual.IsVisible;
 
-        if (_isIdle && _isIdleGrown && PlayerViewModel.CurrentAlbum != null && isHaloHidden)
+        if (PlayerViewModel.CurrentAlbum != null && isHaloHidden)
         {
             StartHalo();
             return;
